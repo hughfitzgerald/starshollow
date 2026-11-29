@@ -226,42 +226,40 @@ Function Glf_48(args)
 	If Err Then Glf_48 = False
 End Function
 Function Glf_49(args)
-	Glf_49 = 200
+	Glf_49 = 2000
 End Function
 Function Glf_50(args)
-	Glf_50 = 244.8
+	Glf_50 = 200
 End Function
 Function Glf_51(args)
-	Glf_51 = 51.293333
+	Glf_51 = 244.8
 End Function
 Function Glf_52(args)
-	Glf_52 = 36.506667
+	Glf_52 = 51.293333
 End Function
 Function Glf_53(args)
-	Glf_53 = 188.866667
+	Glf_53 = 36.506667
 End Function
 Function Glf_54(args)
-	Glf_54 = 53.04
+	Glf_54 = 188.866667
 End Function
 Function Glf_55(args)
-	Glf_55 = 234.826667
+	Glf_55 = 53.04
 End Function
 Function Glf_56(args)
-	Glf_56 = 332.76
+	Glf_56 = 234.826667
 End Function
 Function Glf_57(args)
-	On Error Resume Next
-	    Glf_57 = glf_modes("fd_punch").GetValue("active")=False and glf_modes("dinner").GetValue("active")=False
-	If Err Then Glf_57 = False
+	Glf_57 = 332.76
 End Function
 Function Glf_58(args)
 	On Error Resume Next
-	    Glf_58 = glf_modes("fd_punch").GetValue("active")=False
+	    Glf_58 = glf_modes("fd_punch").GetValue("active")=False and glf_modes("dinner").GetValue("active")=False
 	If Err Then Glf_58 = False
 End Function
 Function Glf_59(args)
 	On Error Resume Next
-	    Glf_59 = glf_modes("ll_multiball").GetValue("active")=False
+	    Glf_59 = glf_modes("fd_punch").GetValue("active")=False
 	If Err Then Glf_59 = False
 End Function
 Function Glf_60(args)
@@ -271,7 +269,7 @@ Function Glf_60(args)
 End Function
 Function Glf_61(args)
 	On Error Resume Next
-	    Glf_61 = glf_modes("lbtb").GetValue("active")=False
+	    Glf_61 = glf_modes("ll_multiball").GetValue("active")=False
 	If Err Then Glf_61 = False
 End Function
 Function Glf_62(args)
@@ -281,35 +279,37 @@ Function Glf_62(args)
 End Function
 Function Glf_63(args)
 	On Error Resume Next
-	    Glf_63 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 1
+	    Glf_63 = glf_modes("lbtb").GetValue("active")=False
 	If Err Then Glf_63 = False
 End Function
 Function Glf_64(args)
 	On Error Resume Next
-	    Glf_64 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 2
+	    Glf_64 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 1
 	If Err Then Glf_64 = False
 End Function
 Function Glf_65(args)
 	On Error Resume Next
-	    Glf_65 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 3
+	    Glf_65 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 2
 	If Err Then Glf_65 = False
 End Function
 Function Glf_66(args)
 	On Error Resume Next
-	    Glf_66 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 4
+	    Glf_66 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 3
 	If Err Then Glf_66 = False
 End Function
 Function Glf_67(args)
-	Glf_67 = 15000
+	On Error Resume Next
+	    Glf_67 = Glf_GameVariable("num_players") > 1 and GetPlayerState("number") = 4
+	If Err Then Glf_67 = False
 End Function
 Function Glf_68(args)
-	Glf_68 = 5000
+	Glf_68 = 15000
 End Function
 Function Glf_69(args)
-	Glf_69 = 3000
+	Glf_69 = 5000
 End Function
 Function Glf_70(args)
-	Glf_70 = 2000
+	Glf_70 = 3000
 End Function
 Function Glf_71(args)
 	On Error Resume Next
@@ -2520,28 +2520,28 @@ glf_funcRefMap.Add "drop_target_drop1_down{modes.fd_punch.active==False}", "Glf_
 glf_funcRefMap.Add "bumper_score{current_player.shot_kirk_3 == 0}", "Glf_46"
 glf_funcRefMap.Add "bumper_score{current_player.shot_kirk_3 == 1}", "Glf_47"
 glf_funcRefMap.Add "timer_base_music_complete{modes.bonus.active == False and modes.dance_marathon.active == False and modes.town_meeting.active == False and modes.dinner.active == False and modes.fd_punch.active == False and modes.kims_antiques.active == False and modes.lbtb.active == False}", "Glf_48"
-glf_funcRefMap.Add "200", "Glf_49"
-glf_funcRefMap.Add "244.8", "Glf_50"
-glf_funcRefMap.Add "51.293333", "Glf_51"
-glf_funcRefMap.Add "36.506667", "Glf_52"
-glf_funcRefMap.Add "188.866667", "Glf_53"
-glf_funcRefMap.Add "53.04", "Glf_54"
-glf_funcRefMap.Add "234.826667", "Glf_55"
-glf_funcRefMap.Add "332.76", "Glf_56"
-glf_funcRefMap.Add "grandparents_callout{modes.fd_punch.active==False and modes.dinner.active==False}", "Glf_57"
-glf_funcRefMap.Add "diner_callout{modes.fd_punch.active==False}", "Glf_58"
-glf_funcRefMap.Add "auto_fire_coil_bumper1_activate{modes.ll_multiball.active==False}", "Glf_59"
-glf_funcRefMap.Add "auto_fire_coil_bumper5_activate{modes.ll_multiball.active==False}", "Glf_60"
-glf_funcRefMap.Add "auto_fire_coil_right_sling_activate{modes.lbtb.active==False}", "Glf_61"
-glf_funcRefMap.Add "auto_fire_coil_left_sling_activate{modes.lbtb.active==False}", "Glf_62"
-glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 1}", "Glf_63"
-glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 2}", "Glf_64"
-glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 3}", "Glf_65"
-glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 4}", "Glf_66"
-glf_funcRefMap.Add "15000", "Glf_67"
-glf_funcRefMap.Add "5000", "Glf_68"
-glf_funcRefMap.Add "3000", "Glf_69"
-glf_funcRefMap.Add "2000", "Glf_70"
+glf_funcRefMap.Add "2000", "Glf_49"
+glf_funcRefMap.Add "200", "Glf_50"
+glf_funcRefMap.Add "244.8", "Glf_51"
+glf_funcRefMap.Add "51.293333", "Glf_52"
+glf_funcRefMap.Add "36.506667", "Glf_53"
+glf_funcRefMap.Add "188.866667", "Glf_54"
+glf_funcRefMap.Add "53.04", "Glf_55"
+glf_funcRefMap.Add "234.826667", "Glf_56"
+glf_funcRefMap.Add "332.76", "Glf_57"
+glf_funcRefMap.Add "grandparents_callout{modes.fd_punch.active==False and modes.dinner.active==False}", "Glf_58"
+glf_funcRefMap.Add "diner_callout{modes.fd_punch.active==False}", "Glf_59"
+glf_funcRefMap.Add "auto_fire_coil_bumper1_activate{modes.ll_multiball.active==False}", "Glf_60"
+glf_funcRefMap.Add "auto_fire_coil_bumper5_activate{modes.ll_multiball.active==False}", "Glf_61"
+glf_funcRefMap.Add "auto_fire_coil_right_sling_activate{modes.lbtb.active==False}", "Glf_62"
+glf_funcRefMap.Add "auto_fire_coil_left_sling_activate{modes.lbtb.active==False}", "Glf_63"
+glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 1}", "Glf_64"
+glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 2}", "Glf_65"
+glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 3}", "Glf_66"
+glf_funcRefMap.Add "mode_base_started{game.num_players > 1 and current_player.number == 4}", "Glf_67"
+glf_funcRefMap.Add "15000", "Glf_68"
+glf_funcRefMap.Add "5000", "Glf_69"
+glf_funcRefMap.Add "3000", "Glf_70"
 glf_funcRefMap.Add "game_end_pause_done{machine.game_modes_enabled == 1}", "Glf_71"
 glf_funcRefMap.Add "s_right_magna_key_active{current_player.hs_input_ready == 1}", "Glf_72"
 glf_funcRefMap.Add "s_plunger_key_active{current_player.hs_input_ready == 1}", "Glf_73"

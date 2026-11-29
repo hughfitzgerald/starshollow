@@ -136,6 +136,15 @@ Sub CreateBaseMode()
             Next
         End With
 
+        With .SequenceShot("left_orbit_sequence")
+            .EventSequence = Array("s_left_orbit_active", "OrbitGate_active")
+            .SequenceTimeout = 2000
+        End With
+        With .SequenceShot("right_orbit_sequence")
+            .EventSequence = Array("s_right_orbit_active", "OrbitGate2_active")
+            .SequenceTimeout = 2000
+        End With
+
         ' With .Timers("left_spinner")
         '     .StartRunning = True
         '     .TickInterval = 1000
