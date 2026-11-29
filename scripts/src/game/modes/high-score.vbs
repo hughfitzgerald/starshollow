@@ -31,12 +31,27 @@ Sub CreateHighScoreMode()
             'Handle timeout
             .Add "timer_high_score_timeout_complete", Array("text_input_high_score_complete:{text: machine.high_score_initials}")
 
+            .Add "text_input_high_score_complete", Array("select_letter_button_unavailable")
+
             .Add "high_score_award_display", Array("stop_magictodo", "restart_magictodo", "play_truman")
 
             'Start the music and lights with the first initials prompt, not with the mode:
             'the mode also starts (and stops at once) when there's no high score.
             .Add "high_score_enter_initials{machine.high_score_music_started == 0}", Array("high_score_music_start")
 
+            .Add "high_score_enter_initials", Array("select_letter_button_available")
+
+        End With
+
+        With .DOFPlayer()
+            With .EventName("select_letter_button_available")
+                .Action = "DOF_ON"
+                .DOFEvent = 102
+            End With
+            With .EventName("select_letter_button_unavailable")
+                .Action = "DOF_OFF"
+                .DOFEvent = 102
+            End With
         End With
 
         With .SoundPlayer()
