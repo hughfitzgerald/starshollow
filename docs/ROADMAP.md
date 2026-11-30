@@ -1,6 +1,6 @@
 # Stars Hollow Showdown — Roadmap
 
-*Built from the "Gilmore Girls Pinball table ideas" doc, last full check against `hughfitzgerald/starshollow` @ `acda9b4` (Nov 23, 2026); Inbox triaged @ `cbbea75` (Nov 27); commits through `81ab26d` reviewed (T4, B1, B3, B6, I5, I21, D46–D50). "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
+*Built from the "Gilmore Girls Pinball table ideas" doc, last full check against `hughfitzgerald/starshollow` @ `acda9b4` (Nov 23, 2026); Inbox triaged @ `59e6939` (Nov 29); commits through `81ab26d` reviewed (T4, B1, B3, B6, I5, I21, D46–D50). "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
 
 **Priority key:** **P1** = before this week's playtest · **P2** = nice if there's time · **P3** = after the trip
 
@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*(empty — triaged Nov 27 @ cbbea75 into B14, B15, T21–T25, I29–I31)*
+*(empty — triaged Nov 29 @ 59e6939 into T26–T28, I32, O16; I1 updated)*
 
 ---
 
@@ -33,7 +33,9 @@
 - **T5** **Find a home for Babette's meteorologists callout** *(bold)*. Registered but never played @ 7147986. Candidates: the secret skill shot (I20) or the tilt warning (O10).
 - **T7** → moved to D39 (done @ 1d433ea)
 - **T8** **Post-ball callouts**: "No more talking…" and "I can't talk to you when you're like this…". Neither clip exists yet.
-- **T9** **Status report**: not started (suggestion: O11).
+- **T9** **Status report**: not started (suggestion: O11). The apron now says "HOLD FLIPPER BUTTON FOR STATUS REPORT" on both sides (`ApronStarsHollow.webp` @ 59e6939), so players will try it.
+- **T26** **Add a rules card** (Inbox, Nov 29). The apron has the price card (59e6939) on one side and a grey "Copper" placeholder card on the other; that's the natural slot. The text is drafted at the top of the Google Doc ("Rule Card"). Checked against the code @ 59e6939: Friends Rewards, Woman of Mystery (inlanes light the scoop, `mystery.vbs` line 11), both multiballs and the Hurry-Up all match. Two lines promise what isn't built: "Complete all modes for 6-ball multiball" (no wizard, I1/O16) and "Make scoop w/lit" (no Start Mode light, T27). Reword or build before printing.
+- **T27** **"Start Mode" light at the scoop** (Inbox, Nov 29). Today the only scoop insert is mystery's yellow `l58` (`mystery.vbs` line 130); the selected mode shows only by its flashing mode insert (`minigame.vbs` line 85). Needs a new insert in front of the scoop (room is tight there, see I19), lit while a minigame is selected and no mode/multiball is running, and off while Logan is lit (Logan owns the scoop, `minigame.vbs` line 68).
 - **T21** **Make the Mansion shot easier: move its kicker a little further down** (Inbox, Nov 27). Table geometry change to `s_HiddenUpperRightKicker` (eject in `14_ZKIC_Kickers.vbs` line 58); not started @ cbbea75. Re-check the eject angle/force after moving it.
 
 ### P3 — after the trip
@@ -51,6 +53,7 @@
 - **T23** **Light the start button (DOF) while an initial can be entered, off after the last one** (Inbox, Nov 27). Today E102 is only driven by `check_start_button` in basement (`basement.vbs` lines 43, 240), which high-score mode never posts; with credits left it may already be on through initials. Drive it from `hs_input_ready` and `text_input_high_score_complete` @ cbbea75.
 - **T24** **Blink the pending initial and its selection rectangle** (Inbox, Nov 27). Both are static today: the `Letter Border` frame (`display_scenes.vbs` line 472) and the pending letter appended in `DmdTick_Initials` (line 519) @ cbbea75.
 - **T25** **Place "real" ramp entry/exit switches** (Inbox, Nov 27): game logic uses the real entry/exit switches even if ball-roll logic uses others. Today each ramp has `s_enter_*_ramp` (roll sounds only, `_configuration.vbs` line 147), `s_*_ramp_gate` (`ramp_sfx` only, `base.vbs` line 89) and `s_complete_*_ramp` (all scoring, e.g. `base.vbs` line 87) @ cbbea75. Decide which of these is the real exit on each ramp.
+- **T28** **"Do the same thing we did with the Jess/Dean lights, with the skill shot light"** (from the doc, Nov 29). Unclear which Jess/Dean treatment is meant (persisting across balls, D10? the sign chase? the B3 flash fix?). The skill shot light is `l61` (`skillshots.vbs` line 127). **Stephen: which one?**
 - **T19** (was R1) **Attract extras still wanted** (per Stephen): a champion for each mode, "SAY NO TO DRUGS", and maybe a second title slide or animation.
 
 ---
@@ -81,7 +84,7 @@
 ## 3. Ideas not yet implemented (no commitment)
 
 **Modes and features**
-- **I1** Wizard mode: Emily vs. Trix, or some kind of Luke/Lorelai mode (per Stephen)
+- **I1** Wizard mode: Emily vs. Trix, or some kind of Luke/Lorelai mode (per Stephen). The draft rules card says completing all modes gives a **6-ball multiball** (Inbox, Nov 29); possible with the hardware, see O16. Not started @ 59e6939.
 - **I2** Video modes: egg hunt, driving the Jeep and dodging deer, Lorelai running from fiancés
 - **I3** Egg-hunt mode (find hidden shots, then a final shot)
 - **I4** → moved to R11 (per Stephen)
@@ -110,6 +113,7 @@
 - **I13** Kirk "pink ribbon", "Kirk, sit down…"; Lane drummer and music-taste lines
 - **I14** More Rory and Lorelai talking *about* Dean, Jess and Logan
 - **I15** Loose quotes list: Zoltan Kamenei, Cat Kirk, "That's your cross to bear", "I'm in escarow", "Jess, are you a gigolo?", "Really? Cause I'm more of a suit guy" (see I20), Trix "You are bad", Kirk "We're not supposed to be arguing, Taylor…"
+- **I32** New quotes from the doc (Nov 29), no clips yet @ 59e6939: Emily "In the safe there's an envelope labeled body shopping cash", "1 1 1 1, panic room", "You weren't invited" (second episode); Kirk "It's lucky for me I'm a real loud cryer" (A Year in the Life, part 1). The only Emily clip today is `voc_emily_spasareexploding`.
 - **I26** **Mansion shot DMD image** (Inbox, Nov 25): a slide when you make the Mansion. None exists; the shot only plays a callout @ 07ea223. Pairs with I25.
 - **I16** Cannonball line ("broke through the floor…")
 
@@ -224,6 +228,7 @@
   - **Drop-target pop** (`27_ZRDT_Drop_Targets.vbs` line 292). A rising drop target doesn't lift it.
 
   **How to add it:** in `Table1_Init`, after `CreateBall` (`04_ZINI` line 38), rebuild gBOT with LoganBall on the end. GLF never resets it later. Size and mass match, so the tweaks apply as they are. The rolling arrays already hold 6 balls (`tnob + 1`), and so does `RampBalls(6,2)`, but the shadows need two changes. First, there are only `BallShadow0`–`4`, so add a `BallShadow5` part and make `BSInit` loop to `tnob`. Second, the shadow loop starts at `lob` = 1, a convention where gBOT(0) is a captive ball. Here gBOT(0) is a real trough ball, so **one of your five balls has no shadow today**. Set `lob = 0` when you do this.
+- **O16** **"Can wizard mode be a 6-ball multiball?"** (Inbox, Nov 29) Yes, physically: the trough holds 5 balls (`_configuration.vbs` line 6) and LoganBall is the 6th (`04_ZINI` line 38), and Logan MB already frees it onto the playfield. So a wizard MB would eject all 5 from the trough plus free the captive ball, and must end by getting LoganBall back home (the same return Logan MB uses). Do O15 first (LoganBall in gBOT), or the 6th ball rolls silently with no shadow. If the wizard won't exist by the demo, the rules card (T26) shouldn't promise it.
 - **O14** **The doc repeats itself.** The POST-BALL callouts, the Sookie math line and "we've got magic to do" each appear twice. Once these lists move here, the doc could shrink to a raw quotes inbox.
 
 ---
