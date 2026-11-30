@@ -1,0 +1,201 @@
+# VLM pipeline spec for Stars Hollow Showdown.
+#
+# Every VLM prep decision lives here. The three pipeline steps read it:
+#   uv run scripts/vlm/vlm_derive.py     pack -> build/vlm/src (+ .vpx, report, resolved.json)
+#   scripts/vlm/vlm_blender_prep.py      run inside Blender (MCP or Text Editor)
+#   uv run scripts/vlm/vlm_finish.py     "<..> - VLM.vpx" -> build/vlm/out (playable baked pack)
+#
+# The source pack (starshollow/) is never written by these steps.
+# Names below are VPX part names as they appear in the SOURCE pack.
+
+pack: starshollow                 # pack folder, relative to the repo root
+build_dir: build/vlm              # everything generated goes here (git-ignored)
+vpx_name: starshollow_vlm         # build/vlm/<vpx_name>.vpx, .blend uses the same stem
+
+# ---------------------------------------------------------------- derive step
+
+# Renamed in the derived copy only (VBScript / lightmap names are limited to
+# 31 chars: LM_<collection>_<light>_<bake>). References in parts, collections and
+# table.json follow; script references are fixed by script_patches below.
+renames:
+  bumpersmalllight1: bsl1
+  bumpersmalllight5: bsl5
+  bumperbiglight1: bbl1
+  bumperbiglight5: bbl5
+
+# Light roles. Each light gets exactly one role (first match wins, by part
+# name or part_group). Roles decide the derived-pack field overrides and the
+# Blender light collection. Roles: gi | insert | fixture | exclude
+light_roles:
+  - {role: exclude, names: [bg_flash_lower_left, bg_flash_lower_right, bg_flash_upper_left, bg_flash_upper_right, bg_logo]}  # backglass
+  - {role: exclude, names: [SkillshotLight]}                                    # wall-mounted, left live
+  - {role: exclude, regex: '^(Dean|Jess)Light\d+$'}                             # sign bulbs, left live
+  - {role: exclude, regex: '^Light0\d\d$'}                                      # backwall lights, keep hand lightmaps
+  - {role: gi, regex: '^gi\d+$'}
+  - {role: insert, part_group: Insert_Lights}
+  - {role: fixture, names: [FL1, FL2, FL3, FL4, FL5]}
+  - {role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true}                 # colours change in script
+
+# Field overrides applied to the derived copy, per role (pack JSON keys).
+light_overrides:
+  insert:
+    bulb_light: true
+    bulb_halo_height: 5.0          # imports as a POINT 2.7 mm above the insert (not VLM's insert path)
+    show_bulb_mesh: false
+  gi:
+    show_bulb_mesh: false
+    bulb_halo_height: 28.0         # bulb ~15 mm up (was 1 VPU = sitting on the playfield: hot spots on the
+                                   # playfield and under the plastics). Also gives VPX ball shadows a sane source.
+  fixture:
+    show_bulb_mesh: false
+
+# Parts set to visible:false in the derived copy (excluded from the bake AND
+# hidden in the baked table). Regexes on part names.
+hide_parts:
+  - '^p\d+(off)?$'                  # legacy on/off insert primitives
+  - '^PlayfieldInsertOutline$'      # flattened into the playfield image
+
+# Composite the overlay image over the playfield image (Porter-Duff over),
+# written to the derived copy under the base image's name.
+playfield_composite:
+  base: playfield
+  overlay: playfield-insert-overlay
+
+# Text patches on the concatenated script (derived copy). Each `find` must
+# occur exactly `count` times or the step fails, so drift in the source is caught.
+script_patches:
+  - find: 'Eval("bumpersmalllight" & nr)'
+    replace: 'Eval("bsl" & nr)'
+    count: 1
+  - find: 'Eval("bumperbiglight" & nr)'
+    replace: 'Eval("bbl" & nr)'
+    count: 1
+  - find: "'\tSetRoomBrightness LightLevel"
+    replace: "\tSetRoomBrightness LightLevel"
+    count: 1
+  # Lightmaps follow GLF light colour (GLF drives colour, not intensity): call
+  # the sync from FrameTimer. The hidden p<n> primitives stay in GlfInsertPrims
+  # (it is index-paired with GlfInsertLights, and updating hidden prims is harmless).
+  - find: "\tPscBackglassMirror ' backglass bulbs follow their PSC proxy lights"
+    replace: "\tPscBackglassMirror ' backglass bulbs follow their PSC proxy lights\n\tVLM_Update        ' baked lightmaps follow their light colour (vlm_runtime.vbs)"
+    count: 1
+
+# VBScript appended to the derived script (room brightness, RGB lightmap sync).
+runtime_vbs: scripts/vlm/vlm_runtime.vbs
+
+# ---------------------------------------------------------------- Blender step
+
+blender:
+  convert_inserts: false           # VLM import option; paired inserts are built by the prep script
+  light_collections: {gi: GI, insert: L, fixture: FL}   # short names keep LM_ names under 31 chars
+  bake_movables: false             # first pass: moving parts stay live VPX parts (no BP_ animation code needed)
+  world:
+    hdri: ~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr  # neutral room HDRI; grey if missing
+    strength: 0.4
+  view_transform: AgX
+  camera_inclination: 15           # VLM "Fit Camera" default
+  preview: true                    # all-lights-on test render -> build/vlm/preview.png
+  preview_height: 1200
+  render: {film_transparent: true, transparent_glass: true, roughness_threshold: 1.0}
+  gi:
+    energy_w: 0.3                  # Beat the Clock uses 0.2; first bake read too dark
+    radius_m: 0.0054               # bulb size (Beat the Clock); VLM's 2.7 mm made pin-point highlights
+    blackbody_k: 2700
+  insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend   # parts named in insert_holes.groups
+  insert:
+    top_energy_w: 0.01             # POINT above the insert, insert colour
+    top_radius_m: 0.0254
+    top_z_m: 0.0025
+    under_energy_w: 0.0785         # AREA disk under the insert, white
+    under_size_m: 0.0254
+    under_fit: 0.8                 # disk never wider than 80% of the insert (small inserts leaked light under the playfield)
+    under_z_m: -0.024
+    blackbody_k: 2700
+    body_depth_m: 0.006            # clear plastic body thickness
+    well_depth_m: 0.026            # light-stopping well around each insert (indirect only)
+    plastic_transmission: 0.88     # a little milky so unlit inserts stay readable
+    plastic_roughness: 0.15
+    starburst_rays: 24             # radial facets moulded into the insert underside
+    starburst_strength: 1.0
+  fixture:
+    keep_import_energy: true
+    radius_m: 0.006                # flasher / bumper bulbs; VLM's 2.7 mm made hot spots on nearby plastics
+  gi_bulb_mesh:                    # real bulb models at each GI light (pinball-parts library)
+    enabled: false                 # origin/rotation of Bulb.R555 not verified yet
+    library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
+    object: Bulb.R555
+  # Bake/render settings, applied ONCE, on the first import. After that the
+  # .blend owns them, so raising Render Ratio to 100% for the final bake sticks.
+  initial_settings:
+    render_height: 4096            # VLM "PF Render Height"
+    render_ratio: 10               # % of render_height: 10% = quick first bake, 100% = final
+    tex_size: '8192'
+    samples: 512                   # Cycles render max samples
+    preview_samples: 512           # Cycles viewport max samples
+    denoise_prefilter: FAST
+  export_mode: hide                # enforced every run: never remove parts from the baked pack
+  # Objects moved to VPX.Import.Hidden after every import/update (regex on the
+  # object's VPX name). Lights VLM creates from additive flashers, and lights
+  # with role 'exclude', are moved there too (unless in keep_flasher_lights).
+  # Hidden objects are kept, not deleted, so Update doesn't recreate them.
+  # Materials taken from other .blend files (appended once, then assigned every run).
+  # source_object: copy that object's material slots (+ modifiers if copy_modifiers).
+  # source_material: one material for every slot. collection: also move the targets there.
+  materials:
+    - name: plastics
+      source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
+      source_object: Wall009         # Plastic - Print (Decal group) + Extrude / Apply Decal / Bevel modifiers
+      copy_modifiers: true
+      objects: [Wall009, Wall010, Wall027, Wall30, Wall31, Wall33, Wall34, Wall39]
+    - name: clear ramp
+      source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
+      source_object: Ramp001         # Plastic - Clear
+      objects: [Ramp001]
+      collection: Overlay            # VLM put it in Parts (opaque): baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md)
+    - name: clear ramp left
+      source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
+      source_object: Ramp009         # left plastic ramp (VPX material 'ombra'); Plastic - Clear, tinted
+      objects: [Ramp009]
+      collection: Overlay
+    - name: steel
+      source: ~/Documents/pinball-parts-main/Shared/Materials.blend
+      source_material: Metal - Steel with AO dirt
+      vpx_materials: [metal, metal0.2, metal0.8, metalshiny]
+  exclude_objects:
+    - '^(PinCab_|VR_|DMD)'
+    - '^InstructionCard$'
+    - '^(BallShadow\d+|FlipperLSh|FlipperRSh|PFShadowsGION|bumpershadow\d+)$'
+    - '^debug'
+    - '^(Dean|Jess)Bulb\d+(Lit)?$'
+    - '^LM_'                          # hand lightmap flashers
+    - '^p_FL\d+_$'                   # Flupper "lit dome" overlays: the FL lightmaps light the dome now
+  keep_flasher_lights: []
+  exclude_materials: ['^zcol_']       # Blender material names contain the VPX material (casefolded)
+
+# ---------------------------------------------------------------- finish step
+
+finish:
+  # Copied next to the baked pack (and the derived one) so the table finds them:
+  # FlexDMD loads ./StarsHollowDMD/ relative to the pack's parent folder.
+  companion_files: [StarsHollowDMD, starshollow.directb2s, starshollow.ini]
+  # Visible:false in the baked pack (lightmaps replace their glow / content).
+  hide_after_bake_roles: [gi, insert, fixture]
+  hide_after_bake_parts: ['^LM_gi\d+_plastics$', '^p_FL\d+_$']
+
+# ---------------------------------------------------------------- insert holes (one-off playfield.svg edit)
+# resize_insert_holes.py resizes each insert's hole (masks layer) and its outline
+# art (targets layer) and text (insert text layer) to a standard pinball-parts
+# library insert, so the library mesh fits without scaling. Hole = the library
+# part's top surface minus `margin_mm` (Beat the Clock's holes are 1-2 mm smaller
+# than their inserts). Sizes are the library part's top surface in real mm,
+# long side first. `library` is also what the Blender step uses for the insert body.
+insert_holes:
+  margin_mm: 1.5
+  groups:
+    - {inserts: [l51, l52], library: 'Insert - Arrow Large', top_mm: [65.84, 46.92]}
+    - {inserts: [l21, l22, l23, l24, l25, l26, l27, l28], library: "Insert - Rect - Starbust- 3/4x 1 1/2\"", top_mm: [37.65, 18.49]}
+    - {inserts: [l11, l12, l13, l14, l15, l16, l17, l18], library: 'Insert - Square - Starbust - 1"', top_mm: [25.4, 25.4]}
+    - {inserts: [l1, l7, l8, l9, l56, l57, l58, l62, l63, l64, l65, l72], library: 'Insert - Circle - Starbust - 3/4" - High poly', top_mm: [19.04, 19.04]}
+    - {inserts: [l66, l67, l68, l69, l70, l71], library: 'Insert - Circle - Starbust - 5/8" - High poly', top_mm: [15.87, 15.87]}
+    - {inserts: [l31, l32, l33, l34, l53, l54, l55, l59, l60, l61], library: 'Insert - Arrow 2"', top_mm: [50.86, 25.03]}
+

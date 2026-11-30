@@ -1,0 +1,105 @@
+# VPX Light Mapper: issues found (for upstream PRs)
+
+A running list of problems in `vbousquet/vpx_lightmapper` found while baking Stars Hollow. Each entry gives what goes wrong, the code involved, how the pipeline here works around it, and the likely fix.
+
+Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `1a2196c`. Status: **workaround** = handled in `scripts/vlm/`; **open** = noted, not handled.
+
+| # | Area | Issue | Status |
+|---|---|---|---|
+| 1 | Import: wire ramps | Wires at the wrong heights | workaround |
+| 2 | Import: walls | Side-image texture coordinates start at the wrong drag point | workaround (straight walls only) |
+| 3 | Import: transparency | Material lookup in `is_active()` isn't case-folded, so transparent ramps and primitives land in the opaque collection | workaround (per object) |
+| 4 | Import: lights | Bulb lights ignore `surface` height | open (lights excluded) |
+| 5 | Import: lights | Backglass lights imported onto the playfield | workaround |
+| 6 | Import: update | Locked or split lights still have their data replaced on Update | workaround |
+| 7 | Import: inserts | Translucency map needs a 3D viewport | workaround |
+| 8 | Render: AOI | Area lights get no area-of-influence cropping | open |
+| 9 | Render: RGB | `is_rgb_led` is read from the first light of a scenario only | workaround |
+| 10 | Export: RGB | `sync_color` is computed but never used | open |
+| 11 | Export: baked set | Indirect-only objects count as baked and get hidden | documented |
+| 12 | Tools | *Assign VPX Light Names* breaks lights that share a VPX light | documented |
+| 13 | Logging | Import floods stdout | open |
+
+---
+
+## 1. Wire ramps: wires at the wrong heights
+
+- **Symptom.** On 4-wire and 3-wire ramps the top wires sit a full `wire_distance_y` above the bottom wires, twice as high as in VPX. The bottom wires lie on the ramp surface. On Stars Hollow (`RADY` 88) the top wires were 44 VPU (≈24 mm) too high on `Ramp003`, `Ramp004` and `Ramp007`.
+- **Code.**
+  - VLM: `vlm_import.py`, ramp branch (`item_type == 12`), `pos = [[(-x/2, 0), (x/2, 0), (-x/2, RADY), (x/2, RADY)], …]` then `z = p[2] + w[1] + …`.
+  - VPX: `ramp.cpp` `Ramp::PrepareHabitrail()`: lower wires `z += 3.0f`, upper wires `z += m_wireDistanceY * 0.5f` (types 1, 3, 4); type 2 lower wires `+3`; type 5 (1-wire) unchanged.
+- **Fix.** Use `(…, 3)` for the lower wires and `(…, RADY * 0.5)` for the upper wires.
+- **Workaround.** `fix_wire_ramps()` in `vlm_blender_prep.py` moves the curve points after each Update.
+
+## 2. Walls: side-image texture coordinates start at the wrong drag point
+
+- **Symptom.** A wall whose side image wraps once around its outline shows the wrong slice of the image on a face. `DeanSign` (4 drag points, 110 × 25 VPU) showed the 0–0.093 slice (the short end) on its long front face, where VPX shows 0.093–0.5.
+- **Code.**
+  - VLM: `vlm_import.py`, wall branch: the side `u` is rebuilt with `calc_u` from `uv_pt1` / `uv_pt2`, which are guessed from the converted curve mesh.
+  - VPX: `DragPointCurve::GetTextureCoords()`: with auto texture coordinates, `u` is 0 at drag point 0 and grows with perimeter length in drag point order. `Surface::GenerateMesh()` reverses the coordinates when it normalises the winding.
+- **Fix.** Compute `u` straight from the drag points and render vertices the way `GetTextureCoords` does, instead of recovering it from the mesh.
+- **Workaround.** `fix_wall_side_uvs()` recomputes `u` for walls whose drag points are all straight and auto-textured (4 walls on Stars Hollow). Curved walls keep VLM's mapping: the recomputation disagreed with VLM's on several of them, and neither was checked against VPX.
+
+## 3. Transparency check: material names aren't case-folded
+
+- **Symptom.** Transparent ramps and primitives with no image (Stars Hollow's `Ramp001` with `Opacity80`, `Ramp009` with `ombra`, both `is_opacity_active`) are put in `Parts` (opaque), so they bake as dark slabs.
+- **Code.** `vlm_import.py` `is_active()` looks up `materials[mat_name]`, but the `materials` dict is keyed by `name.casefold()` (L410). Walls pass a case-folded name (L600); ramps (L1220), primitives (L1445) and others pass the raw name. The lookup then misses and falls back to `image not in opaque_images`, and `''` is in `opaque_images` (L458). So "no image" always means opaque.
+- **Fix.** `mat = materials.get(mat_name.casefold())` in `is_active()`, or case-fold at every call site.
+- **Workaround.** The spec's `materials` rules move the named objects to `Overlay` and give them clear plastic materials.
+
+## 4. Bulb lights ignore `surface`
+
+- **Symptom.** A bulb light on a wall, sign or ramp is placed at `bulb_halo_height` above the *playfield*, not above its surface. Insert-path lights and emitter meshes are corrected through `shifted_objects`; bulb lights aren't added to it.
+- **Code.** `vlm_import.py` light branch: `surface = '' # FIXME we should use HGHT if available`; the `elif bulb:` branch never appends to `shifted_objects`.
+- **Fix.** `shifted_objects.append((obj, surface))` in the bulb branch, so `surface_offsets` applies.
+- **Workaround.** None yet; the Stars Hollow lights on surfaces are left live (excluded from the bake).
+
+## 5. Backglass lights imported onto the playfield
+
+- **Symptom.** Lights with `BGLS` (desktop backdrop) are read (`is_backglass`) but imported as playfield lights at their off-table coordinates.
+- **Fix.** Skip them, or put them in Hidden, when `is_backglass` is set.
+- **Workaround.** `light_roles: exclude` in the spec.
+
+## 6. Update replaces data on lights it says it won't update
+
+- **Symptom.** When a VPX light maps to more than one Blender object, `get_update()` returns 0 (no update), but the light branch still calls `update_object()`. That replaces the data of the first object with a matching `vpx_subpart` and *Mesh* on, so a hand-made AREA twin can be turned back into a POINT.
+- **Code.** `vlm_import.py` light branch: `update_mode` is logged but doesn't stop the update; `update_object()` renames and replaces the first match.
+- **Fix.** Return early (as other part types do via `needs_update`) when `update_mode == 0`.
+- **Workaround.** The twin gets `vpx_subpart = "Under"`; *Mesh* and *Transform* are locked on both.
+
+## 7. Playfield translucency map needs a 3D viewport
+
+- **Symptom.** With *Translucency Map* on, import calls `vlm_utils.render_mask()`, which looks up a `VIEW_3D` area. Driving import from a script, the command line or MCP fails or misbehaves.
+- **Fix.** Render the mask offscreen without needing a screen area, or skip it with a warning when no viewport is available.
+- **Workaround.** `use_pf_translucency_map = False` (not needed for paired inserts).
+
+## 8. Area lights get no area-of-influence cropping
+
+- **Symptom.** `get_light_influence_radius()` handles POINT, SPOT, MESH and CURVE, but returns `(None, None)` for AREA, so every scenario with an AREA light renders full frame.
+- **Fix.** For AREA: centre at the light, radius ≈ `max(size/2, sqrt(0.0254 · power / threshold))`.
+- **Workaround.** None (accepted render cost).
+
+## 9. `is_rgb_led` read from the first light only
+
+- **Symptom.** `vlm_utils.is_rgb_led(objects)` checks `objects[0].vlmSettings.is_rgb_led` only, so in a scenario with several lights the flag depends on object order.
+- **Workaround.** The prep step sets it on every light of the VPX light.
+
+## 10. RGB sync colour computed but not exported
+
+- **Symptom.** `get_vpx_sync_light()` computes `sync_color` but the exporter never uses it. VPX's `LMAP` only follows intensity, so RGB lightmaps need script code.
+- **Workaround.** `vlm_runtime.vbs` (`VLM_Sync` / `VLM_Update`) tints lightmaps from the light colour.
+
+## 11. Indirect-only objects count as baked
+
+- **Symptom.** `baked_vpx_objects` is every `vpx_object` under `VLM.Bake`, including *Indirect* ones, so the exporter hides them in the table. A part meant to stay live (a movable that isn't baked) can't be kept in the bake scene for its light and shadow contribution.
+- **Suggestion.** Exclude `indirect_only` objects from `baked_vpx_objects`, or make it an option.
+
+## 12. *Assign VPX Light Names* breaks shared lights
+
+- **Symptom.** The operator sets every light's `vpx_object` to its own object name, which splits lights meant to share one VPX light (e.g. `l51` and `l51u`). It only strips `.NNN` suffixes.
+- **Suggestion.** Leave objects that already have a `vpx_object` alone, or keep a set `vpx_subpart` as a "keep" marker.
+
+## 13. Import floods stdout
+
+- **Symptom.** An import writes megabytes of `… unread octets` lines (unknown BIFF tags) through logging to stdout, which swamps anything driving Blender from a script.
+- **Suggestion.** Log unknown tags once per tag name, or only at debug level.
