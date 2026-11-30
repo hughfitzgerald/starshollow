@@ -145,19 +145,6 @@ Sub CreateBaseMode()
             .SequenceTimeout = 2000
         End With
 
-        ' With .Timers("left_spinner")
-        '     .StartRunning = True
-        '     .TickInterval = 1000
-        '     .StartValue = 2
-        '     .EndValue = 0
-        '     .Direction = "down"
-        '     With .ControlEvents()
-        '         .EventName = "coffee_callout"
-        '         .Action = "restart"
-        '     End With
-        ' End With
-
-
 
         With .Timers("base_music")
             .TickInterval = 1000
