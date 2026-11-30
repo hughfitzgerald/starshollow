@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*(empty — triaged Nov 29 @ 59e6939 into T26–T28, I32, O16; I1 updated)*
+* Make modes timeout if you cradle the ball. See how long SpongeBob lets you cradle before timing out.
 
 ---
 
