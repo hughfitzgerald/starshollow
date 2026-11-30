@@ -24,19 +24,19 @@ Sub CreateTownMeetingMode()
 
         With .EventPlayer()
             'Scoring
-            .Add "tm_shot_hit", Array(ScoreEvent(TownMeetingShotScore, NoMultiplier))
+            .Add "tm_shot_hit", Array(ModeScoreEvent(TownMeetingShotScore))
 
-            .Add "mode_town_meeting_started", Array(ScoreEvent(ModeStartScore, NoMultiplier), "base_music_stop", ModeSlideEvent("play_town_meeting_mode_slide", "TOWN MEETING", "HIT FLASHING SHOTS TO SCORE"))
+            .Add "mode_town_meeting_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_town_meeting_mode_slide", "TOWN MEETING", "HIT FLASHING SHOTS TO SCORE"))
             .Add "mode_town_meeting_stopping", Array("tm_shots_off")
             'Lasted the full timer without draining
-            .Add "timer_tm_mode_complete", Array("town_meeting_post_mode", ScoreEvent(ModeCompleteScore, NoMultiplier))
+            .Add "timer_tm_mode_complete", Array("town_meeting_post_mode", ModeScoreEvent(ModeCompleteScore))
 
             .Add "town_meeting_post_mode", Array("tm_shots_off", "stop_tm_music", "play_town_meeting_post_mode")
             .Add "timer_town_meeting_post_mode_complete", Array("base_music_start")
             .Add "timer_town_meeting_intro_delay_complete", Array("start_tm_music")
             .Add "timer_onestepbeyond_complete", Array("release_scoop_hold", "tm_start_shots")
 
-            .Add "tm_lukes_lit_hit", Array("tm_start_shots", ScoreEvent(TownMeetingLukesShotScore, NoMultiplier))
+            .Add "tm_lukes_lit_hit", Array("tm_start_shots", ModeScoreEvent(TownMeetingLukesShotScore))
 
             ' .Add "tm_shot_group_unlit_complete", Array("light_lukes")
             .Add "timer_tm_lukes_complete", Array("tm_shots_off", "light_lukes", "play_tm_coffee")

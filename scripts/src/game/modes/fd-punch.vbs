@@ -18,14 +18,14 @@ Sub CreateFdPunchMode()
 
         With .EventPlayer()
             'Scoring
-            .Add "fd_punch_shot_hit", Array(ScoreEvent(FdPunchShotScore, NoMultiplier))
+            .Add "fd_punch_shot_hit", Array(ModeScoreEvent(FdPunchShotScore))
 
-            .Add "mode_fd_punch_started", Array(ScoreEvent(ModeStartScore, NoMultiplier), "base_music_stop", "open_left_orbit_diverter", "open_right_orbit_diverter", "dt1_knockdown", ModeSlideEvent("play_fd_punch_mode_slide", "FOUNDER'S DAY PUNCH", "SHOOT LUKE'S OR MANSION TO SCORE"))
+            .Add "mode_fd_punch_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", "open_left_orbit_diverter", "open_right_orbit_diverter", "dt1_knockdown", ModeSlideEvent("play_fd_punch_mode_slide", "FOUNDER'S DAY PUNCH", "SHOOT LUKE'S OR MANSION TO SCORE"))
             .Add "mode_fd_punch_stopping", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music")
             .Add "fd_punch_post_mode", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music", "play_fd_punch_post_mode")
             .Add "timer_fd_punch_post_mode_complete", Array("base_music_start")
             'Lasted the full timer without draining
-            .Add "timer_fd_punch_mode_complete", Array("fd_punch_post_mode", ScoreEvent(ModeCompleteScore, NoMultiplier))
+            .Add "timer_fd_punch_mode_complete", Array("fd_punch_post_mode", ModeScoreEvent(ModeCompleteScore))
 
             .Add "s_complete_left_ramp_active", Array("fd_punch_right_redirect")
             

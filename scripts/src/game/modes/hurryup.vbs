@@ -12,7 +12,7 @@ Sub CreateHurryupMode()
     hurryUpPointsPerStep = (HurryUpEndScore - HurryUpStartScore) / hurryUpSteps
     With CreateGlfMode("hurryup", 1100)
         .StartEvents = Array("mode_base_started")
-        .StopEvents = Array("mode_base_stopping")
+        .StopEvents = Array("mode_base_stopping", "bonus_start")
         With .EventPlayer()
             ' Shortcut to finish hurryup mode for testing purposes only
             ' .Add "mode_hurryup_started", Array("s_slim_target_ramp2_active", "s_slim_target_ramp3_active", "s_slim_target_ramp4_active", "s_slim_target_hidden1_active", "s_slim_target_hidden2_active")

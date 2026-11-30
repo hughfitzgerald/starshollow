@@ -33,13 +33,13 @@ Sub CreateDanceMarathonMode()
 
         With .EventPlayer()
             'Scoring
-            .Add "dm_first_shot_hit", Array(ScoreEvent(DanceMarathonFirstShotScore, NoMultiplier))
-            .Add "dm_second_shot_hit", Array(ScoreEvent(DanceMarathonSecondShotScore, NoMultiplier))
+            .Add "dm_first_shot_hit", Array(ModeScoreEvent(DanceMarathonFirstShotScore))
+            .Add "dm_second_shot_hit", Array(ModeScoreEvent(DanceMarathonSecondShotScore))
 
-            .Add "mode_dance_marathon_started", Array(ScoreEvent(ModeStartScore, NoMultiplier), "base_music_stop", "gi_lights_off", "open_orbit_gate")
+            .Add "mode_dance_marathon_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", "gi_lights_off", "open_orbit_gate")
             .Add "mode_dance_marathon_stopping", Array("dm_shots_off", "close_orbit_gate")
             'Lasted the full timer without draining
-            .Add "timer_dm_mode_complete", Array("base_music_start", ScoreEvent(ModeCompleteScore, NoMultiplier))
+            .Add "timer_dm_mode_complete", Array("base_music_start", ModeScoreEvent(ModeCompleteScore))
 
             .Add "timer_dm_intro_delay_tick{device.timers.dm_intro_delay.ticks == 27}", Array("dm_intro_show")
             .Add "timer_dm_intro_delay_complete", Array("release_scoop_hold", "dm_start_shots", "dm_show_off", "gi_lights_on")

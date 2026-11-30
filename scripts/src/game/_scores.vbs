@@ -79,6 +79,21 @@ Function ScoreEventExpr(expression, applyMultiplier)
     End If
 End Function
 
+' Timed-mode points (Indiana Jones style): when True they're paid only in the
+' end-of-ball bonus, so a tilt loses them. The two multiballs always score live.
+Const DeferModeScoring = True
+
+' Pays a timed mode's points now, or (when DeferModeScoring) not at all here:
+' the mode's VariablePlayer records them in mode_<name>_score and eob-bonus.vbs
+' pays them. Use it in place of ScoreEvent(points, NoMultiplier) in the timed modes.
+Function ModeScoreEvent(points)
+    If DeferModeScoring Then
+        ModeScoreEvent = "mode_score_deferred"   ' harmless no-op event
+    Else
+        ModeScoreEvent = ScoreEvent(points, NoMultiplier)
+    End If
+End Function
+
 ' A tier-1 switch value: ScoreX plus 10, so the tens digit of the final score
 ' varies from game to game (for match).
 Function SwitchScore(multiplier)

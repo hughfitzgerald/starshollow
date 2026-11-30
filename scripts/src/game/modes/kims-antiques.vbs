@@ -31,13 +31,13 @@ Sub CreateKimsAntiquesMode()
 
         With .EventPlayer()
             'Scoring
-            .Add "kims_antiques_shot_hit", Array(ScoreEvent(KimsAntiquesShotScore, NoMultiplier), "kims_jackpot_relight")
-            .Add "kims_jackpot_hit", Array(ScoreEvent(KimsAntiquesJackpotScore, NoMultiplier))
+            .Add "kims_antiques_shot_hit", Array(ModeScoreEvent(KimsAntiquesShotScore), "kims_jackpot_relight")
+            .Add "kims_jackpot_hit", Array(ModeScoreEvent(KimsAntiquesJackpotScore))
 
-            .Add "mode_kims_antiques_started", Array(ScoreEvent(ModeStartScore, NoMultiplier), "base_music_stop", ModeSlideEvent("play_kims_antiques_mode_slide", "AVOID MS. KIM", KimsAntiquesPlayfieldX & "X SCORING - RIGHT RAMP JACKPOT"))
+            .Add "mode_kims_antiques_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_kims_antiques_mode_slide", "AVOID MS. KIM", KimsAntiquesPlayfieldX & "X SCORING - RIGHT RAMP JACKPOT"))
             .Add "mode_kims_antiques_stopping", Array("kims_antiques_shots_off")
             'Survived the full timer without hitting Miss Kim
-            .Add "timer_kims_antiques_mode_complete", Array("base_music_start", ScoreEvent(KimsAntiquesCompleteScore, NoMultiplier))
+            .Add "timer_kims_antiques_mode_complete", Array("base_music_start", ModeScoreEvent(KimsAntiquesCompleteScore))
 
             'Shots go live. The move timer is jumped straight to its warning second,
             'so the first shot flashes and Miss Kim arrives there a second later.

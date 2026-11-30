@@ -14,9 +14,14 @@
 '   score  value of one hit - a number, or a GLF expression
 '   title  VBScript expression for the slide's text - wrap fixed text in KwargText
 '   shown  VBScript expression for what the slide shows as the score
+'   With DeferModeScoring (_scores.vbs) these include the timed-mode totals: each
+'   timed mode records its points in mode_<name>_score and they're paid here, at
+'   score 1 x the total, Indiana Jones style. A tilt skips the bonus, so the mode
+'   points are lost.
 '
-' 2. Recap lines - shown only, not counted: what each mode scored this ball (already
-'    in the score), then the bonus total. Same format as before:
+' 2. Recap lines - shown only, not counted: what each multiball scored this ball
+'    (already in the score; multiballs always score live), then the bonus total.
+'    Without DeferModeScoring the timed modes are recapped here too, not counted.
 '     Array(name, count, title, score)
 '   score  "" for current_player.<count>
 '
@@ -30,28 +35,55 @@
 ' Bonus X: the player variable is bonus_x, and it multiplies the switch line only.
 ' It is not called bonus_multiplier because GLF's bonus mode (like MPF's) multiplies
 ' the whole bonus by a variable of that name.
+
+' The timed modes, in recap order: Array(name, mode score variable, title)
+Function EobBonusTimedModes()
+    EobBonusTimedModes = Array( _
+        Array("dm",             "mode_dance_marathon_score", KwargText("DANCE MARATHON")), _
+        Array("tm",             "mode_town_meeting_score",   KwargText("TOWN MEETING")), _
+        Array("lbtb",           "mode_lbtb_score",           KwargText("LUKE BREAKS THE BELLS")), _
+        Array("kims_antiques",  "mode_kims_antiques_score",  KwargText("KIM'S ANTIQUES")), _
+        Array("dinner",         "mode_dinner_score",         KwargText("FRIDAY NIGHT DINNER")), _
+        Array("fd_punch",       "mode_fd_punch_score",       KwargText("FOUNDER'S DAY PUNCH")) _
+    )
+End Function
+
 Function EobBonusCountedLines()
-    EobBonusCountedLines = Array( _
+    Dim lines : lines = Array( _
         Array("switches",     "total_switches_hit", "current_player.bonus_x * " & BonusMultiplierFactor, """BONUS "" & current_player.bonus_x & ""x""", "current_player.bonus_x * BonusMultiplierFactor * current_player.total_switches_hit"), _
         Array("coffee",       "bumper_count",       BonusBumperFactor,       KwargText("COFFEE COFFEE COFFEE"), "current_player.bumper_count & "" CUPS x "" & BonusBumperFactor"), _
         Array("diners",       "diner_count",        BonusDinerFactor,        KwargText("LUKE'S DINER"),         "current_player.diner_count & "" MEALS x "" & BonusDinerFactor"), _
         Array("grandparents", "grandparents_count", BonusGrandparentsFactor, KwargText("GRANDPARENTS"),         "current_player.grandparents_count & "" VISITS x "" & BonusGrandparentsFactor"), _
         Array("talking",      "spinner_count",      BonusSpinnerFactor,      KwargText("FAST TALKING"),         "current_player.spinner_count & "" QUIPS x "" & BonusSpinnerFactor") _
     )
+    If DeferModeScoring Then
+        Dim modes : modes = EobBonusTimedModes()
+        Dim base : base = UBound(lines)
+        Dim x
+        ReDim Preserve lines(base + UBound(modes) + 1)
+        For x = 0 To UBound(modes)
+            lines(base + 1 + x) = Array(modes(x)(0), modes(x)(1), 1, modes(x)(2), "current_player." & modes(x)(1))
+        Next
+    End If
+    EobBonusCountedLines = lines
 End Function
 
 Function EobBonusRecapLines()
-    EobBonusRecapLines = Array( _
-        Array("llmb",           "mode_llmb_score",           KwargText("LOCK-AWAY LOGAN"),       ""), _
-        Array("jdmb",           "mode_jdmb_score",           KwargText("JESS & DEAN: TO THE DEATH"), ""), _
-        Array("dm",             "mode_dance_marathon_score", KwargText("DANCE MARATHON"),        ""), _
-        Array("tm",             "mode_town_meeting_score",   KwargText("TOWN MEETING"),          ""), _
-        Array("lbtb",           "mode_lbtb_score",           KwargText("LUKE BREAKS THE BELLS"), ""), _
-        Array("kims_antiques",  "mode_kims_antiques_score",  KwargText("KIM'S ANTIQUES"),        ""), _
-        Array("dinner",         "mode_dinner_score",         KwargText("FRIDAY NIGHT DINNER"),   ""), _
-        Array("fd_punch",       "mode_fd_punch_score",       KwargText("FOUNDER'S DAY PUNCH"),   ""), _
-        Array("total",          "bonus_total",               KwargText("TOTAL BONUS"),           "") _
-    )
+    Dim lines(), x, n
+    Dim modes : modes = EobBonusTimedModes()
+    ReDim lines(2 + UBound(modes) + 1)
+    lines(0) = Array("llmb", "mode_llmb_score", KwargText("LOCK-AWAY LOGAN"), "")
+    lines(1) = Array("jdmb", "mode_jdmb_score", KwargText("JESS & DEAN: TO THE DEATH"), "")
+    n = 2
+    If Not DeferModeScoring Then
+        For x = 0 To UBound(modes)
+            lines(n) = Array(modes(x)(0), modes(x)(1), modes(x)(2), "")
+            n = n + 1
+        Next
+    End If
+    lines(n) = Array("total", "bonus_total", KwargText("TOTAL BONUS"), "")
+    ReDim Preserve lines(n)
+    EobBonusRecapLines = lines
 End Function
 
 Sub CreateBonusMode

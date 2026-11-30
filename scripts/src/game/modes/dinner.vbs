@@ -16,14 +16,14 @@ Sub CreateDinnerMode()
 
         With .EventPlayer()
             'Scoring
-            .Add "dinner_shot_hit", Array(ScoreEvent(DinnerShotScore, NoMultiplier))
+            .Add "dinner_shot_hit", Array(ModeScoreEvent(DinnerShotScore))
 
             .add "s_HiddenUpperRightKicker_active", Array("dinner_jackpot_hit")
-            .Add "dinner_jackpot_hit", Array(ScoreEvent(DinnerJackpotScore, NoMultiplier))
+            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore))
 
-            .Add "mode_dinner_started", Array(ScoreEvent(ModeStartScore, NoMultiplier), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "SHOOT ORBITS TO SCORE"))
+            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "SHOOT ORBITS TO SCORE"))
             'Lasted the full timer without draining
-            .Add "timer_dinner_mode_complete", Array("dinner_post_mode", ScoreEvent(ModeCompleteScore, NoMultiplier))
+            .Add "timer_dinner_mode_complete", Array("dinner_post_mode", ModeScoreEvent(ModeCompleteScore))
             .Add "dinner_post_mode", Array("dinner_shots_off", "stop_dinner_music", "play_dinner_post_mode")
             .Add "timer_dinner_post_mode_complete", Array("base_music_start")
 
@@ -185,6 +185,17 @@ Sub CreateDinnerMode()
                 With .Variable("mode_dinner_score")
                     .Action = "add"
                     .Int = DinnerShotScore
+                End With
+            End With
+
+            With .EventName("dinner_jackpot_hit")
+                With .Variable("mode_display_score")
+                    .Action = "add"
+                    .Int = DinnerJackpotScore
+                End With
+                With .Variable("mode_dinner_score")
+                    .Action = "add"
+                    .Int = DinnerJackpotScore
                 End With
             End With
         End With

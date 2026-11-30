@@ -12,7 +12,7 @@ Sub CreateLbtbMode()
         .StopEvents = Array("mode_base_stopping", "bonus_start", "timer_lbtb_post_mode_complete")
 
         With .EventPlayer()
-            .Add "mode_lbtb_started", Array(ScoreEvent(ModeStartScore, NoMultiplier), "base_music_stop", "reset_bells", "play_lbtb_luke_and_lorelei", ModeSlideEvent("play_lbtb_mode_slide", "LUKE BREAKS THE BELLS!", "BREAK BELLS TO SCORE"))
+            .Add "mode_lbtb_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", "reset_bells", "play_lbtb_luke_and_lorelei", ModeSlideEvent("play_lbtb_mode_slide", "LUKE BREAKS THE BELLS!", "BREAK BELLS TO SCORE"))
             .Add "mode_lbtb_stopping", Array("lbtb_shots_off", "bells_down", "stop_bells_loop", "stop_guitar_music", "stop_lbtb_luke_and_lorelei")
             .Add "timer_lbtb_post_mode_complete", Array("base_music_start")
 
@@ -24,12 +24,12 @@ Sub CreateLbtbMode()
             .Add "choose_bell_three", Array("choose_bell")
 
             'Lasted the full timer without draining
-            .Add "timer_lbtb_mode_complete", Array("lbtb_post_mode", ScoreEvent(ModeCompleteScore, NoMultiplier))
+            .Add "timer_lbtb_mode_complete", Array("lbtb_post_mode", ModeScoreEvent(ModeCompleteScore))
             .Add "lbtb_post_mode", Array("lbtb_shots_off", "bells_down", "stop_bells_loop", "stop_guitar_music", "play_lbtb_post_mode")
             
             .Add "timer_lbtb_intro_delay_complete", Array("release_scoop_hold", "start_bells_loop", "start_guitar_music", "stop_bells_intro")
 
-            .Add "lbtb_shot_hit", Array("play_bells_sfx", ScoreEvent(LbtbShotScore, NoMultiplier))
+            .Add "lbtb_shot_hit", Array("play_bells_sfx", ModeScoreEvent(LbtbShotScore))
             
 
             For x = 3 To 8
