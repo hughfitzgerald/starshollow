@@ -461,6 +461,40 @@ def _match_face_materials(ref, dst):
         p.material_index = idx.get(role(p.normal), p.material_index)
 
 
+def fix_missing_images():
+    """Appended library materials keep paths relative to their own .blend, often Windows-style
+    ("//textures\\Scratches.jpeg"); in this file they point nowhere and render magenta. Find each
+    missing file by name next to the source .blend files and in the parts library's Shared/Textures."""
+    roots = set()
+    if B.get("insert_library"):
+        lib = os.path.dirname(os.path.expanduser(B["insert_library"]))
+        roots |= {lib, os.path.join(os.path.dirname(lib), "Shared")}
+    for rule in B.get("materials", []):
+        roots.add(os.path.dirname(os.path.expanduser(rule["source"])))
+    index = {}
+    for r in roots:
+        for d, _, fs in os.walk(r):
+            for f in fs:
+                index.setdefault(f.casefold(), os.path.join(d, f))
+    fixed, missing = [], []
+    for img in bpy.data.images:
+        if img.source != "FILE" or img.packed_file or not img.filepath:
+            continue
+        if os.path.exists(bpy.path.abspath(img.filepath)):
+            continue
+        base = re.split(r"[\\/]", img.filepath)[-1].casefold()
+        if base in index:
+            img.filepath = index[base]
+            img.reload()
+            fixed.append(img.name)
+        elif img.users:
+            missing.append(img.name)
+    if fixed:
+        note(f"relinked missing images: {', '.join(fixed)}")
+    if missing:
+        note(f"images still missing (render magenta): {', '.join(missing)}")
+
+
 def _relink_images(mat):
     """Appended materials bring their own copy of a VPX.Tex.* image: use this scene's."""
     for n in mat.node_tree.nodes:
@@ -1127,6 +1161,7 @@ def main():
     setup_materials()
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)
+    fix_missing_images()
     setup_playfield()
     setup_world_render()
     report_new_parts()
