@@ -5,8 +5,8 @@ Const DinnerTime = 60   'seconds
 Sub CreateDinnerMode()
     Dim dinner_shots, shot
     dinner_shots = Array( _
-        NewShot("dinner_orbit_left",  "s_left_orbit",  "l51", "dinner_orbits"), _
-        NewShot("dinner_orbit_right", "s_right_orbit", "l52", "dinner_orbits") _
+        NewShot("dinner_orbit_left",  "left_orbit_sequence_hit",  "l51", "dinner_orbits"), _
+        NewShot("dinner_orbit_right", "right_orbit_sequence_hit", "l52", "dinner_orbits") _
     )
     With CreateGlfMode("dinner", 690)
 
@@ -243,7 +243,7 @@ Sub CreateDinnerMode()
 
         For Each shot In dinner_shots
             With .Shots(shot.Name)
-                .Switch = shot.Switch
+                .HitEvents = Array(shot.HitEvent)
                 .Profile = "mode_shot_flash"
                 With .Tokens()
                     .Add "lights", shot.Light

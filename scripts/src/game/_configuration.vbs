@@ -1238,15 +1238,15 @@ End Function
 
 Class ShotDef
     Public Name
-    Public Switch
+    Public HitEvent
     Public Light
     Public Group
 End Class
 
-Function NewShot(name, switch, light, group)
+Function NewShot(name, evt, light, group)
     Dim s : Set s = New ShotDef
     s.Name   = name
-    s.Switch = switch
+    s.HitEvent = evt
     s.Light  = light
     s.Group  = group
     Set NewShot = s

@@ -8,11 +8,11 @@ Sub CreateTownMeetingMode()
     Dim tm_shots, shot, shotNames
 
     tm_shots = Array( _
-        NewShot("tm_left_ramp", "s_complete_left_ramp", "l53", "tm_ramps"), _
-        NewShot("tm_right_ramp", "s_complete_right_ramp", "l55", "tm_ramps"), _
-        NewShot("tm_captive", "s_captive_ball", "l57", "tm_captives"), _
-        NewShot("tm_left_orbit", "s_left_orbit", "l51", "tm_orbits"), _
-        NewShot("tm_right_orbit", "s_right_orbit", "l52", "tm_orbits") _
+        NewShot("tm_left_ramp", "s_complete_left_ramp_active", "l53", "tm_ramps"), _
+        NewShot("tm_right_ramp", "s_complete_right_ramp_active", "l55", "tm_ramps"), _
+        NewShot("tm_captive", "s_captive_ball_active", "l57", "tm_captives"), _
+        NewShot("tm_left_orbit", "left_orbit_sequence_hit", "l51", "tm_orbits"), _
+        NewShot("tm_right_orbit", "right_orbit_sequence_hit", "l52", "tm_orbits") _
     )
     shotNames = Array("tm_left_ramp", "tm_right_ramp", "tm_captive", "tm_left_orbit", "tm_right_orbit")
 
@@ -301,7 +301,7 @@ Sub CreateTownMeetingMode()
         For Each shot In tm_shots
             With .Shots(shot.Name)
                 .Profile = "tm_profile"   'defined below
-                .Switch = shot.Switch
+                .HitEvents = Array(shot.HitEvent)
                 With .Tokens()
                     .Add "lights", shot.Light
                 End With

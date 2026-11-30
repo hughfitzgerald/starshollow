@@ -313,8 +313,8 @@
   "blurb": "",
   "description": "",
   "rules": "",
-  "date_saved": "Fri Nov 27 14:54:15 2026",
-  "save_rev": 251,
+  "date_saved": "Sun Nov 29 19:08:19 2026",
+  "save_rev": 253,
   "parts": [
     "Flippers",
     "Shadows",
@@ -1064,7 +1064,9 @@
     "DeanBulb4Lit",
     "GrabMagnet",
     "Wall029",
-    "Wall030"
+    "Wall030",
+    "s_right_orbit_high",
+    "s_left_orbit_high"
   ],
   "collections": [
     "Rubbers",

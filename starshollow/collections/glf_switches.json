@@ -36,7 +36,9 @@
     "s_right_ramp_gate",
     "s_CaptiveRampKicker",
     "s_CaptiveRampUpperKicker",
-    "s_DrainSubwayKicker"
+    "s_DrainSubwayKicker",
+    "s_left_orbit_high",
+    "s_right_orbit_high"
   ],
   "fire_events": false,
   "stop_single_events": false,

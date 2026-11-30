@@ -137,11 +137,11 @@ Sub CreateBaseMode()
         End With
 
         With .SequenceShots("left_orbit_sequence")
-            .EventSequence = Array("s_left_orbit_active", "OrbitGate_active")
+            .EventSequence = Array("s_left_orbit_active", "s_left_orbit_high_active")
             .SequenceTimeout = 2000
         End With
         With .SequenceShots("right_orbit_sequence")
-            .EventSequence = Array("s_right_orbit_active", "OrbitGate2_active")
+            .EventSequence = Array("s_right_orbit_active", "s_right_orbit_high_active")
             .SequenceTimeout = 2000
         End With
 

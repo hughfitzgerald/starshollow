@@ -10,14 +10,14 @@ Sub CreateDanceMarathonMode()
     Dim dm_shots, groupSeen, shot, g
 
     dm_shots = Array( _
-        NewShot("dm_captive",  "s_captive_ball",                "l57", "dm_captive_spin"), _
-        NewShot("dm_right_spinner", "s_right_spinner",          "l52", "dm_captive_spin"), _
-        NewShot("dm_hidden_kicker", "s_HiddenUpperRightKicker", "l61", "dm_kickers"), _
-        NewShot("dm_drop_target_kicker", "s_DropTargetKicker",  "l60", "dm_kickers"), _
-        NewShot("dm_left_orbit",  "s_left_orbit",               "l51", "dm_orbits"), _
-        NewShot("dm_right_orbit", "s_right_orbit",              "l52", "dm_orbits"), _
-        NewShot("dm_right_ramp",  "s_complete_right_ramp",      "l55", "dm_ramps"), _
-        NewShot("dm_left_ramp",   "s_complete_left_ramp",       "l53", "dm_ramps") _
+        NewShot("dm_captive",  "s_captive_ball_active",                "l57", "dm_captive_spin"), _
+        NewShot("dm_right_spinner", "s_right_spinner_active",          "l52", "dm_captive_spin"), _
+        NewShot("dm_hidden_kicker", "s_HiddenUpperRightKicker_active", "l61", "dm_kickers"), _
+        NewShot("dm_drop_target_kicker", "s_DropTargetKicker_active",  "l60", "dm_kickers"), _
+        NewShot("dm_left_orbit",  "left_orbit_sequence_hit",               "l51", "dm_orbits"), _
+        NewShot("dm_right_orbit", "right_orbit_sequence_hit",              "l52", "dm_orbits"), _
+        NewShot("dm_right_ramp",  "s_complete_right_ramp_active",      "l55", "dm_ramps"), _
+        NewShot("dm_left_ramp",   "s_complete_left_ramp_active",       "l53", "dm_ramps") _
     )
 
     Set groupSeen = CreateObject("Scripting.Dictionary")
@@ -304,7 +304,7 @@ Sub CreateDanceMarathonMode()
         For Each shot In dm_shots
             With .Shots(shot.Name)
                 .Profile = "dm_profile"   'defined below
-                .Switch = shot.Switch
+                .HitEvents = Array(shot.HitEvent)
                 With .Tokens()
                     .Add "lights", shot.Light
                 End With

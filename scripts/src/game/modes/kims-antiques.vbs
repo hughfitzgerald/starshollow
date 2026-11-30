@@ -16,12 +16,12 @@ Const KimsAntiquesWarningTime = 1       'seconds the next shot flashes before sh
 Sub CreateKimsAntiquesMode()
     Dim kims_antiques_shots, shot, pauseEvent
     kims_antiques_shots = Array( _
-        NewShot("kims_antiques_left_ramp", "s_complete_left_ramp", "l53", "kims_antiques_ramps"), _
-        NewShot("kims_antiques_right_ramp", "s_complete_right_ramp", "l55", "kims_antiques_ramps"), _
-        NewShot("kims_antiques_captive", "s_captive_ball", "l57", "kims_antiques_captives"), _
-        NewShot("kims_antiques_scoop", "s_VUK1", "l59", "kims_antiques_scoops"), _
-        NewShot("kims_antiques_orbit_left",  "s_left_orbit",  "l51", "kims_antiques_orbits"), _
-        NewShot("kims_antiques_orbit_right", "s_right_orbit", "l52", "kims_antiques_orbits") _
+        NewShot("kims_antiques_left_ramp", "s_complete_left_ramp_active", "l53", "kims_antiques_ramps"), _
+        NewShot("kims_antiques_right_ramp", "s_complete_right_ramp_active", "l55", "kims_antiques_ramps"), _
+        NewShot("kims_antiques_captive", "s_captive_ball_active", "l57", "kims_antiques_captives"), _
+        NewShot("kims_antiques_scoop", "s_VUK1_active", "l59", "kims_antiques_scoops"), _
+        NewShot("kims_antiques_orbit_left",  "left_orbit_sequence_hit",  "l51", "kims_antiques_orbits"), _
+        NewShot("kims_antiques_orbit_right", "right_orbit_sequence_hit", "l52", "kims_antiques_orbits") _
     )
     With CreateGlfMode("kims_antiques", 710)
 
@@ -323,7 +323,7 @@ Sub CreateKimsAntiquesMode()
 
         For Each shot In kims_antiques_shots
             With .Shots(shot.Name)
-                .Switch = shot.Switch
+                .HitEvents = Array(shot.HitEvent)
                 .Profile = "kims_antiques"
                 With .Tokens()
                     .Add "lights", shot.Light

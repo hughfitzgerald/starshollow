@@ -5,10 +5,10 @@ Const FdPunchTime = 60   'seconds
 Sub CreateFdPunchMode()
     Dim fd_punch_shots, shot
     fd_punch_shots = Array( _
-        NewShot("fd_punch_orbit_left",  "s_left_orbit",  "l51", "fd_punch_orbits"), _
-        NewShot("fd_punch_orbit_right", "s_right_orbit", "l52", "fd_punch_orbits"), _
-        NewShot("fd_punch_lukes", "s_DropTargetKicker", "l60", "fd_punch_lukes_group"), _
-        NewShot("fd_punch_mansion", "s_HiddenUpperRightKicker", "l61", "fd_punch_mansion_group") _
+        NewShot("fd_punch_orbit_left",  "left_orbit_sequence_hit",  "l51", "fd_punch_orbits"), _
+        NewShot("fd_punch_orbit_right", "right_orbit_sequence_hit", "l52", "fd_punch_orbits"), _
+        NewShot("fd_punch_lukes", "s_DropTargetKicker_active", "l60", "fd_punch_lukes_group"), _
+        NewShot("fd_punch_mansion", "s_HiddenUpperRightKicker_active", "l61", "fd_punch_mansion_group") _
     )
     With CreateGlfMode("fd_punch", 700)
 
@@ -295,7 +295,7 @@ Sub CreateFdPunchMode()
 
         For Each shot In fd_punch_shots
             With .Shots(shot.Name)
-                .Switch = shot.Switch
+                .HitEvents = Array(shot.HitEvent)
                 .Profile = "mode_shot_flash"
                 With .Tokens()
                     .Add "lights", shot.Light
