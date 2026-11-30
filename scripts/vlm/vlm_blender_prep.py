@@ -402,7 +402,14 @@ def setup_fixtures(role_cols):
 
 # ------------------------------------------------------------------ 4b. materials from other .blend files
 
-def _copy_modifiers(src, dst):
+def _copy_modifiers(src, dst, overrides=None):
+    """overrides: {modifier name: {input name: value}} applied after the copy (spec modifier_inputs).
+    Modifiers dst has that the reference doesn't (VLM's import Bevel) are turned off: a bevel ahead
+    of Extrude Plastic merges the slab's faces, so the plastic extrudes 6.4 mm thick (top 2.4 mm
+    above the VPX height, through Ramp009) and the decal print is lost."""
+    for d in dst.modifiers:
+        if d.name not in src.modifiers:
+            d.show_viewport = d.show_render = False
     for m in src.modifiers:                         # create or re-sync (settings follow the reference every run)
         n = dst.modifiers.get(m.name) or dst.modifiers.new(m.name, m.type)
         for p in m.bl_rna.properties:
@@ -428,6 +435,30 @@ def _copy_modifiers(src, dst):
                         n[k] = m[k]
                 except Exception as e:
                     note(f"modifier {m.name}: could not copy input {item.name} ({e})")
+            for iname, val in (overrides or {}).get(m.name, {}).items():
+                ids = [i.identifier for i in m.node_group.interface.items_tree
+                       if getattr(i, "in_out", None) == "INPUT" and i.name == iname]
+                if not ids:
+                    note(f"modifier {m.name}: no input named {iname}")
+                    continue
+                getattr(n.properties.inputs, ids[0]).value = val
+
+
+def _match_face_materials(ref, dst):
+    """Give dst's faces the reference's top / side / bottom material indices. VLM imports a wall with
+    one material on every face; the plastic modifiers (Extrude, Apply Decal) key off the index, so a
+    wall with all faces on index 0 is treated as all top: it extrudes the wrong way and loses the print."""
+    if ref.type != "MESH" or dst.type != "MESH":
+        return
+    def role(n):
+        return "top" if n.z > 0.5 else "bottom" if n.z < -0.5 else "side"
+    idx = {}
+    for p in ref.data.polygons:
+        idx.setdefault(role(p.normal), p.material_index)
+    if len(set(idx.values())) < 2:
+        return
+    for p in dst.data.polygons:
+        p.material_index = idx.get(role(p.normal), p.material_index)
 
 
 def _relink_images(mat):
@@ -450,6 +481,12 @@ def setup_materials():
         ref_name = f"VLM.Ref.{tag}"
         ref = bpy.data.objects.get(ref_name)
         mats = [m for m in bpy.data.materials if m.get("vlm_rule") == tag]
+        if ref is not None and not [m for m in ref.data.materials if m]:
+            # A reference whose mesh lost its materials (VLM Update rewrote a same-named VPX.* mesh
+            # in an earlier run) is useless: drop it and append it again.
+            note(f"materials '{tag}': reference lost its materials, re-appending")
+            bpy.data.objects.remove(ref)
+            ref, mats = None, []
         if not mats and ref is None:
             path = os.path.expanduser(rule["source"])
             if not os.path.exists(path):
@@ -465,11 +502,13 @@ def setup_materials():
                 ref.name = ref_name
                 ref.use_fake_user = True
                 ref.vlmSettings.vpx_object = ""          # never matched as a table part
+                ref.data.name = ref_name                 # a VPX.* mesh name would be rewritten by VLM Update
                 mats = [m for m in ref.data.materials if m]
             else:
                 mats = [dst.materials[0]]
             for m in mats:
                 m["vlm_rule"] = tag
+                m.use_fake_user = True                   # survive even if every user loses it
                 _relink_images(m)
             note(f"materials '{tag}': appended {', '.join(m.name for m in mats)} from {os.path.basename(path)}")
         targets = []
@@ -492,10 +531,12 @@ def setup_materials():
         for o in targets:
             if ref is not None:                   # same slot layout as the reference object
                 o.data.materials.clear()
-                for m in ref.data.materials:
-                    o.data.materials.append(m)
+                first = next((m for m in ref.data.materials if m), None)
+                for m in ref.data.materials:            # empty reference slots would render default grey
+                    o.data.materials.append(m or first)
                 if rule.get("copy_modifiers"):
-                    _copy_modifiers(ref, o)
+                    _match_face_materials(ref, o)
+                    _copy_modifiers(ref, o, rule.get("modifier_inputs"))
             else:
                 for i in range(len(o.data.materials)):
                     o.data.materials[i] = mats[0]
@@ -690,6 +731,77 @@ def library_insert(lib_name):
     return me
 
 
+_LIB_MASK = {}
+_CELL = 0.00025
+
+
+def _pip(px, py, poly):
+    """Even-odd point-in-polygon for numpy arrays of points."""
+    import numpy as np
+    inside = np.zeros(px.shape, bool)
+    n = len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]; x1, y1 = poly[(i + 1) % n]
+        if y0 == y1:
+            continue
+        c = ((y0 > py) != (y1 > py)) & (px < (x1 - x0) * (py - y0) / (y1 - y0) + x0)
+        inside ^= c
+    return inside
+
+
+def _library_mask(me):
+    """Raster of the library insert's plastic top (union of its top faces), centred on its area centroid."""
+    import numpy as np
+    if me.name in _LIB_MASK:
+        return _LIB_MASK[me.name]
+    z = me["vlm_top"]["z"]
+    faces = [[me.vertices[i].co.xy.copy() for i in p.vertices] for p in me.polygons
+             if p.material_index == 0 and all(me.vertices[i].co.z > z - 0.0003 for i in p.vertices)]
+    xs = [v.x for f in faces for v in f]; ys = [v.y for f in faces for v in f]
+    x0, y0 = min(xs) - _CELL, min(ys) - _CELL
+    nx, ny = int((max(xs) - x0) / _CELL) + 2, int((max(ys) - y0) / _CELL) + 2
+    gx, gy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * _CELL, y0 + (np.arange(ny) + 0.5) * _CELL)
+    m = np.zeros(gx.shape, bool)
+    for f in faces:
+        fx = [v.x for v in f]; fy = [v.y for v in f]
+        sel = (gx >= min(fx)) & (gx <= max(fx)) & (gy >= min(fy)) & (gy <= max(fy))
+        if sel.any():
+            m[sel] |= _pip(gx[sel], gy[sel], [(v.x, v.y) for v in f])
+    c = mathutils.Vector((gx[m].mean(), gy[m].mean()))
+    _LIB_MASK[me.name] = (m, x0, y0, c, int(m.sum()))
+    return _LIB_MASK[me.name]
+
+
+def _fit_library(me, poly):
+    """Best rotation (and mirror) of the library top onto the hole polygon, by silhouette overlap (IoU).
+    Returns (angle, mirror, lib_centroid, hole_centroid, fraction of the hole covered by the insert top)."""
+    import numpy as np
+    m, x0, y0, lc, n_lib = _library_mask(me)
+    xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+    gx, gy = np.meshgrid(np.arange(min(xs), max(xs), _CELL) + _CELL / 2, np.arange(min(ys), max(ys), _CELL) + _CELL / 2)
+    inside = _pip(gx, gy, poly)
+    hx, hy = gx[inside], gy[inside]
+    hc = mathutils.Vector((hx.mean(), hy.mean()))
+    dx, dy = hx - hc.x, hy - hc.y
+    best = (-1, 0, False)
+    for mirror in (False, True):
+        for deg in range(0, 360):
+            a = math.radians(deg)
+            # hole point -> library frame: inverse rotate, then (optionally) mirror y
+            lx = math.cos(a) * dx + math.sin(a) * dy
+            ly = -math.sin(a) * dx + math.cos(a) * dy
+            if mirror:
+                ly = -ly
+            ix = ((lx + lc.x - x0) / _CELL).astype(int); iy = ((ly + lc.y - y0) / _CELL).astype(int)
+            ok = (ix >= 0) & (iy >= 0) & (ix < m.shape[1]) & (iy < m.shape[0])
+            inter = int(m[iy[ok], ix[ok]].sum())
+            iou = inter / (len(hx) + n_lib - inter)
+            if iou > best[0] + 1e-9:
+                best = (iou, a, mirror, inter / len(hx))
+    iou, a, mirror, cover = best
+    return a, mirror, lc, hc, cover
+
+
 def library_color_material(color_int):
     rgb = vpx_rgb(color_int, linear=False)
     name = min(LIB_COLORS, key=lambda m: sum((a - b) ** 2 for a, b in zip(LIB_COLORS[m], rgb)))
@@ -723,14 +835,10 @@ def setup_inserts(role_cols):
             # library insert, unscaled, aligned to the hole (centre, axis, tip)
             me = library_insert(lib_name)
             t = me["vlm_top"]
-            hc, hu, hL, hW, htip = _outline_frame([mathutils.Vector(p) for p in poly])
-            lc, lu = mathutils.Vector(t["c"]), mathutils.Vector(t["u"])
-            src_dir = mathutils.Vector(t["tip"]) if t["tip"] else lu
-            dst_dir = htip if (t["tip"] and htip) else hu
-            ang = math.atan2(dst_dir.y, dst_dir.x) - math.atan2(src_dir.y, src_dir.x)
-            if not (t["tip"] and htip):                     # symmetric: smallest rotation that aligns the axis
-                ang = (ang + math.pi / 2) % math.pi - math.pi / 2
-            rot = mathutils.Matrix.Rotation(ang, 2)
+            _, _, hL, hW, _ = _outline_frame([mathutils.Vector(p) for p in poly])
+            ang, mirror, lc, hc, cover = _fit_library(me, poly)
+            mir = mathutils.Matrix(((1, 0), (0, -1 if mirror else 1)))
+            rot = mathutils.Matrix.Rotation(ang, 2) @ mir
             body = bpy.data.objects.get(bname)
             if body is None or body.data is not me:
                 if body is not None:
@@ -741,6 +849,7 @@ def setup_inserts(role_cols):
             loc2 = hc - rot @ lc
             body.location = (loc2.x, loc2.y, -0.00025 - t["z"])
             body.rotation_euler = (0, 0, ang)
+            body.scale = (1, -1 if mirror else 1, 1)
             body.vlmSettings.indirect_only = False
             cm = library_color_material(L["color"])
             if cm and body.material_slots:
@@ -759,6 +868,10 @@ def setup_inserts(role_cols):
             if bpy.data.objects.get(wname):                 # traced-insert leftovers
                 bpy.data.objects.remove(bpy.data.objects[wname])
             n_lib += 1
+            if mirror:
+                note(f"insert {name}: {lib_name} mirrored to match the hole")
+            if cover < 0.97:                                # holes are ~1.5 mm smaller than the top, so ~100% expected
+                note(f"insert {name}: {lib_name} covers only {cover:.0%} of its hole")
             if abs(hL - t["L"]) > 0.004 or abs(hW - t["W"]) > 0.004:
                 note(f"insert {name}: hole {hL*1000:.1f}x{hW*1000:.1f} mm vs {lib_name} top {t['L']*1000:.1f}x{t['W']*1000:.1f} mm")
         else:
