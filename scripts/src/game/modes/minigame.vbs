@@ -27,7 +27,7 @@ Sub CreateMiniGameMode
 
             .Add "check_minigame{current_player.shot_logan_light == 1}", Array("start_ll_multiball")
 
-            .Add "check_minigame{" & minigame_conditions & "}", Array("release_scoop_hold")
+            .Add "check_minigame{" & minigame_conditions & " and current_player.shot_logan_light != 1}", Array("release_scoop_hold")
 
             .Add "timer_minigame_select_delay_complete", Array("select_minigame")
 
