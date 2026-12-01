@@ -389,13 +389,20 @@ def fix_wall_side_uvs():
 
 def setup_gi(role_cols):
     cfg = B["gi"]
+    mult = [(re.compile(k), v) for k, v in (cfg.get("energy_mult") or {}).items()]
+    done = []
     for o in role_cols["gi"].objects:
         if o.type != "LIGHT":
             continue
-        o.data.energy = cfg["energy_w"]
+        k = next((v for r, v in mult if r.search(o.vlmSettings.vpx_object or o.name)), 1.0)
+        o.data.energy = cfg["energy_w"] * k
+        if k != 1.0:
+            done.append(f"{o.name} {o.data.energy:.3f} W")
         o.data.shadow_soft_size = cfg.get("radius_m", o.data.shadow_soft_size)
         light_nodes(o.data, cfg["blackbody_k"])
         o.vlmSettings.import_mesh = False      # keep energy + nodes across Update; position still follows VPX
+    if done:
+        note("GI energy x: " + ", ".join(done))
 
 
 def setup_fixtures(role_cols):
@@ -2148,7 +2155,12 @@ def setup_playfield():
         Lk(base, dark.inputs[6]); dark.inputs[7].default_value = (0.01, 0.01, 0.01, 1)
         base = dark.outputs[2]
     Lk(base, p.inputs["Base Color"])
-    p.inputs["Roughness"].default_value = 0.35
+    pcfg = B.get("playfield", {})
+    p.inputs["Roughness"].default_value = pcfg.get("roughness", 0.35)
+    # clear coat over the print (spec blender.playfield): reflections of posts, inserts, ramp edges
+    p.inputs["Coat Weight"].default_value = pcfg.get("coat_weight", 0.0)
+    p.inputs["Coat Roughness"].default_value = pcfg.get("coat_roughness", 0.03)
+    p.inputs["Coat IOR"].default_value = pcfg.get("coat_ior", 1.5)
     surf = p.outputs[0]
     cuts = []
     for c in B.get("playfield_cutouts", []):            # real holes (a kicker cup under the playfield shows through)
@@ -2222,6 +2234,22 @@ def setup_world_render():
     out = nt.nodes.new("ShaderNodeOutputWorld")
     bg = nt.nodes.new("ShaderNodeBackground")
     bg.inputs["Strength"].default_value = wcfg["strength"]
+    if "diffuse_strength" in wcfg:
+        # Split by ray type: reflections (glossy / transmission / camera rays) see the room at
+        # `strength`; diffuse light from the room is `diffuse_strength`, so the bulbs do the lighting.
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MAXIMUM"
+        m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MAXIMUM"
+        nt.links.new(lp.outputs["Is Glossy Ray"], m1.inputs[0])
+        nt.links.new(lp.outputs["Is Transmission Ray"], m1.inputs[1])
+        nt.links.new(m1.outputs[0], m2.inputs[0])
+        nt.links.new(lp.outputs["Is Camera Ray"], m2.inputs[1])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["To Min"].default_value = wcfg["diffuse_strength"]
+        mr.inputs["To Max"].default_value = wcfg["strength"]
+        nt.links.new(m2.outputs[0], mr.inputs["Value"])
+        nt.links.new(mr.outputs["Result"], bg.inputs["Strength"])
+        note(f"world: room {wcfg['strength']} in reflections, {wcfg['diffuse_strength']} as diffuse light")
     path = os.path.expanduser(wcfg.get("hdri", ""))
     if path and os.path.exists(path):
         env = nt.nodes.new("ShaderNodeTexEnvironment")

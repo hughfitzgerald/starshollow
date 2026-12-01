@@ -291,7 +291,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 
 | Group | Lights | Current fields | VLM branch today | Prep |
 |---|---|---|---|---|
-| `GI_Layer` GI | `gi006`–`gi027`, `gi050` (**23**) | bulb, halo **1**, intensity **1.0**, colour **`#64b4ff`** (blue), falloff 100, fader 1, visible, transmission 0.1667 | GI, POINT at 0.5 mm, **0.135 W** each | Set `bulb_halo_height` to your chosen GI height (same for all). **Confirm the blue `color` is intended** (it drives VPX ball reflections; Blender colour is set separately, §5.5). |
+| `GI_Layer` GI | `gi006`–`gi027`, `gi050` (**23**) | bulb, halo **1**, intensity **1.0**, colour **`#64b4ff`** (blue), falloff 100, fader 1, visible, transmission 0.1667 | GI, POINT at 0.5 mm, **0.135 W** each | Set `bulb_halo_height` to your chosen GI height (same for all). The `color` 6599935 = `0x64B4FF` is OLE `0xBBGGRR`, so RGB(255, 180, 100), a warm amber, not blue; it matches the 2700 K bake. |
 | `Insert_Lights` | `l1`, `l7`–`l9`, `l11`–`l18`, `l21`–`l28`, `l31`–`l34`, `l51`–`l72` (**46**) | bulb, halo **−1**, image `playfield`, intensity 4–10, fader 0, visible | **bulb** → POINT 0.5 mm *below* the playfield | Set `bulb_halo_height: 5`. Keep `bulb_light: true`. |
 | `Flashers` | `FL1`–`FL5` | bulb, halo 58/70, intensity 30 | bulb ✓ | Nothing in prep. |
 | `Flashers` | `bg_flash_lower_left`, `bg_flash_lower_right`, `bg_flash_upper_left`, `bg_flash_upper_right`, `bg_logo` | bulb, halo 58, visible false, backglass (e.g. `bg_logo` at y = −300) | bulb → **imported onto the playfield** | Exclude in Blender (§5.3). |
@@ -616,6 +616,7 @@ For any **bulb** light with a `surface` that you do bake:
 
 **GI**
 - Energy from import = 0.1349 × intensity W. Beat the Clock uses 0.2 W.
+- **[pipeline]** `gi.energy_mult` scales single GI lights (regex on the name). Stars Hollow's sling and inlane GI (gi015–gi022) is at 0.45×: next to the bright pink art it made flat, saturated pools. GI radius 11 mm: at 5.4 mm the posts threw hard, spiky shadows across the lower playfield.
 - Add a Blackbody node (2700 K) for colour, with base colour white.
 - Real bulbs: append `Bulb.R555` from `pinball-parts-main/Bulbs/Bulbs.blend` (real scale ≈10×10×23 mm) and place linked duplicates at each GI light in `Parts`. Origin and rotation alignment are **unverified**; check one first.
 - Untick *Mesh* on any GI light you hand-edit.
@@ -635,6 +636,9 @@ For any **bulb** light with a `surface` that you do bake:
 ### 5.6 World, units and view
 
 - **World:** neutral HDRI (`bank_vault_4k.hdr`), Background strength **0.4** to start; this is a guide value, not a convention. Check the world hasn't been swapped (that was the "washed-out viewport" issue). Beat the Clock's `Room` world holds several HDRIs (`bank_vault_4k`, `aircraft_workshop_01_4k`, `canada_montreal_thea-3K`, plus VPX's env image) with Background strengths of 0.3–1.0.
+- **Split the room by ray type [pipeline].** At 0.4 for every ray the HDRI fill-lit the whole table evenly: the upper playfield looked studio-lit, GI pools barely showed and nothing cast much shadow (compare a real table, e.g. Dracula, where nearly everything visible comes from a bulb). `world.diffuse_strength` (Stars Hollow: 0.06) sets what diffuse rays see; glossy, transmission and camera rays still see `world.strength` (0.4), so chrome, clear ramps and the playfield coat keep their reflections. Light Path → max(glossy, transmission, camera) → Map Range → Background Strength.
+- **Playfield coat [pipeline].** `blender.playfield`: roughness 0.5 under a clear coat (weight 1, roughness 0.05, IOR 1.5). The matte 0.35 playfield reflected nothing.
+- **Judge previews in AgX [pipeline].** *Standard* clips early, so energies tuned through it come out too high. The baked pack's `tonemapper` is set to AgX (1) by `finish.table_overrides`; Reinhard clipped the saturated pink GI pools.
 - Stars Hollow's HDRI: `~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr`. Beat the Clock's `.hdr` path (`~/HDRI/…`) doesn't exist on this Mac.
 - **Camera:** VLM's *Fit Camera* defaults to an inclination of 15°. The pipeline calls it on every run.
 - **Units:** `scale_length` must be 1.0.

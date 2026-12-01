@@ -90,15 +90,26 @@ blender:
   light_collections: {gi: GI, insert: L, fixture: FL}   # short names keep LM_ names under 31 chars
   world:
     hdri: ~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr  # neutral room HDRI; grey if missing
-    strength: 0.4
+    strength: 0.4                  # glossy rays (reflections in chrome, clear plastic, the playfield coat)
+    # Diffuse rays see the room much dimmer, so the room doesn't fill-light the table: what you see
+    # comes from the bulbs, with dark gaps between their pools (as on a real table in a dim room).
+    # 0.4 for every ray made the upper playfield look evenly studio-lit.
+    diffuse_strength: 0.06
   camera_inclination: 15           # VLM "Fit Camera" default
   preview: true                    # all-lights-on test render -> build/vlm/preview.png
   preview_height: 1200
   render: {film_transparent: true, transparent_glass: true, roughness_threshold: 1.0}
+  # VLM Playfield finish: a clear coat over the print, so posts, lit inserts and ramp edges reflect
+  # in it (the matte 0.35 playfield had none).
+  playfield: {roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5}
   gi:
     energy_w: 0.3                  # Beat the Clock uses 0.2; first bake read too dark
-    radius_m: 0.0054               # bulb size (Beat the Clock); VLM's 2.7 mm made pin-point highlights
+    radius_m: 0.011                # 5.4 mm (Beat the Clock's bulb size) gave hard, spiky post shadows in the lower
+                                   # playfield; a #555 in its socket + reflections reads as a wider source
     blackbody_k: 2700
+    # Multipliers on energy_w (regex on the VPX light name). The sling / inlane GI (gi015-gi022, y > 1500)
+    # sits close to bright pink art and blew it out to flat saturated pools.
+    energy_mult: {'^gi0(1[5-9]|2[0-2])$': 0.45}
   insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend   # parts named in insert_holes.groups
   insert:
     top_energy_w: 0.01             # POINT above the insert, insert colour
@@ -146,7 +157,8 @@ blender:
     samples: 512                   # Cycles render max samples
     preview_samples: 512           # Cycles viewport max samples
     denoise_prefilter: FAST
-    view_transform: Standard       # Color Management > View; set here once, then left to the .blend
+    view_transform: AgX            # Color Management > View; set here once, then left to the .blend.
+                                   # Standard clips early and pushed the energies up; judge previews in AgX
   export_mode: hide                # enforced every run: never remove parts from the baked pack
   max_lighting: 12                 # enforced every run: VLM 'Max Light.', scenarios per Cycles render (~1.3 GB each at 100%; 0 = all 79 at once = ~100 GB)
   # Objects moved to VPX.Import.Hidden after every import/update (regex on the
@@ -405,6 +417,9 @@ finish:
   # Copied next to the baked pack (and the derived one) so the table finds them:
   # FlexDMD loads ./StarsHollowDMD/ relative to the pack's parent folder.
   companion_files: [StarsHollowDMD, starshollow.directb2s, starshollow.ini]
+  # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
+  # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
+  table_overrides: {tonemapper: 1}
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
   part_overrides_after_bake:            # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)

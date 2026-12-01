@@ -218,6 +218,18 @@ def main():
         save_json(p, d)
         log.append(f"{n}: {fields}")
 
+    # 1c. table.json overrides (e.g. the tone mapper)
+    tov = fin.get("table_overrides") or {}
+    if tov:
+        tp = out / "table.json"
+        td = load_json(tp)
+        for k, v in tov.items():
+            if k not in td:
+                die(f"table.json: field '{k}' not in the pack JSON")
+            td[k] = v
+        save_json(tp, td)
+        log.append(f"table.json: {tov}")
+
     # 2. lightmap bindings
     lms = {n: d for n, (p, d) in parts.items() if n.startswith("LM_") and d.get("$type") == "primitive"}
     unbound = sorted(n for n, d in lms.items() if not d.get("lightmap"))
