@@ -117,6 +117,20 @@ def main():
             n_hidden += 1
     log.append(f"set visible:false on {n_hidden} baked lights / replaced lightmaps")
 
+    # 1b. field overrides on baked parts (e.g. gates whose bracket is now a baked library part:
+    #     show_bracket false, the wire stays a live VPX part until movables are baked)
+    for n, fields in (fin.get("part_overrides_after_bake") or {}).items():
+        if n not in parts:
+            log.append(f"WARNING: override target {n} not found in the baked pack")
+            continue
+        p, d = parts[n]
+        for k, v in fields.items():
+            if k not in d:
+                die(f"{n}: field '{k}' not in the pack JSON")
+            d[k] = v
+        save_json(p, d)
+        log.append(f"{n}: {fields}")
+
     # 2. lightmap bindings
     lms = {n: d for n, (p, d) in parts.items() if n.startswith("LM_") and d.get("$type") == "primitive"}
     unbound = sorted(n for n, d in lms.items() if not d.get("lightmap"))

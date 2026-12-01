@@ -444,6 +444,23 @@ def _copy_modifiers(src, dst, overrides=None):
                 getattr(n.properties.inputs, ids[0]).value = val
 
 
+def _align_top_to_vpx(o, extra=0.0):
+    """Move an object so its evaluated top (after the plastic Extrude/Bevel modifiers) is at the
+    VPX part's height_top: VPX draws plastics only at that height, and ramps that pass over
+    them are built against it (Ramp009 clears Wall009 by under a millimetre)."""
+    top = pack_part(o.vlmSettings.vpx_object).get("height_top")
+    if top is None:
+        return
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    oe = o.evaluated_get(dg)
+    me = oe.to_mesh()
+    zmax = max((o.matrix_world @ v.co).z for v in me.vertices) if me.vertices else None
+    oe.to_mesh_clear()
+    if zmax is not None:
+        o.location.z += top * S + extra - zmax
+
+
 def _match_face_materials(ref, dst):
     """Give dst's faces the reference's top / side / bottom material indices. VLM imports a wall with
     one material on every face; the plastic modifiers (Extrude, Apply Decal) key off the index, so a
@@ -483,8 +500,10 @@ def fix_missing_images():
         if os.path.exists(bpy.path.abspath(img.filepath)):
             continue
         base = re.split(r"[\\/]", img.filepath)[-1].casefold()
-        if base in index:
-            img.filepath = index[base]
+        stem = re.sub(r"\.\d{3}$", "", img.name).casefold()   # library file pointing at its author's disk: go by the image's name
+        hit = index.get(base) or next((v for k, v in index.items() if os.path.splitext(k)[0] == stem), None)
+        if hit:
+            img.filepath = hit
             img.reload()
             fixed.append(img.name)
         elif img.users:
@@ -504,6 +523,45 @@ def _relink_images(mat):
         base = re.sub(r"\.\d{3}$", "", img.name)
         if base != img.name and bpy.data.images.get(base):
             n.image = bpy.data.images[base]
+
+
+_PART_CACHE = {}
+
+
+def pack_part(name):
+    """The VPX part's JSON from the derived pack (or {})."""
+    if name not in _PART_CACHE:
+        p = os.path.join(R["pack_dir"], "parts", f"{name}.json")
+        try:
+            with open(p) as f:
+                _PART_CACHE[name] = json.load(f)
+        except Exception:
+            _PART_CACHE[name] = {}
+    return _PART_CACHE[name]
+
+
+def vpx_material_names(o):
+    """VPX material(+image) names VLM gave the object, remembered on the object the first time
+    they are seen: after a material rule has replaced them they are gone from the mesh."""
+    cur = [m.name.casefold().removeprefix("vpx.mat.") for m in o.data.materials if m and m.name.startswith("VPX.Mat.")]
+    if cur:
+        o["vlm_vpx_mats"] = cur
+    return list(o.get("vlm_vpx_mats", cur))
+
+
+def _tinted(mat, tag, color):
+    """Copy of a library material with its RGB colour nodes set (e.g. Plastic - Clear -> pink)."""
+    name = f"{mat.name} - {tag}"
+    m = bpy.data.materials.get(name) or mat.copy()
+    m.name = name
+    for n in m.node_tree.nodes:
+        if n.bl_idname == "ShaderNodeRGB":
+            n.outputs[0].default_value = (*color[:3], 1.0)
+        elif n.bl_idname == "ShaderNodeBsdfPrincipled" and not n.inputs["Base Color"].is_linked:
+            n.inputs["Base Color"].default_value = (*color[:3], 1.0)
+    m["vlm_rule"] = tag
+    m.use_fake_user = True
+    return m
 
 
 def setup_materials():
@@ -545,6 +603,8 @@ def setup_materials():
                 m.use_fake_user = True                   # survive even if every user loses it
                 _relink_images(m)
             note(f"materials '{tag}': appended {', '.join(m.name for m in mats)} from {os.path.basename(path)}")
+        if rule.get("color") and mats:
+            mats = [_tinted(mats[0], tag, rule["color"])]
         targets = []
         named = set(rule.get("objects", []))
         for o in bpy.data.objects:                # named objects: anywhere (brings them back from Hidden)
@@ -559,8 +619,13 @@ def setup_materials():
             if o.type not in ("MESH", "CURVE") or o in targets:
                 continue
             if rule.get("vpx_materials"):
-                names = [m.name.casefold().removeprefix("vpx.mat.") for m in o.data.materials if m]
+                names = vpx_material_names(o)
                 if any(n == vm or n.startswith(vm + ".") for n in names for vm in rule["vpx_materials"]):
+                    if "allow_images" in rule:              # keep parts that carry real art (apron, covers...)
+                        part = pack_part(o.vlmSettings.vpx_object)
+                        imgs = {part.get(k) for k in ("image", "side_image")} - {None, ""}
+                        if imgs - set(rule["allow_images"]):
+                            continue
                     targets.append(o)
         for o in targets:
             if ref is not None:                   # same slot layout as the reference object
@@ -571,6 +636,8 @@ def setup_materials():
                 if rule.get("copy_modifiers"):
                     _match_face_materials(ref, o)
                     _copy_modifiers(ref, o, rule.get("modifier_inputs"))
+                if rule.get("align_top") == "vpx":
+                    _align_top_to_vpx(o, rule.get("top_offset_m", {}).get(o.vlmSettings.vpx_object, 0.0))
             else:
                 for i in range(len(o.data.materials)):
                     o.data.materials[i] = mats[0]
@@ -581,6 +648,425 @@ def setup_materials():
                 if o.name not in c.objects:
                     move_to(o, c)
         note(f"materials '{tag}': {len(targets)} object(s)")
+
+
+def _library_object(path, name):
+    """Append a library object once and keep it out of the scene (fake user), as a template."""
+    key = f"VLM.Lib.{name}"
+    o = bpy.data.objects.get(key)
+    if o is None:
+        with bpy.data.libraries.load(os.path.expanduser(path), link=False) as (src, dst):
+            if name not in src.objects:
+                raise RuntimeError(f"'{name}' not in {path}")
+            dst.objects = [name]
+        o = dst.objects[0]
+        o.name = key
+        o.use_fake_user = True
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+    return o
+
+
+def setup_wire_ramps():
+    """spec blender.wire_ramps: smooth the imported wire-ramp curves and give them the library's
+    'Wire Ramps' geometry-nodes wires (round chrome wire, proper diameter) instead of VLM's
+    6-step bevelled curve. Each spline is one wire (2 Wires / 4 Wires off), so the VPX wire
+    layout and our height fix are kept. Dragpoints VPX marks smooth get auto handles; the
+    others stay sharp (vector handles)."""
+    cfg = B.get("wire_ramps")
+    if not cfg:
+        return
+    tpl = _library_object(cfg["library"], cfg["template"])
+    gmod = next(m for m in tpl.modifiers if m.type == "NODES")
+    n = 0
+    for o in bpy.data.objects:
+        if o.type != "CURVE" or not o.users_collection or o.vlmSettings.vpx_subpart:
+            continue
+        part = pack_part(o.vlmSettings.vpx_object)
+        if part.get("$type") != "ramp" or part.get("type", 0) == 0:
+            continue
+        smooth = [dp.get("smooth", True) for dp in part.get("dragpoints", [])]
+        c = o.data
+        c.resolution_u = cfg.get("resolution", 24)
+        c.bevel_depth = 0.0                                   # the wires come from the GN modifier now
+        min_gap = cfg.get("min_point_gap_m", 0.003)
+        for sp in list(c.splines):
+            if sp.type != "BEZIER":
+                continue
+            # Dragpoints only a few mm apart (Ramp010 starts with two 2 mm apart to make a sharp
+            # corner) leave a tiny segment that the wire geometry and bevel turn into spikes:
+            # drop points closer than min_gap to the previous kept one (never the ends).
+            pts = [(bp.co.copy(), smooth[i] if i < len(smooth) else True) for i, bp in enumerate(sp.bezier_points)]
+            keep = [pts[0]]
+            for co, sm in pts[1:-1]:
+                if (co - keep[-1][0]).length >= min_gap:
+                    keep.append((co, sm))
+            if (pts[-1][0] - keep[-1][0]).length < min_gap and len(keep) > 1:
+                keep.pop()
+            keep.append(pts[-1])
+            if len(keep) != len(pts):
+                ns = c.splines.new("BEZIER")
+                ns.bezier_points.add(len(keep) - 1)
+                for bp, (co, sm) in zip(ns.bezier_points, keep):
+                    bp.co = co
+                ns.use_cyclic_u = sp.use_cyclic_u
+                ns.material_index = sp.material_index
+                c.splines.remove(sp)
+                sp = ns
+                note(f"wire ramps: {o.name}: dropped {len(pts) - len(keep)} point(s) closer than {min_gap*1000:.0f} mm")
+            for bp, (co, sm) in zip(sp.bezier_points, keep):
+                h = "AUTO" if sm else "VECTOR"
+                bp.handle_left_type = bp.handle_right_type = h
+        _copy_modifiers(tpl, o, {gmod.name: cfg.get("inputs", {})})
+        n += 1
+    note(f"wire ramps: {n} curve(s) smoothed and given library wires ({cfg['template']})")
+    _join_wire_ends()
+
+
+def _join_wire_ends():
+    """Single-wire ramps used as end loops / extensions (Ramp010 continues Ramp003's lower wires,
+    Ramp006 its upper ones) start and end on another wire ramp's wire ends. VPX heights don't
+    line up exactly (lower wires sit +3 VPU, upper +RADY/2, a 1-wire at its own height), so
+    a visible step appears at the joint: put the loop at the height of the wires it meets."""
+    curves = [o for o in bpy.data.objects if o.type == "CURVE" and o.users_collection and not o.vlmSettings.vpx_subpart
+              and pack_part(o.vlmSettings.vpx_object).get("$type") == "ramp"
+              and pack_part(o.vlmSettings.vpx_object).get("type", 0) != 0]
+    ends = []                                   # (curve, world point) of every wire end
+    for o in curves:
+        for sp in o.data.splines:
+            for bp in (sp.bezier_points[0], sp.bezier_points[-1]):
+                ends.append((o, o.matrix_world @ bp.co))
+    for o in curves:
+        if pack_part(o.vlmSettings.vpx_object).get("type") != 5 or len(o.data.splines) != 1:
+            continue
+        sp = o.data.splines[0]
+        zs = []
+        for bp in (sp.bezier_points[0], sp.bezier_points[-1]):
+            w = o.matrix_world @ bp.co
+            near = [e for c, e in ends if c is not o and (e.xy - w.xy).length < 0.002]
+            if near:
+                zs.append(min(near, key=lambda e: abs(e.z - w.z)).z)
+        if len(zs) != 2:
+            continue
+        inv = o.matrix_world.inverted()
+        old = (o.matrix_world @ sp.bezier_points[0].co).z
+        for bp in sp.bezier_points:
+            t = 0.5                                     # constant-height loop between the two joints
+            z = zs[0] * (1 - t) + zs[1] * t
+            wpt = o.matrix_world @ bp.co
+            lp = inv @ mathutils.Vector((wpt.x, wpt.y, z))
+            for attr in ("co", "handle_left", "handle_right"):
+                v = getattr(bp, attr)
+                setattr(bp, attr, mathutils.Vector((v.x, v.y, lp.z)))
+        note(f"wire ramps: {o.name} joined to the wires it continues ({old*1000:.1f} -> {zs[0]*1000:.1f}/{zs[1]*1000:.1f} mm)")
+
+
+def _surface_z(vpx_name, xy):
+    """Top of a table part's evaluated mesh straight under xy (0 if it is not there)."""
+    o = next((o for o in bpy.data.objects if o.vlmSettings.vpx_object == vpx_name and not o.vlmSettings.vpx_subpart
+              and o.type in ("MESH", "CURVE")), None)
+    if o is None:
+        return 0.0
+    dg = bpy.context.evaluated_depsgraph_get()
+    oe = o.evaluated_get(dg)
+    inv = o.matrix_world.inverted()
+    origin = inv @ mathutils.Vector((xy.x, xy.y, 1.0))
+    direction = (inv.to_3x3() @ mathutils.Vector((0, 0, -1))).normalized()
+    hit, loc, _, _ = oe.ray_cast(origin, direction)
+    return (o.matrix_world @ loc).z if hit else 0.0
+
+
+def setup_ramp_starts():
+    """spec blender.ramp_starts: a library ramp-entry flap at the bottom end of each listed ramp,
+    facing up the ramp, rivets under the ramp lip. Width scaled to the ramp's bottom width
+    (length and thickness kept)."""
+    cfg = B.get("ramp_starts")
+    if not cfg:
+        return
+    parts = col("Parts", col("VLM.Bake"))
+    for item in cfg["ramps"]:
+        rname = item["ramp"]
+        part = pack_part(rname)
+        dps = part.get("dragpoints", [])
+        if len(dps) < 2:
+            note(f"ramp start: {rname} not found in the pack")
+            continue
+        tpl = _library_object(cfg["library"], item.get("part", cfg["part"]))
+        p0 = mathutils.Vector(vpx_xy(dps[0]["center"]))
+        p1 = mathutils.Vector(vpx_xy(dps[1]["center"]))
+        d = (p1 - p0).normalized()
+        name = f"RampStart.{rname}"
+        o = bpy.data.objects.get(name) or bpy.data.objects.new(name, tpl.data)
+        o.data = tpl.data
+        if name not in parts.objects:
+            move_to(o, parts) if o.users_collection else parts.objects.link(o)
+        _copy_modifiers(tpl, o)
+        ang = math.atan2(d.y, d.x) - math.pi / 2          # library +Y (rivet side) points up the ramp, under its lip
+        o.rotation_euler = (0, 0, ang)
+        width = part.get("width_bottom", 0) * S
+        lib_w = tpl.dimensions.x
+        o.scale = ((width / lib_w) if width and item.get("fit_width", True) else 1.0, 1, 1)
+        # Flap lies ON the ramp lip: front edge on the playfield, rivet edge (+Y ~13 mm) on top of
+        # the ramp floor, so it is pitched up by the ramp's height there.
+        off = item.get("offset_m", cfg.get("offset_m", -0.003))
+        loc = p0 + d * off
+        ymin, ymax = min(v.co.y for v in tpl.data.vertices), max(v.co.y for v in tpl.data.vertices)
+        rivet = loc + d * 0.013
+        zr = _surface_z(rname, rivet) + 0.0003
+        pitch = math.atan2(zr, 0.013 - ymin)
+        o.rotation_euler = (pitch, 0, ang)
+        o.location = (loc.x, loc.y, -math.sin(pitch) * ymin)
+        o.vlmSettings.vpx_object = ""
+        note(f"ramp start: {rname} <- {tpl.name.removeprefix('VLM.Lib.')} (width x{o.scale.x:.2f})")
+
+
+def audit_images():
+    """Parts whose VPX definition has art (image / side_image) but whose Blender materials
+    show no image at all, unless a spec material rule replaced them on purpose."""
+    def has_image(nt, depth=0):
+        for n in nt.nodes:
+            if getattr(n, "image", None):
+                return True
+            if n.bl_idname == "ShaderNodeGroup" and n.node_tree and depth < 4 and has_image(n.node_tree, depth + 1):
+                return True
+        return False
+    bad = []
+    for o in col("VLM.Bake").all_objects:
+        if o.type not in ("MESH", "CURVE") or not o.data or o.vlmSettings.vpx_subpart:
+            continue
+        mats = [m for m in o.data.materials if m]
+        if any(m.get("vlm_rule") for m in mats):
+            continue
+        part = pack_part(o.vlmSettings.vpx_object)
+        art = {part.get(k) for k in ("image", "side_image")} - {None, ""}
+        if art and not any(m.node_tree and has_image(m.node_tree) for m in mats):
+            bad.append(f"{o.name} ({', '.join(sorted(art))})")
+    note("parts missing their VPX art: " + (", ".join(bad) if bad else "none"))
+
+
+def _baked_library_mesh(path, name):
+    """Library object with its modifiers and object scale applied, as one mesh (cached), plus
+    a raster of its footprint seen from above (for outline fitting)."""
+    import numpy as np
+    mname = f"VLM.LibMesh.{name}"
+    me = bpy.data.meshes.get(mname)
+    if me is None:
+        tpl = _library_object(path, name)
+        bpy.context.scene.collection.objects.link(tpl)
+        saved = tpl.matrix_world.copy()
+        tpl.location = (0, 0, 0); tpl.rotation_euler = (0, 0, 0)
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(tpl.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        me.transform(mathutils.Matrix.Diagonal((*tpl.scale, 1.0)))
+        tpl.matrix_world = saved
+        bpy.context.scene.collection.objects.unlink(tpl)
+        me.name = mname
+        me.use_fake_user = True
+    if mname not in _LIB_MASK:
+        faces = [[me.vertices[i].co.xy.copy() for i in p.vertices] for p in me.polygons]
+        xs = [v.x for f in faces for v in f]; ys = [v.y for f in faces for v in f]
+        x0, y0 = min(xs) - _CELL, min(ys) - _CELL
+        nx, ny = int((max(xs) - x0) / _CELL) + 2, int((max(ys) - y0) / _CELL) + 2
+        gx, gy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * _CELL, y0 + (np.arange(ny) + 0.5) * _CELL)
+        m = np.zeros(gx.shape, bool)
+        for f in faces:
+            fx = [v.x for v in f]; fy = [v.y for v in f]
+            sel = (gx >= min(fx)) & (gx <= max(fx)) & (gy >= min(fy)) & (gy <= max(fy))
+            if sel.any():
+                m[sel] |= _pip(gx[sel], gy[sel], [(v.x, v.y) for v in f])
+        _LIB_MASK[mname] = (m, x0, y0, mathutils.Vector((gx[m].mean(), gy[m].mean())), int(m.sum()))
+    return me
+
+
+def _raw_library_mesh(path, name):
+    """Library object's mesh with its modifiers applied but no object transform, plus the
+    object's matrix in the library file (for keeping the library's relative layout)."""
+    tpl = _library_object(path, name)
+    mname = f"VLM.LibRaw.{name}"
+    me = bpy.data.meshes.get(mname)
+    if me is None:
+        bpy.context.scene.collection.objects.link(tpl)
+        saved = tpl.matrix_world.copy()
+        tpl.matrix_world = mathutils.Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(tpl.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        tpl.matrix_world = saved
+        bpy.context.scene.collection.objects.unlink(tpl)
+        me.name = mname
+        me.use_fake_user = True
+    return me, tpl.matrix_world.copy()
+
+
+def _palette_material(m, tag, palette):
+    """Copy of a library material whose colour comes from a palette node group (e.g. the flasher
+    'Flasher - Colors' group with White/Red/Amber/Yellow/Green/Blue/Purple outputs), rewired to
+    the named output."""
+    name = f"{m.name} - {palette}"
+    c = bpy.data.materials.get(name)
+    if c is None:
+        c = m.copy(); c.name = name
+        nt = c.node_tree
+        for l in list(nt.links):
+            fn = l.from_node
+            if fn.bl_idname == "ShaderNodeGroup" and palette in fn.outputs and l.from_socket.name != palette \
+                    and l.from_socket.name in [o.name for o in fn.outputs]:
+                to = l.to_socket
+                nt.links.remove(l)
+                nt.links.new(fn.outputs[palette], to)
+        c.use_fake_user = True
+    return c
+
+
+def _library_material(path, name, tag=None, color=None, palette=None):
+    m = next((x for x in bpy.data.materials if x.get("vlm_lib") == name), None)
+    if m is None:
+        with bpy.data.libraries.load(os.path.expanduser(path), link=False) as (src, dst):
+            if name not in src.materials:
+                raise RuntimeError(f"material '{name}' not in {path}")
+            dst.materials = [name]
+        m = dst.materials[0]
+        m["vlm_lib"] = name
+        m.use_fake_user = True
+        _relink_images(m)
+    if palette:
+        m = _palette_material(m, tag, palette)
+    if color:
+        m = _tinted(m, tag or "tint", color)
+    return m
+
+
+def _anchor_matrix(kind, name, cfg):
+    """World placement (4x4, no scale) of an assembly anchor, or None."""
+    if kind == "vpx_center":                       # bumper-like parts: centre + orientation, on the playfield
+        vp = pack_part(name)
+        if not vp.get("center"):
+            return None
+        x, y = vpx_xy(vp["center"])
+        rot = math.radians(-vp.get("orientation", 0.0))
+        return mathutils.Matrix.Translation((x, y, 0.0)) @ mathutils.Matrix.Rotation(rot, 4, "Z")
+    o = bpy.data.objects.get(name)
+    if o is None:
+        return None
+    loc, q, _ = o.matrix_world.decompose()
+    if kind == "object_base":
+        # Base of a mesh whose "up" is one of its local axes (Flupper domes: local -Y; ears along
+        # local Z). Library parts are +Z up with ears along X, so map X->ear axis, Z->up axis.
+        axes = {"X": mathutils.Vector((1, 0, 0)), "Y": mathutils.Vector((0, 1, 0)), "Z": mathutils.Vector((0, 0, 1))}
+        def ax(spec):
+            return axes[spec[-1]] * (-1 if spec.startswith("-") else 1)
+        up_l, ear_l = ax(cfg.get("up_axis", "Z")), ax(cfg.get("ear_axis", "X"))
+        vs = [v.co for v in o.data.vertices]
+        lo = mathutils.Vector([min(v[i] for v in vs) for i in range(3)])
+        hi = mathutils.Vector([max(v[i] for v in vs) for i in range(3)])
+        c = (lo + hi) / 2
+        i = max(range(3), key=lambda k: abs(up_l[k]))
+        c[i] = lo[i] if up_l[i] > 0 else hi[i]          # the end opposite to "up"
+        R3 = o.matrix_world.to_3x3()
+        z = (R3 @ up_l).normalized(); x = (R3 @ ear_l).normalized(); y = z.cross(x)
+        rot = mathutils.Matrix((x, y, z)).transposed().to_4x4()
+        return mathutils.Matrix.Translation(o.matrix_world @ c) @ rot
+    if kind == "object":                          # object origin and rotation (e.g. VLM gate bracket = axle)
+        return mathutils.Matrix.Translation(loc) @ q.to_matrix().to_4x4()
+    if kind == "light":                           # light position, upright
+        return mathutils.Matrix.Translation(loc)
+    raise ValueError(kind)
+
+
+def setup_assemblies():
+    """spec blender.assemblies: library parts placed as a group at an anchor taken from the table
+    (bumper centre, Flupper flasher base, gate bracket axle, GI light). Parts keep their library
+    size and their layout relative to each other ('offset_from'); the table visuals they replace
+    are left out of the bake. Re-run safe: objects are named AS.<assembly>.<anchor>.<part>."""
+    bake_parts = col("Parts", col("VLM.Bake"))
+    hidden = col("VPX.Import.Hidden")
+    for a in B.get("assemblies", []):
+        lib = a["library"]
+        n_placed = 0
+        for anchor in a["anchors"]:
+            aname = anchor if isinstance(anchor, str) else anchor["name"]
+            acfg = {} if isinstance(anchor, str) else anchor
+            A = _anchor_matrix(a["anchor"], aname, a)
+            if A is None:
+                note(f"assembly {a['name']}: anchor {aname} not found")
+                continue
+            digits = re.sub(r"\D", "", aname)
+            for item in acfg.get("parts", a["parts"]):
+                item = {"part": item} if isinstance(item, str) else item
+                me, Mlib = _raw_library_mesh(lib, item["part"])
+                loc, q, sc = Mlib.decompose()
+                if item.get("offset_from"):
+                    _, Mref = _raw_library_mesh(lib, item["offset_from"])
+                    rl, rq, _ = Mref.decompose()
+                    rel = (mathutils.Matrix.Translation(rl) @ rq.to_matrix().to_4x4()).inverted() @ Mlib
+                else:                                  # library origin = assembly origin; keep its height
+                    rel = mathutils.Matrix.Translation((0, 0, loc.z)) @ q.to_matrix().to_4x4() @ mathutils.Matrix.Diagonal((*sc, 1))
+                off = mathutils.Matrix.Translation(item.get("offset_m", a.get("offset_m", (0, 0, 0))))
+                oname = f"AS.{a['name']}.{aname}.{item['part']}"
+                o = bpy.data.objects.get(oname) or bpy.data.objects.new(oname, me)
+                o.data = me
+                if oname not in bake_parts.objects:
+                    move_to(o, bake_parts) if o.users_collection else bake_parts.objects.link(o)
+                sc_ = acfg.get("scale", {}).get(item["part"]) if isinstance(acfg.get("scale"), dict) else acfg.get("scale")
+                S4 = mathutils.Matrix.Diagonal((*(sc_ or (1, 1, 1)), 1.0))
+                o.matrix_world = A @ off @ rel @ S4
+                o.vlmSettings.vpx_object = ""
+                mat = acfg.get("part_materials", {}).get(item["part"]) or acfg.get("material") or item.get("material")
+                if mat and o.material_slots:
+                    mm = _library_material(mat.get("library", lib), mat["name"], f"{a['name']} {aname}", mat.get("color"), mat.get("palette"))
+                    o.material_slots[0].link = "OBJECT"
+                    o.material_slots[0].material = mm
+                n_placed += 1
+            for pat in a.get("replaces", []):
+                tname = pat.format(name=aname, n=digits)
+                for t in bpy.data.objects:
+                    if t.name == tname and t.users_collection and t.name not in hidden.objects:
+                        move_to(t, hidden)
+        note(f"assembly {a['name']}: {n_placed} library part(s) at {len(a['anchors'])} anchor(s)")
+
+
+def setup_library_parts():
+    """spec blender.library_parts: replace table parts (walls/primitives) with a pinball-parts
+    library mesh, unscaled. The library footprint is fitted to the VPX part's outline seen from
+    above (rotation + mirror, by overlap, as for inserts); its height comes from the VPX part
+    (z_top: the part's top, or z_bottom: metres). The VPX visual is left out of the bake."""
+    parts = col("Parts", col("VLM.Bake"))
+    hidden = col("VPX.Import.Hidden")
+    for rule in B.get("library_parts", []):
+        lib, pname = rule["library"], rule["part"]
+        for vname in rule["replace"]:
+            vp = pack_part(vname)
+            dps = vp.get("dragpoints", [])
+            if not dps:
+                note(f"library part {pname}: {vname} has no outline in the pack")
+                continue
+            me = _baked_library_mesh(lib, pname)
+            poly = [vpx_xy(dp["center"]) for dp in dps]
+            area = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))
+            if area < 0:
+                poly.reverse()
+            ang, mirror, lc, hc, cover = _fit_library(me, poly)
+            rot = mathutils.Matrix.Rotation(ang, 2) @ mathutils.Matrix(((1, 0), (0, -1 if mirror else 1)))
+            name = f"LP.{vname}"
+            o = bpy.data.objects.get(name) or bpy.data.objects.new(name, me)
+            o.data = me
+            if name not in parts.objects:
+                move_to(o, parts) if o.users_collection else parts.objects.link(o)
+            zmin = min(v.co.z for v in me.vertices); zmax = max(v.co.z for v in me.vertices)
+            if "z_top" in rule:
+                z = (vp.get("height_top", 0) * S if rule["z_top"] == "vpx_top" else rule["z_top"]) - zmax
+            else:
+                z = rule.get("z_bottom", 0.0) - zmin
+            loc = hc - rot @ lc
+            o.location = (loc.x, loc.y, z)
+            o.rotation_euler = (0, 0, ang)
+            o.scale = (1, -1 if mirror else 1, 1)
+            o.vlmSettings.vpx_object = ""
+            for t in bpy.data.objects:                        # the VPX visual it replaces: out of the bake
+                if t.vlmSettings.vpx_object == vname and t.users_collection and t.name not in hidden.objects:
+                    move_to(t, hidden)
+            note(f"library part: {vname} <- {pname}{' (mirrored)' if mirror else ''}, covers {cover:.0%} of the VPX outline")
 
 
 def setup_gi_bulbs(role_cols):
@@ -1150,6 +1636,14 @@ def write_report(role_cols):
 
 
 def main():
+    # VLM's batch saves the .blend between steps. With the preview type "Camera View", each save
+    # renders an EEVEE thumbnail from the camera, and on macOS/Metal that draw has hung forever
+    # (MTLWorkInFlight::begin_work) after the Meshes step with the big baked meshes loaded. No
+    # thumbnail, no hang. (A user preference: kept for this Blender session only unless prefs are saved.)
+    pf = bpy.context.preferences.filepaths
+    if hasattr(pf, "file_preview_type") and pf.file_preview_type != "NONE":
+        pf.file_preview_type = "NONE"
+        note("file preview thumbnails turned off (the camera thumbnail hung saves during the bake)")
     open_or_create()
     import_or_update()
     cleanup()
@@ -1159,9 +1653,14 @@ def main():
     setup_gi(role_cols)
     setup_fixtures(role_cols)
     setup_materials()
+    setup_wire_ramps()
+    setup_ramp_starts()
+    setup_library_parts()
+    setup_assemblies()
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)
     fix_missing_images()
+    audit_images()
     setup_playfield()
     setup_world_render()
     report_new_parts()

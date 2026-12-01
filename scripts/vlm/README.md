@@ -24,7 +24,8 @@ starshollow/ ──1 derive──► build/vlm/src/starshollow ──► starsho
 - `INS.*` insert parts and their `INS.*.BT` bake targets;
 - `<light>.Under` lights;
 - the `VLM Playfield` material and `Playfield.Mask`;
-- the `VLM Room` world.
+- the `VLM Room` world;
+- library parts it placed: `LP.*`, `AS.*`, `RampStart.*` (and the `VLM.Lib.*` / `VLM.LibMesh.*` / `VLM.LibRaw.*` templates, kept with a fake user).
 
 Hand edits to anything else in the `.blend` survive.
 
@@ -41,20 +42,31 @@ Hand edits to anything else in the `.blend` survive.
   - lights sorted into `GI` / `L` / `FL` (Split);
   - excluded lights, flasher-made lights, VR/cabinet/shadow/debug parts and movables moved to Hidden. Movables stay live VPX parts for now (`bake_movables: false`);
   - for each of the 46 inserts: the matching pinball-parts library insert (`insert_library` in the spec), unscaled and rotated into its hole, with a flat `INS.<light>.BT` bake target; a coloured POINT 2.5 mm above and a white AREA disk 24 mm below, both bound to the same VPX light. Set `insert_library: null` to fall back to bodies traced from the hole;
-  - plastics, clear ramps and steel get materials appended from the reference `.blend` files (`materials` in the spec);
+  - **materials** (`materials` in the spec), by object name or by VPX material:
+    - plastics: the earlier `.blend`'s *Plastic - Print* (decal) material and modifiers; the top is put at the VPX plastic height (`align_top`), and VLM's own bevel modifier is turned off (it broke the extrude and the print);
+    - steel for untextured / `metal3` metal parts (`allow_images` keeps parts with real art, like the apron and plunger cover);
+    - library *Rubber - White / Black*, the scoop's *drop hole 4*, clear Ramp001, and Ramp009 + the ombra diverter pieces in opaque glossy plastic tinted pink (`color`);
+    - a material rule remembers each object's original VPX material names, so it still matches after a run has replaced them;
+  - **wire ramps** (`wire_ramps`): curves smoothed (VPX smooth flags -> auto/vector handles, resolution 24, points closer than 3 mm dropped) and given the library *Wire Ramps* geometry nodes (5/32" chrome); single-wire loops (Ramp006/010) are set to the height of the wires they continue;
+  - **ramp starts** (`ramp_starts`): library *Ramp Start - 1* at the bottom of Ramp001/Ramp009, on top of the ramp lip, clear of the inserts in front; the VPX ramp helpers are hidden;
+  - **library parts** (`library_parts`): a library mesh fitted, unscaled, to a VPX wall's outline (rotation + mirror by overlap): inlane metal guides (Wall5/7), plastic guides under them (Wall228/12), top lane guides (on the invisible collision boxes plastic1/2/5, Wall020; the old Primitive15/16/17/047 visuals are hidden);
+  - **assemblies** (`assemblies`): groups of library parts at an anchor from the table, keeping their library layout: bumpers (base, *Clear 3"* cap in the palette's Red / Yellow, socket + bulb, cap screws), flashers (dome + R89 bulb in the script's colours, palette; FL3/FL4 on the back wall), gate brackets (OrbitGate's shortened to 60%), a #555 bulb on every GI light;
+  - missing images re-linked from the parts library (by file name, then by image name), and a check that no part has lost its VPX art (`parts missing their VPX art` in the report);
   - wire-ramp heights and polygonal wall side UVs corrected (see `VLM_UPSTREAM_ISSUES.md`);
   - playfield made clear over the inserts, with a camera holdout mask, so the `UnderPF` layer shows through in VPX;
   - world, render settings, camera fit, and VLM export mode `hide`;
   - on the **first import only**: PF render height 4096 at 10% render ratio, texture size 8192, 512 render and viewport samples (`initial_settings` in the spec). Raise Render Ratio to 100% in the `.blend` for the final bake; later runs leave it alone;
-  - `VPX.Import.Hidden` hidden in the viewport.
+  - `VPX.Import.Hidden` hidden in the viewport;
+  - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.
 - **finish:**
-  - baked lights and the `LM_gi*_plastics` hand lightmaps set to `visible: false`;
+  - baked lights, the `LM_gi*_plastics` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
+  - field overrides (`part_overrides_after_bake`): `show_bracket: false` on gates whose bracket is now baked;
   - every `LM_` part checked for a `lightmap` binding;
   - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity.
 
-**Not handled yet:**
-- Movables (spinners, bumper rings, targets) aren't baked.
-- GI bulb meshes are off (`gi_bulb_mesh.enabled`) until `Bulb.R555`'s origin is checked.
+**Not handled yet (the movables step):** flippers, gate wires, spinner flaps, rollovers, drop and standup targets, bumper rings and skirts, sling arms, rubbers and leaf switches stay live VPX parts. Library parts exist for all of them; baking them needs VLM's Movables collection plus a script line per part that copies the VPX object's motion onto its baked mesh.
+
+**Other open items:**
 - Insert l31's arrow tip is clipped by Rory's hair art (hole 46.7 mm vs 49.4 mm).
 
 ## Insert holes (one-off, source art)

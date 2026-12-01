@@ -146,21 +146,108 @@ blender:
       source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
       source_object: Wall009         # Plastic - Print (Decal group) + Extrude / Apply Decal / Bevel modifiers
       copy_modifiers: true
+      align_top: vpx                     # evaluated top at the VPX plastic height (the extrude adds ~1 mm above it, enough to poke through Ramp009)
+      top_offset_m: {Wall009: -0.0008}   # Ramp009's floor dips to 30.75 mm over Wall009 (VPX top 31.31): VPX hides it under the dark see-through ramp, the opaque pink one doesn't
       objects: [Wall009, Wall010, Wall027, Wall30, Wall31, Wall33, Wall34, Wall39]
     - name: clear ramp
       source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
       source_object: Ramp001         # Plastic - Clear
       objects: [Ramp001]
       collection: Overlay            # VLM put it in Parts (opaque): baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md)
-    - name: clear ramp left
-      source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
-      source_object: Ramp009         # left plastic ramp (VPX material 'ombra'); Plastic - Clear, tinted
-      objects: [Ramp009]
-      collection: Overlay
     - name: steel
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Metal - Steel with AO dirt
       vpx_materials: [metal, metal0.2, metal0.8, metalshiny]
+      allow_images: [metal3]            # generic metal texture only; parts with real art (apron, plunger cover, ramp helpers, sling kickers) keep it
+    - name: rubber white
+      source: ~/Documents/pinball-parts-main/Shared/Materials.blend
+      source_material: Rubber - White
+      vpx_materials: [rubber white]
+    - name: rubber black
+      source: ~/Documents/pinball-parts-main/Shared/Materials.blend
+      source_material: Rubber - Black
+      vpx_materials: [plastic with an image.rubber-post-t1-black]
+    - name: pink ramp
+      source: ~/Documents/pinball-parts-main/Shared/Materials.blend
+      source_material: Plastic - White Glossy   # opaque glossy plastic, base colour set below
+      color: [0.8, 0.1, 0.32]            # linear RGB (pink)
+      objects: [Ramp009]                 # the left plastic ramp
+      vpx_materials: [ombra]             # ramp diverter floor / walls
+      collection: Parts                  # opaque
+    - name: scoop
+      source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
+      source_material: drop hole 4
+      objects: [Scoop]
+  wire_ramps:                          # VPX wire ramps (type != flat): smooth curve + library wire geometry
+    library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+    template: Wire Ramp - Thick - Chromium   # 5/32" chrome wire, GN 'Wire Ramps'
+    resolution: 24
+  ramp_starts:                         # library entry flap at the bottom of plastic ramps
+    library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+    part: Ramp Start - 1
+    offset_m: 0.016                    # flap centre 16 mm up the ramp from its first dragpoint: front edge 3 mm before it, clear of the inserts in front (l51/l53, l55)
+    ramps:
+      - {ramp: Ramp001}
+      - {ramp: Ramp009}
+  library_parts:                       # table parts replaced by library meshes (unscaled, fitted to the VPX outline)
+    - part: Bottom Lane Guide - Metal 2 Holes            # Williams inlane metal guide plate
+      library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+      replace: [Wall5, Wall7]                            # VPX metal slabs, 50-53 VPU
+      z_top: vpx_top
+    - part: Bottom Lane Guide - Plastic 2 Holes - Williams   # plastic guide under it, on the playfield
+      library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+      replace: [Wall228, Wall12]                         # VPX 'Peg' slabs, 25-30 VPU
+      z_bottom: 0.0
+    - part: Lane Guide - 2"1/8 [1"1/2 OC] - Single      # top (SS bonus) lane guides, 21.8 x 54 mm (same size as the table's Primitive15/16/17/047)
+      library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+      replace: [plastic5, plastic1, plastic2, Wall020]   # invisible VPX collision boxes, 21.6 x 34.3 mm (no visual today)
+      z_top: 0.0294                                      # hung under the top arch plastic (Wall39 underside)
+  assemblies:                          # library parts placed as a group at an anchor from the table (library size)
+    - name: bumpers
+      library: ~/Documents/pinball-parts-main/Bumpers/Bumpers.blend
+      anchor: vpx_center                 # bumper centre + orientation, on the playfield
+      anchors:                           # cap colours as in the table (Flupper red / yellow tops); library 'Bumper Cap - Colors' palette
+        - {name: s_Bumper1, part_materials: {'Bumper Cap - Clear 3"': {name: Bumper - Cap Red, palette: Red}}}
+        - {name: s_Bumper5, part_materials: {'Bumper Cap - Clear 3"': {name: Bumper - Cap Red, palette: Yellow}}}
+      parts:
+        - Bumper Base - Williams/Bally
+        - Bumper Cap - Clear 3"
+        - Bumper Socket & Bulb.001
+        - {part: Cap Screw.001, offset_from: Bumper Cap - Clear 3"}
+        - {part: Cap Screw.002, offset_from: Bumper Cap - Clear 3"}
+      replaces: ['bumperbase{n}', 'bumpertop{n}', 'bumperbulb{n}', 'bumperscrews{n}']   # Flupper bumper parts; skirt (bumperdisk) and ring stay
+    - name: flashers
+      library: ~/Documents/pinball-parts-main/Bulbs/Flashers.blend
+      anchor: object_base                # Flupper base: its base point + orientation (FL3/FL4 hang on the back wall)
+      up_axis: -Y                        # Flupper dome meshes point along local -Y, ears along local Z
+      ear_axis: Z
+      parts:
+        - Flasher                         # dome with ears, 30 mm
+        - {part: Flasher.Bulb.R89, offset_m: [0, 0, 0.012]}
+      anchors:                            # colours from the script's InitFlasher calls (library 'Flasher - Colors' palette; orange -> Amber)
+        - {name: p_FLbase1, material: {name: Flasher - White, palette: Red}}
+        - {name: p_FLbase2, material: {name: Flasher - White, palette: Green}}
+        - {name: p_FLbase3, material: {name: Flasher - White, palette: Blue}}
+        - {name: p_FLbase4, material: {name: Flasher - White, palette: Amber}}
+        - {name: p_FLbase5, material: {name: Flasher - White, palette: Yellow}}
+      replaces: ['p_FLbase{n}']
+    - name: gate brackets
+      library: ~/Documents/pinball-parts-main/Switches/Switches.blend
+      anchor: object                     # VLM's bracket: origin on the gate axle, rotated with the gate
+      offset_m: [0, 0, -0.0073]          # library bracket origin is 7.3 mm below its axle
+      parts: [Gate Bracket - 1]
+      anchors:
+        - s_left_ramp_gate.Bracket       # 115 VPU (62 mm) gates: Bracket 1 (for the 62 mm W wire)
+        - s_right_ramp_gate.Bracket
+        - {name: OrbitGate2.Bracket, parts: [Gate Bracket - 2]}   # 100 VPU (54 mm)
+        - {name: OrbitGate.Bracket, parts: [Gate Bracket - 2], scale: [0.6, 1, 1]}   # 65 VPU (35 mm) wire: Bracket 2 shortened to ~38 mm (VPX's own bracket is 36 mm)
+      replaces: ['{name}']
+    - name: gi bulbs
+      library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
+      anchor: light                      # bulb centre on the GI light (halo 28 VPU = 15 mm)
+      parts: [Bulb.R555]
+      anchors: [gi006, gi007, gi008, gi009, gi010, gi011, gi012, gi013, gi014, gi015, gi016, gi017,
+                gi018, gi019, gi020, gi021, gi022, gi023, gi024, gi025, gi026, gi027, gi050]
   exclude_objects:
     - '^(PinCab_|VR_|DMD)'
     - '^InstructionCard$'
@@ -169,6 +256,8 @@ blender:
     - '^(Dean|Jess)Bulb\d+(Lit)?$'
     - '^LM_'                          # hand lightmap flashers
     - '^p_FL\d+_$'                   # Flupper "lit dome" overlays: the FL lightmaps light the dome now
+    - '^(LeftRampHelper|RightRampHelper)$'  # VPX ramp-entry flaps, replaced by the library ramp starts
+    - '^(Primitive15|Primitive16|Primitive17|Primitive047)$'  # VPX top lane guide meshes, replaced by library lane guides
   keep_flasher_lights: []
   exclude_materials: ['^zcol_']       # Blender material names contain the VPX material (casefolded)
 
@@ -180,7 +269,12 @@ finish:
   companion_files: [StarsHollowDMD, starshollow.directb2s, starshollow.ini]
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
-  hide_after_bake_parts: ['^LM_gi\d+_plastics$', '^p_FL\d+_$']
+  part_overrides_after_bake:            # bracket now baked from the library; the wire stays live until movables
+    s_left_ramp_gate: {show_bracket: false}
+    s_right_ramp_gate: {show_bracket: false}
+    OrbitGate2: {show_bracket: false}
+    OrbitGate: {show_bracket: false}
+  hide_after_bake_parts: ['^(Primitive15|Primitive16|Primitive17|Primitive047)$', '^(bumperbase|bumpertop|bumperbulb|bumperscrews)[15]$', '^p_FLbase[1-5]$', '^(Wall5|Wall7|Wall12|Wall228)$', '^(LeftRampHelper|RightRampHelper)$', '^LM_gi\d+_plastics$', '^p_FL\d+_$']
 
 # ---------------------------------------------------------------- insert holes (one-off playfield.svg edit)
 # resize_insert_holes.py resizes each insert's hole (masks layer) and its outline
