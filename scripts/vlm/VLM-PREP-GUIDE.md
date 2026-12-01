@@ -259,6 +259,8 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 - GLF drives the FL lights as RGB LEDs (and colours every part with `_FLn_` in its name). Mark FL1–5 `rgb: true`: in mode 0 a pure blue or yellow came out as full white.
 - The VPX light sits at the dome base (FL3: 32 mm below its hanging bulb), where it shines out under the dome. `blender.fixture.light_at_object` moves each FL light to the centre of its library bulb.
 
+**Old renders are reused [pipeline].** VLM's batch skips any render whose file already exists in `<blend> - Bakes/Renders`, even if the light behind it changed (this is why a "full" bake can take 20 minutes, and why moved flasher lights kept their old look). Prep keeps a signature per lighting scenario in `build/vlm/light_state.json` and moves the renders of changed scenarios to `build/vlm/stale_renders`. Geometry and material changes are not tracked: move the whole `Renders` folder aside for those.
+
 ### A.4 Remove legacy insert and lightmap tricks
 
 - **On/off insert primitive pairs** (`p<n>` / `p<n>off`, `Insert_*on*` / `*off*` textures) get baked frozen in whatever state they were in. Set `visible: false` on them **and** remove them from any script array that drives them, or delete them.

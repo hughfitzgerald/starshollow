@@ -29,12 +29,12 @@ renames:
 light_roles:
   - {role: exclude, names: [bg_flash_lower_left, bg_flash_lower_right, bg_flash_upper_left, bg_flash_upper_right, bg_logo]}  # backglass
   - {role: exclude, names: [SkillshotLight]}                                    # wall-mounted, left live
-  - {role: exclude, regex: '^(Dean|Jess)Light\d+$'}                             # sign bulbs, left live
   - {role: exclude, regex: '^Light0\d\d$'}                                      # backwall lights, keep hand lightmaps
   - {role: gi, regex: '^gi\d+$'}
   - {role: insert, part_group: Insert_Lights}
   - {role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true}   # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - {role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true}                 # colours change in script
+  - {role: fixture, regex: '^(Dean|Jess)Light\d+$', rgb: true}               # sign bulbs: baked so they light the sign (live VPX lights don't light baked parts)
 
 # Field overrides applied to the derived copy, per role (pack JSON keys).
 light_overrides:
@@ -121,7 +121,18 @@ blender:
     radius_m: 0.006                # flasher / bumper bulbs; VLM's 2.7 mm made hot spots on nearby plastics
     # Flasher lights sit at the VPX light height (the dome base; FL3 32 mm below its hanging bulb),
     # so they shone out under the dome. Move each to the centre of its library bulb ({n} = FLn).
-    light_at_object: {regex: '^FL(\d+)$', object: 'AS.flashers.p_FLbase{n}.Flasher.Bulb.'}
+    # Sign bulbs: VLM imports them on the playfield (it ignores the VPX light's surface); put them
+    # at the sign top + 5 mm, inside the live VPX bulb domes, so they light the sign.
+    light_at_object:
+      - {regex: '^FL(\d+)$', object: 'AS.flashers.p_FLbase{0}.Flasher.Bulb.'}
+      - {regex: '^(Jess|Dean)Light\d+$', object: '{0}Sign', at: top, offset_m: 0.005}
+    # Energy multipliers (regex on the VPX light name), on top of the import energy. Flashers were
+    # dim next to the non-VLM table once the light sat inside the dome.
+    energy_mult: {'^FL\d+$': 3.0, '^(Jess|Dean)Light\d+$': 0.4}   # sign bulbs sit 5 mm over the sign top: hot at import power
+  # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
+  # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
+  light_exclude:
+    gi026: [Scoop, ScoopFloor]
   gi_bulb_mesh:                    # real bulb models at each GI light (pinball-parts library)
     enabled: false                 # origin/rotation of Bulb.R555 not verified yet
     library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
@@ -284,8 +295,8 @@ blender:
   # Static parts baked in UV space (VLM 'Unwrapped Bake') instead of from the camera: sharper art on
   # small or steep parts. name: {size: [w, h]} (scaled by the render ratio). Own split collection 'Unwrapped'.
   unwrapped_bake:
-    JessSign: {size: [1024, 512]}
-    DeanSign: {size: [1024, 512]}
+    JessSign: {size: [1024, 1024]}
+    DeanSign: {size: [1024, 1024]}
   movables:
     enabled: true
     libraries:                         # library replacements a part can name with 'library:'

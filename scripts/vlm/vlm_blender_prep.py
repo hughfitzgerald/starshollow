@@ -405,6 +405,50 @@ def setup_fixtures(role_cols):
     for o in role_cols["fixture"].objects:
         if o.type == "LIGHT" and o.data.type in ("POINT", "SPOT"):
             o.data.shadow_soft_size = cfg["radius_m"]
+    mult = [(re.compile(k), v) for k, v in (cfg.get("energy_mult") or {}).items()]
+    done = []
+    for o in role_cols["fixture"].objects:
+        if o.type != "LIGHT":
+            continue
+        name = o.vlmSettings.vpx_object or o.name
+        k = next((v for r, v in mult if r.search(name)), 1.0)
+        # base = the import energy; kept on the light so re-runs don't compound (an Update that
+        # resets the energy shows up as a value we didn't set, and becomes the new base)
+        if abs(o.data.energy - o.data.get("vlm_energy_set", -1.0)) > 1e-6:
+            o.data["vlm_energy_base"] = o.data.energy
+        o.data.energy = o.data["vlm_energy_base"] * k
+        o.data["vlm_energy_set"] = o.data.energy
+        if k != 1.0:
+            done.append(f"{o.name} {o.data.energy:.2f} W")
+    if done:
+        note("fixture energy x: " + ", ".join(done))
+
+
+def setup_light_exclude():
+    """spec blender.light_exclude: {light: [objects]} - Cycles light linking, so the light doesn't
+    light those objects (a GI bulb shining into the scoop's throat)."""
+    for lname, objs in (B.get("light_exclude") or {}).items():
+        L = next((o for o in bpy.data.objects if o.type == "LIGHT" and (o.vlmSettings.vpx_object == lname or o.name == lname)
+                  and o.name not in col("VPX.Import.Hidden").objects), None)
+        if L is None:
+            note(f"WARNING: light_exclude: light {lname} not found")
+            continue
+        cname = f"VLM.LightLink.{lname}"
+        c = bpy.data.collections.get(cname) or bpy.data.collections.new(cname)   # not linked to the scene
+        for o in list(c.objects):
+            c.objects.unlink(o)
+        found = []
+        for n in objs:
+            o = bpy.data.objects.get(n)
+            if o is None:
+                note(f"WARNING: light_exclude {lname}: no object {n}")
+                continue
+            c.objects.link(o)
+            found.append(n)
+        for item in c.collection_objects:          # one entry per object (index lookups only)
+            item.light_linking.link_state = "EXCLUDE"
+        L.light_linking.receiver_collection = c
+        note(f"light {L.name} does not light: {', '.join(found)}")
 
 
 # ------------------------------------------------------------------ 4b. materials from other .blend files
@@ -1454,32 +1498,79 @@ def setup_movables():
 
 
 def place_fixture_lights(role_cols):
-    """spec blender.fixture.light_at_object: put lights at the centre of a matching part (a flasher
-    light inside its library bulb). Runs after setup_assemblies, which builds those parts."""
-    rule = B.get("fixture", {}).get("light_at_object")
-    if not rule:
-        return
-    rx = re.compile(rule["regex"])
+    """spec blender.fixture.light_at_object: rules {regex, object, at: center|top, offset_m}.
+    center: the light goes to the centre of the part (a flasher light inside its library bulb);
+    top: x/y kept, z = the part's top + offset_m. object is a name prefix, formatted with the
+    regex groups ({0}). Runs after setup_assemblies, which builds the flasher parts."""
+    rules = B.get("fixture", {}).get("light_at_object") or []
+    if isinstance(rules, dict):
+        rules = [rules]
     dg = bpy.context.evaluated_depsgraph_get()
     moved = []
-    for o in role_cols["fixture"].objects:
-        m = rx.match(o.vlmSettings.vpx_object or o.name) if o.type == "LIGHT" else None
-        if not m:
-            continue
-        prefix = rule["object"].format(n=m.group(1))
-        t = next((x for x in bpy.data.objects if x.name.startswith(prefix) and x.type == "MESH"), None)
-        if t is None:
-            note(f"WARNING: light_at_object: no {prefix}* for {o.name}")
-            continue
-        te = t.evaluated_get(dg)
-        me = te.to_mesh()
-        c = sum((t.matrix_world @ v.co for v in me.vertices), mathutils.Vector()) / max(1, len(me.vertices))
-        te.to_mesh_clear()
-        d = (c - o.matrix_world.translation).length
-        o.matrix_world.translation = c
-        moved.append(f"{o.name} {d * 1000:.0f} mm")
+    for rule in rules:
+        rx = re.compile(rule["regex"])
+        for o in role_cols["fixture"].objects:
+            m = rx.match(o.vlmSettings.vpx_object or o.name) if o.type == "LIGHT" else None
+            if not m:
+                continue
+            prefix = rule["object"].format(*m.groups())
+            t = next((x for x in bpy.data.objects if x.name.startswith(prefix) and x.type == "MESH"), None)
+            if t is None:
+                note(f"WARNING: light_at_object: no {prefix}* for {o.name}")
+                continue
+            te = t.evaluated_get(dg)
+            me = te.to_mesh()
+            vs = [t.matrix_world @ v.co for v in me.vertices]
+            te.to_mesh_clear()
+            old = o.matrix_world.translation.copy()
+            if rule.get("at", "center") == "top":
+                c = mathutils.Vector((old.x, old.y, max(v.z for v in vs) + rule.get("offset_m", 0.0)))
+            else:
+                c = sum(vs, mathutils.Vector()) / max(1, len(vs))
+            o.matrix_world.translation = c
+            moved.append(f"{o.name} {(c - old).length * 1000:.0f} mm")
     if moved:
-        note("fixture lights moved into their bulbs: " + ", ".join(moved))
+        note("fixture lights placed: " + ", ".join(moved))
+
+
+def _face_unwrap(o, layer="UVMap", margin=0.02):
+    """Unwrap each face flat, in world size (the object may have a non-uniform scale, which made
+    smart_project squash the signs into a 2-pixel-wide strip), packed in rows by height."""
+    me = o.data
+    uvl = me.uv_layers.get(layer) or me.uv_layers.new(name=layer)
+    mw = o.matrix_world
+    items = []
+    for p in me.polygons:
+        pts = [mw @ me.vertices[i].co for i in p.vertices]
+        n = (mw.to_3x3().inverted().transposed() @ p.normal).normalized()
+        ax = (pts[1] - pts[0]).normalized()
+        ay = n.cross(ax).normalized()
+        uv = [((q - pts[0]).dot(ax), (q - pts[0]).dot(ay)) for q in pts]
+        mu, mv = min(u for u, _ in uv), min(v for _, v in uv)
+        uv = [(u - mu, v - mv) for u, v in uv]
+        w, h = max(u for u, _ in uv), max(v for _, v in uv)
+        items.append((p, uv, w, h))
+    # shelf pack, tallest first, into a square whose side we search for
+    order = sorted(items, key=lambda t: -t[3])
+    total = sum(w * h for _, _, w, h in items)
+    side = math.sqrt(total) * 1.05
+    while True:
+        gap = side * margin
+        x = y = row_h = 0.0
+        place = {}
+        for p, uv, w, h in order:
+            if x + w > side and x > 0:
+                x, y, row_h = 0.0, y + row_h + gap, 0.0
+            place[p.index] = (x, y)
+            x += w + gap
+            row_h = max(row_h, h)
+        if y + row_h <= side:
+            break
+        side *= 1.05
+    for p, uv, w, h in items:
+        ox, oy = place[p.index]
+        for li, (u, v) in zip(p.loop_indices, uv):
+            uvl.data[li].uv = ((ox + u) / side, (oy + v) / side)
 
 
 def setup_unwrapped():
@@ -1522,7 +1613,7 @@ def setup_unwrapped():
                     sl.material = am
                 else:
                     me.materials[i] = am
-        _smart_unwrap(o)
+        _face_unwrap(o)
         me.uv_layers.active = me.uv_layers["UVMap"]
         for uv in me.uv_layers:
             uv.active_render = uv.name == "UVMap"
@@ -2191,6 +2282,47 @@ def preview():
 
 # ------------------------------------------------------------------ 7. report
 
+def invalidate_stale_renders(role_cols):
+    """VLM's batch keeps an existing render file and skips it, even when the light behind it
+    changed (moved flasher lights kept their old renders). Keep a signature per lighting
+    scenario (its lights' place, power, size, colour, light linking) in build/vlm/light_state.json
+    and move the renders of changed scenarios to build/vlm/stale_renders, so the next batch
+    renders them again. Geometry/material changes are not tracked: clear the folder for those."""
+    blend = bpy.data.filepath
+    if not blend:
+        return
+    rdir = os.path.join(os.path.splitext(blend)[0] + " - Bakes", "Renders")
+    state_p = os.path.join(os.path.dirname(blend), "light_state.json")
+    try:
+        old = json.load(open(state_p))
+    except Exception:
+        old = None
+    sig = {}
+    for c in role_cols.values():
+        for o in c.objects:
+            if o.type != "LIGHT":
+                continue
+            key = f"{c.name}-{o.vlmSettings.vpx_object or o.name}"
+            d = o.data
+            rc = o.light_linking.receiver_collection
+            v = [round(x, 5) for x in o.matrix_world.translation] + [round(d.energy, 5), round(getattr(d, "shadow_soft_size", 0), 5),
+                 d.type] + [round(x, 4) for x in d.color] + [rc.name if rc else "", sorted(x.name for x in rc.objects) if rc else []]
+            sig.setdefault(key, []).append([o.name] + v)
+    sig = {k: sorted(v, key=str) for k, v in sig.items()}
+    moved = 0
+    if old is not None and os.path.isdir(rdir):
+        changed = [k for k in sig if k in old and old[k] != sig[k]]
+        if changed:
+            stale = os.path.join(os.path.dirname(blend), "stale_renders")
+            os.makedirs(stale, exist_ok=True)
+            for f in os.listdir(rdir):
+                if any(f.startswith(k + " - ") for k in changed):
+                    os.replace(os.path.join(rdir, f), os.path.join(stale, f))
+                    moved += 1
+            note(f"lights changed since the last prep: {', '.join(sorted(changed))}; moved {moved} old render(s) to stale_renders")
+    json.dump(sig, open(state_p, "w"), indent=0)
+
+
 def write_report(role_cols):
     bakes = []
     for c in col("VLM.Bake").children:
@@ -2251,6 +2383,7 @@ def main():
     setup_library_parts()
     setup_assemblies()
     place_fixture_lights(role_cols)
+    setup_light_exclude()
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)
     fix_missing_images()
@@ -2260,6 +2393,7 @@ def main():
     report_new_parts()
     if B.get("preview", True):
         preview()
+    invalidate_stale_renders(role_cols)
     write_report(role_cols)
     bpy.ops.wm.save_mainfile()
 
