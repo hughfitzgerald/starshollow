@@ -99,6 +99,7 @@ ANIMATE_EXPR = {            # motion -> (property set on the baked parts, value 
 def movables_code(movables, script, src_parts_dir, parts):
     """Script for the baked movables. Returns (new script, code block, log lines, parts to hide)."""
     log, subs, polls, hide = [], [], [], []
+    rest = {}                       # part name -> {pack JSON field: value} at rest
     arrays = bp_arrays(script)
     for mv in movables.get("parts", []):
         arr = "BP_" + export_name(mv["name"])
@@ -119,7 +120,19 @@ def movables_code(movables, script, src_parts_dir, parts):
                 if limit > 0:
                     expr += f" * {mv['travel_vpu'] / limit:.4f}"
             sub = f"VLM_Mv_{export_name(mv['name'])}"
-            subs.append(f"Sub {sub}\n\tDim v, x : v = {expr.format(d=d)}\n\tFor Each x In {arr} : x.{prop} = v : Next\nEnd Sub")
+            body = f"\tDim v, x : v = {expr.format(d=d)}\n\tFor Each x In {arr} : x.{prop} = v : Next\n"
+            if mv.get("back_split"):
+                # The flap's back faces were baked turned over (prep: _split_back): RotX 180 at
+                # rest puts them back, and they turn with the front from there.
+                arr_b = "BP_" + export_name(mv["name"] + "B")
+                if arr_b in arrays and prop == "RotX":
+                    body += f"\tFor Each x In {arr_b} : x.RotX = 180 + v : Next\n"
+                    for n in arrays[arr_b]:
+                        rest[n] = {"prim_rot1_x": 180.0}
+                    log.append(f"movable {mv['name']}: back faces {arr_b} follow at +180")
+                else:
+                    log.append(f"WARNING: movable {mv['name']}: back_split but no {arr_b} (or not a RotX motion)")
+            subs.append(f"Sub {sub}\n{body}End Sub")
             hook = re.compile(rf"^([ \t]*Sub[ \t]+{re.escape(d)}_Animate\b[^\r\n':]*)$", re.M | re.I)
             if len(hook.findall(script)) == 1:
                 script = hook.sub(lambda m: f"{m.group(1)} : {sub}", script)
@@ -155,7 +168,7 @@ def movables_code(movables, script, src_parts_dir, parts):
     if polls:
         block += [f"Dim VLM_MvLast({len(polls) - 1})", "Sub VLM_MvPollSub", "\tDim v, x", *polls, "End Sub",
                   'Set VLM_MvPoll = GetRef("VLM_MvPollSub")']
-    return script, "\n".join(block) + "\n", log, hide
+    return script, "\n".join(block) + "\n", log, hide, rest
 
 
 def main():
@@ -265,7 +278,19 @@ def main():
     # 4. movables: motion code + parts hidden at rest
     movables = resolved["blender"].get("movables") or {}
     if movables.get("enabled"):
-        s, mv_block, mv_log, mv_hide = movables_code(movables, s, Path(resolved["pack_dir"]) / "parts", parts)
+        s, mv_block, mv_log, mv_hide, mv_rest = movables_code(movables, s, Path(resolved["pack_dir"]) / "parts", parts)
+        for name, fields in mv_rest.items():
+            if name not in parts:
+                log.append(f"WARNING: movable part {name} not found in the baked pack")
+                continue
+            p, d = parts[name]
+            for k, v in fields.items():
+                if k not in d:
+                    die(f"{name}: field '{k}' not in the pack JSON")
+                d[k] = v
+            save_json(p, d)
+        if mv_rest:
+            log.append(f"movables: rest rotation set on {len(mv_rest)} turned-over part(s)")
         block += mv_block
         log += mv_log
         n = 0

@@ -525,6 +525,9 @@ Per-anchor options:
 - **Cap the lighting scenarios per render (*Max Light.*).** VLM renders all of a render group's scenarios in one Cycles render (a light-group pass each), then denoises and writes each pass in the compositor. With *Max Light.* at 0 (no limit) a 100% bake rendered all 79 at 2085 × 4296: about 1.3 GB per pass, ~100 GB in all, and a 48 GB M3 Max ran out of memory in render group 2. At 10% it never showed. The spec sets `max_lighting: 12` on every run (VLM scales it by 4096 / render height: 11 per render here). More renders per group, but bounded memory.
 - **Turn off the file preview on macOS.** With File Preview Type set to Camera View, VLM's save between batch steps hung forever: the EEVEE thumbnail draw waits on Metal (`MTLWorkInFlight::begin_work`). Set File Preview Type to None; prep does this for the session.
 
+- **Find a stray glow from the bake renders, not by guessing.** The scoop glow survived four fixes aimed at the wrong light. `<blend> - Bakes/Renders/<scenario> - Group <n>.exr` holds one render per light per render group: project the part's bounding box with the bake camera (`world_to_camera_view`), then rank every scenario by its mean and peak in that box. For the scoop that gave gi010 (peak 3.7) ahead of gi026 (0.67, already linked away). VLM renders a group with only that group's objects visible to the camera, so a patch hidden under a plastic in a normal render can still be lit in the bake and show through the plastic's clear parts in VPX. To reproduce one, turn off camera visibility on every other bake object. Light linking (`blender.light_exclude`) does work in VLM's renders: gi026 on the scoop went from 8.1 to 0.54.
+- **Round sign edges.** The Jess/Dean signs are boxes with bulbs 5 mm over the top: a bright top and a dark front with a hard edge between them. `unwrapped_bake.<part>.bevel` rounds every edge except the base (4 mm, 6 segments) before the face unwrap.
+
 The moving parts are §4.8.
 
 ### 4.8 Movables **[pipeline]**
@@ -561,6 +564,8 @@ Why the copies: VLM's own primitive objects carry a mesh flip in their rotation 
 - `art`: the current part's art moved onto the library part's faces of one material slot. On each side of the thin axis, the current part's flat art face (|normal| > 0.98, so rods and bevels don't count) gives an affine (plane coords → UV) map; `map: stretch` stretches that art rectangle over the library face (spinner plates: the VPX plate's axle rod is part of its mesh), `map: metric` keeps it at real size (bell drop targets). Those faces get the current part's VPX material.
 - `materials`: swap a library material slot (thin standups: *Target - Plastic Red* → *Target - Plastic White*).
 - Gate wires use *Gate Wire - W* stood up with `rot_deg: [90, 0, 0]` and scaled uniformly by gate length / 115 VPU (the 62 mm wire that matches *Gate Bracket - 1*). Bumper rings use *Bumper Ring*, which fits the library bumper base and cap (ring top 36 mm, cap from 33 mm).
+
+**Spinner backs (`back_split`).** A flap bakes at rest, so its back faces up-table, away from nearly every light, and showed dark every time the flap turned over. Prep moves the back faces of its plastic and art (not the metal) to a second movable `<name>B`, turned 180° about the axle so they bake facing the player. Finish sets that part's `prim_rot1_x` (RotX) to 180 in the pack and drives it with `RotX = 180 + (-CurrentAngle)` in the same `_Animate` sub. This works because the library flap is centred on its axle.
 
 **Left live:** the diverters are VPX flippers (not imported by VLM), and the plunger.
 

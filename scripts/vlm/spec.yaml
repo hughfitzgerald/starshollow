@@ -144,6 +144,10 @@ blender:
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
     gi026: [Scoop, ScoopFloor]
+    # gi010 (up-table, ~17 cm away) put a hot highlight (peak 5, vs ~0.1 around it) on the scoop rim
+    # under Wall009; the clear part of that plastic shows it in VPX. This was the glow left after
+    # the gi026 fix (measured per light from the bake renders, 1 Dec 2026).
+    gi010: [Scoop, ScoopFloor]
   gi_bulb_mesh:                    # real bulb models at each GI light (pinball-parts library)
     enabled: false                 # origin/rotation of Bulb.R555 not verified yet
     library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
@@ -290,6 +294,8 @@ blender:
   # VLM's own movable detection can't be used: its script regex is broken (rotx-zz, see
   # VLM_UPSTREAM_ISSUES.md), so every part is listed here. Each entry:
   #   name     Blender object (MV.*); BP_/LM_ names come from it, so keep it short (LM_GI_gi027_MV_<16 chars>)
+  #   back_split  (spinners) bake the flap's back as a second part <name>B, turned over so it faces the
+  #               player and gets the front's light; finish turns it back (RotX 180 + angle)
   #   source   VLM object whose mesh is used (ignored when 'library' is set; still sets the pivot)
   #   (the MV object takes the source's VPX name, so VLM's export hides that VPX part in the baked table)
   #   driver   VPX object whose motion is copied
@@ -307,8 +313,10 @@ blender:
   # Static parts baked in UV space (VLM 'Unwrapped Bake') instead of from the camera: sharper art on
   # small or steep parts. name: {size: [w, h]} (scaled by the render ratio). Own split collection 'Unwrapped'.
   unwrapped_bake:
-    JessSign: {size: [1024, 1024]}
-    DeanSign: {size: [1024, 1024]}
+    # bevel: rounded edges (not on the base), so the light from the bulbs on top rolls over onto
+    # the front instead of a hard bright-top / dark-front edge
+    JessSign: {size: [1024, 1024], bevel: {width_m: 0.004, segments: 6}}
+    DeanSign: {size: [1024, 1024], bevel: {width_m: 0.004, segments: 6}}
   movables:
     enabled: true
     libraries:                         # library replacements a part can name with 'library:'
@@ -342,8 +350,8 @@ blender:
       - {name: MV.GateOrb2,  source: OrbitGate2.Wire,        driver: OrbitGate2,        motion: gate, library: gate_wire, hide_from_others: true}
       # spinner plates (library flap with the table's spinner art). The VPX spinners sit where the collision
       # works best; the baked plate's face is slid along its axle to the middle of the lane (walls measured 5-25 mm up).
-      - {name: MV.SpinL, source: s_left_spinner.Wire,  driver: s_left_spinner,  motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true}
-      - {name: MV.SpinR, source: s_right_spinner.Wire, driver: s_right_spinner, motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true}
+      - {name: MV.SpinL, source: s_left_spinner.Wire,  driver: s_left_spinner,  motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true, back_split: true}
+      - {name: MV.SpinR, source: s_right_spinner.Wire, driver: s_right_spinner, motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true, back_split: true}
       # rollover wires
       - {name: MV.RoLIn,    source: s_LeftInlane,       driver: s_LeftInlane,       motion: trigger}
       - {name: MV.RoLOut,   source: s_LeftOutlane,      driver: s_LeftOutlane,      motion: trigger}

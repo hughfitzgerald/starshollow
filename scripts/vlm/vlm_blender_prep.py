@@ -1491,6 +1491,9 @@ def setup_movables():
             note(f"movable {p['name']}: unwrapped bake {st.bake_width}x{st.bake_height}")
         if o.name != p["name"]:
             raise RuntimeError(f"movable name {p['name']} is taken (got {o.name})")
+        if p.get("back_split"):
+            ob = _split_back(o, p, mov)
+            built.append(ob.name)
         if src.users_collection and src.name not in hidden.objects:
             move_to(src, hidden)
         zmin = min((F @ v.co).z for v in me.vertices) if me.vertices else 0.0
@@ -1502,6 +1505,54 @@ def setup_movables():
         note(f"movable library part: {x}")
     if missing:
         note("MOVABLES NOT BUILT: " + ", ".join(missing))
+
+
+def _split_back(o, p, mov):
+    """spec movables part `back_split`: a spinner flap's back is baked where it is at rest, facing
+    up-table, away from almost every light, so a spinning flap flashed a dark back at the player.
+    The back faces of its plastic (not the metal: half an axle turned over would leave a gap) go to
+    a second movable <name>B whose mesh is turned 180 deg about the axle (local X), so they bake
+    facing the player, lit like the front. vlm_finish.py gives that part RotX 180 at rest and
+    drives it with 180 - angle, which puts the faces back where they belong.
+    Needs the flap centred on its axle (true for the library flap: z -12..+12 mm)."""
+    me = o.data
+    keep = {i for i, m in enumerate(me.materials) if m and not m.name.startswith("Metal")}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    back = [f for f in bm.faces if f.material_index in keep and f.normal.y > 0.5]
+    if not back:
+        bm.free()
+        note(f"WARNING: back_split {o.name}: no back faces found")
+        return o
+    bb = bm.copy()
+    bmesh.ops.delete(bm, geom=back, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    bb.faces.ensure_lookup_table()
+    drop = [f for f in bb.faces if not (f.material_index in keep and f.normal.y > 0.5)]
+    bmesh.ops.delete(bb, geom=drop, context="FACES")
+    bmesh.ops.rotate(bb, verts=bb.verts, cent=(0, 0, 0), matrix=mathutils.Matrix.Rotation(math.pi, 3, "X"))
+    mb = bpy.data.meshes.new(f"MV.Mesh.{p['name']}B")
+    bb.to_mesh(mb)
+    bb.free()
+    for m in me.materials:
+        mb.materials.append(m)
+    ob = bpy.data.objects.new(p["name"] + "B", mb)
+    mov.objects.link(ob)
+    ob.matrix_world = o.matrix_world
+    for k in ("vlm_mov_motion", "vlm_vpx_mats"):
+        if k in o:
+            ob[k] = o[k]
+    ob["vlm_mov"] = p["name"] + "B"
+    so, sb = o.vlmSettings, ob.vlmSettings
+    for k in ("vpx_object", "vpx_subpart", "is_movable", "use_obj_pos", "hide_from_others", "use_bake", "bake_width", "bake_height"):
+        setattr(sb, k, getattr(so, k))
+    lock(ob)
+    if so.use_bake:                       # fresh unwraps: the front lost faces, the back is new
+        _smart_unwrap(o)
+        _smart_unwrap(ob)
+    note(f"movable {p['name']}: {len(mb.polygons)} back face(s) split to {ob.name}, baked turned over (facing the player)")
+    return ob
 
 
 def place_fixture_lights(role_cols):
@@ -1580,6 +1631,25 @@ def _face_unwrap(o, layer="UVMap", margin=0.02):
             uvl.data[li].uv = ((ox + u) / side, (oy + v) / side)
 
 
+def _round_edges(o, cfg):
+    """Round a box's edges (unwrapped_bake <part>.bevel: {width_m, segments}), except where it
+    sits on its base, so the light falls off around the edge instead of jumping between faces.
+    Once per mesh (an Update that rebuilds the mesh brings the flag back to unset)."""
+    me = o.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.normal_update()
+    edges = [e for e in bm.edges if all(f.normal.z > -0.5 for f in e.link_faces)]
+    res = bmesh.ops.bevel(bm, geom=edges, offset=cfg.get("width_m", 0.004), offset_type="OFFSET",
+                          segments=cfg.get("segments", 5), profile=0.5, affect="EDGES", clamp_overlap=True)
+    for f in res.get("faces", []):
+        f.smooth = True
+    bm.to_mesh(me)
+    bm.free()
+    me["vlm_beveled"] = True
+    note(f"{o.name}: edges rounded ({cfg.get('width_m', 0.004) * 1000:.1f} mm, {cfg.get('segments', 5)} segments)")
+
+
 def setup_unwrapped():
     """spec blender.unwrapped_bake: static parts baked in UV space (VLM's 'Unwrapped Bake')
     instead of from the camera, for art that the camera sees too small or at a grazing angle.
@@ -1620,6 +1690,8 @@ def setup_unwrapped():
                     sl.material = am
                 else:
                     me.materials[i] = am
+        if opt.get("bevel") and not me.get("vlm_beveled"):
+            _round_edges(o, opt["bevel"])
         _face_unwrap(o)
         me.uv_layers.active = me.uv_layers["UVMap"]
         for uv in me.uv_layers:
