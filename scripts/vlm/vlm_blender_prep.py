@@ -1973,6 +1973,12 @@ def setup_world_render():
     sc.cycles.film_transparent_roughness = r["roughness_threshold"]
     vs = sc.vlmSettings
     vs.export_mode = B.get("export_mode", "hide")
+    if "max_lighting" in B:
+        # VLM renders every lighting scenario of a render group in ONE Cycles render (a light
+        # group pass each, then a denoise + file output per pass in the compositor). Unlimited
+        # (0), a 100% bake of 79 scenarios at 2085x4296 needed ~100 GB and ran a 48 GB Mac out
+        # of memory. VLM scales this by 4096 / render height.
+        vs.max_lighting = B["max_lighting"]
     if sc.camera is not None:
         bpy.ops.vlm.fitcamera("EXEC_DEFAULT", inclination=B.get("camera_inclination", 15.0))
         note(f"camera fitted (inclination {B.get('camera_inclination', 15.0)}), render {sc.render.resolution_x}x{sc.render.resolution_y}")

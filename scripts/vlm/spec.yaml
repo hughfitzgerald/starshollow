@@ -133,6 +133,7 @@ blender:
     denoise_prefilter: FAST
     view_transform: Standard       # Color Management > View; set here once, then left to the .blend
   export_mode: hide                # enforced every run: never remove parts from the baked pack
+  max_lighting: 12                 # enforced every run: VLM 'Max Light.', scenarios per Cycles render (~1.3 GB each at 100%; 0 = all 79 at once = ~100 GB)
   # Objects moved to VPX.Import.Hidden after every import/update (regex on the
   # object's VPX name). Lights VLM creates from additive flashers, and lights
   # with role 'exclude', are moved there too (unless in keep_flasher_lights).
