@@ -2166,6 +2166,13 @@ def setup_inserts(role_cols):
         u.vlmSettings.vpx_object = name
         u.vlmSettings.vpx_subpart = "Under"
         u.vlmSettings.is_rgb_led = top.vlmSettings.is_rgb_led
+        # Area of influence (PR #45 of the perf-prs VLM build): VLM sizes no AOI for AREA lights, so without this
+        # every insert scenario renders full frame and is baked onto every unwrapped part.
+        aoi_in = cfg.get("under_aoi_radius_in")
+        if aoi_in:
+            u["vlm_aoi_radius_in"] = float(aoi_in)
+        elif "vlm_aoi_radius_in" in u:
+            del u["vlm_aoi_radius_in"]
         lock(u)
         if u.name not in lcol.objects:
             move_to(u, lcol)
@@ -2351,9 +2358,53 @@ def setup_world_render():
         # (0), a 100% bake of 79 scenarios at 2085x4296 needed ~100 GB and ran a 48 GB Mac out
         # of memory. VLM scales this by 4096 / render height.
         vs.max_lighting = B["max_lighting"]
+    apply_vlm_options(sc)
     if sc.camera is not None:
         bpy.ops.vlm.fitcamera("EXEC_DEFAULT", inclination=B.get("camera_inclination", 15.0))
         note(f"camera fitted (inclination {B.get('camera_inclination', 15.0)}), render {sc.render.resolution_x}x{sc.render.resolution_y}")
+
+
+def vlm_features():
+    """Which perf-prs features the installed VLM add-on has (by the functions each PR adds)."""
+    import sys
+    mods = {n.rsplit(".", 1)[-1]: m for n, m in sys.modules.items() if "vpx_lightmapper" in n and m is not None}
+    rb, ut = mods.get("vlm_render_baker"), mods.get("vlm_utils")
+    return {
+        "vlm_reach_skip": hasattr(rb, "light_reaches_targets"),
+        "vlm_joined_bake": hasattr(rb, "get_join_blockers"),
+        "vlm_crop_bake": hasattr(rb, "get_join_blockers"),
+        "vlm_influence_first": "vlm_influence_first" in mods,
+        "vlm_area_aoi": hasattr(rb, "AREA_AOI_SCALE"),
+        "vlm_aoi_radius_in": hasattr(ut, "get_light_aoi_override"),
+    }
+
+
+def apply_vlm_options(sc):
+    """Scene custom properties read by the perf-prs VLM build (spec: blender.vlm_options), set every run.
+    An add-on without a feature ignores its property, so the report flags it instead of failing."""
+    opts = B.get("vlm_options") or {}
+    have = vlm_features()
+    for k, v in opts.items():
+        sc[k] = v
+    on = [k for k, v in opts.items() if v]
+    # Lights of these collections render full frame (VLM's AOI formula underestimates their reach); the others keep AOI.
+    aoi_off = set(B.get("aoi_off") or [])
+    lights_col = bpy.data.collections.get("VLM.Lights")
+    n_off = 0
+    for c in (lights_col.children if lights_col else []):
+        for o in c.all_objects:
+            if o.type == "LIGHT":
+                o.vlmSettings.enable_aoi = c.name not in aoi_off
+                n_off += c.name in aoi_off
+    if aoi_off:
+        note(f"AOI off (full frame) for {n_off} light(s) in {', '.join(sorted(aoi_off))}")
+    note("VLM options: " + ", ".join(f"{k}={v}" for k, v in opts.items()))
+    missing = [k for k in on if not have.get(k, False)]
+    if B.get("insert", {}).get("under_aoi_radius_in") and not have["vlm_aoi_radius_in"]:
+        missing.append("vlm_aoi_radius_in (insert.under_aoi_radius_in)")
+    if missing:
+        note("WARNING: the installed VLM add-on does not have: " + ", ".join(missing)
+             + " (install the perf-prs build from ~/code/vpx_lightmapper)")
 
 
 def preview():
@@ -2407,6 +2458,8 @@ def invalidate_stale_renders(role_cols):
             rc = o.light_linking.receiver_collection
             v = [round(x, 5) for x in o.matrix_world.translation] + [round(d.energy, 5), round(getattr(d, "shadow_soft_size", 0), 5),
                  d.type] + [round(x, 4) for x in d.color] + [rc.name if rc else "", sorted(x.name for x in rc.objects) if rc else []]
+            if not o.vlmSettings.enable_aoi:
+                v.append("aoi_off")     # full frame vs cropped renders differ: re-render when this changes
             sig.setdefault(key, []).append([o.name] + v)
     sig = {k: sorted(v, key=str) for k, v in sig.items()}
     moved = 0

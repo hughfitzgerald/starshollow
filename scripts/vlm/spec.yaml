@@ -119,6 +119,12 @@ blender:
     under_size_m: 0.0254
     under_fit: 0.8                 # disk never wider than 80% of the insert (small inserts leaked light under the playfield)
     under_z_m: -0.024
+    # Area of influence of the AREA disk, in inches (PR #45 'vlm_aoi_radius_in', perf-prs VLM build). VLM gives an
+    # AREA light no AOI, so every insert scenario rendered full frame, joined every render group and was baked onto
+    # every unwrapped part. What gets out is roughly the window's share of the disk's light (~20% at 24 mm under a
+    # 25 mm insert): like a ~0.015 W bulb, which VLM's point-light formula sizes at ~8 in (x2 for an area emitter).
+    # null = no AOI (full frame, as before).
+    under_aoi_radius_in: 12
     blackbody_k: 2700
     body_depth_m: 0.006            # clear plastic body thickness
     well_depth_m: 0.026            # light-stopping well around each insert (indirect only)
@@ -164,6 +170,21 @@ blender:
     view_transform: AgX            # Color Management > View; set here once, then left to the .blend.
                                    # Standard clips early and pushed the energies up; judge previews in AgX
   export_mode: hide                # enforced every run: never remove parts from the baked pack
+  # Options of the perf-prs VLM build (~/code/vpx_lightmapper, branch perf-prs: upstream 3.0.21 + PRs #44 #45
+  # #46 #54 #55). Enforced every run as scene custom properties; the report says which ones the installed VLM reads.
+  vlm_options:
+    vlm_reach_skip: true           # #55: skip an under-playfield bulb for parts it can't light through its insert window (VLM default: on)
+    vlm_joined_bake: true          # #54: bake the static unwrapped parts (JessSign, DeanSign) in one bake call per scenario
+    vlm_crop_bake: true            # #54: crop unwrapped lightmap bakes to the faces the scenario's lights reach (default: on)
+    vlm_influence_first: true      # #46: a cheap proxy render decides which (unwrapped part, insert scenario) bakes are black
+    vlm_area_aoi: false            # #44: automatic AOI for all AREA lights. Off: it sizes the 0.0785 W disks at ~35 in
+                                   #      (most of the table); insert.under_aoi_radius_in sets them directly instead
+  # Light collections whose lights get no area of influence (VLM 'Enable AOI' off): they render full frame.
+  # VLM's AOI formula underestimates how far the GI, flasher, bumper and sign lights reach. Once the inserts got an
+  # AOI (insert.under_aoi_radius_in), the batch holding only GI + FL scenarios was cropped (playfield rows 524-1277 at
+  # 30%) while FL1 still had 0.56 (peak 2.6) and DeanLight1 0.019 (peak 0.2) at the cut: a hard horizontal line across
+  # the playfield in VPX (1 Dec 2026). Prep re-renders a scenario whose AOI setting changed.
+  aoi_off: [GI, FL]
   max_lighting: 12                 # enforced every run: VLM 'Max Light.', scenarios per Cycles render (~1.3 GB each at 100%; 0 = all 79 at once = ~100 GB)
   # Objects moved to VPX.Import.Hidden after every import/update (regex on the
   # object's VPX name). Lights VLM creates from additive flashers, and lights

@@ -61,6 +61,7 @@ Hand edits to anything else in the `.blend` survive.
   - insert top POINT lights not visible to transmission rays: through the clear ramp the 51 mm light sphere showed as a bright disk;
   - spinner flaps use VLM's unwrapped bake (`unwrapped_bake`), so their back gets real texture; the art sits on its own `ArtUV` layer so `UVMap` is free for the unwrap;
   - world, render settings, camera fit, and VLM export mode `hide`;
+  - the speed options of the **perf-prs VLM build** (`blender.vlm_options`, scene properties) and an area of influence on each insert's AREA disk (`insert.under_aoi_radius_in`, 12 in), with AOI off for the GI and FL lights (`aoi_off`: VLM underestimates their reach, and a cropped batch left a line across the playfield). The report warns if the installed add-on lacks any of them. See VLM-PREP-GUIDE §2.5;
   - on the **first import only**: PF render height 4096 at 10% render ratio, texture size 8192, 512 render and viewport samples (`initial_settings` in the spec). Raise Render Ratio to 100% in the `.blend` for the final bake; later runs leave it alone;
   - `VPX.Import.Hidden` hidden in the viewport;
   - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.

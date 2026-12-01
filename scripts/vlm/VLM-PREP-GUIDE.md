@@ -8,7 +8,8 @@ How to prepare a Visual Pinball X table for baking with **VPX Light Mapper (VLM)
 - **Two ways to run it.** By hand, editing the table in place (Phases A–E), or as a **derived build** that leaves the source pack alone (§1A). Stars Hollow uses the derived build (`scripts/vlm/`, 30 Nov 2026). Notes marked **[pipeline]** come from building and running it.
 
 > **Source versions checked for this guide (30 Nov 2026)**
-> - `vbousquet/vpx_lightmapper` @ `7c3ca5e` (17 Oct 2026). Add-on version **3.0.21**, the same version installed on Stephen's Mac. Its `bl_info` says it supports Blender **4.5–5.2**. **Blender 5.3 is not declared**, so treat 5.3 as untested (§9).
+> - `vbousquet/vpx_lightmapper` @ `7c3ca5e` (17 Oct 2026). Add-on version **3.0.21**. Its `bl_info` says it supports Blender **4.5–5.2**. **Blender 5.3 is not declared**, so treat 5.3 as untested (§9).
+> - **Installed on Stephen's Mac since 1 Dec 2026: the `perf-prs` build**, `~/code/vpx_lightmapper` branch `perf-prs` (symlinked into Blender's add-ons): `7c3ca5e` plus the open PRs #55 (reach skip), #54 (joined unwrapped bakes + bake crop), #45 (per-light AOI radius), #44 (AREA-light AOI) and #46 (influence first). #46 conflicts with #54 and was ported by hand onto #54's bake loop; it is the one piece nobody upstream has run. Every option is a scene or light custom property, set by prep (§2.5).
 > - `vpinball/vpinball` @ `1a2196c` (30 Nov 2026): `docs/VPZ File Format.md`, `src/utils/JSONSerializer.cpp`, `src/core/AppCommands.cpp`, `src/parts/primitive.cpp`, `src/renderer/Texture.cpp`.
 > - `hughfitzgerald/starshollow` @ `5d3190b` (30 Nov 2026).
 > - Beat the Clock: `beattheclock_100.blend`, inspected live in Blender 5.3.0.
@@ -154,9 +155,22 @@ Consequences:
 
 - A **Split** light collection makes one scenario per distinct `vpx_object` set. All lights sharing a `vpx_object` render together as **one** lightmap named `<collection>-<vpx_object>`. That is what makes paired lights work.
 - **AOI (area-of-influence cropping)** is computed only for POINT and SPOT lights and for emissive meshes. **AREA lights still return no radius, so every scenario containing an AREA light renders full frame.** That remains the main render-time cost of paired inserts. AOI is also disabled for any light whose Emission *Strength* input is linked.
+- **[perf-prs build]** The under-insert AREA disks get an AOI from the light property `vlm_aoi_radius_in` (PR #45; prep sets it from `insert.under_aoi_radius_in`, §2.5). With batch rendering the render area is the union of the batch's scenarios, so the saving is mostly in **which render groups and unwrapped parts** an insert scenario reaches, less in the crop.
 - **Batch light-pass rendering** works on Blender 5.x. Scenarios that contain **non-Light emitters** (emissive meshes) still fall back to slower one-at-a-time rendering.
 - `is_rgb_led` is read from the **first** object of a scenario. Set it on every light in the group.
 - **Occlusion** (*Select Occluded Parts*) needs the Cycles `IndexOB` pass. It raises "Cycles Object Index render pass 'IndexOB' is unavailable in the occlusion scene" if Blender doesn't provide it. Not verified on 5.3 (§9).
+- **Batches are cropped to the union of their lights' AOIs, and VLM's AOI formula underestimates bright fixtures. [pipeline]** VLM renders up to *Max Light.* scenarios per Cycles render, cropped to the union of their AOIs. Once the inserts got an AOI, the batch of GI + FL scenarios (38 at 30%) was cropped to playfield rows 524–1277 for the first time, while FL1 still had 0.56 (peak 2.6) and DeanLight1 0.019 (peak 0.2) at the cut: a hard horizontal line across the playfield in VPX. Before, every batch held an insert scenario with no AOI, so all renders were full frame. Older 100% bakes did crop GI/FL-only batches (25–64% render areas), so a fainter line may have been there too. Fix: `blender.aoi_off: [GI, FL]` turns *Enable AOI* off for those lights (full frame); the inserts keep theirs. `light_state.json` records the AOI setting, so prep re-renders a scenario whose setting changed. To find cut lights, scan the renders for light at the crop edge (1 Dec 2026: none of the insert scenarios had any on the playfield).
+- **The perf-prs options** are scene custom properties, read at bake time:
+
+  | Property | PR | Default in VLM | Spec (`blender.vlm_options`) | What it does |
+  |---|---|---|---|---|
+  | `vlm_reach_skip` | #55 | on | on | Skips an under-playfield bulb for parts it can't light through its insert window. |
+  | `vlm_joined_bake` | #54 | off | on | Bakes the static unwrapped parts (JessSign, DeanSign) in one bake call per scenario. The log lists the parts that must bake alone (`bakes alone: …`). The movable spinners always bake alone. |
+  | `vlm_crop_bake` | #54 | on | on | Crops unwrapped lightmap bakes to the faces the scenario's lights reach. |
+  | `vlm_influence_first` | #46 | off | on | One proxy render per batch decides which (unwrapped part, insert scenario) bakes would be black; those are skipped and write no file. Decisions are cached in `Influence First.json` in the Renders folder. |
+  | `vlm_area_aoi` | #44 | off | **off** | Automatic AOI for every AREA light. It would size the 0.0785 W disks at ~35 in, most of the table; `vlm_aoi_radius_in` is used instead. |
+
+  Prep checks which of these the installed add-on actually has and writes a WARNING to `blender-report.md` for any missing one. A skipped (part, scenario) pair produces no `LM_` part; finish only writes `VLM_Add` for `BL_` arrays that exist, so that is safe. **[pipeline]**
 - The cache lives in `<blend> - Bakes/`. The **Clear Entire Batch** button (VLM panel) now wipes Groups, Renders, Meshes, Nestmaps, Export and the checkpoint state in one go. **Reset Batch State** clears checkpoints but keeps cached files.
 
 ### 2.6 Export **[code: `vlm_export.py`]**
@@ -721,6 +735,8 @@ The pipeline appends these once (`blender.materials` in the spec), then reassign
 
 **Timing reference:** a 25% bake on an M3 Max took ~24–33 min, mostly render. Paired inserts render full frame (§2.5).
 
+**Where the time went (1 Dec 2026, stock 3.0.21).** Preview bake (87 scenarios, 730×1504): camera groups 3 min, unwrapped bakes ~11 min (4 parts × 87 scenarios, ~2.7 s fixed cost per bake call), meshes 2 min, nest 5 min. 100% bake (79 scenarios, 2 spinners unwrapped): render 2 h 28 min, of which ~60 min camera passes (30–60 s per pass of 11 scenarios) and **~80 min in five 15–17 min stalls** (one pass in group 2, the single `L-l9` render of group 9, SpinL `FL-bbl5` / `L-l24`, SpinR `FL-bbl5`). The same bakes took seconds at preview size, so the stalls are not render cost. Unexplained so far: check for macOS sleep / App Nap (`caffeinate -dims`), Metal kernel recompiles (Preferences → System → Cycles kernel optimization) and swap, and `sample Blender 10` during one.
+
 ---
 
 ## 7. Phase D — Test in VPX
@@ -842,6 +858,7 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | Item | Status |
 |---|---|
 | Blender 5.3 with VLM 3.0.21 | Add-on declares 4.5–5.2. Watch the console for compositor, denoise and `IndexOB` errors. |
+| perf-prs build (§2.5) | Installed 1 Dec 2026, not yet baked. Compare the first preview bake's renders and lightmaps against the stock 3.0.21 bake, especially insert glow on ramps and plastics (`under_aoi_radius_in` 12 is an estimate) and the signs (joined bake). |
 | AREA-light AOI | **Not supported** in current VLM. Possible patch for `get_light_influence_radius`: for `AREA`, radius ≈ `max(size/2, sqrt(0.0254·power/threshold))`. Not applied. |
 | Occlusion `IndexOB` on 5.3 | Unverified. |
 | Bulb `surface` height ignored by the importer | Verified in code. Fix Z in Blender. |
