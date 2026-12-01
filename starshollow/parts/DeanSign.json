@@ -10,8 +10,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 527.8969116210938,
-        "y": 871.5735473632813
+        "x": 534.8008,
+        "y": 840.7001
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,8 +23,8 @@
     },
     {
       "center": {
-        "x": 522.6990966796875,
-        "y": 896.0272216796875
+        "x": 529.6029,
+        "y": 865.1538
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -36,8 +36,8 @@
     },
     {
       "center": {
-        "x": 630.29541015625,
-        "y": 918.8975219726563
+        "x": 637.1992,
+        "y": 888.0241
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -49,8 +49,8 @@
     },
     {
       "center": {
-        "x": 635.4932250976563,
-        "y": 894.44384765625
+        "x": 642.3971,
+        "y": 863.5704
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -69,9 +69,9 @@
   "elasticity": 0.30000001192092896,
   "elasticity_falloff": 0.0,
   "flipbook": false,
-  "height_bottom": 70.0,
+  "height_bottom": 95.7,
   "hitEvent": false,
-  "height_top": 115.0,
+  "height_top": 140.7,
   "image": "teamdean",
   "is_bottom_solid": false,
   "physics_material": "",
