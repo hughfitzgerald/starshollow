@@ -133,8 +133,13 @@ def movables_code(movables, script, src_parts_dir, parts):
             props = ["TransY"] if motion == "transy" else ["TransZ", "RotX", "RotY"]
             for prop in props:
                 i = len(polls)
+                # A dropped target sits below the playfield, which writes no depth where its art
+                # is transparent, so its additive lightmaps showed through as ghosts: hide it once
+                # it is (nearly) all the way down.
+                vis = (f"\t\tVLM_SetVis {arr}, (v > -{mv.get('drop_vpu', 54) - 2})\n"
+                       if motion == "droptarget" and prop == "TransZ" else "")
                 polls.append(f"\tv = {d}.{prop}\n\tIf v <> VLM_MvLast({i}) Then\n\t\tVLM_MvLast({i}) = v\n"
-                             f"\t\tFor Each x In {arr} : x.{prop} = v : Next\n\tEnd If")
+                             f"\t\tFor Each x In {arr} : x.{prop} = v : Next\n{vis}\tEnd If")
             log.append(f"movable {mv['name']}: {', '.join(props)} of {d}, every frame")
         elif motion == "visible":
             rx = re.compile(rf"\b{re.escape(d)}\.Visible\s*=\s*([^:\r\n']+?)\s*(?=$|:|')", re.M | re.I)
@@ -262,6 +267,14 @@ def main():
             else:
                 log.append(f"WARNING: movable part {name} not found in the baked pack")
         log.append(f"movables: {n} baked part(s) hidden at rest")
+    # 5. parts the table script itself turns on at start (Flupper's InitFlasher sets its lit domes
+    #    and flares visible), so visible:false in the pack is not enough: hide them after init.
+    rx = [re.compile(x) for x in fin.get("script_hide_parts", [])]
+    sh = sorted(n for n in parts if any(r.search(n) for r in rx))
+    if sh:
+        block += "\n' Hidden after the table's own init (vlm_finish.py: finish.script_hide_parts)\n"
+        block += "".join(f"{n}.Visible = 0\n" for n in sh)
+        log.append("hidden by script after init: " + ", ".join(sh))
     script.write_text(s.rstrip("\n") + "\n" + block, encoding="utf-8")
 
     report = ["# VLM finish report", "", *[f"- {x}" for x in log], ""]

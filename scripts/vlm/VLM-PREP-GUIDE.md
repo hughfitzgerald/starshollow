@@ -254,6 +254,11 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 - **No** (flares, blooms, fake lightmaps, DMD, backglass): delete its auto-created POINT light in Blender after import (§5.3). There is no need to change it in VPX.
 - **Yes:** prefer a real `light` part, and still delete the flasher's auto light so that the lamp is not baked twice.
 
+**Flupper domes with GLF [pipeline].**
+- Flupper's `InitFlasher` sets the lit dome `p_FLn_` and the flare `f_FLn_` visible at start, so `visible: false` in the pack is not enough. `finish.script_hide_parts` hides them in script after init. Left on, `p_FLn_` drew a Flupper dome over the baked library dome and `f_FL5_`'s glow card landed on the scoop.
+- GLF drives the FL lights as RGB LEDs (and colours every part with `_FLn_` in its name). Mark FL1–5 `rgb: true`: in mode 0 a pure blue or yellow came out as full white.
+- The VPX light sits at the dome base (FL3: 32 mm below its hanging bulb), where it shines out under the dome. `blender.fixture.light_at_object` moves each FL light to the centre of its library bulb.
+
 ### A.4 Remove legacy insert and lightmap tricks
 
 - **On/off insert primitive pairs** (`p<n>` / `p<n>off`, `Insert_*on*` / `*off*` textures) get baked frozen in whatever state they were in. Set `visible: false` on them **and** remove them from any script array that drives them, or delete them.

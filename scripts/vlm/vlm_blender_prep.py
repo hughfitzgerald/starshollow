@@ -1453,6 +1453,88 @@ def setup_movables():
         note("MOVABLES NOT BUILT: " + ", ".join(missing))
 
 
+def place_fixture_lights(role_cols):
+    """spec blender.fixture.light_at_object: put lights at the centre of a matching part (a flasher
+    light inside its library bulb). Runs after setup_assemblies, which builds those parts."""
+    rule = B.get("fixture", {}).get("light_at_object")
+    if not rule:
+        return
+    rx = re.compile(rule["regex"])
+    dg = bpy.context.evaluated_depsgraph_get()
+    moved = []
+    for o in role_cols["fixture"].objects:
+        m = rx.match(o.vlmSettings.vpx_object or o.name) if o.type == "LIGHT" else None
+        if not m:
+            continue
+        prefix = rule["object"].format(n=m.group(1))
+        t = next((x for x in bpy.data.objects if x.name.startswith(prefix) and x.type == "MESH"), None)
+        if t is None:
+            note(f"WARNING: light_at_object: no {prefix}* for {o.name}")
+            continue
+        te = t.evaluated_get(dg)
+        me = te.to_mesh()
+        c = sum((t.matrix_world @ v.co for v in me.vertices), mathutils.Vector()) / max(1, len(me.vertices))
+        te.to_mesh_clear()
+        d = (c - o.matrix_world.translation).length
+        o.matrix_world.translation = c
+        moved.append(f"{o.name} {d * 1000:.0f} mm")
+    if moved:
+        note("fixture lights moved into their bulbs: " + ", ".join(moved))
+
+
+def setup_unwrapped():
+    """spec blender.unwrapped_bake: static parts baked in UV space (VLM's 'Unwrapped Bake')
+    instead of from the camera, for art that the camera sees too small or at a grazing angle.
+    The VPX mapping is kept as ArtUV (the material reads it), UVMap gets a fresh unwrap, and the
+    parts go to their own split collection 'Unwrapped' (one baked part each)."""
+    cfg = B.get("unwrapped_bake") or {}
+    if not cfg:
+        return
+    bake_root = col("VLM.Bake")
+    uc = col("Unwrapped", bake_root)
+    parts = bpy.data.collections.get("Parts")
+    if parts is not None:
+        for k in ("is_opaque", "use_static_rendering", "depth_bias", "refraction_probe", "reflection_probe",
+                  "reflection_strength", "refraction_thickness"):
+            if hasattr(parts.vlmSettings, k):
+                setattr(uc.vlmSettings, k, getattr(parts.vlmSettings, k))
+    uc.vlmSettings.bake_mode = "split"
+    done = []
+    for name, opt in cfg.items():
+        opt = opt or {}
+        o = next((o for o in bpy.data.objects if o.name == name or (o.type == "MESH" and o.vlmSettings.vpx_object == name
+                  and o.vlmSettings.vpx_subpart in ("", "Top"))), None)
+        if o is None or o.type != "MESH":
+            note(f"WARNING: unwrapped_bake {name}: no mesh found")
+            continue
+        me = o.data
+        if ART_UV not in me.uv_layers:          # first run (or Update rebuilt the mesh): keep the VPX mapping
+            src = me.uv_layers.get("UVMap") or (me.uv_layers[0] if me.uv_layers else None)
+            if src is None:
+                note(f"WARNING: unwrapped_bake {name}: no UVs to keep")
+                continue
+            me.uv_layers.active = src
+            me.uv_layers.new(name=ART_UV, do_init=True)
+        for i, sl in enumerate(o.material_slots):       # every run: setup_materials may have reset them
+            if sl.material and not sl.material.name.endswith(" - art"):
+                am = _art_material(sl.material)
+                if sl.link == "OBJECT":
+                    sl.material = am
+                else:
+                    me.materials[i] = am
+        _smart_unwrap(o)
+        me.uv_layers.active = me.uv_layers["UVMap"]
+        for uv in me.uv_layers:
+            uv.active_render = uv.name == "UVMap"
+        st = o.vlmSettings
+        st.use_bake = True
+        st.bake_width, st.bake_height = opt.get("size", (1024, 1024))
+        if o.name not in uc.objects:
+            move_to(o, uc)
+        done.append(f"{o.name} {st.bake_width}x{st.bake_height}")
+    note("unwrapped bake: " + (", ".join(done) or "none"))
+
+
 def setup_library_parts():
     """spec blender.library_parts: replace table parts (walls/primitives) with a pinball-parts
     library mesh, unscaled. The library footprint is fitted to the VPX part's outline seen from
@@ -2163,10 +2245,12 @@ def main():
     setup_fixtures(role_cols)
     setup_movables()
     setup_materials()
+    setup_unwrapped()
     setup_wire_ramps()
     setup_ramp_starts()
     setup_library_parts()
     setup_assemblies()
+    place_fixture_lights(role_cols)
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)
     fix_missing_images()

@@ -33,7 +33,7 @@ light_roles:
   - {role: exclude, regex: '^Light0\d\d$'}                                      # backwall lights, keep hand lightmaps
   - {role: gi, regex: '^gi\d+$'}
   - {role: insert, part_group: Insert_Lights}
-  - {role: fixture, names: [FL1, FL2, FL3, FL4, FL5]}
+  - {role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true}   # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - {role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true}                 # colours change in script
 
 # Field overrides applied to the derived copy, per role (pack JSON keys).
@@ -119,6 +119,9 @@ blender:
   fixture:
     keep_import_energy: true
     radius_m: 0.006                # flasher / bumper bulbs; VLM's 2.7 mm made hot spots on nearby plastics
+    # Flasher lights sit at the VPX light height (the dome base; FL3 32 mm below its hanging bulb),
+    # so they shone out under the dome. Move each to the centre of its library bulb ({n} = FLn).
+    light_at_object: {regex: '^FL(\d+)$', object: 'AS.flashers.p_FLbase{n}.Flasher.Bulb.'}
   gi_bulb_mesh:                    # real bulb models at each GI light (pinball-parts library)
     enabled: false                 # origin/rotation of Bulb.R555 not verified yet
     library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
@@ -278,6 +281,11 @@ blender:
   #   hide_from_others  not seen in other parts' bakes (no frozen shadow of a part that moves a lot)
   #   unwrapped_bake    VLM 'Unwrapped Bake' (Cycles bake into a UV unwrap) instead of a camera render, for parts
   #                     whose hidden side turns into view (spinner flaps); size is scaled by the render ratio
+  # Static parts baked in UV space (VLM 'Unwrapped Bake') instead of from the camera: sharper art on
+  # small or steep parts. name: {size: [w, h]} (scaled by the render ratio). Own split collection 'Unwrapped'.
+  unwrapped_bake:
+    JessSign: {size: [1024, 512]}
+    DeanSign: {size: [1024, 512]}
   movables:
     enabled: true
     libraries:                         # library replacements a part can name with 'library:'
@@ -393,6 +401,10 @@ finish:
     s_right_ramp_gate: {show_bracket: false}
     OrbitGate2: {show_bracket: false}
     OrbitGate: {show_bracket: false}
+  # Flupper's InitFlasher sets its lit dome (p_FLn_, additive, a Flupper dome shape over the baked
+  # library dome) and flare (f_FLn_, a glow card that landed on the scoop) visible at start:
+  # hidden again after init. The bake has the dome glow and the light.
+  script_hide_parts: ['^p_FL\d+_$', '^f_FL\d+_$']
   hide_after_bake_parts: ['^(Primitive15|Primitive16|Primitive17|Primitive047)$', '^(bumperbase|bumpertop|bumperbulb|bumperscrews)[15]$', '^p_FLbase[1-5]$', '^(Wall5|Wall7|Wall12|Wall228)$', '^(LeftRampHelper|RightRampHelper)$', '^LM_gi\d+_plastics$', '^p_FL\d+_$']
 
 # ---------------------------------------------------------------- insert holes (one-off playfield.svg edit)
