@@ -19,6 +19,8 @@ Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `
 | 11 | Export: baked set | Indirect-only objects count as baked and get hidden | documented |
 | 12 | Tools | *Assign VPX Light Names* breaks lights that share a VPX light | documented |
 | 13 | Logging | Import floods stdout | open |
+| 14 | Import: movables | Script regex that finds moving parts is broken, so nothing is detected | workaround |
+| 15 | Export: movables | The *Movables* collection is created with *Static Rendering* on | workaround |
 
 ---
 
@@ -103,3 +105,18 @@ Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `
 
 - **Symptom.** An import writes megabytes of `… unread octets` lines (unknown BIFF tags) through logging to stdout, which swamps anything driving Blender from a script.
 - **Suggestion.** Log unknown tags once per tag name, or only at debug level.
+
+## 14. Movable detection regex is broken
+
+- **Symptom.** No part is ever put in `VPX.Import.Movable` because the script mentions it. Parts the script moves (`LFLogo.RotZ`, `psw11.TransY`, `Sling1.TransY`) import as static parts in `Parts`, bake frozen, and are hidden in the exported table, so the flipper bats, standup targets and sling arm stop moving. Stars Hollow's first bake shipped like that.
+- **Code.** `vlm_import.py` (~L450): `re.compile(r'([a-zA-Z][[a-zA-Z0-9_]+)\.(rotx-zz|rotandtra0-9|transx-z|objrotx-z|size_x-z)')`. The character classes have lost their brackets (`rotx-zz` only matches the literal text "rotx-zz"), and the name class has a stray `[`.
+- **Fix.** `r'([a-zA-Z][a-zA-Z0-9_]*)\.(rot[x-z]|rotandtra[0-9]|trans[x-z]|objrot[x-z]|size_[x-z])\b'`.
+- **Workaround.** The spec lists every movable (`blender.movables`); `setup_movables()` builds them in *Movables*.
+
+## 15. *Movables* is created with *Static Rendering* on
+
+- **Symptom.** The importer creates *Movables* as split and opaque, and `use_static_rendering` defaults to on. The exporter writes `STRE` (static pre-render) on every opaque non-lightmap part of a collection with that flag, so baked movables would be pre-rendered and could not move.
+- **Code.** `__init__.py` `use_static_rendering` default; `vlm_import.py` (~L1987) Movables setup; `vlm_export.py` `STRE`.
+- **Fix.** Turn *Static Rendering* off when creating *Movables*.
+- **Workaround.** `setup_movables()` turns it off.
+

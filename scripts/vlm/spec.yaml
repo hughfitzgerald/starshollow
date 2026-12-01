@@ -88,11 +88,9 @@ runtime_vbs: scripts/vlm/vlm_runtime.vbs
 blender:
   convert_inserts: false           # VLM import option; paired inserts are built by the prep script
   light_collections: {gi: GI, insert: L, fixture: FL}   # short names keep LM_ names under 31 chars
-  bake_movables: false             # first pass: moving parts stay live VPX parts (no BP_ animation code needed)
   world:
     hdri: ~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr  # neutral room HDRI; grey if missing
     strength: 0.4
-  view_transform: AgX
   camera_inclination: 15           # VLM "Fit Camera" default
   preview: true                    # all-lights-on test render -> build/vlm/preview.png
   preview_height: 1200
@@ -133,6 +131,7 @@ blender:
     samples: 512                   # Cycles render max samples
     preview_samples: 512           # Cycles viewport max samples
     denoise_prefilter: FAST
+    view_transform: Standard       # Color Management > View; set here once, then left to the .blend
   export_mode: hide                # enforced every run: never remove parts from the baked pack
   # Objects moved to VPX.Import.Hidden after every import/update (regex on the
   # object's VPX name). Lights VLM creates from additive flashers, and lights
@@ -234,6 +233,7 @@ blender:
     - name: gate brackets
       library: ~/Documents/pinball-parts-main/Switches/Switches.blend
       anchor: object                     # VLM's bracket: origin on the gate axle, rotated with the gate
+      keep_height: false                 # the anchor (axle) and offset_m set the height, not the library file
       offset_m: [0, 0, -0.0073]          # library bracket origin is 7.3 mm below its axle
       parts: [Gate Bracket - 1]
       anchors:
@@ -242,12 +242,127 @@ blender:
         - {name: OrbitGate2.Bracket, parts: [Gate Bracket - 2]}   # 100 VPU (54 mm)
         - {name: OrbitGate.Bracket, parts: [Gate Bracket - 2], scale: [0.6, 1, 1]}   # 65 VPU (35 mm) wire: Bracket 2 shortened to ~38 mm (VPX's own bracket is 36 mm)
       replaces: ['{name}']
+    - name: kickers                    # VPX kickers are invisible (type 0); a library Williams saucer under a playfield cutout
+      library: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
+      anchor: vpx_center
+      parts:
+        - {part: Kicker - Williams - Seat, collection: UnderPF}      # red cup, top 1 mm under the playfield, bowl 28.4 mm
+        - {part: Kicker - Williams - Switch, offset_from: Kicker - Williams - Seat, collection: UnderPF}
+        # no Kicker - Williams - Stopper: behind the cup is the pocket's back wall (Wall022) and the diner; it clipped both
+      anchors:
+        - {name: s_DropTargetKicker, rot_deg: -70}   # Luke's diner: kicks out at -110 deg (14_ZKIC); the library kicks toward -Y
     - name: gi bulbs
       library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
       anchor: light                      # bulb centre on the GI light (halo 28 VPU = 15 mm)
       parts: [Bulb.R555]
       anchors: [gi006, gi007, gi008, gi009, gi010, gi011, gi012, gi013, gi014, gi015, gi016, gi017,
                 gi018, gi019, gi020, gi021, gi022, gi023, gi024, gi025, gi026, gi027, gi050]
+  # Moving parts, baked into VLM's split 'Movables' collection: one BM_/LM_ set per part, placed at a
+  # pivot so a script line can copy the VPX object's motion onto it (vlm_finish.py writes that code).
+  # VLM's own movable detection can't be used: its script regex is broken (rotx-zz, see
+  # VLM_UPSTREAM_ISSUES.md), so every part is listed here. Each entry:
+  #   name     Blender object (MV.*); BP_/LM_ names come from it, so keep it short (LM_GI_gi027_MV_<16 chars>)
+  #   source   VLM object whose mesh is used (ignored when 'library' is set; still sets the pivot)
+  #   (the MV object takes the source's VPX name, so VLM's export hides that VPX part in the baked table)
+  #   driver   VPX object whose motion is copied
+  #   motion   flipper  RotZ = CurrentAngle                (Sub <driver>_Animate)
+  #            gate     RotX = -/+CurrentAngle, ObjRotZ = rotation (one-way / two-way; _Animate)
+  #            spinner  RotX = -CurrentAngle, ObjRotZ = rotation   (_Animate)
+  #            trigger  TransZ = CurrentAnimOffset         (_Animate)
+  #            ring     TransZ = CurrentRingOffset         (bumper _Animate; travel_vpu rescales VPX's ~87 VPU drop)
+  #            transy   TransY copied from the driver primitive every frame (Roth targets, sling arms)
+  #            droptarget  TransZ, RotX, RotY copied from the driver primitive every frame (Roth drop targets)
+  #            visible  shown/hidden where the script sets <driver>.Visible (sling rubber states)
+  #   hide_from_others  not seen in other parts' bakes (no frozen shadow of a part that moves a lot)
+  movables:
+    enabled: true
+    libraries:                         # library replacements a part can name with 'library:'
+      gate_wire: {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Gate Wire - W,
+                  rot_deg: [90, 0, 0],   # library wire lies flat, hanging along -Y: stand it up (hangs along -Z, axle on X)
+                  ref_length_vpu: 115}   # 62 mm W wire = a 115 VPU gate (Gate Bracket - 1); shorter gates scale X
+      bumper_ring: {library: ~/Documents/pinball-parts-main/Bumpers/Bumpers.blend, part: Bumper Ring}  # matches the library bumper base/cap
+      # 'fit': placed to match the current part (best Z rotation / mirror by shape distance);
+      # 'art': the current part's art moved onto the library part's faces of that material slot
+      #        (map: stretch = art rectangle stretched over the library face, metric = real size).
+      flipper:      {library: ~/Documents/pinball-parts-main/Flipper/Flippers.blend, part: 'Flipper Williams 3"',
+                     fit: {translate: none, mirror: true}}          # library origin = axle = the bat's pivot
+      spinner_flap: {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Spinner Stern - Flap,
+                     fit: {scale: source}, art: {slot: Target - Plastic White}}   # sized to the current 60 x 24 mm plate; Talk Fast / Life's Short art
+      target_rect:  {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Target Rect Thin, fit: {z: top}}   # 23 mm (current 21 mm), red
+      target_thin:  {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Target Thin, fit: {z: top},
+                     materials: {Target - Plastic Red: {name: Target - Plastic White}}}   # white, as now
+      sling_arm:    {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: PlasticTipSlingArm, fit: {z: top, mirror: true}}
+      drop_target:  {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Drop Target - Beveled, fit: {z: top}}   # library bullseye
+      drop_target_bell: {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Drop Target - Beveled, fit: {z: top},
+                     art: {slot: DropTarget - Circles, map: metric}}   # the table's bell art (DropTargetBeveledBell), at its real size
+    parts:
+      # flippers
+      - {name: MV.LFlip,  source: LFLogo,  driver: LeftFlipper,  motion: flipper, library: flipper, hide_from_others: true}
+      - {name: MV.RFlip,  source: RFLogo,  driver: RightFlipper, motion: flipper, library: flipper, hide_from_others: true}
+      - {name: MV.LFlip2, source: LFLogo2, driver: LeftFlipper2, motion: flipper, library: flipper, hide_from_others: true}
+      # gate wires (library W wire, on the same axle as the library brackets)
+      - {name: MV.GateLRamp, source: s_left_ramp_gate.Wire,  driver: s_left_ramp_gate,  motion: gate, library: gate_wire, hide_from_others: true}
+      - {name: MV.GateRRamp, source: s_right_ramp_gate.Wire, driver: s_right_ramp_gate, motion: gate, library: gate_wire, hide_from_others: true}
+      - {name: MV.GateOrb,   source: OrbitGate.Wire,         driver: OrbitGate,         motion: gate, library: gate_wire, hide_from_others: true}
+      - {name: MV.GateOrb2,  source: OrbitGate2.Wire,        driver: OrbitGate2,        motion: gate, library: gate_wire, hide_from_others: true}
+      # spinner plates (library flap with the table's spinner art). The VPX spinners sit where the collision
+      # works best; the baked plate's face is slid along its axle to the middle of the lane (walls measured 5-25 mm up).
+      - {name: MV.SpinL, source: s_left_spinner.Wire,  driver: s_left_spinner,  motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, hide_from_others: true}
+      - {name: MV.SpinR, source: s_right_spinner.Wire, driver: s_right_spinner, motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, hide_from_others: true}
+      # rollover wires
+      - {name: MV.RoLIn,    source: s_LeftInlane,       driver: s_LeftInlane,       motion: trigger}
+      - {name: MV.RoLOut,   source: s_LeftOutlane,      driver: s_LeftOutlane,      motion: trigger}
+      - {name: MV.RoRIn,    source: s_RightInlane,      driver: s_RightInlane,      motion: trigger}
+      - {name: MV.RoROut,   source: s_RightOutlane,     driver: s_RightOutlane,     motion: trigger}
+      - {name: MV.RoLOrb,   source: s_left_orbit,       driver: s_left_orbit,       motion: trigger}
+      - {name: MV.RoLOrbHi, source: s_left_orbit_high,  driver: s_left_orbit_high,  motion: trigger}
+      - {name: MV.RoROrb,   source: s_right_orbit,      driver: s_right_orbit,      motion: trigger}
+      - {name: MV.RoROrbHi, source: s_right_orbit_high, driver: s_right_orbit_high, motion: trigger}
+      - {name: MV.Ro7, source: s_sw7, driver: s_sw7, motion: trigger}
+      - {name: MV.Ro8, source: s_sw8, driver: s_sw8, motion: trigger}
+      - {name: MV.Ro9, source: s_sw9, driver: s_sw9, motion: trigger}
+      # bumper rings (library ring; the bumper's other parts are the 'bumpers' assembly)
+      - {name: MV.Ring1, source: s_Bumper1.Ring, driver: s_Bumper1, motion: ring, library: bumper_ring, travel_vpu: 24}
+      - {name: MV.Ring5, source: s_Bumper5.Ring, driver: s_Bumper5, motion: ring, library: bumper_ring, travel_vpu: 24}
+      # standup targets: Roth's DoSTAnim moves the (now hidden) psw primitive, its TransY is copied
+      - {name: MV.T11, source: psw11, driver: psw11, motion: transy, library: target_rect}
+      - {name: MV.T12, source: psw12, driver: psw12, motion: transy, library: target_rect}
+      - {name: MV.T13, source: psw13, driver: psw13, motion: transy, library: target_rect}
+      - {name: MV.T14, source: psw14, driver: psw14, motion: transy, library: target_rect}
+      - {name: MV.T15, source: psw15, driver: psw15, motion: transy, library: target_rect}
+      - {name: MV.T16, source: psw16, driver: psw16, motion: transy, library: target_rect}
+      - {name: MV.T17, source: psw17, driver: psw17, motion: transy, library: target_rect}
+      - {name: MV.T18, source: psw18, driver: psw18, motion: transy, library: target_rect}
+      - {name: MV.TRamp1, source: psw_ramp1, driver: psw_ramp1, motion: transy, library: target_thin}
+      - {name: MV.TRamp2, source: psw_ramp2, driver: psw_ramp2, motion: transy, library: target_thin}
+      - {name: MV.TRamp3, source: psw_ramp3, driver: psw_ramp3, motion: transy, library: target_thin}
+      - {name: MV.TRamp4, source: psw_ramp4, driver: psw_ramp4, motion: transy, library: target_thin}
+      - {name: MV.THid1,  source: psw_hidden1, driver: psw_hidden1, motion: transy, library: target_thin}
+      - {name: MV.THid2,  source: psw_hidden2, driver: psw_hidden2, motion: transy, library: target_thin}
+      # sling arms (09_ZSLG: Sling1 right, Sling2 left, Sling3 top)
+      - {name: MV.ArmR, source: Sling1, driver: Sling1, motion: transy, library: sling_arm}
+      - {name: MV.ArmL, source: Sling2, driver: Sling2, motion: transy, library: sling_arm}
+      - {name: MV.ArmT, source: Sling3, driver: Sling3, motion: transy, library: sling_arm}
+      # drop targets (Roth DTAnim moves the hidden pDT primitive: TransZ, RotX, RotY copied). Hidden from the
+      # other bakes: their reflection in the glossy playfield was baked in and stayed when they dropped.
+      - {name: MV.DT1, source: pDT1, driver: pDT1, motion: droptarget, library: drop_target, hide_from_others: true}
+      - {name: MV.DT2, source: pDT2, driver: pDT2, motion: droptarget, library: drop_target, hide_from_others: true}
+      - {name: MV.DT3, source: pDT3, driver: pDT3, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      - {name: MV.DT4, source: pDT4, driver: pDT4, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      - {name: MV.DT5, source: pDT5, driver: pDT5, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      - {name: MV.DT6, source: pDT6, driver: pDT6, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      - {name: MV.DT7, source: pDT7, driver: pDT7, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      - {name: MV.DT8, source: pDT8, driver: pDT8, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      # stretched sling rubber states (the resting rubbers RSling/LSling/TSling never change: they stay static)
+      - {name: MV.RubR1, source: RSling1, driver: RSling1, motion: visible, hide_from_others: true}
+      - {name: MV.RubR2, source: RSling2, driver: RSling2, motion: visible, hide_from_others: true}
+      - {name: MV.RubL1, source: LSling1, driver: LSling1, motion: visible, hide_from_others: true}
+      - {name: MV.RubL2, source: LSling2, driver: LSling2, motion: visible, hide_from_others: true}
+      - {name: MV.RubT1, source: TSling1, driver: TSling1, motion: visible, hide_from_others: true}
+      - {name: MV.RubT2, source: TSling2, driver: TSling2, motion: visible, hide_from_others: true}
+    # Left live (VPX-rendered): the diverters (VPX flippers, VLM imports no flippers), the plunger.
+  playfield_cutouts:                 # real holes in the baked playfield; parts in UnderPF show through (as the inserts do)
+    - {at: s_DropTargetKicker, radius_m: 0.0143}   # Williams kicker seat bowl
   exclude_objects:
     - '^(PinCab_|VR_|DMD)'
     - '^InstructionCard$'
@@ -269,7 +384,7 @@ finish:
   companion_files: [StarsHollowDMD, starshollow.directb2s, starshollow.ini]
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
-  part_overrides_after_bake:            # bracket now baked from the library; the wire stays live until movables
+  part_overrides_after_bake:            # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
     s_left_ramp_gate: {show_bracket: false}
     s_right_ramp_gate: {show_bracket: false}
     OrbitGate2: {show_bracket: false}

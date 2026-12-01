@@ -12,8 +12,8 @@ What it does, every run:
   1. Opens/creates build/vlm/<name>.blend, then VLM Import (first run) or Update.
   2. Cleans up what Update leaves behind (stray VPX.Import.* collections, VLM
      output parts from a baked source, insert cups, generic bulb meshes).
-  3. Sorts lights into GI / L / FL (Split), hides excluded lights, flasher lights,
-     excluded parts and movables (first pass keeps moving parts live in VPX).
+  3. Sorts lights into GI / L / FL (Split), hides excluded lights, flasher lights and
+     excluded parts; builds the movables (MV.*, spec blender.movables) in Movables.
   4. Builds the paired inserts: clear plastic body traced from the playfield hole,
      a light-stopping well, a coloured POINT above and a white AREA disk below,
      both driven by the same VPX light. Import flags locked so Update keeps them.
@@ -140,6 +140,10 @@ def apply_initial_settings():
     vs.denoise_prefilter = ini.get("denoise_prefilter", "FAST")
     sc.cycles.samples = ini.get("samples", 512)
     sc.cycles.preview_samples = ini.get("preview_samples", 512)
+    try:                                             # Color Management > View: yours after the first import
+        sc.view_settings.view_transform = ini.get("view_transform", "Standard")
+    except TypeError:
+        pass
     note(f"initial settings: PF render height {vs.render_height} at {vs.render_ratio}%, texture {vs.tex_size}, "
          f"{sc.cycles.samples} samples, denoise {vs.denoise_prefilter}")
 
@@ -254,13 +258,16 @@ def sort_and_exclude():
     note(f"moved {n} excluded parts to VPX.Import.Hidden")
 
     mov = bpy.data.collections.get("Movables")
-    if mov is not None and not B.get("bake_movables", False):
+    if mov is not None:
+        # Whatever VLM's import put there (bumper rings, gate wires, spinner plates, triggers) is a
+        # source at most: the baked movables are the MV.* objects built by setup_movables.
         k = 0
         for o in list(mov.all_objects):
-            move_to(o, hidden)
-            k += 1
+            if not o.get("vlm_mov"):
+                move_to(o, hidden)
+                k += 1
         if k:
-            note(f"moved {k} movable parts to Hidden (they stay live VPX parts; bake_movables is off)")
+            note(f"moved {k} parts VLM imported as movables to Hidden (setup_movables builds the baked ones)")
 
     for c in ("All Lights", "VPX.Import.Lights"):
         c = bpy.data.collections.get(c)
@@ -650,10 +657,25 @@ def setup_materials():
         note(f"materials '{tag}': {len(targets)} object(s)")
 
 
+def _lib_matrix(o):
+    """The template's transform in its library file (recorded when it was appended)."""
+    v = o["vlm_lib_matrix"]
+    return mathutils.Matrix([v[0:4], v[4:8], v[8:12], v[12:16]])
+
+
 def _library_object(path, name):
-    """Append a library object once and keep it out of the scene (fake user), as a template."""
+    """Append a library object once and keep it out of the scene (fake user), as a template.
+    Its library transform is recorded on it (vlm_lib_matrix): the helpers below move templates
+    around to evaluate them, and a template appended before that was recorded is re-appended."""
     key = f"VLM.Lib.{name}"
     o = bpy.data.objects.get(key)
+    if o is not None and "vlm_lib_matrix" not in o:
+        o.name = f"{key}.stale"
+        o.use_fake_user = False
+        for mname in (f"VLM.LibRaw.{name}",):
+            if bpy.data.meshes.get(mname) is not None:
+                bpy.data.meshes[mname].name = f"{mname}.stale"
+        o = None
     if o is None:
         with bpy.data.libraries.load(os.path.expanduser(path), link=False) as (src, dst):
             if name not in src.objects:
@@ -662,6 +684,7 @@ def _library_object(path, name):
         o = dst.objects[0]
         o.name = key
         o.use_fake_user = True
+        o["vlm_lib_matrix"] = [x for row in o.matrix_basis for x in row]
         for c in list(o.users_collection):
             c.objects.unlink(o)
     return o
@@ -853,13 +876,14 @@ def _baked_library_mesh(path, name):
     if me is None:
         tpl = _library_object(path, name)
         bpy.context.scene.collection.objects.link(tpl)
-        saved = tpl.matrix_world.copy()
+        tpl.matrix_basis = _lib_matrix(tpl)
+        sc_ = tpl.matrix_basis.to_scale()
         tpl.location = (0, 0, 0); tpl.rotation_euler = (0, 0, 0)
         bpy.context.view_layer.update()
         dg = bpy.context.evaluated_depsgraph_get()
         me = bpy.data.meshes.new_from_object(tpl.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
-        me.transform(mathutils.Matrix.Diagonal((*tpl.scale, 1.0)))
-        tpl.matrix_world = saved
+        me.transform(mathutils.Matrix.Diagonal((*sc_, 1.0)))
+        tpl.matrix_basis = _lib_matrix(tpl)
         bpy.context.scene.collection.objects.unlink(tpl)
         me.name = mname
         me.use_fake_user = True
@@ -880,24 +904,28 @@ def _baked_library_mesh(path, name):
 
 
 def _raw_library_mesh(path, name):
-    """Library object's mesh with its modifiers applied but no object transform, plus the
-    object's matrix in the library file (for keeping the library's relative layout)."""
+    """Library object's mesh with its modifiers applied, in the object's own space (no object
+    transform), plus the object's transform in the library file (for keeping the library's
+    relative layout). Evaluated where it sits in the library, with the objects its modifiers use
+    (lattices, ...), so deforms that depend on placement come out right."""
     tpl = _library_object(path, name)
     mname = f"VLM.LibRaw.{name}"
     me = bpy.data.meshes.get(mname)
     if me is None:
-        bpy.context.scene.collection.objects.link(tpl)
-        saved = tpl.matrix_world.copy()
-        tpl.matrix_world = mathutils.Matrix.Identity(4)
+        sc = bpy.context.scene.collection
+        tpl.matrix_basis = _lib_matrix(tpl)
+        helpers = [m.object for m in tpl.modifiers if getattr(m, "object", None) is not None]
+        linked = [x for x in [tpl] + helpers if x.name not in sc.objects]
+        for x in linked:
+            sc.objects.link(x)
         bpy.context.view_layer.update()
         dg = bpy.context.evaluated_depsgraph_get()
         me = bpy.data.meshes.new_from_object(tpl.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
-        tpl.matrix_world = saved
-        bpy.context.scene.collection.objects.unlink(tpl)
+        for x in linked:
+            sc.objects.unlink(x)
         me.name = mname
         me.use_fake_user = True
-    return me, tpl.matrix_world.copy()
-
+    return me, _lib_matrix(tpl)
 
 def _palette_material(m, tag, palette):
     """Copy of a library material whose colour comes from a palette node group (e.g. the flasher
@@ -981,6 +1009,7 @@ def setup_assemblies():
     are left out of the bake. Re-run safe: objects are named AS.<assembly>.<anchor>.<part>."""
     bake_parts = col("Parts", col("VLM.Bake"))
     hidden = col("VPX.Import.Hidden")
+    made = set()
     for a in B.get("assemblies", []):
         lib = a["library"]
         n_placed = 0
@@ -991,23 +1020,30 @@ def setup_assemblies():
             if A is None:
                 note(f"assembly {a['name']}: anchor {aname} not found")
                 continue
+            if acfg.get("rot_deg"):                       # turn the whole group about the anchor
+                A = A @ mathutils.Matrix.Rotation(math.radians(acfg["rot_deg"]), 4, "Z")
             digits = re.sub(r"\D", "", aname)
             for item in acfg.get("parts", a["parts"]):
                 item = {"part": item} if isinstance(item, str) else item
                 me, Mlib = _raw_library_mesh(lib, item["part"])
-                loc, q, sc = Mlib.decompose()
-                if item.get("offset_from"):
+
+                def placed(M):                         # a part placed on its own: library origin = assembly
+                    loc, q, sc = M.decompose()         # origin, keeping its height (unless keep_height: false),
+                    zl = loc.z if a.get("keep_height", True) else 0.0     # rotation and scale
+                    return mathutils.Matrix.Translation((0, 0, zl)) @ q.to_matrix().to_4x4() @ mathutils.Matrix.Diagonal((*sc, 1))
+                if item.get("offset_from"):            # where the library has it relative to the placed reference part
                     _, Mref = _raw_library_mesh(lib, item["offset_from"])
-                    rl, rq, _ = Mref.decompose()
-                    rel = (mathutils.Matrix.Translation(rl) @ rq.to_matrix().to_4x4()).inverted() @ Mlib
-                else:                                  # library origin = assembly origin; keep its height
-                    rel = mathutils.Matrix.Translation((0, 0, loc.z)) @ q.to_matrix().to_4x4() @ mathutils.Matrix.Diagonal((*sc, 1))
+                    rel = placed(Mref) @ Mref.inverted() @ Mlib
+                else:
+                    rel = placed(Mlib)
                 off = mathutils.Matrix.Translation(item.get("offset_m", a.get("offset_m", (0, 0, 0))))
                 oname = f"AS.{a['name']}.{aname}.{item['part']}"
                 o = bpy.data.objects.get(oname) or bpy.data.objects.new(oname, me)
                 o.data = me
-                if oname not in bake_parts.objects:
-                    move_to(o, bake_parts) if o.users_collection else bake_parts.objects.link(o)
+                made.add(oname)
+                tcol = col(item["collection"], col("VLM.Bake")) if item.get("collection") else bake_parts
+                if oname not in tcol.objects:
+                    move_to(o, tcol) if o.users_collection else tcol.objects.link(o)
                 sc_ = acfg.get("scale", {}).get(item["part"]) if isinstance(acfg.get("scale"), dict) else acfg.get("scale")
                 S4 = mathutils.Matrix.Diagonal((*(sc_ or (1, 1, 1)), 1.0))
                 o.matrix_world = A @ off @ rel @ S4
@@ -1024,6 +1060,344 @@ def setup_assemblies():
                     if t.name == tname and t.users_collection and t.name not in hidden.objects:
                         move_to(t, hidden)
         note(f"assembly {a['name']}: {n_placed} library part(s) at {len(a['anchors'])} anchor(s)")
+    gone = [o for o in bpy.data.objects if o.name.startswith("AS.") and o.name not in made]
+    for o in gone:                                    # parts dropped from the spec
+        bpy.data.objects.remove(o)
+    if gone:
+        note(f"assemblies: removed {len(gone)} part(s) no longer in the spec")
+
+
+# ------------------------------------------------------------------ 4c. movables
+
+def purge_movables():
+    """Delete the MV.* objects before VLM Update. They carry their source's VPX name (so the
+    export hides that VPX part), and Update skips every VPX part that maps to more than one
+    object: left in place, they would freeze their sources. setup_movables rebuilds them."""
+    n = 0
+    for o in [o for o in bpy.data.objects if o.get("vlm_mov")]:
+        me = o.data
+        bpy.data.objects.remove(o)
+        if me is not None and me.users == 0:
+            bpy.data.meshes.remove(me)
+        n += 1
+    return n
+
+
+def _mv_rot_z(p, drv, src):
+    """Pivot rotation about Z (Blender radians) for a movable: VLM exports RotZ (or ObjRotZ) as
+    -degrees(rotation_euler.z), so this makes the exported rest value the VPX one the script
+    drives (flipper start angle, gate/spinner/trigger rotation, primitive Z rotation)."""
+    m = p["motion"]
+    if m == "flipper":
+        return -math.radians(drv["start_angle"])
+    if m in ("gate", "spinner", "trigger"):
+        return -math.radians(drv.get("rotation", 0.0))
+    if m == "ring":
+        return -math.radians(drv.get("orientation", 0.0))
+    if m in ("transy", "droptarget"):
+        # TransY is applied before the rotations: the baked part must have the same Z rotation
+        # (RotZ + ObjRotZ) and no X/Y rotation, or the copied TransY moves it another way.
+        if any(abs(drv.get(k, 0.0)) > 1e-6 for k in ("prim_rot1_x", "prim_rot1_y", "prim_rot2_x", "prim_rot2_y")):
+            raise RuntimeError(f"movable {p['name']}: {p['driver']} has an X/Y rotation; transy needs Z-only rotations")
+        return -math.radians(drv.get("prim_rot1_z", 0.0) + drv.get("prim_rot2_z", 0.0))
+    return 0.0
+
+
+def _mv_library_mesh(p, lib, drv):
+    raw, Mlib = _raw_library_mesh(lib["library"], lib["part"])
+    me = raw.copy()
+    me.transform(mathutils.Matrix.Diagonal((*Mlib.to_scale(), 1.0)))
+    me.name = f"MV.LibMesh.{p['name']}"
+    R = mathutils.Euler([math.radians(a) for a in lib.get("rot_deg", (0, 0, 0))]).to_matrix().to_4x4()
+    sx = 1.0
+    if lib.get("ref_length_vpu") and drv.get("length"):
+        sx = drv["length"] / lib["ref_length_vpu"]      # uniform: a short gate also gets a shorter wire
+    me.transform(mathutils.Matrix.Diagonal((sx, sx, sx, 1.0)) @ R)
+    me.use_fake_user = False
+    return me, sx
+
+
+def _strip_suffix(n):
+    return re.sub(r"\.\d{3}$", "", n)
+
+
+def _library_material_by_prefix(path, name):
+    """A material from a library file whose name is `name` (ignoring .NNN suffixes)."""
+    m = next((x for x in bpy.data.materials if x.get("vlm_lib") == name), None)
+    if m is None:
+        with bpy.data.libraries.load(os.path.expanduser(path), link=False) as (src, dst):
+            hit = next((x for x in src.materials if _strip_suffix(x) == name), None)
+            if hit is None:
+                raise RuntimeError(f"material '{name}' not in {path}")
+            dst.materials = [hit]
+        m = dst.materials[0]
+        m["vlm_lib"] = name
+        m.use_fake_user = True
+        _relink_images(m)
+    return m
+
+
+def _sample(points, n=1500):
+    step = max(1, len(points) // n)
+    return points[::step]
+
+
+def _chamfer(a, b):
+    """Mean nearest-neighbour distance between two point sets, both ways."""
+    from mathutils.kdtree import KDTree
+    def one_way(src, dst):
+        t = KDTree(len(dst))
+        for i, v in enumerate(dst):
+            t.insert(v, i)
+        t.balance()
+        return sum(t.find(v)[2] for v in src) / len(src)
+    return 0.5 * (one_way(a, b) + one_way(b, a))
+
+
+def _mv_fit_library(p, lib, src_me):
+    """Library part fitted to the current part (src_me, in the movable's pivot frame): best of
+    4 Z rotations (and a mirror if allowed) by shape distance. fit.translate: center (default;
+    X/Y centres matched, Z by fit.z: center/top/bottom) or none (library origin = pivot, e.g. a
+    flipper's axle). fit.scale: none (default) or source (stretched to the current part's size)."""
+    fit = lib.get("fit", {})
+    raw, Mlib = _raw_library_mesh(lib["library"], lib["part"])
+    raw = raw.copy()
+    raw.transform(mathutils.Matrix.Diagonal((*Mlib.to_scale(), 1.0)))
+    src = _sample([v.co.copy() for v in src_me.vertices])
+    lo = mathutils.Vector([min(v[i] for v in src) for i in range(3)])
+    hi = mathutils.Vector([max(v[i] for v in src) for i in range(3)])
+    best = None
+    for mirror in ([False, True] if fit.get("mirror") else [False]):
+        for k in range(4):
+            M = mathutils.Matrix.Rotation(k * math.pi / 2, 4, "Z") @ mathutils.Matrix.Diagonal((-1 if mirror else 1, 1, 1, 1))
+            pts = [M @ v.co for v in raw.vertices]
+            plo = mathutils.Vector([min(v[i] for v in pts) for i in range(3)])
+            phi = mathutils.Vector([max(v[i] for v in pts) for i in range(3)])
+            S = mathutils.Matrix.Identity(4)
+            if fit.get("scale") == "source":
+                S = mathutils.Matrix.Diagonal([(hi[i] - lo[i]) / max(phi[i] - plo[i], 1e-6) for i in range(3)] + [1])
+                plo, phi = S @ plo, S @ phi
+            t = mathutils.Vector((0, 0, 0))
+            if fit.get("translate", "center") == "center":
+                for i in (0, 1):
+                    t[i] = (lo[i] + hi[i]) / 2 - (plo[i] + phi[i]) / 2
+                z = fit.get("z", "center")
+                t[2] = {"top": hi.z - phi.z, "bottom": lo.z - plo.z}.get(z, (lo.z + hi.z) / 2 - (plo.z + phi.z) / 2)
+            X = mathutils.Matrix.Translation(t) @ S @ M
+            d = _chamfer(src, _sample([X @ v.co for v in raw.vertices]))
+            if best is None or d < best[0]:
+                best = (d, X, mirror, k)
+    d, X, mirror, k = best
+    me = raw
+    me.name = f"MV.LibMesh.{p['name']}"
+    me.use_fake_user = False
+    me.transform(X)
+    if mirror:
+        me.flip_normals()
+    for slot, repl in (lib.get("materials") or {}).items():          # library material swaps
+        mm = _library_material_by_prefix(repl.get("library", lib["library"]), repl["name"])
+        for i, m in enumerate(me.materials):
+            if m and _strip_suffix(m.name) == slot:
+                me.materials[i] = mm
+    return me, f"rot {k * 90}°{', mirrored' if mirror else ''}, {d * 1000:.1f} mm from the current part"
+
+
+def _transfer_art(dst, src, slot, mode="stretch"):
+    """Put the current part's art on a library part. On each side of the part's thin axis, the
+    current part's flat art face (|normal| > 0.98: not rods or bevels) gives the art rectangle and
+    its orientation; that rectangle is stretched over the library part's flat face on the same
+    side (faces of material `slot`), which then gets the current part's material and these UVs.
+    mode "metric" keeps the art at its real size and position instead of stretching it.
+    Both meshes are in the same pivot frame."""
+    import numpy as np
+    pts = [v.co for v in src.vertices]
+    ext = [max(v[i] for v in pts) - min(v[i] for v in pts) for i in range(3)]
+    ax = ext.index(min(ext))                                # thin axis = face normal
+    pa, pb = [i for i in range(3) if i != ax]
+    suv = src.uv_layers.active
+    smat = next((m for m in src.materials if m), None)
+    if suv is None or smat is None:
+        return "current part has no UVs or material"
+
+    def rect(cos):
+        return (min(c[0] for c in cos), max(c[0] for c in cos), min(c[1] for c in cos), max(c[1] for c in cos))
+
+    sides = {}
+    for sign in (1, -1):
+        A, U, cos = [], [], []
+        for poly in src.polygons:
+            if poly.normal[ax] * sign > 0.98:
+                for li in poly.loop_indices:
+                    co = src.vertices[src.loops[li].vertex_index].co
+                    A.append((co[pa], co[pb], 1.0))
+                    U.append(tuple(suv.data[li].uv))
+                    cos.append((co[pa], co[pb]))
+        if len(A) >= 3:
+            sides[sign] = (np.linalg.lstsq(np.array(A), np.array(U), rcond=None)[0], rect(cos))
+    if not sides:
+        return "no flat art face on the current part"
+    name = suv.name
+    uvl = dst.uv_layers.get(name) or dst.uv_layers.new(name=name)
+    dst.uv_layers.active = uvl
+    uvl.active_render = True
+    if smat.name not in [m.name for m in dst.materials if m]:
+        dst.materials.append(smat)
+    mi = [i for i, m in enumerate(dst.materials) if m and m.name == smat.name][0]
+    n = 0
+    for sign, (fit, (sa0, sa1, sb0, sb1)) in sides.items():
+        polys = [p for p in dst.polygons if dst.materials[p.material_index]
+                 and _strip_suffix(dst.materials[p.material_index].name) == slot and p.normal[ax] * sign > 0.7]
+        flat = [dst.vertices[i].co for p in polys if p.normal[ax] * sign > 0.95 for i in p.vertices]
+        if not flat:
+            continue
+        da0, da1, db0, db1 = rect([(c[pa], c[pb]) for c in flat])
+        for poly in polys:
+            for li in poly.loop_indices:
+                co = dst.vertices[dst.loops[li].vertex_index].co
+                if mode == "metric":
+                    a, b = co[pa], co[pb]
+                else:
+                    a = sa0 + (co[pa] - da0) / max(da1 - da0, 1e-9) * (sa1 - sa0)
+                    b = sb0 + (co[pb] - db0) / max(db1 - db0, 1e-9) * (sb1 - sb0)
+                uvl.data[li].uv = tuple(np.array((a, b, 1.0)) @ fit)
+            poly.material_index = mi
+            n += 1
+    return f"art from {smat.name} on {n} face(s)"
+
+def _lane_center_shift(F, x_local, heights_m, reach=0.12):
+    """How far to move a part along its pivot's X axis (a spinner's axle) so the point at local
+    x = x_local sits midway between the walls on either side. Ray casts at each height; only
+    heights with a wall on both sides count, and the median of their offsets is used. Movables
+    (MV.*) are seen through. Returns (shift, [(height, left, right), ...]) in metres."""
+    sc = bpy.context.scene
+    dg = bpy.context.evaluated_depsgraph_get()
+    ax = (F.to_3x3() @ mathutils.Vector((1, 0, 0))).normalized()
+    base = F @ mathutils.Vector((x_local, 0, 0))
+
+    def cast(org, d):
+        travelled = 0.0
+        while travelled < reach:
+            ok, loc, _, _, ob, _ = sc.ray_cast(dg, org, d, distance=reach - travelled)
+            if not ok:
+                return None
+            travelled += (loc - org).length
+            if not ob.get("vlm_mov"):
+                return travelled
+            org = loc + d * 1e-4
+        return None
+
+    rows = []
+    for z in heights_m:
+        org = mathutils.Vector((base.x, base.y, z))
+        dr, dl = cast(org, ax), cast(org, -ax)
+        if dr is not None and dl is not None:
+            rows.append((z, dl, dr))
+    if not rows:
+        return 0.0, rows
+    offs = sorted((dr - dl) / 2 for _, dl, dr in rows)
+    return offs[len(offs) // 2], rows
+
+def setup_movables():
+    """spec blender.movables: one object per moving part in VLM's split 'Movables' collection.
+    Each is a copy of its VPX visual (or a library part) re-expressed around a pivot whose
+    rotation is the VPX rest value, so vlm_finish.py's script can copy the VPX object's motion
+    straight onto the baked BM_/LM_ parts (RotZ = flipper angle, RotX = gate angle, ...).
+    The source visuals go to Hidden. Rebuilt on every run (purge_movables runs before Update)."""
+    cfg = B.get("movables") or {}
+    if not cfg.get("enabled"):
+        return
+    bake_root = col("VLM.Bake")
+    mov = col("Movables", bake_root)
+    vs = mov.vlmSettings
+    vs.bake_mode = "split"
+    vs.is_opaque = True
+    if hasattr(vs, "is_moveable"):
+        vs.is_moveable = True                 # keep the pivot transform on the results (this VLM build)
+    vs.use_static_rendering = False           # static pre-rendered parts can't move in VPX
+    hidden = col("VPX.Import.Hidden")
+    libs = cfg.get("libraries", {})
+    built, missing, lib_notes = [], [], []
+    for p in cfg.get("parts", []):
+        src = next((o for o in bpy.data.objects if o.name == p["source"] and not o.get("vlm_mov")), None)
+        if src is None:                        # by VPX name (Update renames objects after their part)
+            sname, _, sub = p["source"].partition(".")
+            src = next((o for o in bpy.data.objects if o.vlmSettings.vpx_object == sname
+                        and o.vlmSettings.vpx_subpart == sub and not o.get("vlm_mov")), None)
+        drv = pack_part(p["driver"])
+        if src is None or not drv:
+            missing.append(f"{p['name']} ({'source ' + p['source'] if src is None else 'driver ' + p['driver']})")
+            continue
+        loc = src.matrix_world.translation.copy()
+        if p["motion"] == "ring":
+            x, y = vpx_xy(drv["center"])
+            loc = mathutils.Vector((x, y, loc.z))
+        elif p["motion"] == "visible":            # pivot only matters for the export: put it on the part
+            bb = [src.matrix_world @ mathutils.Vector(c) for c in src.bound_box]
+            loc = sum(bb, mathutils.Vector()) / 8
+        F = mathutils.Matrix.Translation(loc) @ mathutils.Matrix.Rotation(_mv_rot_z(p, drv, src), 4, "Z")
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(src.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        me.transform(F.inverted() @ src.matrix_world)
+        me.name = f"MV.Mesh.{p['name']}"
+        lib = libs.get(p.get("library")) if p.get("library") else None
+        if lib and "fit" in lib:
+            cur = me
+            me, how = _mv_fit_library(p, lib, cur)
+            if lib.get("art"):
+                how += "; " + _transfer_art(me, cur, lib["art"]["slot"], lib["art"].get("map", "stretch"))
+            bpy.data.meshes.remove(cur)
+            lib_notes.append(f"{p['name']} <- {lib['part']} ({how})")
+        elif lib:
+            bpy.data.meshes.remove(me)
+            me, sx = _mv_library_mesh(p, lib, drv)
+            lib_notes.append(f"{p['name']} <- {lib['part']}" + (f" (x{sx:.2f})" if abs(sx - 1) > 1e-3 else ""))
+        if p.get("center_in_lane"):
+            # Visual only: slide the part along its axle so its face (the art faces, else the
+            # whole part) is midway between the lane walls. The VPX part keeps the position
+            # chosen for collision; it is hidden in the baked table.
+            vpx_m = [i for i, m in enumerate(me.materials) if m and m.name.startswith("VPX.Mat.")]
+            xs = [me.vertices[i].co.x for poly in me.polygons if not vpx_m or poly.material_index in vpx_m for i in poly.vertices]
+            xc = (min(xs) + max(xs)) / 2
+            hs = [h / 1000 for h in p["center_in_lane"].get("heights_mm", (10, 15, 20, 25))]
+            shift, rows = _lane_center_shift(F, xc, hs)
+            F = mathutils.Matrix.Translation(F.to_3x3() @ mathutils.Vector((shift, 0, 0))) @ F
+            walls = ", ".join(f"{z * 1000:.0f} mm: {l * 1000:.1f}/{r * 1000:.1f}" for z, l, r in rows) or "no walls found"
+            note(f"movable {p['name']}: face centred in its lane, moved {shift * 1000:+.1f} mm along the axle (walls at {walls})")
+        o = bpy.data.objects.new(p["name"], me)
+        mov.objects.link(o)
+        o.matrix_world = F
+        o["vlm_mov"] = p["name"]
+        o["vlm_mov_motion"] = p["motion"]
+        if p.get("library"):
+            o["vlm_vpx_mats"] = []                     # library materials: no VPX material rule applies
+        else:
+            names = vpx_material_names(src) if src.type in ("MESH", "CURVE") else []
+            if not names:                              # source lost its VPX.Mat names: rebuild them from the pack
+                sp = pack_part(src.vlmSettings.vpx_object)
+                m = (sp.get("material") or "").casefold()
+                names = [m + (f".{sp['image'].casefold()}" if sp.get("image") else "")] if m else []
+            o["vlm_vpx_mats"] = names
+        st = o.vlmSettings
+        st.vpx_object = src.vlmSettings.vpx_object
+        st.vpx_subpart = "Ring" if p["motion"] == "ring" else "Mov"   # Ring: the exporter hides a bumper ring by subpart
+        lock(o)
+        st.is_movable = True                       # "Use as pivot": the object origin is the part origin in VPX
+        st.use_obj_pos = p["motion"] in ("gate", "spinner")   # yaw as ObjRotZ, so the script's RotX swings about the axle
+        st.hide_from_others = bool(p.get("hide_from_others", False))
+        if o.name != p["name"]:
+            raise RuntimeError(f"movable name {p['name']} is taken (got {o.name})")
+        if src.users_collection and src.name not in hidden.objects:
+            move_to(src, hidden)
+        zmin = min((F @ v.co).z for v in me.vertices) if me.vertices else 0.0
+        if p["motion"] in ("gate", "spinner") and zmin < 0.002:
+            note(f"WARNING: movable {p['name']} reaches {zmin * 1000:.1f} mm (into the playfield)")
+        built.append(p["name"])
+    note(f"movables: {len(built)} part(s) in Movables (split)")
+    for x in lib_notes:
+        note(f"movable library part: {x}")
+    if missing:
+        note("MOVABLES NOT BUILT: " + ", ".join(missing))
 
 
 def setup_library_parts():
@@ -1503,7 +1877,33 @@ def setup_playfield():
     Lk(t_img.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = (1, 1, 1, 1)
     Lk(mix.outputs[2], p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.35
-    Lk(p.outputs[0], out.inputs[0])
+    surf = p.outputs[0]
+    cuts = []
+    for c in B.get("playfield_cutouts", []):            # real holes (a kicker cup under the playfield shows through)
+        vp = pack_part(c["at"])
+        if not vp.get("center"):
+            note(f"playfield cutout: {c['at']} not found")
+            continue
+        cuts.append((vpx_xy(vp["center"]), c["radius_m"], c["at"]))
+    if cuts:
+        geo = N("ShaderNodeNewGeometry")
+        cut = None
+        for (x, y), r, name in cuts:
+            d = N("ShaderNodeVectorMath"); d.operation = "DISTANCE"
+            Lk(geo.outputs["Position"], d.inputs[0]); d.inputs[1].default_value = (x, y, 0.0)
+            lt = N("ShaderNodeMath"); lt.operation = "LESS_THAN"
+            Lk(d.outputs["Value"], lt.inputs[0]); lt.inputs[1].default_value = r
+            if cut is None:
+                cut = lt.outputs[0]
+            else:
+                mx = N("ShaderNodeMath"); mx.operation = "MAXIMUM"
+                Lk(cut, mx.inputs[0]); Lk(lt.outputs[0], mx.inputs[1]); cut = mx.outputs[0]
+            note(f"playfield cutout: {r * 2000:.1f} mm hole at {name}")
+        tr = N("ShaderNodeBsdfTransparent")
+        ms = N("ShaderNodeMixShader")
+        Lk(cut, ms.inputs[0]); Lk(surf, ms.inputs[1]); Lk(tr.outputs[0], ms.inputs[2])
+        surf = ms.outputs[0]
+    Lk(surf, out.inputs[0])
     m.surface_render_method = "BLENDED"
     if pf.data.materials:
         pf.data.materials[0] = m
@@ -1571,10 +1971,6 @@ def setup_world_render():
     sc.render.film_transparent = r["film_transparent"]
     sc.cycles.film_transparent_glass = r["transparent_glass"]
     sc.cycles.film_transparent_roughness = r["roughness_threshold"]
-    try:
-        sc.view_settings.view_transform = B.get("view_transform", "AgX")
-    except TypeError:
-        pass
     vs = sc.vlmSettings
     vs.export_mode = B.get("export_mode", "hide")
     if sc.camera is not None:
@@ -1609,7 +2005,12 @@ def preview():
 # ------------------------------------------------------------------ 7. report
 
 def write_report(role_cols):
-    bakes = [c.name for c in col("VLM.Bake").children]
+    bakes = []
+    for c in col("VLM.Bake").children:
+        if c.vlmSettings.bake_mode == "split":
+            bakes += [o.name for o in c.all_objects if not o.hide_render and not o.vlmSettings.indirect_only]
+        else:
+            bakes.append(c.name)
     too_long = []
     for c in col("VLM.Lights").children:
         if c.vlmSettings.light_mode != "split":
@@ -1645,6 +2046,9 @@ def main():
         pf.file_preview_type = "NONE"
         note("file preview thumbnails turned off (the camera thumbnail hung saves during the bake)")
     open_or_create()
+    n = purge_movables()
+    if n:
+        note(f"removed {n} movable object(s) before Update (rebuilt below)")
     import_or_update()
     cleanup()
     role_cols = sort_and_exclude()
@@ -1652,6 +2056,7 @@ def main():
     fix_wall_side_uvs()
     setup_gi(role_cols)
     setup_fixtures(role_cols)
+    setup_movables()
     setup_materials()
     setup_wire_ramps()
     setup_ramp_starts()

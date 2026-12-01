@@ -21,6 +21,9 @@ Post-processing on the converted pack:
   - checks every LM_ part has a 'lightmap' light
   - appends the VLM_Sync table so lightmaps follow GLF light colours
     (vlm_runtime.vbs, already in the script from the derive step)
+  - movables (spec blender.movables): script code that copies each VPX object's
+    motion onto its baked BP_ array, and the starting visibility of parts that
+    are hidden at rest (stretched sling rubbers)
 """
 
 import argparse
@@ -69,6 +72,85 @@ def copy_companions(spec, dest):
             shutil.copy2(src, dst)
         done.append(f"copied {name} next to the pack")
     return done
+
+
+def bp_arrays(script):
+    """{array name: [part names]} for VLM's BP_ arrays (lines may continue with '_')."""
+    out = {}
+    for m in re.finditer(r"^Dim (BP_\w+):\s*\1\s*=\s*Array\(((?:[^)]|\n)*?)\)", script, re.M):
+        items = re.sub(r"_\s*\n\s*", " ", m.group(2))
+        out[m.group(1)] = [x.strip() for x in items.split(",") if x.strip()]
+    return out
+
+
+def export_name(name):
+    """VLM's name mangling for exported parts (vlm_export.export_name)."""
+    return re.sub(r"[ .\-]", "_", name)
+
+
+ANIMATE_EXPR = {            # motion -> (property set on the baked parts, value read from the driver)
+    "flipper": ("RotZ", "{d}.CurrentAngle"),
+    "spinner": ("RotX", "-{d}.CurrentAngle"),
+    "trigger": ("TransZ", "{d}.CurrentAnimOffset"),
+    "ring": ("TransZ", "{d}.CurrentRingOffset"),
+}
+
+
+def movables_code(movables, script, src_parts_dir, parts):
+    """Script for the baked movables. Returns (new script, code block, log lines, parts to hide)."""
+    log, subs, polls, hide = [], [], [], []
+    arrays = bp_arrays(script)
+    for mv in movables.get("parts", []):
+        arr = "BP_" + export_name(mv["name"])
+        d, motion = mv["driver"], mv["motion"]
+        if arr not in arrays:
+            log.append(f"WARNING: movable {mv['name']}: {arr} not in the baked script (not baked?), no code written")
+            continue
+        drv = load_json(src_parts_dir / f"{d}.json") if (src_parts_dir / f"{d}.json").exists() else {}
+        if motion in ANIMATE_EXPR or motion == "gate":
+            if motion == "gate":            # Gate::Render: RotateX(two_way ? angle : -angle)
+                prop, expr = "RotX", ("{d}.CurrentAngle" if drv.get("two_way") else "-{d}.CurrentAngle")
+            else:
+                prop, expr = ANIMATE_EXPR[motion]
+            if motion == "ring" and mv.get("travel_vpu"):
+                # VPX drops its ring by ring_drop_offset + height_scale/2 (~47 mm here, below the
+                # playfield); scale the offset so the library ring travels like a real one.
+                limit = drv.get("ring_drop_offset", 0.0) + 0.5 * drv.get("height_scale", 0.0)
+                if limit > 0:
+                    expr += f" * {mv['travel_vpu'] / limit:.4f}"
+            sub = f"VLM_Mv_{export_name(mv['name'])}"
+            subs.append(f"Sub {sub}\n\tDim v, x : v = {expr.format(d=d)}\n\tFor Each x In {arr} : x.{prop} = v : Next\nEnd Sub")
+            hook = re.compile(rf"^([ \t]*Sub[ \t]+{re.escape(d)}_Animate\b[^\r\n':]*)$", re.M | re.I)
+            if len(hook.findall(script)) == 1:
+                script = hook.sub(lambda m: f"{m.group(1)} : {sub}", script)
+                log.append(f"movable {mv['name']}: {motion}, called from the existing {d}_Animate")
+            elif not hook.findall(script):
+                subs.append(f"Sub {d}_Animate : {sub} : End Sub")
+                log.append(f"movable {mv['name']}: {motion}, {d}_Animate")
+            else:
+                die(f"{d}_Animate is defined more than once")
+        elif motion in ("transy", "droptarget"):
+            props = ["TransY"] if motion == "transy" else ["TransZ", "RotX", "RotY"]
+            for prop in props:
+                i = len(polls)
+                polls.append(f"\tv = {d}.{prop}\n\tIf v <> VLM_MvLast({i}) Then\n\t\tVLM_MvLast({i}) = v\n"
+                             f"\t\tFor Each x In {arr} : x.{prop} = v : Next\n\tEnd If")
+            log.append(f"movable {mv['name']}: {', '.join(props)} of {d}, every frame")
+        elif motion == "visible":
+            rx = re.compile(rf"\b{re.escape(d)}\.Visible\s*=\s*([^:\r\n']+?)\s*(?=$|:|')", re.M | re.I)
+            script, n = rx.subn(lambda m: f"VLM_SetVis {arr}, {m.group(1)}", script)
+            log.append(f"movable {mv['name']}: {n} '{d}.Visible =' line(s) now set {arr}")
+            if n == 0:
+                log.append(f"WARNING: movable {mv['name']}: no '{d}.Visible =' in the script, it never shows")
+            if not drv.get("visible", True):
+                hide += arrays[arr]
+        else:
+            die(f"movable {mv['name']}: unknown motion '{motion}'")
+    block = ["", "' VLM movables (vlm_finish.py): baked moving parts follow their VPX objects", *subs]
+    if polls:
+        block += [f"Dim VLM_MvLast({len(polls) - 1})", "Sub VLM_MvPollSub", "\tDim v, x", *polls, "End Sub",
+                  'Set VLM_MvPoll = GetRef("VLM_MvPollSub")']
+    return script, "\n".join(block) + "\n", log, hide
 
 
 def main():
@@ -161,8 +243,26 @@ def main():
         if arr in arrays:
             entries.append(f"VLM_Add {n}, {arr}, {1 if L['rgb'] else 0}")
     block = "\n' VLM sync table (vlm_finish.py)\n" + "\n".join(entries) + "\n"
-    script.write_text(s.rstrip("\n") + "\n" + block, encoding="utf-8")
     log.append(f"VLM_Sync: {len(entries)} lights bound to their lightmap arrays ({len(arrays)} BL_ arrays in the script)")
+
+    # 4. movables: motion code + parts hidden at rest
+    movables = resolved["blender"].get("movables") or {}
+    if movables.get("enabled"):
+        s, mv_block, mv_log, mv_hide = movables_code(movables, s, Path(resolved["pack_dir"]) / "parts", parts)
+        block += mv_block
+        log += mv_log
+        n = 0
+        for name in mv_hide:
+            if name in parts:
+                p, d = parts[name]
+                if d.get("visible", True):
+                    d["visible"] = False
+                    save_json(p, d)
+                    n += 1
+            else:
+                log.append(f"WARNING: movable part {name} not found in the baked pack")
+        log.append(f"movables: {n} baked part(s) hidden at rest")
+    script.write_text(s.rstrip("\n") + "\n" + block, encoding="utf-8")
 
     report = ["# VLM finish report", "", *[f"- {x}" for x in log], ""]
     (build / "finish-report.md").write_text("\n".join(report), encoding="utf-8")

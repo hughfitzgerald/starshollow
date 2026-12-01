@@ -131,7 +131,7 @@ Consequences:
 ### 2.3 Other import behaviour **[code]**
 
 - Parts with visibility off go to `VPX.Import.Hidden` on **first import**.
-- Movables are detected from the script, plus bumper rings, gate wires, spinner plates and targets. Flippers and plungers are not imported at all.
+- Movables are meant to be detected from the script (any `<name>.RotZ` / `.TransY` / … in it), plus bumper rings, gate wires, spinner plates and targets. **The script detection is broken [code: `vlm_import.py` ~L450, regex `rotx-zz`]: it never matches**, so primitives the script moves (flipper bats, Roth targets, sling arms) land in `Parts`, bake frozen and get hidden. List movables yourself (§4.8). Flippers and plungers are not imported at all.
 - **Wire ramps are built at the wrong height [code: `vlm_import.py` ramp branch vs `ramp.cpp` `PrepareHabitrail`].** VLM puts the lower wires on the ramp surface and the upper wires a full `wire_distance_y` above them. VPX lifts the lower wires 3 VPU and the upper wires only `wire_distance_y / 2`. So every 4-wire and 3-wire ramp bakes with its top wires 44 VPU (≈24 mm) too high at the default 88. The pipeline corrects the curve points after each Update (`fix_wire_ramps`, tagged on the curve data so it runs once per regenerated curve). 1-wire ramps are unaffected.
 - **Clear ramps can land in the opaque `Parts` collection.** Stars Hollow's `Ramp001` (material `Opacity80`) baked as a dark slab. Move clear ramps to `Overlay` and give them a clear plastic material.
 - Walls 2.5–3.5 VPU thick are treated as plastics (when *Convert plastics* is ticked).
@@ -509,10 +509,48 @@ Per-anchor options:
 - **Raise single-wire loops to the wires they continue.** Ramp010 sat 1.6 mm below Ramp003's lower wires, leaving a visible step.
 - **Place ramp start flaps on top of the ramp lip,** pitched up the ramp and moved forward until they're clear of the inserts in front.
 - **Expect broken texture paths in library files.** Some point to the library author's own disk (`Speckles.002` → a Twilight Zone folder). Relink by file name first, then by image name.
+- **Library objects have their own transforms.** Parts sit at different spots in their library files, some rotated or scaled (`Kicker - Williams - Seat` 0.5, its switch and stopper 0.0005, cap screws 0.7). A template appended once and then moved around to evaluate it loses that, so prep records it on the template (`vlm_lib_matrix`) and evaluates each part where it sits in the library, with the lattices its modifiers use. Before this was fixed every template read as identity: the bumper cap screws sat on the playfield instead of on the caps, and the gate bracket offset (−7.3 mm under the axle) was tuned against it, so gate brackets now set `keep_height: false`. Parts placed `offset_from` another part keep their library position relative to where that part was placed (its rotation and scale included).
 - **Expect Blender crashes when appending.** Appending many objects from `Flashers.blend` in one call crashed Blender 5.3 inside `BKE_blendfile_append`. Append one or two at a time.
 - **Turn off the file preview on macOS.** With File Preview Type set to Camera View, VLM's save between batch steps hung forever: the EEVEE thumbnail draw waits on Metal (`MTLWorkInFlight::begin_work`). Set File Preview Type to None; prep does this for the session.
 
-**Still to do: the movables step.** Flippers, gate wires, spinner flaps, rollovers, drop and standup targets, bumper rings and skirts, sling arms, rubbers and leaf switches. Each needs a library part in VLM's Movables collection, plus a script line that copies the VPX object's motion onto its baked mesh.
+The moving parts are §4.8.
+
+### 4.8 Movables **[pipeline]**
+
+Every moving part is listed in the spec (`blender.movables.parts`), because VLM's own detection doesn't work (§2.3). Stars Hollow has 53: 3 flipper bats, 4 gate wires, 2 spinner plates, 11 rollovers, 2 bumper rings, 14 standup targets, 8 drop targets, 3 sling arms and 6 stretched sling-rubber states.
+
+**How a movable is baked [code: `vlm_meshes_baker.py`, `vlm_export.py`].**
+- In a **split** collection each object is its own bake: `BM_<object>` plus one `LM_<collection>_<light>_<object>` per light, grouped in a `BP_<object>` script array.
+- The object is its own pivot. The baked mesh is stored relative to the object's transform, and the exporter writes the object's location as the primitive's position and its rotation as `RotX/Y/Z` = (deg x, deg y, −deg z), or as `ObjRotX/Y/Z` when *Use Obj Pos* is ticked. `VSIZ` is the object scale.
+- *Static Rendering* on the collection makes the exporter write `STRE` (static pre-render) on opaque parts, which can't move. Turn it off on `Movables`.
+- What gets hidden in VPX is decided by `vpx_object` (the whole part), except bumpers: `RIVS` (ring) is hidden only if a baked object has that bumper's `vpx_object` **and** `vpx_subpart = "Ring"`.
+
+**Making the script line trivial.** The pipeline copies each source visual into an `MV.<name>` object whose rotation is the VPX rest value, with the mesh re-expressed around it (`setup_movables`). Then the script copies the VPX value unchanged:
+
+| Motion | Pivot | Script on every `BP_` part | VPX reference |
+|---|---|---|---|
+| flipper | bat primitive's position, Z = −start angle | `RotZ = <flipper>.CurrentAngle` | flipper drawn with `RotateZ(angle)` |
+| gate | axle, Z = −rotation, *Use Obj Pos* | `RotX = -CurrentAngle` (one-way), `+CurrentAngle` (two-way) | `gate.cpp`: `RotateX(twoWay ? a : -a) * RotateZ(rotation)` |
+| spinner | axle, Z = −rotation, *Use Obj Pos* | `RotX = -CurrentAngle` | `spinner.cpp`: `RotateX(-a) * RotateZ(rotation)` |
+| trigger | trigger centre, Z = −rotation | `TransZ = CurrentAnimOffset` (0 at rest, negative going down) | `trigger.cpp` |
+| ring | bumper centre, Z = −orientation | `TransZ = CurrentRingOffset × k` | `bumper.cpp` (VPX drops the ring `ring_drop_offset + height_scale/2` = 87 VPU here; `travel_vpu: 24` scales that to a real ring's travel) |
+| transy | primitive position, Z = −(RotZ + ObjRotZ) | `TransY` copied from the hidden primitive every frame | `primitive.cpp`: translation is applied before the rotations, so the baked part needs the same Z rotation and no X/Y rotation |
+| droptarget | primitive position, Z = −RotZ | `TransZ`, `RotX`, `RotY` copied from the hidden `pDT` primitive every frame (Roth `DTAnim`) | as transy |
+| visible | anywhere (centre of the part) | the script's `<rubber>.Visible = v` becomes `VLM_SetVis BP_…, v` | the hidden VPX rubber must stay hidden |
+
+Why the copies: VLM's own primitive objects carry a mesh flip in their rotation (e.g. Euler (0, 180°, θ) or (180°, 0, θ)), which the exporter writes as `RotX`/`RotY` = 180. With that, `RotZ = CurrentAngle` turns the wrong way (`LFLogo` would need `RotZ = 62 − angle`). Using the gate's *ObjRotZ* for the yaw matters too: a primitive applies `RotZ` before `RotX`, the gate applies its swing before its yaw.
+
+**Script hooks (`vlm_finish.py`).** Flippers, gates, spinners, triggers and bumpers raise `<name>_Animate` while they move, even when invisible. The finish step writes `VLM_Mv_<part>` subs and either appends a call to an existing `_Animate` sub (`Sub LeftFlipper_Animate : VLM_Mv_MV_LFlip`) or writes a new one. Primitives the script moves itself (Roth's `DoSTAnim`, the sling timers) are polled from `VLM_Update` in `FrameTimer`, which runs after `DoSTAnim`.
+
+**Hide from others** is on for flippers, gate wires, spinner plates and the stretched rubbers: their rest-pose shadows would otherwise be baked into the static parts.
+
+**Library swaps.** A movable can name a library part (`library:` → `movables.libraries`).
+- `fit`: the part is placed to match the table's current part: 4 Z rotations (and a mirror, for right-hand parts, if `mirror: true`), chosen by mean nearest-point distance between the two meshes; X/Y centres matched and Z by `z: top|bottom|center`, or `translate: none` to keep the library origin on the pivot (flippers: origin = axle); `scale: source` stretches it to the current part's size (spinner plates). Stars Hollow's fits are all within 3.7 mm.
+- `art`: the current part's art moved onto the library part's faces of one material slot. On each side of the thin axis, the current part's flat art face (|normal| > 0.98, so rods and bevels don't count) gives an affine (plane coords → UV) map; `map: stretch` stretches that art rectangle over the library face (spinner plates: the VPX plate's axle rod is part of its mesh), `map: metric` keeps it at real size (bell drop targets). Those faces get the current part's VPX material.
+- `materials`: swap a library material slot (thin standups: *Target - Plastic Red* → *Target - Plastic White*).
+- Gate wires use *Gate Wire - W* stood up with `rot_deg: [90, 0, 0]` and scaled uniformly by gate length / 115 VPU (the 62 mm wire that matches *Gate Bracket - 1*). Bumper rings use *Bumper Ring*, which fits the library bumper base and cap (ring top 36 mm, cap from 33 mm).
+
+**Left live:** the diverters are VPX flippers (not imported by VLM), and the plunger.
 
 ---
 
@@ -588,7 +626,7 @@ For any **bulb** light with a `surface` that you do bake:
 - Stars Hollow's HDRI: `~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr`. Beat the Clock's `.hdr` path (`~/HDRI/…`) doesn't exist on this Mac.
 - **Camera:** VLM's *Fit Camera* defaults to an inclination of 15°. The pipeline calls it on every run.
 - **Units:** `scale_length` must be 1.0.
-- **View transform:** VLM caches renders as EXR. The view transform affects viewport previews, not the cached renders (as far as checked: renders are written to `.exr`). Set *Color Management → View* to **AgX** so previews resemble VPX's AgX.
+- **View transform:** VLM caches renders as EXR. The view transform affects viewport previews, not the cached renders (as far as checked: renders are written to `.exr`). The pipeline sets *Color Management → View* once, on the first import (`initial_settings.view_transform`, Stars Hollow: **Standard**), and never again, so a change made in the `.blend` sticks.
 
 ### 5.7 Playfield (paired method)
 
@@ -615,7 +653,7 @@ What Beat the Clock (and Stephen's earlier `vlm-again` Stars Hollow `.blend`) us
 | Screws, posts, rubbers | `Screw - Zinc/Nylon with NM`, `Plastic - Peg …`, `Rubber - White/Black` (noise bump) | not yet carried over for Stars Hollow |
 | Bulbs | `Bulb - Glass` (volume scatter), `Bulb - Filament Off` | with the real bulb meshes |
 | Inserts | glass + transparent (shadow/diffuse rays) + anisotropic glossy; colour from a shared colour group; **sunburst from the library meshes' faceted geometry** (Pointiness-driven) | plus camera-invisible *Light Dispersion*, *Wood* and *Light Stopper* layers |
-| Render | Filmic, Medium High Contrast; 512 samples; 32 bounces (4 diffuse, 12 glossy, 12 transmission); caustics on; no clamping | Stars Hollow uses AgX; indirect clamp 10 |
+| Render | Filmic, Medium High Contrast; 512 samples; 32 bounces (4 diffuse, 12 glossy, 12 transmission); caustics on; no clamping | Stars Hollow uses Standard; indirect clamp 10 |
 
 The pipeline appends these once (`blender.materials` in the spec), then reassigns them every run. Assignment is by object name, or by VPX material (`metal`, `metal0.2`, `metal0.8`, `metalshiny`). Material names that don't start with `VPX.` survive Update.
 
@@ -772,6 +810,7 @@ With the derived build: change the source table, then run derive → prep → Ba
 2. Sets `visible: false` on every light with role gi / insert / fixture and on the 21 `LM_gi*_plastics`.
 3. Warns about any `LM_` part without a `lightmap` binding.
 4. Appends one `VLM_Add` line per baked light.
+5. Writes the movables code (§4.8): `VLM_Mv_*` subs hooked to `_Animate` events, `VLM_MvPollSub` for `TransY`, `VLM_SetVis` for the sling rubbers; hides the stretched-rubber parts at rest.
 
 The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime code exist only in the baked pack. `npm run vlm-play` launches it. Keep `build/` out of git and copy the baked pack out when releasing.
 
@@ -794,7 +833,7 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | Plastics opacity (`Wall30/31`) | Open: material vs. thickness. |
 | AgX Punchy enum value | Read from a saved `table.json`. |
 | Pipeline finish step + `vlm_runtime.vbs` in game | Written, not yet run (no bake yet). |
-| Moving parts | Not baked in the first pass (`bake_movables: false`). Baking them needs script code to animate the `BP_` arrays (Dark Chaos does this in `animations.vbs`). |
+| Moving parts | Baked (§4.8). Script code written by the finish step; **not yet play-tested**. Diverters and the plunger stay live. |
 | Custom plastics from the earlier Stars Hollow `.blend` | Not carried into the pipeline's `.blend` yet. |
 | GI bulb meshes | Off until the origin of `Bulb.R555` is checked. |
 | VPX version used | 10.9.0 Beta, rev. 7048 (macOS BGFX). `-Convert` both ways works there. |

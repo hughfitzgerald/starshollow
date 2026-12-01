@@ -25,7 +25,8 @@ starshollow/ ──1 derive──► build/vlm/src/starshollow ──► starsho
 - `<light>.Under` lights;
 - the `VLM Playfield` material and `Playfield.Mask`;
 - the `VLM Room` world;
-- library parts it placed: `LP.*`, `AS.*`, `RampStart.*` (and the `VLM.Lib.*` / `VLM.LibMesh.*` / `VLM.LibRaw.*` templates, kept with a fake user).
+- library parts it placed: `LP.*`, `AS.*`, `RampStart.*` (and the `VLM.Lib.*` / `VLM.LibMesh.*` / `VLM.LibRaw.*` templates, kept with a fake user);
+- the movables `MV.*` (deleted before Update, rebuilt after it).
 
 Hand edits to anything else in the `.blend` survive.
 
@@ -40,7 +41,8 @@ Hand edits to anything else in the `.blend` survive.
   - `vlm_runtime.vbs` appended.
 - **prep:**
   - lights sorted into `GI` / `L` / `FL` (Split);
-  - excluded lights, flasher-made lights, VR/cabinet/shadow/debug parts and movables moved to Hidden. Movables stay live VPX parts for now (`bake_movables: false`);
+  - excluded lights, flasher-made lights and VR/cabinet/shadow/debug parts moved to Hidden;
+  - **movables** (`movables`): 53 moving parts as `MV.*` objects in the split `Movables` collection, around a pivot whose rotation is the VPX rest value, so a script line can copy the VPX object's motion onto the baked parts. Their source visuals go to Hidden. Library parts, each fitted to the part it replaces (best rotation/mirror by shape distance, `fit`): flippers (*Flipper Williams 3"*), gate wires (*Gate Wire - W*), spinner plates (*Spinner Stern - Flap*, sized to the old plate, with the Talk Fast / Life's Short art moved onto it), bumper rings (*Bumper Ring*), standup targets (*Target Rect Thin* red, *Target Thin* white), sling arms (*PlasticTipSlingArm*) and drop targets (*Drop Target - Beveled*; `pDT3`–`8` keep the bell art, `art: map: metric`). Rollovers and the stretched sling rubbers keep the table's meshes. Fast movers and the rubber states are *Hide from others*, so the static bake has no frozen shadow of them. *Static Rendering* is off on `Movables`;
   - for each of the 46 inserts: the matching pinball-parts library insert (`insert_library` in the spec), unscaled and rotated into its hole, with a flat `INS.<light>.BT` bake target; a coloured POINT 2.5 mm above and a white AREA disk 24 mm below, both bound to the same VPX light. Set `insert_library: null` to fall back to bodies traced from the hole;
   - **materials** (`materials` in the spec), by object name or by VPX material:
     - plastics: the earlier `.blend`'s *Plastic - Print* (decal) material and modifiers; the top is put at the VPX plastic height (`align_top`), and VLM's own bevel modifier is turned off (it broke the extrude and the print);
@@ -50,7 +52,8 @@ Hand edits to anything else in the `.blend` survive.
   - **wire ramps** (`wire_ramps`): curves smoothed (VPX smooth flags -> auto/vector handles, resolution 24, points closer than 3 mm dropped) and given the library *Wire Ramps* geometry nodes (5/32" chrome); single-wire loops (Ramp006/010) are set to the height of the wires they continue;
   - **ramp starts** (`ramp_starts`): library *Ramp Start - 1* at the bottom of Ramp001/Ramp009, on top of the ramp lip, clear of the inserts in front; the VPX ramp helpers are hidden;
   - **library parts** (`library_parts`): a library mesh fitted, unscaled, to a VPX wall's outline (rotation + mirror by overlap): inlane metal guides (Wall5/7), plastic guides under them (Wall228/12), top lane guides (on the invisible collision boxes plastic1/2/5, Wall020; the old Primitive15/16/17/047 visuals are hidden);
-  - **assemblies** (`assemblies`): groups of library parts at an anchor from the table, keeping their library layout: bumpers (base, *Clear 3"* cap in the palette's Red / Yellow, socket + bulb, cap screws), flashers (dome + R89 bulb in the script's colours, palette; FL3/FL4 on the back wall), gate brackets (OrbitGate's shortened to 60%), a #555 bulb on every GI light;
+  - **playfield cutouts** (`playfield_cutouts`): real holes in the baked playfield (transparent in the `VLM Playfield` material, alpha through `Playfield.Mask`), so `UnderPF` parts show through: a 28.6 mm hole at `s_DropTargetKicker`;
+  - **assemblies** (`assemblies`): groups of library parts at an anchor from the table, keeping their library layout (parts can go to another bake collection with `collection:`, a group can be turned with `rot_deg:`): the Williams kicker cup and switch at Luke's diner kicker (`UnderPF`, turned so it kicks out at −110°; the stopper is left out, the pocket wall is behind the cup), bumpers (base, *Clear 3"* cap in the palette's Red / Yellow, socket + bulb, cap screws), flashers (dome + R89 bulb in the script's colours, palette; FL3/FL4 on the back wall), gate brackets (OrbitGate's shortened to 60%), a #555 bulb on every GI light;
   - missing images re-linked from the parts library (by file name, then by image name), and a check that no part has lost its VPX art (`parts missing their VPX art` in the report);
   - wire-ramp heights and polygonal wall side UVs corrected (see `VLM_UPSTREAM_ISSUES.md`);
   - playfield made clear over the inserts, with a camera holdout mask, so the `UnderPF` layer shows through in VPX;
@@ -62,9 +65,12 @@ Hand edits to anything else in the `.blend` survive.
   - baked lights, the `LM_gi*_plastics` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
   - field overrides (`part_overrides_after_bake`): `show_bracket: false` on gates whose bracket is now baked;
   - every `LM_` part checked for a `lightmap` binding;
-  - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity.
+  - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity;
+  - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (appended to the existing `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.
 
-**Not handled yet (the movables step):** flippers, gate wires, spinner flaps, rollovers, drop and standup targets, bumper rings and skirts, sling arms, rubbers and leaf switches stay live VPX parts. Library parts exist for all of them; baking them needs VLM's Movables collection plus a script line per part that copies the VPX object's motion onto its baked mesh.
+**Movables, what's left live:** the diverters (`LeftOrbitDiverter`, `RightOrbitDiverter`, `SkillshotDiverter`, `RampDiverter`, `RampDiverter2`) are VPX flippers, which VLM doesn't import, so VPX still draws them; the plunger too. The bumper skirts (`bumperdisk*`) don't move and stay in the static bake. The table has no leaf switches.
+
+**Before the first bake with movables:** VLM's movable detection is broken (see `VLM_UPSTREAM_ISSUES.md` #14), so the bake before this step froze the flipper bats, the standup and drop targets, the right sling arm and the sling rubbers into the static `Parts` bake and hid the live ones. Use **Clear Entire Batch** before the next *Batch All*.
 
 **Other open items:**
 - Insert l31's arrow tip is clipped by Rory's hair art (hole 46.7 mm vs 49.4 mm).

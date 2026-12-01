@@ -14,6 +14,19 @@ Dim VLM_Sync : VLM_Sync = Array()
 Dim VLM_LastColor()
 Dim VLM_Ready : VLM_Ready = False
 
+' Movables: vlm_finish.py writes one VLM_Mv_<part> sub per baked moving part,
+' called from the VPX object's _Animate event (flippers, gates, spinners,
+' rollovers, bumper rings), plus VLM_MvPollSub for primitives the script moves
+' itself (Roth targets, sling arms: TransY copied every frame), and rewrites
+' "<rubber>.Visible = v" as "VLM_SetVis BP_<part>, v" for the sling rubber
+' states (the hidden VPX rubber must stay hidden).
+Dim VLM_MvPoll : Set VLM_MvPoll = Nothing
+
+Sub VLM_SetVis(parts, v)
+	Dim x
+	For Each x In parts : x.Visible = v : Next
+End Sub
+
 Sub VLM_Add(lgt, lightmaps, mode)
 	ReDim Preserve VLM_Sync(UBound(VLM_Sync) + 1)
 	VLM_Sync(UBound(VLM_Sync)) = Array(lgt, lightmaps, mode)
@@ -21,6 +34,7 @@ End Sub
 
 Sub VLM_Update()
 	Dim i, e, c, k, m, r, g, b, x
+	If Not VLM_MvPoll Is Nothing Then Call VLM_MvPoll()
 	If UBound(VLM_Sync) < 0 Then Exit Sub
 	If Not VLM_Ready Then
 		ReDim VLM_LastColor(UBound(VLM_Sync))
