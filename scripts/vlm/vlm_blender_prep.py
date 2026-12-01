@@ -1236,13 +1236,13 @@ def _transfer_art(dst, src, slot, mode="stretch"):
             sides[sign] = (np.linalg.lstsq(np.array(A), np.array(U), rcond=None)[0], rect(cos))
     if not sides:
         return "no flat art face on the current part"
-    name = suv.name
-    uvl = dst.uv_layers.get(name) or dst.uv_layers.new(name=name)
-    dst.uv_layers.active = uvl
-    uvl.active_render = True
-    if smat.name not in [m.name for m in dst.materials if m]:
-        dst.materials.append(smat)
-    mi = [i for i, m in enumerate(dst.materials) if m and m.name == smat.name][0]
+    # The art gets its own UV layer and a copy of the material that reads it explicitly, so the
+    # mesh's 'UVMap' stays free (library UVs, or VLM's unwrapped bake).
+    uvl = dst.uv_layers.get(ART_UV) or dst.uv_layers.new(name=ART_UV)
+    amat = _art_material(smat)
+    if amat.name not in [m.name for m in dst.materials if m]:
+        dst.materials.append(amat)
+    mi = [i for i, m in enumerate(dst.materials) if m and m.name == amat.name][0]
     n = 0
     for sign, (fit, (sa0, sa1, sb0, sb1)) in sides.items():
         polys = [p for p in dst.polygons if dst.materials[p.material_index]
@@ -1263,6 +1263,50 @@ def _transfer_art(dst, src, slot, mode="stretch"):
             poly.material_index = mi
             n += 1
     return f"art from {smat.name} on {n} face(s)"
+
+
+ART_UV = "ArtUV"
+
+
+def _art_material(smat):
+    """Copy of a table material whose image textures read the ArtUV layer (cached)."""
+    name = f"{smat.name} - art"
+    m = bpy.data.materials.get(name)
+    if m is None:
+        m = smat.copy()
+        m.name = name
+        nt = m.node_tree
+        for n in [n for n in nt.nodes if n.bl_idname == "ShaderNodeTexImage" and not n.inputs["Vector"].is_linked]:
+            uv = nt.nodes.new("ShaderNodeUVMap")
+            uv.uv_map = ART_UV
+            uv.location = (n.location.x - 200, n.location.y)
+            nt.links.new(uv.outputs["UV"], n.inputs["Vector"])
+        m.use_fake_user = True
+    return m
+
+
+def _smart_unwrap(o, layer="UVMap"):
+    """Fresh non-overlapping unwrap of the whole mesh into `layer` (for VLM's unwrapped bake)."""
+    me = o.data
+    uvl = me.uv_layers.get(layer) or me.uv_layers.new(name=layer)
+    me.uv_layers.active = uvl
+    wm = bpy.context.window_manager
+    ov = {}
+    if wm.windows:
+        win = wm.windows[0]
+        area = next((a for a in win.screen.areas if a.type == "VIEW_3D"), None)
+        ov = {"window": win, "screen": win.screen}
+        if area:
+            ov.update(area=area, region=next((r for r in area.regions if r.type == "WINDOW"), None))
+    vl = bpy.context.view_layer
+    prev = vl.objects.active
+    vl.objects.active = o
+    with bpy.context.temp_override(**ov, active_object=o, object=o, selected_objects=[o], selected_editable_objects=[o]):
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02)
+        bpy.ops.object.mode_set(mode="OBJECT")
+    vl.objects.active = prev
 
 def _lane_center_shift(F, x_local, heights_m, reach=0.12):
     """How far to move a part along its pivot's X axis (a spinner's axle) so the point at local
@@ -1385,6 +1429,15 @@ def setup_movables():
         st.is_movable = True                       # "Use as pivot": the object origin is the part origin in VPX
         st.use_obj_pos = p["motion"] in ("gate", "spinner")   # yaw as ObjRotZ, so the script's RotX swings about the axle
         st.hide_from_others = bool(p.get("hide_from_others", False))
+        ub = p.get("unwrapped_bake")
+        st.use_bake = bool(ub)
+        if ub:
+            # Camera renders only texture the side the table camera sees: a spinner flap turned
+            # over showed its front art mirrored, or nothing. VLM's unwrapped bake textures every
+            # face in UV space (size is scaled by the render ratio).
+            _smart_unwrap(o)
+            st.bake_width, st.bake_height = ub.get("size", (1024, 1024))
+            note(f"movable {p['name']}: unwrapped bake {st.bake_width}x{st.bake_height}")
         if o.name != p["name"]:
             raise RuntimeError(f"movable name {p['name']} is taken (got {o.name})")
         if src.users_collection and src.name not in hidden.objects:
@@ -1488,6 +1541,23 @@ def build_prism(name, poly_xy, z_top, depth, mat, walls_only=False, cap_bottom=T
     me.materials.clear()
     me.materials.append(mat)
     return me
+
+
+def _offset_poly(poly, d):
+    """Counter-clockwise polygon grown outward by d (mitred, mitre capped at 3 d)."""
+    n = len(poly)
+    out = []
+    for i in range(n):
+        p0, p1, p2 = mathutils.Vector(poly[i - 1]), mathutils.Vector(poly[i]), mathutils.Vector(poly[(i + 1) % n])
+        e1, e2 = (p1 - p0).normalized(), (p2 - p1).normalized()
+        n1, n2 = mathutils.Vector((e1.y, -e1.x)), mathutils.Vector((e2.y, -e2.x))
+        b = n1 + n2
+        if b.length < 1e-9:
+            b = n1
+        b.normalize()
+        k = d / max(b.dot(n1), 1 / 3)
+        out.append(tuple(p1 + b * k))
+    return out
 
 
 INSERT_MAT_VERSION = 2
@@ -1759,8 +1829,21 @@ def setup_inserts(role_cols):
                 move_to(tgt, setup) if tgt.users_collection else setup.objects.link(tgt)
             tgt.location = (0, 0, -0.00025)
             body.vlmSettings.bake_to = tgt
-            if bpy.data.objects.get(wname):                 # traced-insert leftovers
-                bpy.data.objects.remove(bpy.data.objects[wname])
+            # Light-stopping well (indirect only): walls around the hole, a little wider than the
+            # library body, from just under the playfield to below the AREA light, plus a bottom.
+            # Without it the under-playfield AREA lights flood everything under the playfield,
+            # and that light showed up through the scoop and the kicker holes.
+            wcfg = cfg.get("library_well", {"margin_m": 0.0025, "depth_m": 0.032})
+            wloc = _offset_poly(local, wcfg["margin_m"])
+            wme = build_prism(wname, wloc, -0.0003, wcfg["depth_m"], smat, walls_only=True)
+            well = bpy.data.objects.get(wname) or bpy.data.objects.new(wname, wme)
+            well.data = wme
+            if wname not in under.objects:
+                move_to(well, under) if well.users_collection else under.objects.link(well)
+            well.location = (cx, cy, 0.0)
+            well.rotation_euler = (0, 0, 0)
+            well.scale = (1, 1, 1)
+            well.vlmSettings.indirect_only = True
             n_lib += 1
             if mirror:
                 note(f"insert {name}: {lib_name} mirrored to match the hole")
@@ -1805,6 +1888,9 @@ def setup_inserts(role_cols):
             top.data = top.data.copy()
         top.data.energy = cfg["top_energy_w"]
         top.data.shadow_soft_size = cfg["top_radius_m"]
+        # The 51 mm light sphere sits on the insert; seen through clear plastic (Ramp001) it showed
+        # as a bright disk on the ramp. Not visible to transmission rays: same glow, no disk.
+        top.visible_transmission = cfg.get("top_visible_transmission", False)
         light_nodes(top.data, cfg["blackbody_k"], tint=vpx_rgb(L["color"]))
         top.location = (cx, cy, cfg["top_z_m"])
         lock(top)
@@ -1875,7 +1961,20 @@ def setup_playfield():
     mix = N("ShaderNodeMix"); mix.data_type = "RGBA"
     Lk(mul.outputs[0], mix.inputs["Factor"])
     Lk(t_img.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = (1, 1, 1, 1)
-    Lk(mix.outputs[2], p.inputs["Base Color"])
+    base = mix.outputs[2]
+    if R.get("other_holes_mask") and os.path.exists(R["other_holes_mask"]):
+        # transparent art that isn't an insert (drop target slots): solid and dark, not clear
+        oth = bpy.data.images.load(R["other_holes_mask"], check_existing=True)
+        oth.reload()
+        oth.colorspace_settings.name = "Non-Color"
+        t_oth = N("ShaderNodeTexImage"); t_oth.image = oth
+        om = N("ShaderNodeMath"); om.operation = "MULTIPLY"
+        Lk(t_oth.outputs["Color"], om.inputs[0]); Lk(inv.outputs[0], om.inputs[1])   # unprinted part of it
+        dark = N("ShaderNodeMix"); dark.data_type = "RGBA"
+        Lk(om.outputs[0], dark.inputs["Factor"])
+        Lk(base, dark.inputs[6]); dark.inputs[7].default_value = (0.01, 0.01, 0.01, 1)
+        base = dark.outputs[2]
+    Lk(base, p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.35
     surf = p.outputs[0]
     cuts = []

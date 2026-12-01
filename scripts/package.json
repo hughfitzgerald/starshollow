@@ -8,6 +8,7 @@
     "script-watcher": "grunt watch:vpx",
     "concat-vpx": "grunt concat:prod",
     "build-dev": "node build-dev.js",
+    "build-vlm": "node build-vlm.js",
     "convert-shows": "node mpf-show-convert.js src/glf/yamlshows",
     "convert-shows-tokens": "node mpf-show-convert-tokens.js src/glf/yamlshows",
     "psc-sync": "uv run --project psc psc sync",

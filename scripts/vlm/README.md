@@ -56,7 +56,10 @@ Hand edits to anything else in the `.blend` survive.
   - **assemblies** (`assemblies`): groups of library parts at an anchor from the table, keeping their library layout (parts can go to another bake collection with `collection:`, a group can be turned with `rot_deg:`): the Williams kicker cup and switch at Luke's diner kicker (`UnderPF`, turned so it kicks out at −110°; the stopper is left out, the pocket wall is behind the cup), bumpers (base, *Clear 3"* cap in the palette's Red / Yellow, socket + bulb, cap screws), flashers (dome + R89 bulb in the script's colours, palette; FL3/FL4 on the back wall), gate brackets (OrbitGate's shortened to 60%), a #555 bulb on every GI light;
   - missing images re-linked from the parts library (by file name, then by image name), and a check that no part has lost its VPX art (`parts missing their VPX art` in the report);
   - wire-ramp heights and polygonal wall side UVs corrected (see `VLM_UPSTREAM_ISSUES.md`);
-  - playfield made clear over the inserts, with a camera holdout mask, so the `UnderPF` layer shows through in VPX;
+  - playfield made clear over the inserts only (`pf_hole_mask.png`), with a camera holdout mask, so the `UnderPF` layer shows through in VPX. Other transparent art (the 8 drop-target slots, `pf_other_holes.png`) is solid and dark: clear slots showed the dropped targets underneath;
+  - a light-stopping well (indirect only) around each library insert, down past its AREA light: without it the under-playfield light came out of the scoop and kicker holes;
+  - insert top POINT lights not visible to transmission rays: through the clear ramp the 51 mm light sphere showed as a bright disk;
+  - spinner flaps use VLM's unwrapped bake (`unwrapped_bake`), so their back gets real texture; the art sits on its own `ArtUV` layer so `UVMap` is free for the unwrap;
   - world, render settings, camera fit, and VLM export mode `hide`;
   - on the **first import only**: PF render height 4096 at 10% render ratio, texture size 8192, 512 render and viewport samples (`initial_settings` in the spec). Raise Render Ratio to 100% in the `.blend` for the final bake; later runs leave it alone;
   - `VPX.Import.Hidden` hidden in the viewport;

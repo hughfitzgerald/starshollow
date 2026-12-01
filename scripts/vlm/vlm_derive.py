@@ -277,7 +277,8 @@ def insert_outlines(lights, hole_alpha, img_size, table, log):
             "size_mm": [round((max(xs) - min(xs)) * VPU_M * 1000, 1), round((max(ys) - min(ys)) * VPU_M * 1000, 1)],
         }
     log.append(f"traced {len(out)} insert outlines")
-    return out
+    insert_mask = ndimage.binary_fill_holes(np.isin(lab, list(used)))
+    return out, insert_mask
 
 
 def patch_script(script_path, patches, runtime_vbs, log):
@@ -373,9 +374,17 @@ def main():
     # Insert hole mask (white = hole), from the playfield image's alpha BEFORE the
     # overlay was composited: the Blender playfield material uses it to make the
     # playfield clear over the inserts while the composited print stays printed.
+    # Only the insert holes: other transparent areas of the art (drop target slots, ...) would
+    # turn clear too, and a dropped target showed through the playfield. Those get their own
+    # mask and are made dark and solid, like a real slot.
+    inserts, insert_mask = insert_outlines(lights, hole_alpha, img_size, table, log)
     hole_mask_path = build / "pf_hole_mask.png"
-    Image.fromarray(np.where(hole_alpha < 128, 255, 0).astype(np.uint8), "L").save(hole_mask_path)
-    inserts = insert_outlines(lights, hole_alpha, img_size, table, log)
+    Image.fromarray(np.where(insert_mask, 255, 0).astype(np.uint8), "L").save(hole_mask_path)
+    other = (hole_alpha < 128) & ~insert_mask
+    other_mask_path = build / "pf_other_holes.png"
+    Image.fromarray(np.where(other, 255, 0).astype(np.uint8), "L").save(other_mask_path)
+    n_other = ndimage.label(other)[1]
+    log.append(f"playfield holes: {len(inserts)} insert holes (clear), {n_other} other transparent area(s) made dark and solid (drop target slots, ...)")
     patch_script(der / "script.vbs", spec.get("script_patches", []), spec.get("runtime_vbs"), log)
 
     # resolved.json for the Blender step
@@ -387,6 +396,7 @@ def main():
         "vpu_m": VPU_M,
         "playfield_image": str(find_image(der, pf_image)),
         "hole_mask": str(hole_mask_path),
+        "other_holes_mask": str(other_mask_path),
         "table": {k: table[k] for k in ("left", "top", "right", "bottom")},
         "blender": spec["blender"],
         "lights": {

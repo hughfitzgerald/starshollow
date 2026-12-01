@@ -111,6 +111,7 @@ blender:
     blackbody_k: 2700
     body_depth_m: 0.006            # clear plastic body thickness
     well_depth_m: 0.026            # light-stopping well around each insert (indirect only)
+    library_well: {margin_m: 0.0025, depth_m: 0.032}   # library inserts: well 2.5 mm outside the hole, down past the AREA light (-24 mm)
     plastic_transmission: 0.88     # a little milky so unlit inserts stay readable
     plastic_roughness: 0.15
     starburst_rays: 24             # radial facets moulded into the insert underside
@@ -275,6 +276,8 @@ blender:
   #            droptarget  TransZ, RotX, RotY copied from the driver primitive every frame (Roth drop targets)
   #            visible  shown/hidden where the script sets <driver>.Visible (sling rubber states)
   #   hide_from_others  not seen in other parts' bakes (no frozen shadow of a part that moves a lot)
+  #   unwrapped_bake    VLM 'Unwrapped Bake' (Cycles bake into a UV unwrap) instead of a camera render, for parts
+  #                     whose hidden side turns into view (spinner flaps); size is scaled by the render ratio
   movables:
     enabled: true
     libraries:                         # library replacements a part can name with 'library:'
@@ -308,8 +311,8 @@ blender:
       - {name: MV.GateOrb2,  source: OrbitGate2.Wire,        driver: OrbitGate2,        motion: gate, library: gate_wire, hide_from_others: true}
       # spinner plates (library flap with the table's spinner art). The VPX spinners sit where the collision
       # works best; the baked plate's face is slid along its axle to the middle of the lane (walls measured 5-25 mm up).
-      - {name: MV.SpinL, source: s_left_spinner.Wire,  driver: s_left_spinner,  motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, hide_from_others: true}
-      - {name: MV.SpinR, source: s_right_spinner.Wire, driver: s_right_spinner, motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, hide_from_others: true}
+      - {name: MV.SpinL, source: s_left_spinner.Wire,  driver: s_left_spinner,  motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true}
+      - {name: MV.SpinR, source: s_right_spinner.Wire, driver: s_right_spinner, motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true}
       # rollover wires
       - {name: MV.RoLIn,    source: s_LeftInlane,       driver: s_LeftInlane,       motion: trigger}
       - {name: MV.RoLOut,   source: s_LeftOutlane,      driver: s_LeftOutlane,      motion: trigger}
