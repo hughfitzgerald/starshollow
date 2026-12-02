@@ -356,6 +356,10 @@ blender:
     # bevel: rounded edges (not on the base), so the light from the bulbs on top rolls over onto
     # the front instead of a hard bright-top / dark-front edge
     JessSign: {size: [1024, 1024], bevel: {width_m: 0.004, segments: 6}}
+    # The scoop's inside walls are hidden from the bake camera behind its rim, so a camera bake gave
+    # them a smeared projection of the rim and the Jess sign lights above it; VPX's slightly different
+    # view shows those faces: the bright blurry patch "in the scoop" (1 Dec 2026). UV-space bake instead.
+    Scoop: {size: [1024, 1024], unwrap: smart}
     DeanSign: {size: [1024, 1024], bevel: {width_m: 0.004, segments: 6}}
   movables:
     enabled: true

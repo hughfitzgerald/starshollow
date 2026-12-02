@@ -1776,7 +1776,10 @@ def setup_unwrapped():
                     me.materials[i] = am
         if opt.get("bevel") and not me.get("vlm_beveled"):
             _round_edges(o, opt["bevel"])
-        _face_unwrap(o)
+        if opt.get("unwrap") == "smart":        # many-faced curved parts: Blender's smart project
+            _smart_unwrap(o)
+        else:                                    # boxes: one flat island per face, at world size
+            _face_unwrap(o)
         me.uv_layers.active = me.uv_layers["UVMap"]
         for uv in me.uv_layers:
             uv.active_render = uv.name == "UVMap"
