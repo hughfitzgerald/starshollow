@@ -120,7 +120,7 @@ blender:
   playfield:
     { roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5 }
   # Parts made visible in the table after the first import (VLM keeps them in Hidden otherwise).
-  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003, Wall37]   # last four: back from the wire-guide trial
+  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003, Wall37] # last four: back from the wire-guide trial
   # Guide walls drawn in the bake as wire guides (wires on posts) instead of solid 27-29 mm blocks,
   # so GI behind them spills onto the lanes as through a real thin rail. VPX keeps the wall for
   # collision; finish hides its visual. heights_mm: wire heights (ball centre is 13.5 mm).
@@ -927,7 +927,7 @@ finish:
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
-  table_overrides: { tonemapper: 1, global_emission_scale: 0.5 }
+  table_overrides: { tonemapper: 0, global_emission_scale: 0.5 }
   # Lightmap colour of RGB lights (regex on the light name): this much of the way from the light's
   # colour toward white at the same brightness. A flasher dome is coloured plastic over a white
   # bulb: the light it throws is less saturated than the dome looks.
