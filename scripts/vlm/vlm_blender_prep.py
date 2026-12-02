@@ -1734,6 +1734,54 @@ def _round_edges(o, cfg):
     note(f"{o.name}: edges rounded ({cfg.get('width_m', 0.004) * 1000:.1f} mm, {cfg.get('segments', 5)} segments)")
 
 
+def _identity_transform(o):
+    """Unwrapped parts are exported one by one with their own transform, and VLM writes an imported
+    primitive's mirror flip as RotX 180, which VPX then applies in a different order: the Scoop
+    (VPX RotZ 190.6, Blender Euler (180, 0, -10.6)) came out turned ~21 deg. Put rotation and scale
+    into the mesh, keep only the location, and lock the object so Update doesn't re-import it."""
+    if o.rotation_euler.to_matrix().is_identity and all(abs(s - 1) < 1e-6 for s in o.scale):
+        return
+    if o.data.users > 1:
+        o.data = o.data.copy()
+    loc = o.matrix_world.translation.copy()
+    o.data.transform(o.matrix_world.to_3x3().to_4x4())
+    o.matrix_world = mathutils.Matrix.Translation(loc)
+    lock(o)
+    note(f"{o.name}: rotation/scale put into the mesh (exported unrotated), locked against Update")
+
+
+def setup_toy_glow():
+    """spec blender.toy_glow: {object: {translucent, shadow_pass}} - toys lit from a bulb inside them.
+    translucent: the VPX material's Translucent input. shadow_pass: shadow rays pass the toy's
+    surfaces this much, so light gets past inner walls to the outer skin (0 = off)."""
+    for name, cfg in (B.get("toy_glow") or {}).items():
+        o = bpy.data.objects.get(name) or next((x for x in bpy.data.objects if x.vlmSettings.vpx_object == name and x.type == "MESH"), None)
+        if o is None:
+            note(f"WARNING: toy_glow: {name} not found")
+            continue
+        for sl in o.material_slots:
+            m = sl.material
+            if not m or not m.use_nodes:
+                continue
+            nt = m.node_tree
+            for nd in [nd for nd in nt.nodes if nd.name.startswith("VLM.Glow")]:
+                nt.nodes.remove(nd)
+            g = next((nd for nd in nt.nodes if nd.type == "GROUP" and "Translucent" in nd.inputs), None)
+            if g is not None:
+                g.inputs["Translucent"].default_value = cfg.get("translucent", 0.0)
+            sp = cfg.get("shadow_pass", 0.0)
+            out = next((nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"), None)
+            if sp and out is not None and out.inputs["Surface"].is_linked:
+                src = out.inputs["Surface"].links[0].from_socket
+                lp = nt.nodes.new("ShaderNodeLightPath"); lp.name = "VLM.Glow.LightPath"
+                tp = nt.nodes.new("ShaderNodeBsdfTransparent"); tp.name = "VLM.Glow.ShadowPass"
+                tp.inputs["Color"].default_value = (sp, sp, sp, 1)
+                ms = nt.nodes.new("ShaderNodeMixShader"); ms.name = "VLM.Glow.ShadowMix"
+                nt.links.new(lp.outputs["Is Shadow Ray"], ms.inputs[0]); nt.links.new(src, ms.inputs[1])
+                nt.links.new(tp.outputs[0], ms.inputs[2]); nt.links.new(ms.outputs[0], out.inputs["Surface"])
+        note(f"toy glow: {o.name} translucent {cfg.get('translucent', 0.0)}, shadow pass {cfg.get('shadow_pass', 0.0)}")
+
+
 def setup_unwrapped():
     """spec blender.unwrapped_bake: static parts baked in UV space (VLM's 'Unwrapped Bake')
     instead of from the camera, for art that the camera sees too small or at a grazing angle.
@@ -1774,6 +1822,8 @@ def setup_unwrapped():
                     sl.material = am
                 else:
                     me.materials[i] = am
+        _identity_transform(o)
+        me = o.data
         if opt.get("bevel") and not me.get("vlm_beveled"):
             _round_edges(o, opt["bevel"])
         if opt.get("unwrap") == "smart":        # many-faced curved parts: Blender's smart project
@@ -2736,6 +2786,7 @@ def main():
     setup_movables()
     setup_materials()
     setup_plastic_glow()
+    setup_toy_glow()
     setup_unwrapped()
     setup_wire_ramps()
     setup_ramp_starts()

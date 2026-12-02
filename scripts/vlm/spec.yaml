@@ -140,6 +140,12 @@ blender:
   # (printed areas only); shadow_pass: shadow rays pass this much, so light reaches the print from
   # below and the playfield under a plastic gets a soft shadow instead of a black one.
   plastic_glow: { translucency: 0.35, shadow_pass: 0.5 }
+  # Toys lit from a bulb inside them: their VPX material's Translucent input, and shadow rays passing
+  # their surfaces (shadow_pass) where inner walls would otherwise block the bulb (gi055 in the diner).
+  # gi011 sits inside the mansion; translucency alone was enough there (test renders, 2 Dec 2026).
+  toy_glow:
+    LukesDiner: { translucent: 0.4, shadow_pass: 0.6 }
+    GilmoreMansion: { translucent: 0.3 }
   gi:
     energy_w: 0.3 # Beat the Clock uses 0.2; first bake read too dark
     radius_m:
@@ -193,7 +199,7 @@ blender:
     # FL 3.0 washed the whole table in the flasher colour (30% bake, 1 Dec 2026): 1.5, with the colour
     # softened in the lightmaps (finish.sync_desaturate).
     # 1.5 still threw a deep red / green wash past the middle of the playfield in play (1 Dec 2026): 1.0.
-    energy_mult: { '^FL\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.4 } # sign bulbs sit 5 mm over the sign top: hot at import power
+    energy_mult: { '^FL\d+$': 0.7, '^(Jess|Dean)Light\d+$': 0.4 } # sign bulbs sit 5 mm over the sign top: hot at import power
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
