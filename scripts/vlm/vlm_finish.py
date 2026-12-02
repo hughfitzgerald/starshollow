@@ -265,13 +265,19 @@ def main():
     arrays = sorted(set(re.findall(r"^Dim (BL_\w+):", s, re.M)))
     light_col = resolved["blender"]["light_collections"]
     entries = []
+    desat = [(re.compile(k), v) for k, v in (fin.get("sync_desaturate") or {}).items()]
     for n, L in sorted(resolved["lights"].items()):
         c = light_col.get(L["role"])
         if not c:
             continue
         arr = f"BL_{c}_{n}"
         if arr in arrays:
-            entries.append(f"VLM_Add {n}, {arr}, {1 if L['rgb'] else 0}")
+            mode = 1 if L["rgb"] else 0
+            if L["rgb"]:
+                # mode 1 + s: light colour moved s of the way to white (finish.sync_desaturate)
+                sd = next((v for r, v in desat if r.search(n)), 0.0)
+                mode = round(1 + sd, 3) if sd else 1
+            entries.append(f"VLM_Add {n}, {arr}, {mode}")
     block = "\n' VLM sync table (vlm_finish.py)\n" + "\n".join(entries) + "\n"
     log.append(f"VLM_Sync: {len(entries)} lights bound to their lightmap arrays ({len(arrays)} BL_ arrays in the script)")
 

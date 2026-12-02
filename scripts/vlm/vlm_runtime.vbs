@@ -8,6 +8,8 @@
 ' appended after VLM's generated arrays. Each entry: Array(light, lightmapArray, mode)
 '   mode 0: lightmap colour = grey level of the light colour (keeps baked colour)
 '   mode 1: lightmap colour = light colour (light baked white, "RGB Led")
+'   mode 1 < m <= 2: as 1, moved (m - 1) of the way toward white at the same brightness
+'     (flashers: coloured dome over a white bulb throws less saturated light)
 ' GLF drives lights by COLOUR (State is pinned on), and VLM's native LMAP
 ' binding only follows intensity/state, so dimming and colour changes need this.
 Dim VLM_Sync : VLM_Sync = Array()
@@ -51,6 +53,11 @@ Sub VLM_Update()
 				m = r : If g > m Then m = g
 				If b > m Then m = b
 				k = RGB(m, m, m)
+			ElseIf e(2) > 1 Then
+				r = c And 255 : g = (c \ 256) And 255 : b = (c \ 65536) And 255
+				m = r : If g > m Then m = g
+				If b > m Then m = b
+				k = RGB(Int(r + (m - r) * (e(2) - 1)), Int(g + (m - g) * (e(2) - 1)), Int(b + (m - b) * (e(2) - 1)))
 			Else
 				k = c
 			End If

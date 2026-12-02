@@ -1631,6 +1631,54 @@ def _face_unwrap(o, layer="UVMap", margin=0.02):
             uvl.data[li].uv = ((ox + u) / side, (oy + v) / side)
 
 
+def setup_plastic_glow():
+    """spec blender.plastic_glow: printed plastics glow over the GI under them. Edits the library
+    'Decal' group(s) used by the 'Plastic - Print' materials, every run (nodes named VLM.Glow.*):
+    output = shadow ray ? Transparent(shadow_pass) : mix(original, Translucent(print colour), alpha x translucency).
+    The camera sees the back of the plastic's clear outer shell, so the mix goes on the group output
+    (both sides), not on the print branch only."""
+    cfg = B.get("plastic_glow")
+    if not cfg:
+        return
+    groups = {n.node_tree for m in bpy.data.materials if m.use_nodes and m.name.startswith("Plastic - Print")
+              for n in m.node_tree.nodes if n.type == "GROUP" and n.node_tree and n.node_tree.name.startswith("Decal")}
+    for nt in groups:
+        N, L = nt.nodes.new, nt.links.new
+        gout = nt.nodes.get("Group Output")
+        gin = nt.nodes.get("Group Input")
+        # the original output shader: what feeds the group output once our nodes are out of the way
+        ours = [n for n in nt.nodes if n.name.startswith("VLM.Glow")]
+        src = None
+        mixn = nt.nodes.get("VLM.Glow.Mix")
+        if mixn is not None and mixn.inputs[1].is_linked:
+            src = mixn.inputs[1].links[0].from_socket
+        for n in ours:
+            nt.nodes.remove(n)
+        if src is None:
+            src = gout.inputs[0].links[0].from_socket if gout.inputs[0].is_linked else None
+        if src is None or gin is None:
+            note(f"WARNING: plastic_glow: {nt.name} has no output shader")
+            continue
+        gm = N("ShaderNodeGamma"); gm.name = "VLM.Glow.Gamma"; gm.inputs["Gamma"].default_value = 0.5
+        L(gin.outputs["Color"], gm.inputs["Color"])
+        tr = N("ShaderNodeBsdfTranslucent"); tr.name = "VLM.Glow.Translucent"; L(gm.outputs[0], tr.inputs["Color"])
+        fa = N("ShaderNodeMath"); fa.name = "VLM.Glow.Amount"; fa.operation = "MULTIPLY"
+        fa.inputs[1].default_value = cfg.get("translucency", 0.35)
+        L(gin.outputs["Alpha"], fa.inputs[0])               # printed areas only: clear plastic stays clear
+        mx = N("ShaderNodeMixShader"); mx.name = "VLM.Glow.Mix"
+        L(fa.outputs[0], mx.inputs[0]); L(src, mx.inputs[1]); L(tr.outputs[0], mx.inputs[2])
+        lp = N("ShaderNodeLightPath"); lp.name = "VLM.Glow.LightPath"
+        sp = cfg.get("shadow_pass", 0.5)
+        tp = N("ShaderNodeBsdfTransparent"); tp.name = "VLM.Glow.ShadowPass"; tp.inputs["Color"].default_value = (sp, sp, sp, 1)
+        ms = N("ShaderNodeMixShader"); ms.name = "VLM.Glow.ShadowMix"
+        L(lp.outputs["Is Shadow Ray"], ms.inputs[0]); L(mx.outputs[0], ms.inputs[1]); L(tp.outputs[0], ms.inputs[2])
+        for l in list(gout.inputs[0].links):
+            nt.links.remove(l)
+        L(ms.outputs[0], gout.inputs[0])
+    note(f"plastic glow: {', '.join(sorted(g.name for g in groups)) or 'no Decal group found'} "
+         f"(translucency {cfg.get('translucency', 0.35)}, shadow pass {cfg.get('shadow_pass', 0.5)})")
+
+
 def _round_edges(o, cfg):
     """Round a box's edges (unwrapped_bake <part>.bevel: {width_m, segments}), except where it
     sits on its base, so the light falls off around the edge instead of jumping between faces.
@@ -2530,6 +2578,7 @@ def main():
     setup_fixtures(role_cols)
     setup_movables()
     setup_materials()
+    setup_plastic_glow()
     setup_unwrapped()
     setup_wire_ramps()
     setup_ramp_starts()
