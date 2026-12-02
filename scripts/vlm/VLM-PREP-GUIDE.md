@@ -273,7 +273,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 - GLF drives the FL lights as RGB LEDs (and colours every part with `_FLn_` in its name). Mark FL1–5 `rgb: true`: in mode 0 a pure blue or yellow came out as full white.
 - The VPX light sits at the dome base (FL3: 32 mm below its hanging bulb), where it shines out under the dome. `blender.fixture.light_at_object` moves each FL light to the centre of its library bulb.
 
-**Old renders are reused [pipeline].** VLM's batch skips any render whose file already exists in `<blend> - Bakes/Renders`, even if the light behind it changed (this is why a "full" bake can take 20 minutes, and why moved flasher lights kept their old look). Prep keeps a signature per lighting scenario in `build/vlm/light_state.json` and moves the renders of changed scenarios to `build/vlm/stale_renders`. Geometry and material changes are not tracked: move the whole `Renders` folder aside for those.
+**Old renders are reused [pipeline].** VLM's batch skips any render whose file already exists in `<blend> - Bakes/Renders`, even if the light behind it changed (this is why a "full" bake can take 20 minutes, and why moved flasher lights kept their old look). Prep keeps a signature per lighting scenario in `build/vlm/light_state.json` and moves the renders of changed scenarios to `build/vlm/stale_renders`. Geometry, material and world changes are not tracked: move the whole `Renders` folder aside for those (into a dated subfolder of `stale_renders`, so nothing is lost). The World scenario's renders depend on `world.*`, and a moved part changes shadows in every scenario.
 
 ### A.4 Remove legacy insert and lightmap tricks
 
@@ -544,6 +544,7 @@ Per-anchor options:
 - **The scoop glow that survived everything was a hole, not a light.** The library scoop (`drop hole 4`) is open at the bottom between y 729 and 779, in front of ScoopFloor, and nothing sits under it (on a real table, the VUK mechanism does). Looking into the scoop, the camera saw through it into the void under the playfield. VLM bakes nothing there and drops those faces, so VPX drew whatever lies under the table, lit live, as a bright, blurry patch. How to tell: no light's bake render is bright at the spot, playfield reflections off changes nothing, and a camera ray through the spot hits the scoop's thin shell and then nothing. `blender.backings` puts a dark plane, baked into Parts, under such openings (`BK.scoop` at −48 mm).
 - **The second scoop glow was the playfield.** After gi010, the always-on light at the scoop came from gi026's pool on the playfield, under Wall009 and seen through the FL5 dome. Excluding the Scoop from gi026 couldn't touch it. gi026 is now at 0.5× (`gi.energy_mult`).
 - **Flashers: 1.5×, and softened colour.** At 3× they washed the whole table in their colour. `finish.sync_desaturate` moves an RGB light's lightmap colour toward white (VLM_Sync mode 1 + s; FL: 0.5), since a coloured dome over a white bulb throws less saturated light than it shows.
+- **Prep steps that splice shader nodes must survive a re-run.** `setup_toy_glow` removed its own `VLM.Glow.*` nodes on the next run, which also cut the toy's shader from the material output: Luke's Diner rendered solid black after the second prep. It now relinks the original shader before removing its nodes (and repairs an unlinked output). Check a look-dev render after every prep (§5.10).
 - **Round sign edges.** The Jess/Dean signs are boxes with bulbs 5 mm over the top: a bright top and a dark front with a hard edge between them. `unwrapped_bake.<part>.bevel` rounds every edge except the base (4 mm, 6 segments) before the face unwrap.
 
 The moving parts are §4.8.
@@ -659,7 +660,7 @@ For any **bulb** light with a `surface` that you do bake:
 ### 5.6 World, units and view
 
 - **World:** neutral HDRI (`bank_vault_4k.hdr`), Background strength **0.4** to start; this is a guide value, not a convention. Check the world hasn't been swapped (that was the "washed-out viewport" issue). Beat the Clock's `Room` world holds several HDRIs (`bank_vault_4k`, `aircraft_workshop_01_4k`, `canada_montreal_thea-3K`, plus VPX's env image) with Background strengths of 0.3–1.0.
-- **Split the room by ray type [pipeline].** At 0.4 for every ray the HDRI fill-lit the whole table evenly: the upper playfield looked studio-lit, GI pools barely showed and nothing cast much shadow (compare a real table, e.g. Dracula, where nearly everything visible comes from a bulb). `world.diffuse_strength` (Stars Hollow: 0.06) sets what diffuse rays see; glossy, transmission and camera rays still see `world.strength` (0.4), so chrome, clear ramps and the playfield coat keep their reflections. Light Path → max(glossy, transmission, camera) → Map Range → Background Strength.
+- **Split the room by ray type [pipeline].** At 0.4 for every ray the HDRI fill-lit the whole table evenly: the upper playfield looked studio-lit, GI pools barely showed and nothing cast much shadow (compare a real table, e.g. Dracula, where nearly everything visible comes from a bulb). `world.diffuse_strength` sets what diffuse rays see (Stars Hollow: 0.06 at first, **0.30 since 2 Dec 2026**: at 0.06 everything above the slings went dark and muddy, because the upper playfield has few GI bulbs and depended on the room for fill; look-dev renders, §5.10, picked 0.30, while 0.45 started to look like daylight); glossy, transmission and camera rays still see `world.strength` (0.4), so chrome, clear ramps and the playfield coat keep their reflections. Light Path → max(glossy, transmission, camera) → Map Range → Background Strength.
 - **Playfield coat [pipeline].** `blender.playfield`: roughness 0.5 under a clear coat (weight 1, roughness 0.05, IOR 1.5). The matte 0.35 playfield reflected nothing.
 - **Judge previews in AgX [pipeline].** *Standard* clips early, so energies tuned through it come out too high. The baked pack's `tonemapper` is set to AgX (1) by `finish.table_overrides`; Reinhard clipped the saturated pink GI pools.
 - Stars Hollow's HDRI: `~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr`. Beat the Clock's `.hdr` path (`~/HDRI/…`) doesn't exist on this Mac.
@@ -704,6 +705,30 @@ The pipeline appends these once (`blender.materials` in the spec), then reassign
 
 1. Click *Select Occluded Parts*, review the selection, then click *Indirect*.
 2. If it fails with the `IndexOB` error, enable *View Layer → Passes → Object Index* and retry. If it still fails, skip this step (the gain was small: +8 objects).
+
+### 5.10 Look-dev renders instead of test bakes **[pipeline]**
+
+Tune lighting with full-table Cycles renders, not bakes: a bake plus a VPX check takes about an hour, a render 15–20 s. The bake is a sum of the same light contributions, so balance carries over; absolute brightness in VPX (tonemapper, `global_emission_scale`) still needs a check after the real bake.
+
+`scripts/vlm/vlm_lookdev.py`, run inside Blender with the prepped `.blend` open:
+
+```python
+import runpy
+ns = runpy.run_path("/Users/stephenjones/code/starshollow/scripts/vlm/vlm_lookdev.py")
+ns["render_set"]()                                     # current settings, all scenes
+ns["render_set"](variant={"world_diffuse": 0.3, "gi_mult": 1.3}, scenes=["gi_inserts"], tag="try1")
+ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons (until Blender restarts)
+```
+
+- **View:** orthographic, straight down, framing the cabinet. The VR cabinet primitives (`PinCab_*`, kept in `VPX.Import.Hidden`) are linked in for the render; a copy of `PinCab_Cabinet` has its lid over the top of the playfield removed (on a real machine the backbox sits there). Backbox, backglass and room are left out.
+- **Room:** lights the table as in the bake, but the render is transparent and composited over near-black, so the HDRI never shows as background.
+- **Scenes:** `room` (lights off), `gi`, `gi_inserts` (every third insert, a stand-in for mid-game; pass `inserts=[...]` to choose), `gi_inserts_fl`, `all`.
+- **Variant knobs** (temporary; everything is restored after the render): `world_diffuse`, `world_strength`, `gi_mult`, `gi_mult_re` (`{regex: x}`), `gi_kelvin`, `insert_mult`, `flasher_mult`, `plastic_translucency`.
+- **Output:** `build/vlm/lookdev/<tag>/<scene>.png`. 128 spp at 2000 px tall, denoised: 15–21 s per scene, ~90 s per set. 32 spp draft: ~5 s.
+- Nothing in the scene or the bake setup changes, and it refuses to run while a render or bake is running.
+- Once a variant wins, put its values into `spec.yaml`, run derive → prep, and clear renders as §A.3 says (a world change needs a full re-render).
+
+**2 Dec 2026 round** (top-down, GI + inserts): room fill was the only knob that fixed the dark upper playfield; raising GI or sling GI brightened only the lower half; 3500K vs 2700K was subtle; plastic translucency 0.6 barely showed from above. The pick ("Combo C"): `diffuse_strength` 0.30, GI 0.39 W at 3200K, slings 0.45×. The red/blue backboard flashers (`bbl`/`bsl`) still flood the top corners, and the slings may be slightly hot.
 
 ### ▶ Stars Hollow — Phase B
 
@@ -896,4 +921,6 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 - "VLM's exported `JPEG` tag is malformed." Wrong: it matches VPX's own writer.
 - "LMAP is enough to drive the lightmaps." Not on a GLF table: GLF drives lights by colour (§E.4).
 - "Marking a part Indirect keeps it live in VPX." Wrong: anything in `VLM.Bake` is treated as baked on export (§2.6).
+- "The tonemapper (AgX vs Reinhard) is why the bake looked less vibrant than the older one." Wrong: tonemapper 0 and 1 looked almost the same in VPX. Low room fill (`diffuse_strength` 0.06) and dim sling GI were the cause (§5.10).
+- "Wire guides on posts let more GI through than walls." Tried and dropped (1 Dec 2026): guides built from the walls' outlines looked crude and didn't follow the walls' profiles. The walls stay.
 - "Stars Hollow's insert overlay is just outlines." Wrong: it also carries the insert decals (§A.5).
