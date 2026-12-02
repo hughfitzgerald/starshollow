@@ -115,9 +115,7 @@ blender:
     blackbody_k: 2700
     # Multipliers on energy_w (regex on the VPX light name). The sling / inlane GI (gi015-gi022, y > 1500)
     # sits close to bright pink art and blew it out to flat saturated pools.
-    # gi026 sits under Wall009 by the scoop: its pool on the playfield showed through the FL5 dome and
-    # the clear plastic as a glow "in the scoop" (bake renders, 1 Dec 2026).
-    energy_mult: {'^gi0(1[5-9]|2[0-2])$': 0.45, '^gi026$': 0.5}
+    energy_mult: {'^gi0(1[5-9]|2[0-2])$': 0.45}
   insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend   # parts named in insert_holes.groups
   insert:
     top_energy_w: 0.01             # POINT above the insert, insert colour
@@ -159,7 +157,10 @@ blender:
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
-    gi026: [Scoop, ScoopFloor]
+    # gi026 sits under Wall009 by the scoop. Its pool on the playfield is hidden under the plastic
+    # except through one window (the FL5 dome and the plastic's clear part), where it read as a glow
+    # "in the scoop" (~30x its surroundings, still there at 0.5x). It keeps lighting the plastic.
+    gi026: [Scoop, ScoopFloor, Playfield]
     # gi010 (up-table, ~17 cm away) put a hot highlight (peak 5, vs ~0.1 around it) on the scoop rim
     # under Wall009; the clear part of that plastic shows it in VPX. This was the glow left after
     # the gi026 fix (measured per light from the bake renders, 1 Dec 2026).
