@@ -9,7 +9,7 @@
 Sub Bumper1Action(args)
 	Dim enabled : enabled = args(0)
 	If enabled Then
-		ToggleGI 0
+		' ToggleGI 0
 		RandomSoundBumperTop s_Bumper1
 		FlBumperFadeTarget(1) = 1
 		s_Bumper1.timerenabled = True
