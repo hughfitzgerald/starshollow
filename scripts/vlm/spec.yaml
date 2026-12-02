@@ -8,9 +8,9 @@
 # The source pack (starshollow/) is never written by these steps.
 # Names below are VPX part names as they appear in the SOURCE pack.
 
-pack: starshollow                 # pack folder, relative to the repo root
-build_dir: build/vlm              # everything generated goes here (git-ignored)
-vpx_name: starshollow_vlm         # build/vlm/<vpx_name>.vpx, .blend uses the same stem
+pack: starshollow # pack folder, relative to the repo root
+build_dir: build/vlm # everything generated goes here (git-ignored)
+vpx_name: starshollow_vlm # build/vlm/<vpx_name>.vpx, .blend uses the same stem
 
 # ---------------------------------------------------------------- derive step
 
@@ -27,33 +27,44 @@ renames:
 # name or part_group). Roles decide the derived-pack field overrides and the
 # Blender light collection. Roles: gi | insert | fixture | exclude
 light_roles:
-  - {role: exclude, names: [bg_flash_lower_left, bg_flash_lower_right, bg_flash_upper_left, bg_flash_upper_right, bg_logo]}  # backglass
-  - {role: exclude, names: [SkillshotLight]}                                    # wall-mounted, left live
-  - {role: exclude, regex: '^Light0\d\d$'}                                      # backwall lights, keep hand lightmaps
-  - {role: gi, regex: '^gi\d+$'}
-  - {role: insert, part_group: Insert_Lights}
-  - {role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true}   # GLF drives FL colours (rgb LEDs); mode 0 made them white
-  - {role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true}                 # colours change in script
-  - {role: fixture, regex: '^(Dean|Jess)Light\d+$', rgb: true}               # sign bulbs: baked so they light the sign (live VPX lights don't light baked parts)
+  - {
+      role: exclude,
+      names:
+        [
+          bg_flash_lower_left,
+          bg_flash_lower_right,
+          bg_flash_upper_left,
+          bg_flash_upper_right,
+          bg_logo,
+        ],
+    } # backglass
+  - { role: exclude, names: [SkillshotLight] } # wall-mounted, left live
+  - { role: exclude, regex: '^Light0\d\d$' } # backwall lights, keep hand lightmaps
+  - { role: gi, regex: '^gi\d+$' }
+  - { role: insert, part_group: Insert_Lights }
+  - { role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true } # GLF drives FL colours (rgb LEDs); mode 0 made them white
+  - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
+  - { role: fixture, regex: '^(Dean|Jess)Light\d+$', rgb: true } # sign bulbs: baked so they light the sign (live VPX lights don't light baked parts)
 
 # Field overrides applied to the derived copy, per role (pack JSON keys).
 light_overrides:
   insert:
     bulb_light: true
-    bulb_halo_height: 5.0          # imports as a POINT 2.7 mm above the insert (not VLM's insert path)
+    bulb_halo_height: 5.0 # imports as a POINT 2.7 mm above the insert (not VLM's insert path)
     show_bulb_mesh: false
   gi:
     show_bulb_mesh: false
-    bulb_halo_height: 28.0         # bulb ~15 mm up (was 1 VPU = sitting on the playfield: hot spots on the
-                                   # playfield and under the plastics). Also gives VPX ball shadows a sane source.
+    bulb_halo_height:
+      28.0 # bulb ~15 mm up (was 1 VPU = sitting on the playfield: hot spots on the
+      # playfield and under the plastics). Also gives VPX ball shadows a sane source.
   fixture:
     show_bulb_mesh: false
 
 # Parts set to visible:false in the derived copy (excluded from the bake AND
 # hidden in the baked table). Regexes on part names.
 hide_parts:
-  - '^p\d+(off)?$'                  # legacy on/off insert primitives
-  - '^PlayfieldInsertOutline$'      # flattened into the playfield image
+  - '^p\d+(off)?$' # legacy on/off insert primitives
+  - "^PlayfieldInsertOutline$" # flattened into the playfield image
 
 # Composite the overlay image over the playfield image (Porter-Duff over),
 # written to the derived copy under the base image's name.
@@ -86,51 +97,92 @@ runtime_vbs: scripts/vlm/vlm_runtime.vbs
 # ---------------------------------------------------------------- Blender step
 
 blender:
-  convert_inserts: false           # VLM import option; paired inserts are built by the prep script
-  light_collections: {gi: GI, insert: L, fixture: FL}   # short names keep LM_ names under 31 chars
+  convert_inserts: false # VLM import option; paired inserts are built by the prep script
+  light_collections: { gi: GI, insert: L, fixture: FL } # short names keep LM_ names under 31 chars
   world:
-    hdri: ~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr  # neutral room HDRI; grey if missing
-    strength: 0.4                  # glossy rays (reflections in chrome, clear plastic, the playfield coat)
+    hdri: ~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr # neutral room HDRI; grey if missing
+    strength: 0.4 # glossy rays (reflections in chrome, clear plastic, the playfield coat)
     # Diffuse rays see the room much dimmer, so the room doesn't fill-light the table: what you see
     # comes from the bulbs, with dark gaps between their pools (as on a real table in a dim room).
     # 0.4 for every ray made the upper playfield look evenly studio-lit.
     diffuse_strength: 0.06
-  camera_inclination: 15           # VLM "Fit Camera" default
-  preview: true                    # all-lights-on test render -> build/vlm/preview.png
+  camera_inclination: 15 # VLM "Fit Camera" default
+  preview: true # all-lights-on test render -> build/vlm/preview.png
   preview_height: 1200
-  render: {film_transparent: true, transparent_glass: true, roughness_threshold: 1.0}
+  render:
+    {
+      film_transparent: true,
+      transparent_glass: true,
+      roughness_threshold: 1.0,
+    }
   # VLM Playfield finish: a clear coat over the print, so posts, lit inserts and ramp edges reflect
   # in it (the matte 0.35 playfield had none).
-  playfield: {roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5}
+  playfield:
+    { roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5 }
+  # Parts made visible in the table after the first import (VLM keeps them in Hidden otherwise).
+  unhide_parts: [Wall030, Wall026]
+  # Guide walls drawn in the bake as wire guides (wires on posts) instead of solid 27-29 mm blocks,
+  # so GI behind them spills onto the lanes as through a real thin rail. VPX keeps the wall for
+  # collision; finish hides its visual. heights_mm: wire heights (ball centre is 13.5 mm).
+  wire_guides:
+    - {
+        wall: Wall025,
+        heights_mm: [10, 22],
+        wire_mm: 3.2,
+        post_mm: 5.0,
+        posts_every_mm: 60,
+      }
+    - { # inner side of the left orbit, from the pink ramp entrance up to Luke's
+        wall: Wall015,
+        heights_mm: [10, 22],
+        wire_mm: 3.2,
+        post_mm: 5.0,
+        posts_every_mm: 60,
+      }
+    - {
+        wall: Wall003,
+        heights_mm: [10, 22],
+        wire_mm: 3.2,
+        post_mm: 5.0,
+        posts_every_mm: 60,
+      }
+    - { # outer orbit guide around the top arch
+        wall: Wall37,
+        heights_mm: [10, 22],
+        wire_mm: 3.2,
+        post_mm: 5.0,
+        posts_every_mm: 60,
+      }
   # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
   # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
   # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
   # that survived every lighting fix (1 Dec 2026).
   backings:
-    - {name: scoop, x: [225, 345], y: [720, 800], z_mm: -48}
+    - { name: scoop, x: [225, 345], y: [720, 800], z_mm: -48 }
   # Printed plastics glow over the GI under them. The library 'Decal' shader only refracts (clear,
   # roughness 0) and its own bottom face blocks shadow rays, so a bulb under a plastic never lit the
   # print: the sling plastics baked black. translucency: Translucent BSDF in the print colour mixed in
   # (printed areas only); shadow_pass: shadow rays pass this much, so light reaches the print from
   # below and the playfield under a plastic gets a soft shadow instead of a black one.
-  plastic_glow: {translucency: 0.35, shadow_pass: 0.5}
+  plastic_glow: { translucency: 0.35, shadow_pass: 0.5 }
   gi:
-    energy_w: 0.3                  # Beat the Clock uses 0.2; first bake read too dark
-    radius_m: 0.011                # 5.4 mm (Beat the Clock's bulb size) gave hard, spiky post shadows in the lower
-                                   # playfield; a #555 in its socket + reflections reads as a wider source
+    energy_w: 0.3 # Beat the Clock uses 0.2; first bake read too dark
+    radius_m:
+      0.011 # 5.4 mm (Beat the Clock's bulb size) gave hard, spiky post shadows in the lower
+      # playfield; a #555 in its socket + reflections reads as a wider source
     blackbody_k: 2700
     # Multipliers on energy_w (regex on the VPX light name). The sling / inlane GI (gi015-gi022, y > 1500)
     # sits close to bright pink art and blew it out to flat saturated pools.
     # 0.45 still left a bright neon-pink band around the lower playfield once the rest got darker (1 Dec 2026)
-    energy_mult: {'^gi0(1[5-9]|2[0-2])$': 0.3}
-  insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend   # parts named in insert_holes.groups
+    energy_mult: { "^gi0(1[5-9]|2[0-2])$": 0.3 }
+  insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend # parts named in insert_holes.groups
   insert:
-    top_energy_w: 0.01             # POINT above the insert, insert colour
+    top_energy_w: 0.01 # POINT above the insert, insert colour
     top_radius_m: 0.0254
     top_z_m: 0.0025
-    under_energy_w: 0.0785         # AREA disk under the insert, white
+    under_energy_w: 0.0785 # AREA disk under the insert, white
     under_size_m: 0.0254
-    under_fit: 0.8                 # disk never wider than 80% of the insert (small inserts leaked light under the playfield)
+    under_fit: 0.8 # disk never wider than 80% of the insert (small inserts leaked light under the playfield)
     under_z_m: -0.024
     # Area of influence of the AREA disk, in inches (PR #45 'vlm_aoi_radius_in', perf-prs VLM build). VLM gives an
     # AREA light no AOI, so every insert scenario rendered full frame, joined every render group and was baked onto
@@ -139,29 +191,34 @@ blender:
     # null = no AOI (full frame, as before).
     under_aoi_radius_in: 12
     blackbody_k: 2700
-    body_depth_m: 0.006            # clear plastic body thickness
-    well_depth_m: 0.026            # light-stopping well around each insert (indirect only)
-    library_well: {margin_m: 0.0025, depth_m: 0.032}   # library inserts: well 2.5 mm outside the hole, down past the AREA light (-24 mm)
-    plastic_transmission: 0.88     # a little milky so unlit inserts stay readable
+    body_depth_m: 0.006 # clear plastic body thickness
+    well_depth_m: 0.026 # light-stopping well around each insert (indirect only)
+    library_well: { margin_m: 0.0025, depth_m: 0.032 } # library inserts: well 2.5 mm outside the hole, down past the AREA light (-24 mm)
+    plastic_transmission: 0.88 # a little milky so unlit inserts stay readable
     plastic_roughness: 0.15
-    starburst_rays: 24             # radial facets moulded into the insert underside
+    starburst_rays: 24 # radial facets moulded into the insert underside
     starburst_strength: 1.0
   fixture:
     keep_import_energy: true
-    radius_m: 0.006                # flasher / bumper bulbs; VLM's 2.7 mm made hot spots on nearby plastics
+    radius_m: 0.006 # flasher / bumper bulbs; VLM's 2.7 mm made hot spots on nearby plastics
     # Flasher lights sit at the VPX light height (the dome base; FL3 32 mm below its hanging bulb),
     # so they shone out under the dome. Move each to the centre of its library bulb ({n} = FLn).
     # Sign bulbs: VLM imports them on the playfield (it ignores the VPX light's surface); put them
     # at the sign top + 5 mm, inside the live VPX bulb domes, so they light the sign.
     light_at_object:
-      - {regex: '^FL(\d+)$', object: 'AS.flashers.p_FLbase{0}.Flasher.Bulb.'}
-      - {regex: '^(Jess|Dean)Light\d+$', object: '{0}Sign', at: top, offset_m: 0.005}
+      - { regex: '^FL(\d+)$', object: "AS.flashers.p_FLbase{0}.Flasher.Bulb." }
+      - {
+          regex: '^(Jess|Dean)Light\d+$',
+          object: "{0}Sign",
+          at: top,
+          offset_m: 0.005,
+        }
     # Energy multipliers (regex on the VPX light name), on top of the import energy. Flashers were
     # dim next to the non-VLM table once the light sat inside the dome.
     # FL 3.0 washed the whole table in the flasher colour (30% bake, 1 Dec 2026): 1.5, with the colour
     # softened in the lightmaps (finish.sync_desaturate).
     # 1.5 still threw a deep red / green wash past the middle of the playfield in play (1 Dec 2026): 1.0.
-    energy_mult: {'^FL\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.4}   # sign bulbs sit 5 mm over the sign top: hot at import power
+    energy_mult: { '^FL\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.4 } # sign bulbs sit 5 mm over the sign top: hot at import power
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
@@ -173,38 +230,40 @@ blender:
     # under Wall009; the clear part of that plastic shows it in VPX. This was the glow left after
     # the gi026 fix (measured per light from the bake renders, 1 Dec 2026).
     gi010: [Scoop, ScoopFloor]
-  gi_bulb_mesh:                    # real bulb models at each GI light (pinball-parts library)
-    enabled: false                 # origin/rotation of Bulb.R555 not verified yet
+  gi_bulb_mesh: # real bulb models at each GI light (pinball-parts library)
+    enabled: false # origin/rotation of Bulb.R555 not verified yet
     library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
     object: Bulb.R555
   # Bake/render settings, applied ONCE, on the first import. After that the
   # .blend owns them, so raising Render Ratio to 100% for the final bake sticks.
   initial_settings:
-    render_height: 4096            # VLM "PF Render Height"
-    render_ratio: 10               # % of render_height: 10% = quick first bake, 100% = final
-    tex_size: '8192'
-    samples: 512                   # Cycles render max samples
-    preview_samples: 512           # Cycles viewport max samples
+    render_height: 4096 # VLM "PF Render Height"
+    render_ratio: 10 # % of render_height: 10% = quick first bake, 100% = final
+    tex_size: "8192"
+    samples: 512 # Cycles render max samples
+    preview_samples: 512 # Cycles viewport max samples
     denoise_prefilter: FAST
-    view_transform: AgX            # Color Management > View; set here once, then left to the .blend.
-                                   # Standard clips early and pushed the energies up; judge previews in AgX
-  export_mode: hide                # enforced every run: never remove parts from the baked pack
+    view_transform:
+      AgX # Color Management > View; set here once, then left to the .blend.
+      # Standard clips early and pushed the energies up; judge previews in AgX
+  export_mode: hide # enforced every run: never remove parts from the baked pack
   # Options of the perf-prs VLM build (~/code/vpx_lightmapper, branch perf-prs: upstream 3.0.21 + PRs #44 #45
   # #46 #54 #55). Enforced every run as scene custom properties; the report says which ones the installed VLM reads.
   vlm_options:
-    vlm_reach_skip: true           # #55: skip an under-playfield bulb for parts it can't light through its insert window (VLM default: on)
-    vlm_joined_bake: true          # #54: bake the static unwrapped parts (JessSign, DeanSign) in one bake call per scenario
-    vlm_crop_bake: true            # #54: crop unwrapped lightmap bakes to the faces the scenario's lights reach (default: on)
-    vlm_influence_first: true      # #46: a cheap proxy render decides which (unwrapped part, insert scenario) bakes are black
-    vlm_area_aoi: false            # #44: automatic AOI for all AREA lights. Off: it sizes the 0.0785 W disks at ~35 in
-                                   #      (most of the table); insert.under_aoi_radius_in sets them directly instead
+    vlm_reach_skip: true # #55: skip an under-playfield bulb for parts it can't light through its insert window (VLM default: on)
+    vlm_joined_bake: true # #54: bake the static unwrapped parts (JessSign, DeanSign) in one bake call per scenario
+    vlm_crop_bake: true # #54: crop unwrapped lightmap bakes to the faces the scenario's lights reach (default: on)
+    vlm_influence_first: true # #46: a cheap proxy render decides which (unwrapped part, insert scenario) bakes are black
+    vlm_area_aoi:
+      false # #44: automatic AOI for all AREA lights. Off: it sizes the 0.0785 W disks at ~35 in
+      #      (most of the table); insert.under_aoi_radius_in sets them directly instead
   # Light collections whose lights get no area of influence (VLM 'Enable AOI' off): they render full frame.
   # VLM's AOI formula underestimates how far the GI, flasher, bumper and sign lights reach. Once the inserts got an
   # AOI (insert.under_aoi_radius_in), the batch holding only GI + FL scenarios was cropped (playfield rows 524-1277 at
   # 30%) while FL1 still had 0.56 (peak 2.6) and DeanLight1 0.019 (peak 0.2) at the cut: a hard horizontal line across
   # the playfield in VPX (1 Dec 2026). Prep re-renders a scenario whose AOI setting changed.
   aoi_off: [GI, FL]
-  max_lighting: 12                 # enforced every run: VLM 'Max Light.', scenarios per Cycles render (~1.3 GB each at 100%; 0 = all 79 at once = ~100 GB)
+  max_lighting: 12 # enforced every run: VLM 'Max Light.', scenarios per Cycles render (~1.3 GB each at 100%; 0 = all 79 at once = ~100 GB)
   # Objects moved to VPX.Import.Hidden after every import/update (regex on the
   # object's VPX name). Lights VLM creates from additive flashers, and lights
   # with role 'exclude', are moved there too (unless in keep_flasher_lights).
@@ -215,21 +274,22 @@ blender:
   materials:
     - name: plastics
       source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
-      source_object: Wall009         # Plastic - Print (Decal group) + Extrude / Apply Decal / Bevel modifiers
+      source_object: Wall009 # Plastic - Print (Decal group) + Extrude / Apply Decal / Bevel modifiers
       copy_modifiers: true
-      align_top: vpx                     # evaluated top at the VPX plastic height (the extrude adds ~1 mm above it, enough to poke through Ramp009)
-      top_offset_m: {Wall009: -0.0008}   # Ramp009's floor dips to 30.75 mm over Wall009 (VPX top 31.31): VPX hides it under the dark see-through ramp, the opaque pink one doesn't
-      objects: [Wall009, Wall010, Wall027, Wall30, Wall31, Wall33, Wall34, Wall39]
+      align_top: vpx # evaluated top at the VPX plastic height (the extrude adds ~1 mm above it, enough to poke through Ramp009)
+      top_offset_m: { Wall009: -0.0008 } # Ramp009's floor dips to 30.75 mm over Wall009 (VPX top 31.31): VPX hides it under the dark see-through ramp, the opaque pink one doesn't
+      objects:
+        [Wall009, Wall010, Wall027, Wall30, Wall31, Wall33, Wall34, Wall39]
     - name: clear ramp
       source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
-      source_object: Ramp001         # Plastic - Clear
+      source_object: Ramp001 # Plastic - Clear
       objects: [Ramp001]
-      collection: Overlay            # VLM put it in Parts (opaque): baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md)
+      collection: Overlay # VLM put it in Parts (opaque): baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md)
     - name: steel
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Metal - Steel with AO dirt
       vpx_materials: [metal, metal0.2, metal0.8, metalshiny]
-      allow_images: [metal3]            # generic metal texture only; parts with real art (apron, plunger cover, ramp helpers, sling kickers) keep it
+      allow_images: [metal3] # generic metal texture only; parts with real art (apron, plunger cover, ramp helpers, sling kickers) keep it
     - name: rubber white
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Rubber - White
@@ -240,95 +300,158 @@ blender:
       vpx_materials: [plastic with an image.rubber-post-t1-black]
     - name: pink ramp
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
-      source_material: Plastic - White Glossy   # opaque glossy plastic, base colour set below
-      color: [0.8, 0.1, 0.32]            # linear RGB (pink)
-      objects: [Ramp009]                 # the left plastic ramp
-      vpx_materials: [ombra]             # ramp diverter floor / walls
-      collection: Parts                  # opaque
+      source_material: Plastic - White Glossy # opaque glossy plastic, base colour set below
+      color: [0.8, 0.1, 0.32] # linear RGB (pink)
+      objects: [Ramp009] # the left plastic ramp
+      vpx_materials: [ombra] # ramp diverter floor / walls
+      collection: Parts # opaque
     - name: scoop
       source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       source_material: drop hole 4
       objects: [Scoop]
-  wire_ramps:                          # VPX wire ramps (type != flat): smooth curve + library wire geometry
+  wire_ramps: # VPX wire ramps (type != flat): smooth curve + library wire geometry
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
-    template: Wire Ramp - Thick - Chromium   # 5/32" chrome wire, GN 'Wire Ramps'
+    template: Wire Ramp - Thick - Chromium # 5/32" chrome wire, GN 'Wire Ramps'
     resolution: 24
-  ramp_starts:                         # library entry flap at the bottom of plastic ramps
+  ramp_starts: # library entry flap at the bottom of plastic ramps
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Ramp Start - 1
-    offset_m: 0.016                    # flap centre 16 mm up the ramp from its first dragpoint: front edge 3 mm before it, clear of the inserts in front (l51/l53, l55)
+    offset_m: 0.016 # flap centre 16 mm up the ramp from its first dragpoint: front edge 3 mm before it, clear of the inserts in front (l51/l53, l55)
     ramps:
-      - {ramp: Ramp001}
-      - {ramp: Ramp009}
-  library_parts:                       # table parts replaced by library meshes (unscaled, fitted to the VPX outline)
-    - part: Bottom Lane Guide - Metal 2 Holes            # Williams inlane metal guide plate
+      - { ramp: Ramp001 }
+      - { ramp: Ramp009 }
+  library_parts: # table parts replaced by library meshes (unscaled, fitted to the VPX outline)
+    - part: Bottom Lane Guide - Metal 2 Holes # Williams inlane metal guide plate
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
-      replace: [Wall5, Wall7]                            # VPX metal slabs, 50-53 VPU
+      replace: [Wall5, Wall7] # VPX metal slabs, 50-53 VPU
       z_top: vpx_top
-    - part: Bottom Lane Guide - Plastic 2 Holes - Williams   # plastic guide under it, on the playfield
+    - part: Bottom Lane Guide - Plastic 2 Holes - Williams # plastic guide under it, on the playfield
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
-      replace: [Wall228, Wall12]                         # VPX 'Peg' slabs, 25-30 VPU
+      replace: [Wall228, Wall12] # VPX 'Peg' slabs, 25-30 VPU
       z_bottom: 0.0
-    - part: Lane Guide - 2"1/8 [1"1/2 OC] - Single      # top (SS bonus) lane guides, 21.8 x 54 mm (same size as the table's Primitive15/16/17/047)
+    - part: Lane Guide - 2"1/8 [1"1/2 OC] - Single # top (SS bonus) lane guides, 21.8 x 54 mm (same size as the table's Primitive15/16/17/047)
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
-      replace: [plastic5, plastic1, plastic2, Wall020]   # invisible VPX collision boxes, 21.6 x 34.3 mm (no visual today)
-      z_top: 0.0294                                      # hung under the top arch plastic (Wall39 underside)
-  assemblies:                          # library parts placed as a group at an anchor from the table (library size)
+      replace: [plastic5, plastic1, plastic2, Wall020] # invisible VPX collision boxes, 21.6 x 34.3 mm (no visual today)
+      z_top: 0.0294 # hung under the top arch plastic (Wall39 underside)
+  assemblies: # library parts placed as a group at an anchor from the table (library size)
     - name: bumpers
       library: ~/Documents/pinball-parts-main/Bumpers/Bumpers.blend
-      anchor: vpx_center                 # bumper centre + orientation, on the playfield
-      anchors:                           # cap colours as in the table (Flupper red / yellow tops); library 'Bumper Cap - Colors' palette
-        - {name: s_Bumper1, part_materials: {'Bumper Cap - Clear 3"': {name: Bumper - Cap Red, palette: Red}}}
-        - {name: s_Bumper5, part_materials: {'Bumper Cap - Clear 3"': {name: Bumper - Cap Red, palette: Yellow}}}
+      anchor: vpx_center # bumper centre + orientation, on the playfield
+      anchors: # cap colours as in the table (Flupper red / yellow tops); library 'Bumper Cap - Colors' palette
+        - {
+            name: s_Bumper1,
+            part_materials:
+              {
+                'Bumper Cap - Clear 3"':
+                  { name: Bumper - Cap Red, palette: Red },
+              },
+          }
+        - {
+            name: s_Bumper5,
+            part_materials:
+              {
+                'Bumper Cap - Clear 3"':
+                  { name: Bumper - Cap Red, palette: Yellow },
+              },
+          }
       parts:
         - Bumper Base - Williams/Bally
         - Bumper Cap - Clear 3"
         - Bumper Socket & Bulb.001
-        - {part: Cap Screw.001, offset_from: Bumper Cap - Clear 3"}
-        - {part: Cap Screw.002, offset_from: Bumper Cap - Clear 3"}
-      replaces: ['bumperbase{n}', 'bumpertop{n}', 'bumperbulb{n}', 'bumperscrews{n}']   # Flupper bumper parts; skirt (bumperdisk) and ring stay
+        - { part: Cap Screw.001, offset_from: Bumper Cap - Clear 3" }
+        - { part: Cap Screw.002, offset_from: Bumper Cap - Clear 3" }
+      replaces: [
+          "bumperbase{n}",
+          "bumpertop{n}",
+          "bumperbulb{n}",
+          "bumperscrews{n}",
+        ] # Flupper bumper parts; skirt (bumperdisk) and ring stay
     - name: flashers
       library: ~/Documents/pinball-parts-main/Bulbs/Flashers.blend
-      anchor: object_base                # Flupper base: its base point + orientation (FL3/FL4 hang on the back wall)
-      up_axis: -Y                        # Flupper dome meshes point along local -Y, ears along local Z
+      anchor: object_base # Flupper base: its base point + orientation (FL3/FL4 hang on the back wall)
+      up_axis: -Y # Flupper dome meshes point along local -Y, ears along local Z
       ear_axis: Z
       parts:
-        - Flasher                         # dome with ears, 30 mm
-        - {part: Flasher.Bulb.R89, offset_m: [0, 0, 0.012]}
-      anchors:                            # colours from the script's InitFlasher calls (library 'Flasher - Colors' palette; orange -> Amber)
-        - {name: p_FLbase1, material: {name: Flasher - White, palette: Red}}
-        - {name: p_FLbase2, material: {name: Flasher - White, palette: Green}}
-        - {name: p_FLbase3, material: {name: Flasher - White, palette: Blue}}
-        - {name: p_FLbase4, material: {name: Flasher - White, palette: Amber}}
-        - {name: p_FLbase5, material: {name: Flasher - White, palette: Yellow}}
-      replaces: ['p_FLbase{n}']
+        - Flasher # dome with ears, 30 mm
+        - { part: Flasher.Bulb.R89, offset_m: [0, 0, 0.012] }
+      anchors: # colours from the script's InitFlasher calls (library 'Flasher - Colors' palette; orange -> Amber)
+        - { name: p_FLbase1, material: { name: Flasher - White, palette: Red } }
+        - {
+            name: p_FLbase2,
+            material: { name: Flasher - White, palette: Green },
+          }
+        - {
+            name: p_FLbase3,
+            material: { name: Flasher - White, palette: Blue },
+          }
+        - {
+            name: p_FLbase4,
+            material: { name: Flasher - White, palette: Amber },
+          }
+        - {
+            name: p_FLbase5,
+            material: { name: Flasher - White, palette: Yellow },
+          }
+      replaces: ["p_FLbase{n}"]
     - name: gate brackets
       library: ~/Documents/pinball-parts-main/Switches/Switches.blend
-      anchor: object                     # VLM's bracket: origin on the gate axle, rotated with the gate
-      keep_height: false                 # the anchor (axle) and offset_m set the height, not the library file
-      offset_m: [0, 0, -0.0073]          # library bracket origin is 7.3 mm below its axle
+      anchor: object # VLM's bracket: origin on the gate axle, rotated with the gate
+      keep_height: false # the anchor (axle) and offset_m set the height, not the library file
+      offset_m: [0, 0, -0.0073] # library bracket origin is 7.3 mm below its axle
       parts: [Gate Bracket - 1]
       anchors:
-        - s_left_ramp_gate.Bracket       # 115 VPU (62 mm) gates: Bracket 1 (for the 62 mm W wire)
+        - s_left_ramp_gate.Bracket # 115 VPU (62 mm) gates: Bracket 1 (for the 62 mm W wire)
         - s_right_ramp_gate.Bracket
-        - {name: OrbitGate2.Bracket, parts: [Gate Bracket - 2]}   # 100 VPU (54 mm)
-        - {name: OrbitGate.Bracket, parts: [Gate Bracket - 2], scale: [0.6, 1, 1]}   # 65 VPU (35 mm) wire: Bracket 2 shortened to ~38 mm (VPX's own bracket is 36 mm)
-      replaces: ['{name}']
-    - name: kickers                    # VPX kickers are invisible (type 0); a library Williams saucer under a playfield cutout
+        - { name: OrbitGate2.Bracket, parts: [Gate Bracket - 2] } # 100 VPU (54 mm)
+        - {
+            name: OrbitGate.Bracket,
+            parts: [Gate Bracket - 2],
+            scale: [0.6, 1, 1],
+          } # 65 VPU (35 mm) wire: Bracket 2 shortened to ~38 mm (VPX's own bracket is 36 mm)
+      replaces: ["{name}"]
+    - name: kickers # VPX kickers are invisible (type 0); a library Williams saucer under a playfield cutout
       library: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       anchor: vpx_center
       parts:
-        - {part: Kicker - Williams - Seat, collection: UnderPF}      # red cup, top 1 mm under the playfield, bowl 28.4 mm
-        - {part: Kicker - Williams - Switch, offset_from: Kicker - Williams - Seat, collection: UnderPF}
+        - { part: Kicker - Williams - Seat, collection: UnderPF } # red cup, top 1 mm under the playfield, bowl 28.4 mm
+        - {
+            part: Kicker - Williams - Switch,
+            offset_from: Kicker - Williams - Seat,
+            collection: UnderPF,
+          }
         # no Kicker - Williams - Stopper: behind the cup is the pocket's back wall (Wall022) and the diner; it clipped both
       anchors:
-        - {name: s_DropTargetKicker, rot_deg: -70}   # Luke's diner: kicks out at -110 deg (14_ZKIC); the library kicks toward -Y
+        - { name: s_DropTargetKicker, rot_deg: -70 } # Luke's diner: kicks out at -110 deg (14_ZKIC); the library kicks toward -Y
     - name: gi bulbs
       library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
-      anchor: light                      # bulb centre on the GI light (halo 28 VPU = 15 mm)
+      anchor: light # bulb centre on the GI light (halo 28 VPU = 15 mm)
       parts: [Bulb.R555]
-      anchors: [gi006, gi007, gi008, gi009, gi010, gi011, gi012, gi013, gi014, gi015, gi016, gi017,
-                gi018, gi019, gi020, gi021, gi022, gi023, gi024, gi025, gi026, gi027, gi050]
+      anchors:
+        [
+          gi006,
+          gi007,
+          gi008,
+          gi009,
+          gi010,
+          gi011,
+          gi012,
+          gi013,
+          gi014,
+          gi015,
+          gi016,
+          gi017,
+          gi018,
+          gi019,
+          gi020,
+          gi021,
+          gi022,
+          gi023,
+          gi024,
+          gi025,
+          gi026,
+          gi027,
+          gi050,
+        ]
   # Moving parts, baked into VLM's split 'Movables' collection: one BM_/LM_ set per part, placed at a
   # pivot so a script line can copy the VPX object's motion onto it (vlm_finish.py writes that code).
   # VLM's own movable detection can't be used: its script regex is broken (rotx-zz, see
@@ -355,113 +478,464 @@ blender:
   unwrapped_bake:
     # bevel: rounded edges (not on the base), so the light from the bulbs on top rolls over onto
     # the front instead of a hard bright-top / dark-front edge
-    JessSign: {size: [1024, 1024], bevel: {width_m: 0.004, segments: 6}}
+    JessSign: { size: [1024, 1024], bevel: { width_m: 0.004, segments: 6 } }
     # The scoop's inside walls are hidden from the bake camera behind its rim, so a camera bake gave
     # them a smeared projection of the rim and the Jess sign lights above it; VPX's slightly different
     # view shows those faces: the bright blurry patch "in the scoop" (1 Dec 2026). UV-space bake instead.
-    Scoop: {size: [1024, 1024], unwrap: smart}
-    DeanSign: {size: [1024, 1024], bevel: {width_m: 0.004, segments: 6}}
+    Scoop: { size: [1024, 1024], unwrap: smart }
+    DeanSign: { size: [1024, 1024], bevel: { width_m: 0.004, segments: 6 } }
   movables:
     enabled: true
-    libraries:                         # library replacements a part can name with 'library:'
-      gate_wire: {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Gate Wire - W,
-                  rot_deg: [90, 0, 0],   # library wire lies flat, hanging along -Y: stand it up (hangs along -Z, axle on X)
-                  ref_length_vpu: 115}   # 62 mm W wire = a 115 VPU gate (Gate Bracket - 1); shorter gates scale X
-      bumper_ring: {library: ~/Documents/pinball-parts-main/Bumpers/Bumpers.blend, part: Bumper Ring}  # matches the library bumper base/cap
+    libraries: # library replacements a part can name with 'library:'
+      gate_wire: {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: Gate Wire - W,
+          rot_deg: [90, 0, 0], # library wire lies flat, hanging along -Y: stand it up (hangs along -Z, axle on X)
+          ref_length_vpu: 115,
+        } # 62 mm W wire = a 115 VPU gate (Gate Bracket - 1); shorter gates scale X
+      bumper_ring: {
+          library: ~/Documents/pinball-parts-main/Bumpers/Bumpers.blend,
+          part: Bumper Ring,
+        } # matches the library bumper base/cap
       # 'fit': placed to match the current part (best Z rotation / mirror by shape distance);
       # 'art': the current part's art moved onto the library part's faces of that material slot
       #        (map: stretch = art rectangle stretched over the library face, metric = real size).
-      flipper:      {library: ~/Documents/pinball-parts-main/Flipper/Flippers.blend, part: 'Flipper Williams 3"',
-                     fit: {translate: none, mirror: true}}          # library origin = axle = the bat's pivot
-      spinner_flap: {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Spinner Stern - Flap,
-                     fit: {scale: source}, art: {slot: Target - Plastic White}}   # sized to the current 60 x 24 mm plate; Talk Fast / Life's Short art
-      target_rect:  {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Target Rect Thin, fit: {z: top}}   # 23 mm (current 21 mm), red
-      target_thin:  {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Target Thin, fit: {z: top},
-                     materials: {Target - Plastic Red: {name: Target - Plastic White}}}   # white, as now
-      sling_arm:    {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: PlasticTipSlingArm, fit: {z: top, mirror: true}}
-      drop_target:  {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Drop Target - Beveled, fit: {z: top}}   # library bullseye
-      drop_target_bell: {library: ~/Documents/pinball-parts-main/Switches/Switches.blend, part: Drop Target - Beveled, fit: {z: top},
-                     art: {slot: DropTarget - Circles, map: metric}}   # the table's bell art (DropTargetBeveledBell), at its real size
+      flipper: {
+          library: ~/Documents/pinball-parts-main/Flipper/Flippers.blend,
+          part: 'Flipper Williams 3"',
+          fit: { translate: none, mirror: true },
+        } # library origin = axle = the bat's pivot
+      spinner_flap: {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: Spinner Stern - Flap,
+          fit: { scale: source },
+          art: { slot: Target - Plastic White },
+        } # sized to the current 60 x 24 mm plate; Talk Fast / Life's Short art
+      target_rect: {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: Target Rect Thin,
+          fit: { z: top },
+        } # 23 mm (current 21 mm), red
+      target_thin: {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: Target Thin,
+          fit: { z: top },
+          materials: { Target - Plastic Red: { name: Target - Plastic White } },
+        } # white, as now
+      sling_arm:
+        {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: PlasticTipSlingArm,
+          fit: { z: top, mirror: true },
+        }
+      drop_target: {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: Drop Target - Beveled,
+          fit: { z: top },
+        } # library bullseye
+      drop_target_bell: {
+          library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
+          part: Drop Target - Beveled,
+          fit: { z: top },
+          art: { slot: DropTarget - Circles, map: metric },
+        } # the table's bell art (DropTargetBeveledBell), at its real size
     parts:
       # flippers
-      - {name: MV.LFlip,  source: LFLogo,  driver: LeftFlipper,  motion: flipper, library: flipper, hide_from_others: true}
-      - {name: MV.RFlip,  source: RFLogo,  driver: RightFlipper, motion: flipper, library: flipper, hide_from_others: true}
-      - {name: MV.LFlip2, source: LFLogo2, driver: LeftFlipper2, motion: flipper, library: flipper, hide_from_others: true}
+      - {
+          name: MV.LFlip,
+          source: LFLogo,
+          driver: LeftFlipper,
+          motion: flipper,
+          library: flipper,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.RFlip,
+          source: RFLogo,
+          driver: RightFlipper,
+          motion: flipper,
+          library: flipper,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.LFlip2,
+          source: LFLogo2,
+          driver: LeftFlipper2,
+          motion: flipper,
+          library: flipper,
+          hide_from_others: true,
+        }
       # gate wires (library W wire, on the same axle as the library brackets)
-      - {name: MV.GateLRamp, source: s_left_ramp_gate.Wire,  driver: s_left_ramp_gate,  motion: gate, library: gate_wire, hide_from_others: true}
-      - {name: MV.GateRRamp, source: s_right_ramp_gate.Wire, driver: s_right_ramp_gate, motion: gate, library: gate_wire, hide_from_others: true}
-      - {name: MV.GateOrb,   source: OrbitGate.Wire,         driver: OrbitGate,         motion: gate, library: gate_wire, hide_from_others: true}
-      - {name: MV.GateOrb2,  source: OrbitGate2.Wire,        driver: OrbitGate2,        motion: gate, library: gate_wire, hide_from_others: true}
+      - {
+          name: MV.GateLRamp,
+          source: s_left_ramp_gate.Wire,
+          driver: s_left_ramp_gate,
+          motion: gate,
+          library: gate_wire,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.GateRRamp,
+          source: s_right_ramp_gate.Wire,
+          driver: s_right_ramp_gate,
+          motion: gate,
+          library: gate_wire,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.GateOrb,
+          source: OrbitGate.Wire,
+          driver: OrbitGate,
+          motion: gate,
+          library: gate_wire,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.GateOrb2,
+          source: OrbitGate2.Wire,
+          driver: OrbitGate2,
+          motion: gate,
+          library: gate_wire,
+          hide_from_others: true,
+        }
       # spinner plates (library flap with the table's spinner art). The VPX spinners sit where the collision
       # works best; the baked plate's face is slid along its axle to the middle of the lane (walls measured 5-25 mm up).
-      - {name: MV.SpinL, source: s_left_spinner.Wire,  driver: s_left_spinner,  motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true, back_split: true}
-      - {name: MV.SpinR, source: s_right_spinner.Wire, driver: s_right_spinner, motion: spinner, library: spinner_flap, center_in_lane: {heights_mm: [5, 10, 15, 20, 25]}, unwrapped_bake: {size: [1024, 1024]}, hide_from_others: true, back_split: true}
+      - {
+          name: MV.SpinL,
+          source: s_left_spinner.Wire,
+          driver: s_left_spinner,
+          motion: spinner,
+          library: spinner_flap,
+          center_in_lane: { heights_mm: [5, 10, 15, 20, 25] },
+          unwrapped_bake: { size: [1024, 1024] },
+          hide_from_others: true,
+          back_split: true,
+        }
+      - {
+          name: MV.SpinR,
+          source: s_right_spinner.Wire,
+          driver: s_right_spinner,
+          motion: spinner,
+          library: spinner_flap,
+          center_in_lane: { heights_mm: [5, 10, 15, 20, 25] },
+          unwrapped_bake: { size: [1024, 1024] },
+          hide_from_others: true,
+          back_split: true,
+        }
       # rollover wires
-      - {name: MV.RoLIn,    source: s_LeftInlane,       driver: s_LeftInlane,       motion: trigger}
-      - {name: MV.RoLOut,   source: s_LeftOutlane,      driver: s_LeftOutlane,      motion: trigger}
-      - {name: MV.RoRIn,    source: s_RightInlane,      driver: s_RightInlane,      motion: trigger}
-      - {name: MV.RoROut,   source: s_RightOutlane,     driver: s_RightOutlane,     motion: trigger}
-      - {name: MV.RoLOrb,   source: s_left_orbit,       driver: s_left_orbit,       motion: trigger}
-      - {name: MV.RoLOrbHi, source: s_left_orbit_high,  driver: s_left_orbit_high,  motion: trigger}
-      - {name: MV.RoROrb,   source: s_right_orbit,      driver: s_right_orbit,      motion: trigger}
-      - {name: MV.RoROrbHi, source: s_right_orbit_high, driver: s_right_orbit_high, motion: trigger}
-      - {name: MV.Ro7, source: s_sw7, driver: s_sw7, motion: trigger}
-      - {name: MV.Ro8, source: s_sw8, driver: s_sw8, motion: trigger}
-      - {name: MV.Ro9, source: s_sw9, driver: s_sw9, motion: trigger}
+      - {
+          name: MV.RoLIn,
+          source: s_LeftInlane,
+          driver: s_LeftInlane,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoLOut,
+          source: s_LeftOutlane,
+          driver: s_LeftOutlane,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoRIn,
+          source: s_RightInlane,
+          driver: s_RightInlane,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoROut,
+          source: s_RightOutlane,
+          driver: s_RightOutlane,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoLOrb,
+          source: s_left_orbit,
+          driver: s_left_orbit,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoLOrbHi,
+          source: s_left_orbit_high,
+          driver: s_left_orbit_high,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoROrb,
+          source: s_right_orbit,
+          driver: s_right_orbit,
+          motion: trigger,
+        }
+      - {
+          name: MV.RoROrbHi,
+          source: s_right_orbit_high,
+          driver: s_right_orbit_high,
+          motion: trigger,
+        }
+      - { name: MV.Ro7, source: s_sw7, driver: s_sw7, motion: trigger }
+      - { name: MV.Ro8, source: s_sw8, driver: s_sw8, motion: trigger }
+      - { name: MV.Ro9, source: s_sw9, driver: s_sw9, motion: trigger }
       # bumper rings (library ring; the bumper's other parts are the 'bumpers' assembly)
-      - {name: MV.Ring1, source: s_Bumper1.Ring, driver: s_Bumper1, motion: ring, library: bumper_ring, travel_vpu: 24}
-      - {name: MV.Ring5, source: s_Bumper5.Ring, driver: s_Bumper5, motion: ring, library: bumper_ring, travel_vpu: 24}
+      - {
+          name: MV.Ring1,
+          source: s_Bumper1.Ring,
+          driver: s_Bumper1,
+          motion: ring,
+          library: bumper_ring,
+          travel_vpu: 24,
+        }
+      - {
+          name: MV.Ring5,
+          source: s_Bumper5.Ring,
+          driver: s_Bumper5,
+          motion: ring,
+          library: bumper_ring,
+          travel_vpu: 24,
+        }
       # standup targets: Roth's DoSTAnim moves the (now hidden) psw primitive, its TransY is copied
-      - {name: MV.T11, source: psw11, driver: psw11, motion: transy, library: target_rect}
-      - {name: MV.T12, source: psw12, driver: psw12, motion: transy, library: target_rect}
-      - {name: MV.T13, source: psw13, driver: psw13, motion: transy, library: target_rect}
-      - {name: MV.T14, source: psw14, driver: psw14, motion: transy, library: target_rect}
-      - {name: MV.T15, source: psw15, driver: psw15, motion: transy, library: target_rect}
-      - {name: MV.T16, source: psw16, driver: psw16, motion: transy, library: target_rect}
-      - {name: MV.T17, source: psw17, driver: psw17, motion: transy, library: target_rect}
-      - {name: MV.T18, source: psw18, driver: psw18, motion: transy, library: target_rect}
-      - {name: MV.TRamp1, source: psw_ramp1, driver: psw_ramp1, motion: transy, library: target_thin}
-      - {name: MV.TRamp2, source: psw_ramp2, driver: psw_ramp2, motion: transy, library: target_thin}
-      - {name: MV.TRamp3, source: psw_ramp3, driver: psw_ramp3, motion: transy, library: target_thin}
-      - {name: MV.TRamp4, source: psw_ramp4, driver: psw_ramp4, motion: transy, library: target_thin}
-      - {name: MV.THid1,  source: psw_hidden1, driver: psw_hidden1, motion: transy, library: target_thin}
-      - {name: MV.THid2,  source: psw_hidden2, driver: psw_hidden2, motion: transy, library: target_thin}
+      - {
+          name: MV.T11,
+          source: psw11,
+          driver: psw11,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T12,
+          source: psw12,
+          driver: psw12,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T13,
+          source: psw13,
+          driver: psw13,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T14,
+          source: psw14,
+          driver: psw14,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T15,
+          source: psw15,
+          driver: psw15,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T16,
+          source: psw16,
+          driver: psw16,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T17,
+          source: psw17,
+          driver: psw17,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.T18,
+          source: psw18,
+          driver: psw18,
+          motion: transy,
+          library: target_rect,
+        }
+      - {
+          name: MV.TRamp1,
+          source: psw_ramp1,
+          driver: psw_ramp1,
+          motion: transy,
+          library: target_thin,
+        }
+      - {
+          name: MV.TRamp2,
+          source: psw_ramp2,
+          driver: psw_ramp2,
+          motion: transy,
+          library: target_thin,
+        }
+      - {
+          name: MV.TRamp3,
+          source: psw_ramp3,
+          driver: psw_ramp3,
+          motion: transy,
+          library: target_thin,
+        }
+      - {
+          name: MV.TRamp4,
+          source: psw_ramp4,
+          driver: psw_ramp4,
+          motion: transy,
+          library: target_thin,
+        }
+      - {
+          name: MV.THid1,
+          source: psw_hidden1,
+          driver: psw_hidden1,
+          motion: transy,
+          library: target_thin,
+        }
+      - {
+          name: MV.THid2,
+          source: psw_hidden2,
+          driver: psw_hidden2,
+          motion: transy,
+          library: target_thin,
+        }
       # sling arms (09_ZSLG: Sling1 right, Sling2 left, Sling3 top)
-      - {name: MV.ArmR, source: Sling1, driver: Sling1, motion: transy, library: sling_arm}
-      - {name: MV.ArmL, source: Sling2, driver: Sling2, motion: transy, library: sling_arm}
-      - {name: MV.ArmT, source: Sling3, driver: Sling3, motion: transy, library: sling_arm}
+      - {
+          name: MV.ArmR,
+          source: Sling1,
+          driver: Sling1,
+          motion: transy,
+          library: sling_arm,
+        }
+      - {
+          name: MV.ArmL,
+          source: Sling2,
+          driver: Sling2,
+          motion: transy,
+          library: sling_arm,
+        }
+      - {
+          name: MV.ArmT,
+          source: Sling3,
+          driver: Sling3,
+          motion: transy,
+          library: sling_arm,
+        }
       # drop targets (Roth DTAnim moves the hidden pDT primitive: TransZ, RotX, RotY copied). Hidden from the
       # other bakes: their reflection in the glossy playfield was baked in and stayed when they dropped.
-      - {name: MV.DT1, source: pDT1, driver: pDT1, motion: droptarget, library: drop_target, hide_from_others: true}
-      - {name: MV.DT2, source: pDT2, driver: pDT2, motion: droptarget, library: drop_target, hide_from_others: true}
-      - {name: MV.DT3, source: pDT3, driver: pDT3, motion: droptarget, library: drop_target_bell, hide_from_others: true}
-      - {name: MV.DT4, source: pDT4, driver: pDT4, motion: droptarget, library: drop_target_bell, hide_from_others: true}
-      - {name: MV.DT5, source: pDT5, driver: pDT5, motion: droptarget, library: drop_target_bell, hide_from_others: true}
-      - {name: MV.DT6, source: pDT6, driver: pDT6, motion: droptarget, library: drop_target_bell, hide_from_others: true}
-      - {name: MV.DT7, source: pDT7, driver: pDT7, motion: droptarget, library: drop_target_bell, hide_from_others: true}
-      - {name: MV.DT8, source: pDT8, driver: pDT8, motion: droptarget, library: drop_target_bell, hide_from_others: true}
+      - {
+          name: MV.DT1,
+          source: pDT1,
+          driver: pDT1,
+          motion: droptarget,
+          library: drop_target,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT2,
+          source: pDT2,
+          driver: pDT2,
+          motion: droptarget,
+          library: drop_target,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT3,
+          source: pDT3,
+          driver: pDT3,
+          motion: droptarget,
+          library: drop_target_bell,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT4,
+          source: pDT4,
+          driver: pDT4,
+          motion: droptarget,
+          library: drop_target_bell,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT5,
+          source: pDT5,
+          driver: pDT5,
+          motion: droptarget,
+          library: drop_target_bell,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT6,
+          source: pDT6,
+          driver: pDT6,
+          motion: droptarget,
+          library: drop_target_bell,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT7,
+          source: pDT7,
+          driver: pDT7,
+          motion: droptarget,
+          library: drop_target_bell,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DT8,
+          source: pDT8,
+          driver: pDT8,
+          motion: droptarget,
+          library: drop_target_bell,
+          hide_from_others: true,
+        }
       # stretched sling rubber states (the resting rubbers RSling/LSling/TSling never change: they stay static)
-      - {name: MV.RubR1, source: RSling1, driver: RSling1, motion: visible, hide_from_others: true}
-      - {name: MV.RubR2, source: RSling2, driver: RSling2, motion: visible, hide_from_others: true}
-      - {name: MV.RubL1, source: LSling1, driver: LSling1, motion: visible, hide_from_others: true}
-      - {name: MV.RubL2, source: LSling2, driver: LSling2, motion: visible, hide_from_others: true}
-      - {name: MV.RubT1, source: TSling1, driver: TSling1, motion: visible, hide_from_others: true}
-      - {name: MV.RubT2, source: TSling2, driver: TSling2, motion: visible, hide_from_others: true}
+      - {
+          name: MV.RubR1,
+          source: RSling1,
+          driver: RSling1,
+          motion: visible,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.RubR2,
+          source: RSling2,
+          driver: RSling2,
+          motion: visible,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.RubL1,
+          source: LSling1,
+          driver: LSling1,
+          motion: visible,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.RubL2,
+          source: LSling2,
+          driver: LSling2,
+          motion: visible,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.RubT1,
+          source: TSling1,
+          driver: TSling1,
+          motion: visible,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.RubT2,
+          source: TSling2,
+          driver: TSling2,
+          motion: visible,
+          hide_from_others: true,
+        }
     # Left live (VPX-rendered): the diverters (VPX flippers, VLM imports no flippers), the plunger.
-  playfield_cutouts:                 # real holes in the baked playfield; parts in UnderPF show through (as the inserts do)
-    - {at: s_DropTargetKicker, radius_m: 0.0143}   # Williams kicker seat bowl
+  playfield_cutouts: # real holes in the baked playfield; parts in UnderPF show through (as the inserts do)
+    - { at: s_DropTargetKicker, radius_m: 0.0143 } # Williams kicker seat bowl
   exclude_objects:
-    - '^(PinCab_|VR_|DMD)'
-    - '^InstructionCard$'
+    - "^(PinCab_|VR_|DMD)"
+    - "^InstructionCard$"
     - '^(BallShadow\d+|FlipperLSh|FlipperRSh|PFShadowsGION|bumpershadow\d+)$'
-    - '^debug'
+    - "^debug"
     - '^(Dean|Jess)Bulb\d+(Lit)?$'
-    - '^LM_'                          # hand lightmap flashers
-    - '^p_FL\d+_$'                   # Flupper "lit dome" overlays: the FL lightmaps light the dome now
-    - '^(LeftRampHelper|RightRampHelper)$'  # VPX ramp-entry flaps, replaced by the library ramp starts
-    - '^(Primitive15|Primitive16|Primitive17|Primitive047)$'  # VPX top lane guide meshes, replaced by library lane guides
+    - "^LM_" # hand lightmap flashers
+    - '^p_FL\d+_$' # Flupper "lit dome" overlays: the FL lightmaps light the dome now
+    - "^(LeftRampHelper|RightRampHelper)$" # VPX ramp-entry flaps, replaced by the library ramp starts
+    - "^(Primitive15|Primitive16|Primitive17|Primitive047)$" # VPX top lane guide meshes, replaced by library lane guides
   keep_flasher_lights: []
-  exclude_materials: ['^zcol_']       # Blender material names contain the VPX material (casefolded)
+  exclude_materials: ["^zcol_"] # Blender material names contain the VPX material (casefolded)
 
 # ---------------------------------------------------------------- finish step
 
@@ -472,23 +946,32 @@ finish:
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
-  table_overrides: {tonemapper: 1, global_emission_scale: 0.5}
+  table_overrides: { tonemapper: 1, global_emission_scale: 0.5 }
   # Lightmap colour of RGB lights (regex on the light name): this much of the way from the light's
   # colour toward white at the same brightness. A flasher dome is coloured plastic over a white
   # bulb: the light it throws is less saturated than the dome looks.
-  sync_desaturate: {'^FL\d+$': 0.65}
+  sync_desaturate: { '^FL\d+$': 0.65 }
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
-  part_overrides_after_bake:            # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
-    s_left_ramp_gate: {show_bracket: false}
-    s_right_ramp_gate: {show_bracket: false}
-    OrbitGate2: {show_bracket: false}
-    OrbitGate: {show_bracket: false}
+  part_overrides_after_bake: # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
+    s_left_ramp_gate: { show_bracket: false }
+    s_right_ramp_gate: { show_bracket: false }
+    OrbitGate2: { show_bracket: false }
+    OrbitGate: { show_bracket: false }
   # Flupper's InitFlasher sets its lit dome (p_FLn_, additive, a Flupper dome shape over the baked
   # library dome) and flare (f_FLn_, a glow card that landed on the scoop) visible at start:
   # hidden again after init. The bake has the dome glow and the light.
   script_hide_parts: ['^p_FL\d+_$', '^f_FL\d+_$']
-  hide_after_bake_parts: ['^(Primitive15|Primitive16|Primitive17|Primitive047)$', '^(bumperbase|bumpertop|bumperbulb|bumperscrews)[15]$', '^p_FLbase[1-5]$', '^(Wall5|Wall7|Wall12|Wall228)$', '^(LeftRampHelper|RightRampHelper)$', '^LM_gi\d+_plastics$', '^p_FL\d+_$']
+  hide_after_bake_parts:
+    [
+      "^(Primitive15|Primitive16|Primitive17|Primitive047)$",
+      "^(bumperbase|bumpertop|bumperbulb|bumperscrews)[15]$",
+      "^p_FLbase[1-5]$",
+      "^(Wall5|Wall7|Wall12|Wall228)$",
+      "^(LeftRampHelper|RightRampHelper)$",
+      '^LM_gi\d+_plastics$',
+      '^p_FL\d+_$',
+    ]
 
 # ---------------------------------------------------------------- insert holes (one-off playfield.svg edit)
 # resize_insert_holes.py resizes each insert's hole (masks layer) and its outline
@@ -500,10 +983,33 @@ finish:
 insert_holes:
   margin_mm: 1.5
   groups:
-    - {inserts: [l51, l52], library: 'Insert - Arrow Large', top_mm: [65.84, 46.92]}
-    - {inserts: [l21, l22, l23, l24, l25, l26, l27, l28], library: "Insert - Rect - Starbust- 3/4x 1 1/2\"", top_mm: [37.65, 18.49]}
-    - {inserts: [l11, l12, l13, l14, l15, l16, l17, l18], library: 'Insert - Square - Starbust - 1"', top_mm: [25.4, 25.4]}
-    - {inserts: [l1, l7, l8, l9, l56, l57, l58, l62, l63, l64, l65, l72], library: 'Insert - Circle - Starbust - 3/4" - High poly', top_mm: [19.04, 19.04]}
-    - {inserts: [l66, l67, l68, l69, l70, l71], library: 'Insert - Circle - Starbust - 5/8" - High poly', top_mm: [15.87, 15.87]}
-    - {inserts: [l31, l32, l33, l34, l53, l54, l55, l59, l60, l61], library: 'Insert - Arrow 2"', top_mm: [50.86, 25.03]}
-
+    - {
+        inserts: [l51, l52],
+        library: "Insert - Arrow Large",
+        top_mm: [65.84, 46.92],
+      }
+    - {
+        inserts: [l21, l22, l23, l24, l25, l26, l27, l28],
+        library: 'Insert - Rect - Starbust- 3/4x 1 1/2"',
+        top_mm: [37.65, 18.49],
+      }
+    - {
+        inserts: [l11, l12, l13, l14, l15, l16, l17, l18],
+        library: 'Insert - Square - Starbust - 1"',
+        top_mm: [25.4, 25.4],
+      }
+    - {
+        inserts: [l1, l7, l8, l9, l56, l57, l58, l62, l63, l64, l65, l72],
+        library: 'Insert - Circle - Starbust - 3/4" - High poly',
+        top_mm: [19.04, 19.04],
+      }
+    - {
+        inserts: [l66, l67, l68, l69, l70, l71],
+        library: 'Insert - Circle - Starbust - 5/8" - High poly',
+        top_mm: [15.87, 15.87],
+      }
+    - {
+        inserts: [l31, l32, l33, l34, l53, l54, l55, l59, l60, l61],
+        library: 'Insert - Arrow 2"',
+        top_mm: [50.86, 25.03],
+      }

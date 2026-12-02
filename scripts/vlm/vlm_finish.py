@@ -217,6 +217,18 @@ def main():
             n_hidden += 1
     log.append(f"set visible:false on {n_hidden} baked lights / replaced lightmaps")
 
+    # 1a. guide walls drawn in the bake as wire guides: hide the wall's visual, keep its collision
+    for it in (resolved["blender"].get("wire_guides") or []):
+        n = it["wall"]
+        if n not in parts:
+            log.append(f"WARNING: wire guide wall {n} not found in the baked pack")
+            continue
+        p, d = parts[n]
+        d["visible"] = False
+        d["side_visible"] = False
+        save_json(p, d)
+        log.append(f"{n}: visual hidden (drawn as a wire guide in the bake)")
+
     # 1b. field overrides on baked parts (e.g. gates whose bracket is now a baked library part:
     #     show_bracket false, the wire stays a live VPX part until movables are baked)
     for n, fields in (fin.get("part_overrides_after_bake") or {}).items():

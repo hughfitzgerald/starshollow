@@ -102,7 +102,13 @@
     "Light011",
     "Light012",
     "gi051",
-    "gi052"
+    "gi052",
+    "gi053",
+    "gi054",
+    "gi055",
+    "gi056",
+    "gi057",
+    "gi058"
   ],
   "fire_events": false,
   "stop_single_events": false,

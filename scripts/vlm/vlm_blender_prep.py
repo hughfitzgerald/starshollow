@@ -1792,6 +1792,123 @@ def setup_unwrapped():
     note("unwrapped bake: " + (", ".join(done) or "none"))
 
 
+def _band_centerline(pts, n=48):
+    """Centre line of a thin band polygon (a VPX guide wall drawn out along its path and back):
+    split the outline at its two farthest-apart points and average the two sides by arc length."""
+    m = len(pts)
+    i, j = max(((a, b) for a in range(m) for b in range(a + 1, m)),
+               key=lambda ab: (pts[ab[0]][0] - pts[ab[1]][0]) ** 2 + (pts[ab[0]][1] - pts[ab[1]][1]) ** 2)
+    side1 = pts[i:j + 1]
+    side2 = (pts[j:] + pts[:i + 1])[::-1]
+    def resample(path):
+        L = [0.0]
+        for a, b in zip(path, path[1:]):
+            L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        out = []
+        for k in range(n):
+            t = L[-1] * k / (n - 1)
+            q = next((q for q in range(1, len(L)) if L[q] >= t), len(L) - 1)
+            f = 0.0 if L[q] == L[q - 1] else (t - L[q - 1]) / (L[q] - L[q - 1])
+            out.append((path[q - 1][0] + f * (path[q][0] - path[q - 1][0]), path[q - 1][1] + f * (path[q][1] - path[q - 1][1])))
+        return out
+    a, b = resample(side1), resample(side2)
+    return [((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in zip(a, b)]
+
+
+def unhide_parts():
+    """spec blender.unhide_parts: parts made visible in the table after the first import. VLM put
+    them in VPX.Import.Hidden then (invisible parts go there on first import) and Update never moves
+    them back, so they stayed out of the bake. Moved to Parts."""
+    names = B.get("unhide_parts") or []
+    if not names:
+        return
+    hidden = col("VPX.Import.Hidden")
+    parts = col("Parts", col("VLM.Bake"))
+    done = []
+    for n in names:
+        objs = [o for o in hidden.objects if o.vlmSettings.vpx_object == n and o.type in ("MESH", "CURVE")]
+        if not objs and not any(o.vlmSettings.vpx_object == n for o in parts.all_objects):
+            note(f"WARNING: unhide_parts: {n} not found")
+        for o in objs:
+            move_to(o, parts)
+            done.append(o.name)
+    if done:
+        note("moved back into the bake: " + ", ".join(done))
+
+
+def setup_wire_guides():
+    """spec blender.wire_guides: guide walls drawn in the bake as wire guides (wires on small posts),
+    so GI behind them spills onto the lanes as it does on a real table, where guides are thin rails.
+    VPX keeps the wall for collision; vlm_finish.py hides its visual. Rebuilt every run (WG.<wall>.*)."""
+    for o in [o for o in bpy.data.objects if o.name.startswith("WG.")]:
+        data = o.data
+        bpy.data.objects.remove(o)
+        if data is not None and data.users == 0:
+            (bpy.data.curves if isinstance(data, bpy.types.Curve) else bpy.data.meshes).remove(data)
+    items = B.get("wire_guides") or []
+    if not items:
+        return
+    parts = col("Parts", col("VLM.Bake"))
+    hidden = col("VPX.Import.Hidden")
+    steel = bpy.data.materials.get("Metal - Steel with AO dirt") or bpy.data.materials.get("Metal - Steel")
+    done = []
+    for it in items:
+        wall = it["wall"]
+        vp = pack_part(wall)
+        pts = [(q["center"]["x"], q["center"]["y"]) for q in vp.get("dragpoints", [])]
+        if len(pts) < 3:
+            note(f"WARNING: wire_guides: {wall} has no outline")
+            continue
+        line = _band_centerline(pts, it.get("samples", 48))
+        xy = [vpx_xy({"x": x, "y": y}) for x, y in line]
+        r = it.get("wire_mm", 3.2) / 2000
+        for k, h in enumerate(it.get("heights_mm", [10, 22])):
+            cu = bpy.data.curves.new(f"WG.{wall}.wire{k}", "CURVE")
+            cu.dimensions = "3D"
+            cu.bevel_depth = r
+            cu.bevel_resolution = 3
+            sp = cu.splines.new("POLY")
+            sp.points.add(len(xy) - 1)
+            for p, (x, y) in zip(sp.points, xy):
+                p.co = (x, y, h / 1000, 1)
+            if steel:
+                cu.materials.append(steel)
+            o = bpy.data.objects.new(cu.name, cu)
+            parts.objects.link(o)
+            o.vlmSettings.vpx_object = ""
+        # posts: along the centre line every posts_every_mm, plus both ends
+        top = max(it.get("heights_mm", [10, 22])) / 1000 + r
+        L = [0.0]
+        for a, b in zip(xy, xy[1:]):
+            L.append(L[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        step = it.get("posts_every_mm", 60) / 1000
+        npost = max(2, int(round(L[-1] / step)) + 1)
+        me = bpy.data.meshes.new(f"WG.{wall}.posts")
+        bm = bmesh.new()
+        for k in range(npost):
+            t = L[-1] * k / (npost - 1)
+            q = next((q for q in range(1, len(L)) if L[q] >= t), len(L) - 1)
+            f = 0.0 if L[q] == L[q - 1] else (t - L[q - 1]) / (L[q] - L[q - 1])
+            x = xy[q - 1][0] + f * (xy[q][0] - xy[q - 1][0])
+            y = xy[q - 1][1] + f * (xy[q][1] - xy[q - 1][1])
+            g = bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=it.get("post_mm", 5.0) / 2000,
+                                      radius2=it.get("post_mm", 5.0) / 2000, depth=top)
+            bmesh.ops.translate(bm, verts=g["verts"], vec=(x, y, top / 2))
+        bm.to_mesh(me)
+        bm.free()
+        if steel:
+            me.materials.append(steel)
+        o = bpy.data.objects.new(me.name, me)
+        parts.objects.link(o)
+        o.vlmSettings.vpx_object = ""
+        # the wall itself leaves the bake (kept in VPX for collision; finish hides its visual)
+        for w in [w for w in bpy.data.objects if w.vlmSettings.vpx_object == wall and w.type == "MESH"]:
+            if w.users_collection and w.name not in hidden.objects:
+                move_to(w, hidden)
+        done.append(f"{wall} ({len(it.get('heights_mm', [10, 22]))} wires, {npost} posts, {L[-1] * 1000:.0f} mm)")
+    note("wire guides: " + ", ".join(done))
+
+
 def setup_library_parts():
     """spec blender.library_parts: replace table parts (walls/primitives) with a pinball-parts
     library mesh, unscaled. The library footprint is fitted to the VPX part's outline seen from
@@ -2611,6 +2728,7 @@ def main():
     import_or_update()
     cleanup()
     role_cols = sort_and_exclude()
+    unhide_parts()
     fix_wire_ramps()
     fix_wall_side_uvs()
     setup_gi(role_cols)
@@ -2622,6 +2740,7 @@ def main():
     setup_wire_ramps()
     setup_ramp_starts()
     setup_library_parts()
+    setup_wire_guides()
     setup_assemblies()
     place_fixture_lights(role_cols)
     setup_backings()

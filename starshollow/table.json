@@ -313,8 +313,8 @@
   "blurb": "",
   "description": "",
   "rules": "",
-  "date_saved": "Tue Dec  1 19:31:33 2026",
-  "save_rev": 254,
+  "date_saved": "Tue Dec  1 20:46:17 2026",
+  "save_rev": 255,
   "parts": [
     "Flippers",
     "Shadows",
@@ -778,7 +778,6 @@
     "Rubber017",
     "Primitive036",
     "s_HiddenUpperRightKicker",
-    "Wall024",
     "Primitive059",
     "Primitive060",
     "Primitive062",

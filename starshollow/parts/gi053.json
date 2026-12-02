@@ -1,17 +1,34 @@
 {
-  "$type": "surface",
+  "$type": "light",
+  "center": {
+    "x": 735.0,
+    "y": 348.0
+  },
   "timer_enabled": false,
   "timer_interval": 100,
   "ui_locked": false,
   "ui_visible": true,
-  "legacy_layer": 2,
-  "named_layer": "Collidable_Misc",
-  "part_group": "Collidable_Misc",
+  "legacy_layer": 11,
+  "named_layer": "GI_Layer",
+  "part_group": "GI_Layer",
   "dragpoints": [
     {
       "center": {
-        "x": 660.9612426757813,
-        "y": 253.36024475097656
+        "x": 623.5785598754883,
+        "y": 146.95361328125
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 566.9692649841309,
+        "y": 193.39178466796875
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,47 +40,8 @@
     },
     {
       "center": {
-        "x": 682.1060180664063,
-        "y": 259.4850769042969
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": true,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 700.4886474609375,
-        "y": 310.0189208984375
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": true,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 711.6354370117188,
-        "y": 359.8310546875
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": true,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 714.97705078125,
-        "y": 390.5555114746094
+        "x": 568.7984657287598,
+        "y": 501.2689208984375
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -75,21 +53,8 @@
     },
     {
       "center": {
-        "x": 718.984375,
-        "y": 390.1346435546875
-      },
-      "ui_locked": false,
-      "ui_visible": true,
-      "position_z": 0.0,
-      "smooth": false,
-      "slingshot": false,
-      "auto_texture": true,
-      "texture_coordinate": 0.0
-    },
-    {
-      "center": {
-        "x": 716.5121459960938,
-        "y": 359.48272705078125
+        "x": 623.7360305786133,
+        "y": 551.0150756835938
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -101,8 +66,8 @@
     },
     {
       "center": {
-        "x": 704.668701171875,
-        "y": 306.18719482421875
+        "x": 740.896240234375,
+        "y": 577.4577026367188
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -114,8 +79,8 @@
     },
     {
       "center": {
-        "x": 684.2879028320313,
-        "y": 253.68331909179688
+        "x": 869.1806793212891,
+        "y": 533.2203979492188
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -127,44 +92,97 @@
     },
     {
       "center": {
-        "x": 661.25390625,
-        "y": 249.0801544189453
+        "x": 938.9384613037109,
+        "y": 447.59283447265625
       },
       "ui_locked": false,
       "ui_visible": true,
       "position_z": 0.0,
-      "smooth": false,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 964.6896820068359,
+        "y": 355.83489990234375
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 929.3306732177734,
+        "y": 223.94097900390625
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 850.5814361572266,
+        "y": 151.5738525390625
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 740.456298828125,
+        "y": 117.23849487304688
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": true,
       "slingshot": false,
       "auto_texture": true,
       "texture_coordinate": 0.0
     }
   ],
-  "collidable": false,
-  "disable_lighting_below": 1.0,
-  "disable_lighting_top": 0.0,
-  "droppable": false,
-  "ui_show_texture": false,
-  "elasticity": 0.30000001192092896,
-  "elasticity_falloff": 0.0,
-  "flipbook": false,
-  "height_bottom": 0.0,
-  "hitEvent": false,
-  "height_top": 50.0,
-  "image": "metal3",
-  "is_bottom_solid": false,
-  "physics_material": "zCol_Metal",
-  "overwrite_physics": false,
-  "reflection_enabled": true,
-  "side_material": "Metal0.8",
-  "side_image": "metal3",
-  "slingshot_animation": true,
-  "slingshot_force": 80.0,
-  "sling_shot_material": "",
-  "slingshot_threshold": 0.0,
-  "side_visible": true,
-  "threshold": 2.0,
-  "top_material": "Metal0.8",
-  "visible": true,
-  "friction": 0.30000001192092896,
-  "scatter": 0.0
+  "desktop_backdrop": false,
+  "bulb_halo_height": 1.0,
+  "blink_interval": 250,
+  "mesh_radius": 20.0,
+  "modulate_vs_add": 0.8999999761581421,
+  "blink_pattern": "all_lights,all_lights_no_flashers,GI,groove_upper_left",
+  "bulb_light": true,
+  "intensity": 3.0,
+  "color2": 3837183,
+  "color": 6599935,
+  "fader": 1,
+  "falloff_power": 2.0,
+  "fade_speed_down": 0.4000000059604645,
+  "fade_speed_up": 0.20000000298023224,
+  "height": 28.0,
+  "image": "playfield",
+  "image_mode": false,
+  "depth_bias": 0.0,
+  "state_src_link": "",
+  "radius": 100.0,
+  "show_bulb_mesh": true,
+  "shadows": 1,
+  "show_reflection_on_ball": true,
+  "state_legacy": 0,
+  "static_bulb_mesh": true,
+  "state": 0.0,
+  "surface": "",
+  "transmission_scale": 0.16670000553131104,
+  "visible": true
 }
