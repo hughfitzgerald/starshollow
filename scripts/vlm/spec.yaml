@@ -104,8 +104,9 @@ blender:
     strength: 0.4 # glossy rays (reflections in chrome, clear plastic, the playfield coat)
     # Diffuse rays see the room much dimmer, so the room doesn't fill-light the table: what you see
     # comes from the bulbs, with dark gaps between their pools (as on a real table in a dim room).
-    # 0.4 for every ray made the upper playfield look evenly studio-lit.
-    diffuse_strength: 0.06
+    # 0.4 for every ray made the upper playfield look evenly studio-lit. 0.06 left everything above the
+    # slings dark and muddy (there are few GI bulbs up top); look-dev renders picked 0.30 (2 Dec 2026).
+    diffuse_strength: 0.30
   camera_inclination: 15 # VLM "Fit Camera" default
   preview: true # all-lights-on test render -> build/vlm/preview.png
   preview_height: 1200
@@ -147,15 +148,16 @@ blender:
     LukesDiner: { translucent: 0.4, shadow_pass: 0.6 }
     GilmoreMansion: { translucent: 0.3 }
   gi:
-    energy_w: 0.3 # Beat the Clock uses 0.2; first bake read too dark
+    energy_w: 0.39 # Beat the Clock uses 0.2; 0.3 read too dark; 0.39 = look-dev 'Combo C' (2 Dec 2026)
     radius_m:
       0.011 # 5.4 mm (Beat the Clock's bulb size) gave hard, spiky post shadows in the lower
       # playfield; a #555 in its socket + reflections reads as a wider source
-    blackbody_k: 2700
+    blackbody_k: 3200 # 2700 tinted the pink art orange-brown; Combo C
     # Multipliers on energy_w (regex on the VPX light name). The sling / inlane GI (gi015-gi022, y > 1500)
     # sits close to bright pink art and blew it out to flat saturated pools.
-    # 0.45 still left a bright neon-pink band around the lower playfield once the rest got darker (1 Dec 2026)
-    energy_mult: { "^gi0(1[5-9]|2[0-2])$": 0.3 }
+    # 0.45 still left a bright neon-pink band around the lower playfield once the rest got darker (1 Dec 2026);
+    # with the brighter room fill, Combo C uses 0.45 again (0.18 W) (2 Dec 2026)
+    energy_mult: { "^gi0(1[5-9]|2[0-2])$": 0.45 }
   insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend # parts named in insert_holes.groups
   insert:
     top_energy_w: 0.01 # POINT above the insert, insert colour

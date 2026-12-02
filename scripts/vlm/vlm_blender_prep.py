@@ -1764,13 +1764,21 @@ def setup_toy_glow():
             if not m or not m.use_nodes:
                 continue
             nt = m.node_tree
+            out = next((nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"), None)
+            # re-run: put the original shader back on the output before removing our nodes
+            # (removing the ShadowMix alone left the toy with no surface: it rendered black)
+            if out is not None and out.inputs["Surface"].is_linked:
+                fn = out.inputs["Surface"].links[0].from_node
+                if fn.name == "VLM.Glow.ShadowMix" and fn.inputs[1].is_linked:
+                    nt.links.new(fn.inputs[1].links[0].from_socket, out.inputs["Surface"])
             for nd in [nd for nd in nt.nodes if nd.name.startswith("VLM.Glow")]:
                 nt.nodes.remove(nd)
             g = next((nd for nd in nt.nodes if nd.type == "GROUP" and "Translucent" in nd.inputs), None)
             if g is not None:
                 g.inputs["Translucent"].default_value = cfg.get("translucent", 0.0)
+                if out is not None and not out.inputs["Surface"].is_linked:   # repair a file hit by the old bug
+                    nt.links.new(g.outputs[0], out.inputs["Surface"])
             sp = cfg.get("shadow_pass", 0.0)
-            out = next((nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"), None)
             if sp and out is not None and out.inputs["Surface"].is_linked:
                 src = out.inputs["Surface"].links[0].from_socket
                 lp = nt.nodes.new("ShaderNodeLightPath"); lp.name = "VLM.Glow.LightPath"
