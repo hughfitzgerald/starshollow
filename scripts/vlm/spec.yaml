@@ -102,6 +102,12 @@ blender:
   # VLM Playfield finish: a clear coat over the print, so posts, lit inserts and ramp edges reflect
   # in it (the matte 0.35 playfield had none).
   playfield: {roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5}
+  # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
+  # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
+  # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
+  # that survived every lighting fix (1 Dec 2026).
+  backings:
+    - {name: scoop, x: [225, 345], y: [720, 800], z_mm: -48}
   # Printed plastics glow over the GI under them. The library 'Decal' shader only refracts (clear,
   # roughness 0) and its own bottom face blocks shadow rays, so a bulb under a plastic never lit the
   # print: the sling plastics baked black. translucency: Translucent BSDF in the print colour mixed in
@@ -115,7 +121,8 @@ blender:
     blackbody_k: 2700
     # Multipliers on energy_w (regex on the VPX light name). The sling / inlane GI (gi015-gi022, y > 1500)
     # sits close to bright pink art and blew it out to flat saturated pools.
-    energy_mult: {'^gi0(1[5-9]|2[0-2])$': 0.45}
+    # 0.45 still left a bright neon-pink band around the lower playfield once the rest got darker (1 Dec 2026)
+    energy_mult: {'^gi0(1[5-9]|2[0-2])$': 0.3}
   insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend   # parts named in insert_holes.groups
   insert:
     top_energy_w: 0.01             # POINT above the insert, insert colour
@@ -153,7 +160,8 @@ blender:
     # dim next to the non-VLM table once the light sat inside the dome.
     # FL 3.0 washed the whole table in the flasher colour (30% bake, 1 Dec 2026): 1.5, with the colour
     # softened in the lightmaps (finish.sync_desaturate).
-    energy_mult: {'^FL\d+$': 1.5, '^(Jess|Dean)Light\d+$': 0.4}   # sign bulbs sit 5 mm over the sign top: hot at import power
+    # 1.5 still threw a deep red / green wash past the middle of the playfield in play (1 Dec 2026): 1.0.
+    energy_mult: {'^FL\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.4}   # sign bulbs sit 5 mm over the sign top: hot at import power
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
@@ -459,11 +467,12 @@ finish:
   companion_files: [StarsHollowDMD, starshollow.directb2s, starshollow.ini]
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
-  table_overrides: {tonemapper: 1}
+  # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
+  table_overrides: {tonemapper: 1, global_emission_scale: 0.5}
   # Lightmap colour of RGB lights (regex on the light name): this much of the way from the light's
   # colour toward white at the same brightness. A flasher dome is coloured plastic over a white
   # bulb: the light it throws is less saturated than the dome looks.
-  sync_desaturate: {'^FL\d+$': 0.5}
+  sync_desaturate: {'^FL\d+$': 0.65}
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
   part_overrides_after_bake:            # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)

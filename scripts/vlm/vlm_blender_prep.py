@@ -1631,6 +1631,42 @@ def _face_unwrap(o, layer="UVMap", margin=0.02):
             uvl.data[li].uv = ((ox + u) / side, (oy + v) / side)
 
 
+def setup_backings():
+    """spec blender.backings: dark planes baked into Parts under openings that look through the
+    table (a drop hole with no mechanism under it). Without one, VPX draws whatever is below the
+    playfield through the hole, lit by VPX's own lighting. Rebuilt every run (objects BK.<name>)."""
+    for o in [o for o in bpy.data.objects if o.name.startswith("BK.")]:
+        me = o.data
+        bpy.data.objects.remove(o)
+        if me is not None and me.users == 0:
+            bpy.data.meshes.remove(me)
+    items = B.get("backings") or []
+    if not items:
+        return
+    def build(m):
+        nt = m.node_tree
+        p = nt.nodes.get("Principled BSDF")
+        p.inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
+        p.inputs["Roughness"].default_value = 0.9
+    mat = material("VLM Backing", build)
+    parts = col("Parts", col("VLM.Bake"))
+    done = []
+    for it in items:
+        (x0, x1), (y0, y1), z = it["x"], it["y"], it["z_mm"] / 1000
+        me = bpy.data.meshes.new(f"BK.{it['name']}")
+        vs = [vpx_xy({"x": x, "y": y}) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        me.from_pydata([(x, y, z) for x, y in vs], [], [(0, 3, 2, 1) if vs[0][1] > vs[2][1] else (0, 1, 2, 3)])
+        me.materials.append(mat)
+        me.update()
+        if me.polygons[0].normal.z < 0:
+            me.flip_normals()
+        o = bpy.data.objects.new(f"BK.{it['name']}", me)
+        parts.objects.link(o)
+        o.vlmSettings.vpx_object = ""
+        done.append(f"{o.name} (x {x0}-{x1}, y {y0}-{y1}, z {it['z_mm']} mm)")
+    note("backings: " + ", ".join(done))
+
+
 def setup_plastic_glow():
     """spec blender.plastic_glow: printed plastics glow over the GI under them. Edits the library
     'Decal' group(s) used by the 'Plastic - Print' materials, every run (nodes named VLM.Glow.*):
@@ -2585,6 +2621,7 @@ def main():
     setup_library_parts()
     setup_assemblies()
     place_fixture_lights(role_cols)
+    setup_backings()
     setup_light_exclude()
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)

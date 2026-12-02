@@ -100,7 +100,9 @@
     "Light009",
     "Light010",
     "Light011",
-    "Light012"
+    "Light012",
+    "gi051",
+    "gi052"
   ],
   "fire_events": false,
   "stop_single_events": false,
