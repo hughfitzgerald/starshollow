@@ -120,39 +120,14 @@ blender:
   playfield:
     { roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5 }
   # Parts made visible in the table after the first import (VLM keeps them in Hidden otherwise).
-  unhide_parts: [Wall030, Wall026]
+  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003, Wall37]   # last four: back from the wire-guide trial
   # Guide walls drawn in the bake as wire guides (wires on posts) instead of solid 27-29 mm blocks,
   # so GI behind them spills onto the lanes as through a real thin rail. VPX keeps the wall for
   # collision; finish hides its visual. heights_mm: wire heights (ball centre is 13.5 mm).
-  wire_guides:
-    - {
-        wall: Wall025,
-        heights_mm: [10, 22],
-        wire_mm: 3.2,
-        post_mm: 5.0,
-        posts_every_mm: 60,
-      }
-    - { # inner side of the left orbit, from the pink ramp entrance up to Luke's
-        wall: Wall015,
-        heights_mm: [10, 22],
-        wire_mm: 3.2,
-        post_mm: 5.0,
-        posts_every_mm: 60,
-      }
-    - {
-        wall: Wall003,
-        heights_mm: [10, 22],
-        wire_mm: 3.2,
-        post_mm: 5.0,
-        posts_every_mm: 60,
-      }
-    - { # outer orbit guide around the top arch
-        wall: Wall37,
-        heights_mm: [10, 22],
-        wire_mm: 3.2,
-        post_mm: 5.0,
-        posts_every_mm: 60,
-      }
+  # Dropped 1 Dec 2026: wire guides built from the walls' outlines looked crude and didn't follow
+  # the walls' profiles. The walls they replaced (Wall025, Wall015, Wall003, Wall37) are back,
+  # through unhide_parts. Leave the list empty to keep the feature off.
+  wire_guides: []
   # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
   # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
   # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
