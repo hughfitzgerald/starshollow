@@ -641,7 +641,8 @@ For any **bulb** light with a `surface` that you do bake:
 **GI**
 - Energy from import = 0.1349 × intensity W. Beat the Clock uses 0.2 W.
 - **[pipeline]** `gi.energy_mult` scales single GI lights (regex on the name). Stars Hollow's sling and inlane GI (gi015–gi022) is at 0.45×: next to the bright pink art it made flat, saturated pools. GI radius 11 mm: at 5.4 mm the posts threw hard, spiky shadows across the lower playfield.
-- Add a Blackbody node (2700 K) for colour, with base colour white.
+- Add a Blackbody node (2700 K) for colour, with base colour white. **Or bake GI white and colour it in VPX** (Stars Hollow since 2 Dec 2026, below).
+- **[pipeline] White-baked GI.** `gi.white_bake` gives each GI light a plain white emission and *RGB Led*; finish binds it with VLM_Sync mode 1, so the lightmaps take GLF's GI colour and GI colour can change without a re-bake. **VPX multiplies a lightmap by its `Color` bytes / 255 as linear values, with no sRGB decode** **[code: `utils/color.h` `convertColor`, `primitive.cpp` ~L1021]**. So a colour byte string means something cooler than its sRGB reading: GLF's `GIColor2700k` = `ffa957` (the sRGB of 2700 K) tints like a **~4000 K** light. Cycles' Blackbody output has luminance 1 (measured); normalised to max channel 1 it gives the VPX bytes for a temperature: 2700 K `ff6a19`, 3000 K `ff7a27`, 3200 K `ff8331`, 3500 K `ff9242`, 4000 K `ffa760`. Prep divides the bake energy by the luminance of the play colour read the VPX way (`gi.play_color_const`, resolved from `scripts/src` by derive; `ffa957`: ×1.406), so in play the GI is as bright as `energy_w` of luminance-1 light, the brightness Combo C was tuned at. Look-dev shows white GI in the play colour (`gi_color` / `gi_kelvin` preview other play colours at the same luminance). This also applies to unbaked VPX lights: `ffa957` on a VPX light is ~4000 K there too.
 - Real bulbs: append `Bulb.R555` from `pinball-parts-main/Bulbs/Bulbs.blend` (real scale ≈10×10×23 mm) and place linked duplicates at each GI light in `Parts`. Origin and rotation alignment are **unverified**; check one first.
 - Untick *Mesh* on any GI light you hand-edit.
 
@@ -660,9 +661,10 @@ For any **bulb** light with a `surface` that you do bake:
 ### 5.6 World, units and view
 
 - **World:** neutral HDRI (`bank_vault_4k.hdr`), Background strength **0.4** to start; this is a guide value, not a convention. Check the world hasn't been swapped (that was the "washed-out viewport" issue). Beat the Clock's `Room` world holds several HDRIs (`bank_vault_4k`, `aircraft_workshop_01_4k`, `canada_montreal_thea-3K`, plus VPX's env image) with Background strengths of 0.3–1.0.
+- **Desaturate the HDRI [pipeline].** `bank_vault_4k` averages (0.76, 0.69, 0.55); once the room was the main fill of the upper playfield (0.30 diffuse) it cast the playfield brown and the apron beige. `world.hdri_saturation: 0` mixes the HDRI toward its luminance (RGB to BW). Not Hue/Saturation: at saturation 0 that greys to the brightest channel and brightened the room ~6%. Beat the Clock desaturates its HDRIs too.
 - **Split the room by ray type [pipeline].** At 0.4 for every ray the HDRI fill-lit the whole table evenly: the upper playfield looked studio-lit, GI pools barely showed and nothing cast much shadow (compare a real table, e.g. Dracula, where nearly everything visible comes from a bulb). `world.diffuse_strength` sets what diffuse rays see (Stars Hollow: 0.06 at first, **0.30 since 2 Dec 2026**: at 0.06 everything above the slings went dark and muddy, because the upper playfield has few GI bulbs and depended on the room for fill; look-dev renders, §5.10, picked 0.30, while 0.45 started to look like daylight); glossy, transmission and camera rays still see `world.strength` (0.4), so chrome, clear ramps and the playfield coat keep their reflections. Light Path → max(glossy, transmission, camera) → Map Range → Background Strength.
 - **Playfield coat [pipeline].** `blender.playfield`: roughness 0.5 under a clear coat (weight 1, roughness 0.05, IOR 1.5). The matte 0.35 playfield reflected nothing.
-- **Judge previews in AgX [pipeline].** *Standard* clips early, so energies tuned through it come out too high. The baked pack's `tonemapper` is set to AgX (1) by `finish.table_overrides`; Reinhard clipped the saturated pink GI pools.
+- **Judge previews in AgX [pipeline].** *Standard* clips early, so energies tuned through it come out too high. The baked pack's `tonemapper` comes from `finish.table_overrides`: currently **0 (Reinhard)**. AgX (1) was tried because Reinhard clipped the saturated pink GI pools, but 0 and 1 looked the same in VPX (§10). The VPW guides credit AgX with red-insert hot spots: check that no VPX setting overrides the table's tonemapper before ruling it out.
 - Stars Hollow's HDRI: `~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr`. Beat the Clock's `.hdr` path (`~/HDRI/…`) doesn't exist on this Mac.
 - **Camera:** VLM's *Fit Camera* defaults to an inclination of 15°. The pipeline calls it on every run.
 - **Units:** `scale_length` must be 1.0.
@@ -674,7 +676,8 @@ For any **bulb** light with a `surface` that you do bake:
 2. Set the `Playfield` bake collection to **non-opaque**.
 3. Duplicate the playfield as `Playfield.Mask`, 0.1 mm below it, with a camera-only holdout material. Put it in an excluded collection and set it as the playfield's **Bake Mask**.
 4. Add an **Indirect only** light-stopper box under the playfield.
-5. Render: Film Transparent + Transparent Glass, roughness threshold 1.0.
+5. Render: Film Transparent + Transparent Glass, roughness threshold 1.0, transparent bounces 16 (VPW: 16–32; 8 vs 32 made no difference on Stars Hollow, 16 is headroom).
+6. **No pure black in the playfield art [pipeline].** Black bounces no light, and VLM prunes lightmaps whose influence is under its threshold. `playfield.black_floor_srgb: 17` (#111111, the VPW minimum) lifts the material's base colour with a Lighten mix.
 
 ### 5.8 Materials
 
@@ -729,6 +732,8 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
 - Once a variant wins, put its values into `spec.yaml`, run derive → prep, and clear renders as §A.3 says (a world change needs a full re-render).
 
 **2 Dec 2026 round** (top-down, GI + inserts): room fill was the only knob that fixed the dark upper playfield; raising GI or sling GI brightened only the lower half; 3500K vs 2700K was subtle; plastic translucency 0.6 barely showed from above. The pick ("Combo C"): `diffuse_strength` 0.30, GI 0.39 W at 3200K, slings 0.45×. The red/blue backboard flashers (`bbl`/`bsl`) still flood the top corners, and the slings may be slightly hot.
+
+**2 Dec 2026, second round** (after the VPW guides): HDRI desaturated (`x02_room_desat`: the upper playfield lost its brown cast); transparent bounces 8 vs 32 identical (`x01_*`); GI baked white and previewed in its play colour, `ffa957` (~4000 K) vs 3200 K vs 2700 K (`x04_gi_colour_compare.png`) at matched brightness (luma 75.1–75.3, Combo C 74.4). The difference is a mild warmth shift; the in-game colour is now a script constant, not a bake setting.
 
 ### ▶ Stars Hollow — Phase B
 
@@ -853,6 +858,10 @@ LMAP drives opacity from the light's **intensity/state** only.
 
   **Not yet tested in-game.**
 
+### E.4a Render probes after import
+
+VLM's baked parts get no render probes. The playfield's reflection probe sits on `playfield_mesh`, which the bake hides, so the baked table had **no playfield reflections** until `finish.part_overrides_regex_after_bake` put *Playfield Reflections* (strength 0.29, as on `playfield_mesh`; roughness 0) on `BM_Playfield` and turned `reflection_enabled` on for the baked flipper bats (`BM_`/`LM_` `MV_*Flip*`). **Unverified:** that the probe works on `BM_Playfield`, which is non-opaque with *Hide parts behind* off. The clear ramp (`BM_Overlay`) has no refraction probe; the VPW guides use thickness 1–4 and roughness 0 if one is added.
+
 ### E.5 Tone mapping
 
 `table.json` → `tonemapper`. The current master enum is `0` Reinhard, `1` AgX, `2` Filmic, `3` Neutral. **"AgX Punchy" is not in the master source**, so find out which value your build's "AgX Punchy" writes (set it in the UI, save, read `table.json`). Light Emission Scale isn't exposed in this build's UI; use the tone mapper and room brightness instead.
@@ -900,6 +909,7 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | Plastics opacity (`Wall30/31`) | Open: material vs. thickness. |
 | AgX Punchy enum value | Read from a saved `table.json`. |
 | Pipeline finish step + `vlm_runtime.vbs` in game | Written, not yet run (no bake yet). |
+| VR (a later target) | Not yet addressed. VPW: flat toolkit inserts look flat in VR (cups/trays, or Space Station's two-layer insert with a non-opaque top in `layer0`); camera-baked (POV-dependent) glossy reflections and the clear ramp break off-axis; render-probe roughness must be 0; static rendering on semi-transparent parts makes lights swim; normal maps on additive parts break `UpdateMaterial`. |
 | Moving parts | Baked (§4.8). Script code written by the finish step; **not yet play-tested**. Diverters and the plunger stay live. |
 | Custom plastics from the earlier Stars Hollow `.blend` | Not carried into the pipeline's `.blend` yet. |
 | GI bulb meshes | Off until the origin of `Bulb.R555` is checked. |

@@ -243,6 +243,22 @@ def main():
         save_json(p, d)
         log.append(f"{n}: {fields}")
 
+    # 1b'. the same, by regex on the part name (e.g. the playfield reflection probe on BM_Playfield)
+    for pat, fields in (fin.get("part_overrides_regex_after_bake") or {}).items():
+        rx_o = re.compile(pat)
+        hits = sorted(n for n in parts if rx_o.search(n))
+        if not hits:
+            log.append(f"WARNING: no part matches override pattern {pat}")
+            continue
+        for n in hits:
+            p, d = parts[n]
+            for k, v in fields.items():
+                if k not in d:
+                    die(f"{n}: field '{k}' not in the pack JSON")
+                d[k] = v
+            save_json(p, d)
+        log.append(f"{pat}: {fields} on {len(hits)} part(s)" + (f" ({', '.join(hits)})" if len(hits) <= 8 else ""))
+
     # 1c. table.json overrides (e.g. the tone mapper)
     tov = fin.get("table_overrides") or {}
     if tov:

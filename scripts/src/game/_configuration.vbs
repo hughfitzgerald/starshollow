@@ -22,6 +22,7 @@ Dim PlungerHasBall : PlungerHasBall = False
 
 Const GIColor3000k      = "ffdca3"
 Const GIColor2700k      = "ffA957"   ' warm white, GI during play
+' Const GIColor2700k      = "ff6a19"   ' Claude suggests that this looks more like 2700k based on the way VPX applies lightmaps?
 Const GIColorAttract    = "ff8c3a"   ' attract, bright phase
 Const GIColorAttractDim = "5a3010"   ' attract, dim phase
 Const StandupColor      = "0023cc"   ' the 8 standup inserts l11..l18

@@ -82,12 +82,19 @@ def vpx_xy(center):
 
 
 def light_nodes(ld, temp_k, tint=None):
-    """Emission colour = Blackbody(temp) x tint (white if None). Rebuilt every run."""
+    """Emission colour = Blackbody(temp) x tint (white if None). temp_k None: no blackbody, the
+    emission colour is the tint (white if None). Rebuilt every run."""
     ld.use_nodes = True
     nt = ld.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputLight")
     em = nt.nodes.new("ShaderNodeEmission")
+    if temp_k is None:
+        em.inputs["Color"].default_value = (*(tint or (1.0, 1.0, 1.0)), 1.0)
+        em.inputs["Strength"].default_value = 1.0
+        nt.links.new(em.outputs[0], out.inputs[0])
+        ld.color = (1, 1, 1)
+        return
     bb = nt.nodes.new("ShaderNodeBlackbody")
     bb.inputs["Temperature"].default_value = temp_k
     if tint is None:
@@ -387,19 +394,42 @@ def fix_wall_side_uvs():
 
 # ------------------------------------------------------------------ 4. GI + fixtures
 
+def vpx_bytes_rgb(hexstr):
+    """'RRGGBB' as VPX applies a Color to a primitive: bytes / 255, read as linear (no sRGB decode)."""
+    return tuple(int(hexstr[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def luminance(rgb):
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
 def setup_gi(role_cols):
     cfg = B["gi"]
     mult = [(re.compile(k), v) for k, v in (cfg.get("energy_mult") or {}).items()]
     done = []
+    white = bool(cfg.get("white_bake"))
+    scale, tint = 1.0, None
+    if white:
+        # Baked white; VPX tints the lightmaps with the light's Color bytes (VLM_Sync mode 1). Divide by
+        # the play colour's luminance so that, coloured, the GI is as bright as energy_w of luminance-1 light.
+        tint = vpx_bytes_rgb(cfg.get("play_color") or "ffffff")
+        scale = 1.0 / luminance(tint)
+        note(f"GI baked white; play colour {cfg.get('play_color')} = linear {tuple(round(x, 3) for x in tint)}, "
+             f"luminance {luminance(tint):.3f}: bake energy x{scale:.3f}")
     for o in role_cols["gi"].objects:
         if o.type != "LIGHT":
             continue
         k = next((v for r, v in mult if r.search(o.vlmSettings.vpx_object or o.name)), 1.0)
-        o.data.energy = cfg["energy_w"] * k
+        o.data.energy = cfg["energy_w"] * k * scale
         if k != 1.0:
             done.append(f"{o.name} {o.data.energy:.3f} W")
         o.data.shadow_soft_size = cfg.get("radius_m", o.data.shadow_soft_size)
-        light_nodes(o.data, cfg["blackbody_k"])
+        light_nodes(o.data, None if white else cfg["blackbody_k"])
+        # what the game tints it with: look-dev renders preview with this (vlm_lookdev.py)
+        if white:
+            o.data["vlm_play_tint"] = list(tint)
+        elif "vlm_play_tint" in o.data:
+            del o.data["vlm_play_tint"]
         o.vlmSettings.import_mesh = False      # keep energy + nodes across Update; position still follows VPX
     if done:
         note("GI energy x: " + ", ".join(done))
@@ -2495,8 +2525,15 @@ def setup_playfield():
         Lk(om.outputs[0], dark.inputs["Factor"])
         Lk(base, dark.inputs[6]); dark.inputs[7].default_value = (0.01, 0.01, 0.01, 1)
         base = dark.outputs[2]
-    Lk(base, p.inputs["Base Color"])
     pcfg = B.get("playfield", {})
+    if pcfg.get("black_floor_srgb"):
+        # no pure black: it bounces no light, and VLM prunes lightmaps whose influence is under its threshold
+        fl = srgb_to_linear(pcfg["black_floor_srgb"] / 255)
+        mx = N("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "LIGHTEN"
+        mx.inputs["Factor"].default_value = 1.0
+        Lk(base, mx.inputs[6]); mx.inputs[7].default_value = (fl, fl, fl, 1)
+        base = mx.outputs[2]
+    Lk(base, p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = pcfg.get("roughness", 0.35)
     # clear coat over the print (spec blender.playfield): reflections of posts, inserts, ramp edges
     p.inputs["Coat Weight"].default_value = pcfg.get("coat_weight", 0.0)
@@ -2595,7 +2632,20 @@ def setup_world_render():
     if path and os.path.exists(path):
         env = nt.nodes.new("ShaderNodeTexEnvironment")
         env.image = bpy.data.images.load(path, check_existing=True)
-        nt.links.new(env.outputs[0], bg.inputs["Color"])
+        col_out = env.outputs[0]
+        sat = wcfg.get("hdri_saturation", 1.0)
+        if sat != 1.0:
+            # a warm HDRI tints the whole table through the diffuse fill (Beat the Clock desaturates too)
+            # toward its luminance (RGB to BW), not HSV: Hue/Saturation 0 greys to the brightest channel,
+            # which brightened the room ~6% (look-dev x03)
+            bw = nt.nodes.new("ShaderNodeRGBToBW")
+            nt.links.new(col_out, bw.inputs[0])
+            mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+            mx.inputs["Factor"].default_value = 1.0 - sat
+            nt.links.new(col_out, mx.inputs[6]); nt.links.new(bw.outputs[0], mx.inputs[7])
+            col_out = mx.outputs[2]
+            note(f"world: HDRI saturation {sat}")
+        nt.links.new(col_out, bg.inputs["Color"])
     else:
         bg.inputs["Color"].default_value = (0.5, 0.5, 0.5, 1)
         note(f"HDRI not found ({path}); grey world")
@@ -2612,6 +2662,8 @@ def setup_world_render():
     sc.render.film_transparent = r["film_transparent"]
     sc.cycles.film_transparent_glass = r["transparent_glass"]
     sc.cycles.film_transparent_roughness = r["roughness_threshold"]
+    if "transparent_bounces" in r:
+        sc.cycles.transparent_max_bounces = r["transparent_bounces"]
     vs = sc.vlmSettings
     vs.export_mode = B.get("export_mode", "hide")
     if "max_lighting" in B:
@@ -2720,6 +2772,16 @@ def invalidate_stale_renders(role_cols):
             rc = o.light_linking.receiver_collection
             v = [round(x, 5) for x in o.matrix_world.translation] + [round(d.energy, 5), round(getattr(d, "shadow_soft_size", 0), 5),
                  d.type] + [round(x, 4) for x in d.color] + [rc.name if rc else "", sorted(x.name for x in rc.objects) if rc else []]
+            if d.use_nodes and d.node_tree:
+                for n in sorted(d.node_tree.nodes, key=lambda n: n.name):
+                    if n.type == "BLACKBODY":
+                        v.append(["bb", round(n.inputs["Temperature"].default_value, 1)])
+                    elif n.type == "EMISSION" and not n.inputs["Color"].is_linked:
+                        v.append(["em"] + [round(x, 4) for x in n.inputs["Color"].default_value[:3]])
+                    elif n.type == "MIX" and n.data_type == "RGBA":
+                        v.append(["mix"] + [round(x, 4) for x in n.inputs[6].default_value[:3]])
+            if o.vlmSettings.is_rgb_led:
+                v.append("rgb_led")
             if not o.vlmSettings.enable_aoi:
                 v.append("aoi_off")     # full frame vs cropped renders differ: re-render when this changes
             sig.setdefault(key, []).append([o.name] + v)

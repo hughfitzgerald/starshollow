@@ -19,7 +19,11 @@ Knobs (all optional, applied temporarily):
     world_strength  room seen in reflections (spec world.strength)
     gi_mult         x energy of every GI bulb
     gi_mult_re      {regex: x} extra GI energy factor per bulb name (e.g. slings)
-    gi_kelvin       GI colour temperature (spec gi.blackbody_k)
+    gi_kelvin       GI colour temperature (spec gi.blackbody_k; with white-baked GI: the VPX colour of that
+                    temperature, as gi_color)
+    gi_color        GI colour as the game would set it, "RRGGBB" (white-baked GI only). Previews the bake
+                    re-prepped with that play colour (energy rescaled to the same luminance), so
+                    compare colours, not brightness. Without it, white-baked GI shows its play colour.
     insert_mult     x energy of insert lights (L)
     flasher_mult    x energy of flashers / sign lights (FL)
     plastic_translucency   plastic glow amount (spec plastic_glow.translucency)
@@ -86,6 +90,28 @@ def light_base(o):
     return o.data.energy
 
 
+# Cycles Blackbody, normalised to max channel 1 = the VPX Color bytes that reproduce it (VPX reads a
+# primitive's Color bytes / 255 as linear). Measured in Blender 5.3, 2 Dec 2026.
+KELVIN_VPX = {2700: "ff6a19", 3000: "ff7a27", 3200: "ff8331", 3500: "ff9242", 4000: "ffa760", 6500: "fff1fd"}
+
+
+def _hex_rgb(h):
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def _lum(c):
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def kelvin_vpx(k):
+    ks = sorted(KELVIN_VPX)
+    k = min(max(k, ks[0]), ks[-1])
+    lo = max(x for x in ks if x <= k); hi = min(x for x in ks if x >= k)
+    a, b = _hex_rgb(KELVIN_VPX[lo]), _hex_rgb(KELVIN_VPX[hi])
+    t = 0 if hi == lo else (k - lo) / (hi - lo)
+    return "%02x%02x%02x" % tuple(round(255 * (x + (y - x) * t)) for x, y in zip(a, b))
+
+
 def apply_variant(st, v):
     sc = bpy.context.scene
     w = sc.world
@@ -102,9 +128,19 @@ def apply_variant(st, v):
         for rx, x in gi_re:
             if rx.search(o.name):
                 k *= x
+        play = o.data.get("vlm_play_tint")
+        em = next((n for n in o.data.node_tree.nodes if n.type == "EMISSION"), None) if o.data.node_tree else None
+        if play is not None and em is not None:
+            # white bake: show it as the game colours it (VPX: lightmap x Color bytes / 255)
+            c = tuple(play)
+            want = v.get("gi_color") or (kelvin_vpx(v["gi_kelvin"]) if "gi_kelvin" in v else None)
+            if want:
+                c = _hex_rgb(want.lstrip("#"))
+                k *= _lum(play) / _lum(c)          # as if re-prepped with this play colour
+            st.set(em.inputs["Color"], "default_value", (*c, 1.0))
         if k != 1.0:
             st.set(o.data, "energy", o.data.energy * k)
-        if "gi_kelvin" in v and o.data.node_tree:
+        if play is None and "gi_kelvin" in v and o.data.node_tree:
             for n in o.data.node_tree.nodes:
                 if n.type == "BLACKBODY":
                     st.set(n.inputs["Temperature"], "default_value", v["gi_kelvin"])

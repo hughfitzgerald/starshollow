@@ -40,7 +40,7 @@ light_roles:
     } # backglass
   - { role: exclude, names: [SkillshotLight] } # wall-mounted, left live
   - { role: exclude, regex: '^Light0\d\d$' } # backwall lights, keep hand lightmaps
-  - { role: gi, regex: '^gi\d+$' }
+  - { role: gi, regex: '^gi\d+$', rgb: true } # baked white, coloured from GLF's colour (blender.gi.white_bake)
   - { role: insert, part_group: Insert_Lights }
   - { role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true } # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
@@ -107,6 +107,10 @@ blender:
     # 0.4 for every ray made the upper playfield look evenly studio-lit. 0.06 left everything above the
     # slings dark and muddy (there are few GI bulbs up top); look-dev renders picked 0.30 (2 Dec 2026).
     diffuse_strength: 0.30
+    # Saturation of the HDRI (1 = as shot). bank_vault averages (0.76, 0.69, 0.55): at 0.30 diffuse it
+    # cast the whole upper playfield brown and turned the apron beige. Beat the Clock desaturates its
+    # HDRIs too (2 Dec 2026, look-dev x02_room_desat).
+    hdri_saturation: 0.0
   camera_inclination: 15 # VLM "Fit Camera" default
   preview: true # all-lights-on test render -> build/vlm/preview.png
   preview_height: 1200
@@ -115,11 +119,22 @@ blender:
       film_transparent: true,
       transparent_glass: true,
       roughness_threshold: 1.0,
+      # Transparent BSDF hits a ray may pass (shadow rays through plastics, the playfield holdout,
+      # insert layers). VPW guides ask for 16-32; 8 vs 32 showed no difference here (2 Dec 2026), 16 is headroom.
+      transparent_bounces: 16,
     }
   # VLM Playfield finish: a clear coat over the print, so posts, lit inserts and ramp edges reflect
   # in it (the matte 0.35 playfield had none).
   playfield:
-    { roughness: 0.5, coat_weight: 1.0, coat_roughness: 0.05, coat_ior: 1.5 }
+    {
+      roughness: 0.5,
+      coat_weight: 1.0,
+      coat_roughness: 0.05,
+      coat_ior: 1.5,
+      # Darkest base colour, as an sRGB byte (17 = #111111, the VPW guides' minimum): pure black art
+      # bounces no light, and VLM prunes lightmaps whose influence falls under its threshold.
+      black_floor_srgb: 17,
+    }
   # Parts made visible in the table after the first import (VLM keeps them in Hidden otherwise).
   unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003, Wall37] # last four: back from the wire-guide trial
   # Guide walls drawn in the bake as wire guides (wires on posts) instead of solid 27-29 mm blocks,
@@ -152,7 +167,15 @@ blender:
     radius_m:
       0.011 # 5.4 mm (Beat the Clock's bulb size) gave hard, spiky post shadows in the lower
       # playfield; a #555 in its socket + reflections reads as a wider source
-    blackbody_k: 3200 # 2700 tinted the pink art orange-brown; Combo C
+    blackbody_k: 3200 # only used with white_bake: false. 2700 tinted the pink art orange-brown; Combo C
+    # Bake GI white and let the game colour it (VLM 'RGB Led', VLM_Sync mode 1), so GI colour can change
+    # without a re-bake. VPX multiplies a lightmap by its Color bytes / 255 as LINEAR values (no sRGB
+    # decode, color.h convertColor), so the bake energy is divided by the luminance of the play colour
+    # read that way: with that colour the GI is as bright as energy_w of luminance-1 light (Cycles'
+    # Blackbody output has luminance 1). In those terms ffa957 ('2700k') is ~4000 K; 3200 K is ff8331.
+    white_bake: true
+    # GI colour during play: a VBScript Const (RRGGBB hex string) in scripts/src, read by derive.
+    play_color_const: GIColor2700k
     # Multipliers on energy_w (regex on the VPX light name). The sling / inlane GI (gi015-gi022, y > 1500)
     # sits close to bright pink art and blew it out to flat saturated pools.
     # 0.45 still left a bright neon-pink band around the lower playfield once the rest got darker (1 Dec 2026);
@@ -936,6 +959,17 @@ finish:
   sync_desaturate: { '^FL\d+$': 0.65 }
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
+  # Same, by regex on the part name, applied after part_overrides_after_bake.
+  part_overrides_regex_after_bake:
+    # The playfield's reflection probe lived on playfield_mesh, which the bake hides: without this the
+    # baked table had no ball or flipper reflections on the playfield. Strength as on playfield_mesh.
+    "^BM_Playfield$":
+      {
+        reflection_probe: "Playfield Reflections",
+        reflection_strength: 0.29411765933036804,
+      }
+    # The baked flipper bats (live flippers are hidden) show in that probe, as the live ones did.
+    '^(BM|LM)_.*MV_[LR]Flip\d*$': { reflection_enabled: true }
   part_overrides_after_bake: # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
     s_left_ramp_gate: { show_bracket: false }
     s_right_ramp_gate: { show_bracket: false }

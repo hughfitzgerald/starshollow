@@ -60,14 +60,16 @@ Hand edits to anything else in the `.blend` survive.
   - a light-stopping well (indirect only) around each library insert, down past its AREA light: without it the under-playfield light came out of the scoop and kicker holes;
   - insert top POINT lights not visible to transmission rays: through the clear ramp the 51 mm light sphere showed as a bright disk;
   - spinner flaps use VLM's unwrapped bake (`unwrapped_bake`), so their back gets real texture; the art sits on its own `ArtUV` layer so `UVMap` is free for the unwrap;
-  - world, render settings, camera fit, and VLM export mode `hide`;
+  - world (HDRI desaturated toward its luminance, `world.hdri_saturation`), render settings (16 transparent bounces), camera fit, and VLM export mode `hide`;
+  - GI baked **white** (`gi.white_bake`, VLM *RGB Led*) and coloured in VPX from GLF's colour; bake energy ÷ the luminance of the play colour (`gi.play_color_const`, read from `scripts/src` by derive) so GI is as bright as tuned. Look-dev previews it in that colour;
+  - the playfield's darkest colour lifted to #111111 (`playfield.black_floor_srgb`): pure black bounces no light;
   - the speed options of the **perf-prs VLM build** (`blender.vlm_options`, scene properties) and an area of influence on each insert's AREA disk (`insert.under_aoi_radius_in`, 12 in), with AOI off for the GI and FL lights (`aoi_off`: VLM underestimates their reach, and a cropped batch left a line across the playfield). The report warns if the installed add-on lacks any of them. See VLM-PREP-GUIDE §2.5;
   - on the **first import only**: PF render height 4096 at 10% render ratio, texture size 8192, 512 render and viewport samples (`initial_settings` in the spec). Raise Render Ratio to 100% in the `.blend` for the final bake; later runs leave it alone;
   - `VPX.Import.Hidden` hidden in the viewport;
   - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.
 - **finish:**
   - baked lights, the `LM_gi*_plastics` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
-  - field overrides (`part_overrides_after_bake`): `show_bracket: false` on gates whose bracket is now baked;
+  - field overrides (`part_overrides_after_bake`, and `part_overrides_regex_after_bake` by regex): `show_bracket: false` on gates whose bracket is now baked; the *Playfield Reflections* probe on `BM_Playfield` (it was on the hidden `playfield_mesh`, so the baked table had no playfield reflections); reflections on for the baked flipper bats;
   - every `LM_` part checked for a `lightmap` binding;
   - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity;
   - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (appended to the existing `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.

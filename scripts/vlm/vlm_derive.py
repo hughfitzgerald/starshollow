@@ -326,6 +326,24 @@ def name_lints(lights, spec):
     return problems
 
 
+def resolve_script_consts(bcfg, log):
+    """blender.gi.play_color_const: the VBScript Const (an "RRGGBB" string) that GLF sets the GI to
+    during play, read from scripts/src so the bake follows the game. Written to blender.gi.play_color."""
+    gi = bcfg.get("gi") or {}
+    name = gi.get("play_color_const")
+    if not name:
+        return bcfg
+    rx = re.compile(r'^\s*Const\s+' + re.escape(name) + r'\s*=\s*"([0-9A-Fa-f]{6})"', re.M | re.I)
+    hits = [(f, m.group(1)) for f in sorted((ROOT / "scripts" / "src").rglob("*.vbs"))
+            for m in rx.finditer(f.read_text(encoding="utf-8", errors="replace"))]
+    if len(hits) != 1:
+        die(f"blender.gi.play_color_const: expected one 'Const {name} = \"RRGGBB\"' in scripts/src, found {len(hits)}")
+    bcfg = json.loads(json.dumps(bcfg))
+    bcfg["gi"]["play_color"] = hits[0][1].lower()
+    log.append(f"GI play colour: {name} = {hits[0][1].lower()} ({hits[0][0].relative_to(ROOT)})")
+    return bcfg
+
+
 def convert(pack_dir, vpx_out):
     exe = os.environ.get("VPINBALL", DEFAULT_VPINBALL)
     if not Path(exe).exists():
@@ -398,7 +416,7 @@ def main():
         "hole_mask": str(hole_mask_path),
         "other_holes_mask": str(other_mask_path),
         "table": {k: table[k] for k in ("left", "top", "right", "bottom")},
-        "blender": spec["blender"],
+        "blender": resolve_script_consts(spec["blender"], log),
         "lights": {
             n: {
                 "role": L["role"], "rgb": L["rgb"], "source_name": rev.get(n, n),
