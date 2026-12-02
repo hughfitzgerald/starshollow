@@ -187,10 +187,10 @@
   "slingshot_force": 80.0,
   "sling_shot_material": "",
   "slingshot_threshold": 0.0,
-  "side_visible": false,
+  "side_visible": true,
   "threshold": 2.0,
   "top_material": "Metal0.8",
-  "visible": false,
+  "visible": true,
   "friction": 0.30000001192092896,
   "scatter": 0.0
 }
