@@ -313,8 +313,8 @@
   "blurb": "",
   "description": "",
   "rules": "",
-  "date_saved": "Sun Nov 29 19:08:19 2026",
-  "save_rev": 253,
+  "date_saved": "Tue Dec  1 19:31:33 2026",
+  "save_rev": 254,
   "parts": [
     "Flippers",
     "Shadows",
@@ -1066,7 +1066,9 @@
     "Wall029",
     "Wall030",
     "s_right_orbit_high",
-    "s_left_orbit_high"
+    "s_left_orbit_high",
+    "gi051",
+    "gi052"
   ],
   "collections": [
     "Rubbers",

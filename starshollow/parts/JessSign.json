@@ -10,8 +10,8 @@
   "dragpoints": [
     {
       "center": {
-        "x": 116.3697,
-        "y": 779.8159
+        "x": 116.36969757080078,
+        "y": 779.81591796875
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -23,8 +23,8 @@
     },
     {
       "center": {
-        "x": 124.4057,
-        "y": 803.4891
+        "x": 124.40570068359375,
+        "y": 803.4890747070313
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -36,8 +36,8 @@
     },
     {
       "center": {
-        "x": 228.568,
-        "y": 768.1308
+        "x": 228.5679931640625,
+        "y": 768.1307983398438
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -49,8 +49,8 @@
     },
     {
       "center": {
-        "x": 220.532,
-        "y": 744.4575
+        "x": 220.53199768066406,
+        "y": 744.45751953125
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -69,9 +69,9 @@
   "elasticity": 0.30000001192092896,
   "elasticity_falloff": 0.0,
   "flipbook": false,
-  "height_bottom": 89.7,
+  "height_bottom": 89.69999694824219,
   "hitEvent": false,
-  "height_top": 134.7,
+  "height_top": 134.6999969482422,
   "image": "teamjess",
   "is_bottom_solid": false,
   "physics_material": "",
