@@ -1100,7 +1100,7 @@ def _anchor_matrix(kind, name, cfg):
     raise ValueError(kind)
 
 
-def setup_assemblies():
+def setup_assemblies(after_lights=False):
     """spec blender.assemblies: library parts placed as a group at an anchor taken from the table
     (bumper centre, Flupper flasher base, gate bracket axle, GI light). Parts keep their library
     size and their layout relative to each other ('offset_from'); the table visuals they replace
@@ -1109,7 +1109,13 @@ def setup_assemblies():
     bake_parts = col("Parts", col("VLM.Bake"))
     hidden = col("VPX.Import.Hidden")
     made = set()
+    mine = set()                                      # assembly names handled in this pass
     for a in B.get("assemblies", []):
+        # after_lights: placed in a second pass, after place_fixture_lights has moved the anchor
+        # lights (sign bulbs: the lights go onto their signs by light_at_object)
+        if bool(a.get("after_lights", False)) != after_lights:
+            continue
+        mine.add(a["name"])
         lib = a["library"]
         n_placed = 0
         for anchor in a["anchors"]:
@@ -1176,7 +1182,9 @@ def setup_assemblies():
                     if t.name == tname and t.users_collection and t.name not in hidden.objects:
                         move_to(t, hidden)
         note(f"assembly {a['name']}: {n_placed} library part(s) at {len(a['anchors'])} anchor(s)")
-    gone = [o for o in bpy.data.objects if o.name.startswith("AS.") and o.name not in made]
+    others = {a["name"] for a in B.get("assemblies", [])} - mine
+    gone = [o for o in bpy.data.objects if o.name.startswith("AS.") and o.name not in made
+            and not any(o.name.startswith(f"AS.{n}.") for n in others)]
     for o in gone:                                    # parts dropped from the spec
         bpy.data.objects.remove(o)
     if gone:
@@ -3580,6 +3588,7 @@ def main():
     setup_sling_switches()
     setup_cutouts()
     place_fixture_lights(role_cols)
+    setup_assemblies(after_lights=True)
     setup_backings()
     setup_light_exclude()
     setup_gi_bulbs(role_cols)

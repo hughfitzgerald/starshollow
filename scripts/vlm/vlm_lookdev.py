@@ -47,13 +47,24 @@ def default_inserts():
                    key=lambda n: int(re.sub(r"\D", "", n) or 0))
     return names[::3]
 
+# FL holds the flashers, the sign bulbs and the backwall bulbs; these are representative subsets
+BACKWALL_SOME = ["Light001", "Light003", "Light005", "Light008", "Light010", "Light012"]
+FLASHERS_SOME = ["FL1", "FL3", "FL5"]
+
+# per light collection: True (all), False (none), "some" (the insert pattern) or a list of names
 SCENES = {
     "room":          {"GI": False, "L": False, "FL": False},
     "gi":            {"GI": True,  "L": False, "FL": False},
     "gi_inserts":    {"GI": True,  "L": "some", "FL": False},
+    "gi_backwall":   {"GI": True,  "L": False, "FL": BACKWALL_SOME},
+    "gi_flashers":   {"GI": True,  "L": False, "FL": FLASHERS_SOME},
     "gi_inserts_fl": {"GI": True,  "L": "some", "FL": True},
     "all":           {"GI": True,  "L": True,  "FL": True},
 }
+
+# view="player": perspective from the player's eye above the lockbar, roughly a VPX cabinet/desktop
+# view (side walls, rails, lockbar and apron in frame); (camera location, look-at point, lens mm)
+PLAYER_VIEW = ((0.2575, -1.55, 1.20), (0.2575, -0.60, 0.0), 31)
 
 
 class Stash:
@@ -155,7 +166,7 @@ def apply_variant(st, v):
                 st.set(n.inputs[1], "default_value", v["plastic_translucency"])
 
 
-def setup_view(st, height_px, samples, cabinet=True):
+def setup_view(st, height_px, samples, cabinet=True, view="top"):
     sc = bpy.context.scene
     vl = bpy.context.view_layer
     for lc in vl.layer_collection.children:
@@ -183,7 +194,19 @@ def setup_view(st, height_px, samples, cabinet=True):
     cam.rotation_euler = (0, 0, 0)
     st.set(sc, "camera", cam)
     r = sc.render
-    st.set(r, "resolution_x", int(height_px * (x1 - x0) / (y1 - y0)))
+    aspect = (x1 - x0) / (y1 - y0)
+    if view == "player":
+        import mathutils
+        loc, tgt, lens = PLAYER_VIEW
+        loc, tgt = mathutils.Vector(loc), mathutils.Vector(tgt)
+        cam_data.type = "PERSP"
+        cam_data.lens = lens
+        cam_data.sensor_fit = "VERTICAL"
+        cam_data.clip_start = 0.01
+        cam.location = loc
+        cam.rotation_euler = (tgt - loc).normalized().to_track_quat("-Z", "Y").to_euler()
+        aspect = 2 / 3
+    st.set(r, "resolution_x", int(height_px * aspect))
     st.set(r, "resolution_y", height_px)
     st.set(r, "resolution_percentage", 100)
     st.set(r, "use_border", False)
@@ -231,7 +254,8 @@ def set_scene(st, spec, inserts):
         on = spec[cname]
         for o in lights(cname):
             base = o.name.removesuffix(".Under")
-            vis = on is True or (on == "some" and base in inserts)
+            vis = (on is True or (on == "some" and base in inserts)
+                   or (isinstance(on, (list, tuple, set)) and base in on))
             st.set(o, "hide_render", not vis)
 
 
@@ -253,7 +277,7 @@ def flatten(path):
 
 
 def render_set(variant=None, scenes=None, tag="current", height_px=2000, samples=128,
-               inserts=None, cabinet=True, out_dir=None):
+               inserts=None, cabinet=True, out_dir=None, view="top"):
     if bpy.app.is_job_running("RENDER"):
         raise RuntimeError("a render or bake is running")
     variant = variant or {}
@@ -265,7 +289,7 @@ def render_set(variant=None, scenes=None, tag="current", height_px=2000, samples
     made = None
     times = {}
     try:
-        made = setup_view(st, height_px, samples, cabinet)
+        made = setup_view(st, height_px, samples, cabinet, view)
         apply_variant(st, variant)
         sc = bpy.context.scene
         for name in scenes:

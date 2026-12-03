@@ -45,11 +45,11 @@ light_roles:
   # GLF always drives them in their own colour (characters.vbs / psc shows), or 000000 for off.
   - { role: fixture, names: [SSLight] } # skill shot bulb, on the Wall027 plastic
   - { role: fixture, regex: '^Light0\d\d$' } # backwall bulbs, behind the printed backwall (Sookie / Kirk / Lane / Paris)
+  - { role: fixture, regex: '^(Dean|Jess)Light\d+$' } # sign bulbs on top of the Jess (red) / Dean (green) signs (jd-multiball, psc shows)
   - { role: gi, regex: '^gi\d+$', rgb: true } # baked white, coloured from GLF's colour (blender.gi.white_bake)
   - { role: insert, part_group: Insert_Lights }
   - { role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true } # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
-  - { role: fixture, regex: '^(Dean|Jess)Light\d+$', rgb: true } # sign bulbs: baked so they light the sign (live VPX lights don't light baked parts)
 
 # Lights on a wall or plastic ('surface' set) whose surface top is folded into the halo height, so VLM
 # (which ignores the surface) imports them at their real height. Regex on the (renamed) light name.
@@ -266,7 +266,9 @@ blender:
     # Flasher lights sit at the VPX light height (the dome base; FL3 32 mm below its hanging bulb),
     # so they shone out under the dome. Move each to the centre of its library bulb ({n} = FLn).
     # Sign bulbs: VLM imports them on the playfield (it ignores the VPX light's surface); put them
-    # at the sign top + 5 mm, inside the live VPX bulb domes, so they light the sign.
+    # on the sign top + 2.5 mm: the 'sign bulbs' assembly hangs its #555 off the light (dome 5.7 mm
+    # under the bulb top), so the bulb tops land where the VPX bulbs' did (Jess 80.9, Dean 84.1 mm)
+    # with the base recessed into the sign.
     light_at_object:
       # Flashers.blend: light 8.7 mm up the bulb's axis, inside its glass (was the bulb mesh's centre, 15.9 mm)
       - { regex: '^FL(\d+)$', object: "AS.flashers.p_FLbase{0}.Flasher.Bulb.", at: origin, offset_m: 0.0087 }
@@ -274,7 +276,7 @@ blender:
           regex: '^(Jess|Dean)Light\d+$',
           object: "{0}Sign",
           at: top,
-          offset_m: 0.005,
+          offset_m: 0.0025,
         }
     # Energy multipliers (regex on the VPX light name), on top of the import energy. Flashers were
     # dim next to the non-VLM table once the light sat inside the dome.
@@ -291,7 +293,7 @@ blender:
     # incandescent (blackbody_k) and small enough to sit inside the sleeve (radius_m), so the colour
     # comes from the sleeve it shines through, as on a real coloured incandescent bulb.
     bulb_lights:
-      - { regex: '^(Light0\d\d|SSLight)$', blackbody_k: 2700, radius_m: 0.003 }
+      - { regex: '^(Light0\d\d|SSLight|(Jess|Dean)Light\d+)$', blackbody_k: 2700, radius_m: 0.003 }
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
@@ -513,6 +515,14 @@ blender:
         - { part: Bulb.R555.Sleeved, offset_m: [0, 0, -0.0065] }
       material: { name: Bulb - Sleeve Red, slot: Bulb - Sleeve, color: light }
       anchors: [SSLight]
+    - name: sign bulbs # upright on top of the Jess / Dean signs; replace the VPX JessBulbN / DeanBulbN (+Lit) primitives
+      library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
+      anchor: light
+      after_lights: true # the lights are moved onto the signs by fixture.light_at_object (after the first pass)
+      parts:
+        - { part: Bulb.R555.Sleeved, offset_m: [0, 0, -0.0065] }
+      material: { name: Bulb - Sleeve Red, slot: Bulb - Sleeve, color: light }
+      anchors: [JessLight1, JessLight2, JessLight3, JessLight4, DeanLight1, DeanLight2, DeanLight3, DeanLight4]
     - name: backwall bulbs # lying down, dome facing the panel 7 mm away (+90 deg X: up -> toward the player)
       library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
       anchor: light
@@ -1088,7 +1098,7 @@ blender:
     - "^InstructionCard$"
     - '^(BallShadow\d+|FlipperLSh|FlipperRSh|PFShadowsGION|bumpershadow\d+)$'
     - "^debug"
-    - '^(Dean|Jess)Bulb\d+(Lit)?$'
+    - '^(Dean|Jess)Bulb\d+(Lit)?$' # VPX sign bulbs (dark sleeve + additive overlay): replaced by the 'sign bulbs' assembly
     - "^LM_" # hand lightmap flashers
     - "^(Wall016|Wall019)$" # VPX leaf-switch slabs at the upper sling; sling_switches replaces them
     - '^p_FL\d+_$' # Flupper "lit dome" overlays: the FL lightmaps light the dome now
@@ -1141,6 +1151,7 @@ finish:
       "^(Wall5|Wall7|Wall12|Wall228)$",
       "^(Wall022|Wall025|Wall007)$", # flat_rails
       "^(Wall016|Wall019)$", # upper-sling leaf switches, now library parts (sling_switches)
+      "^(Dean|Jess)Bulb\\d+(Lit)?$", # sign bulbs, now baked library bulbs (assembly 'sign bulbs')
       "^(LeftRampHelper|RightRampHelper)$",
       '^LM_gi\d+_plastics$',
       '^LM_Light0\d\d_backwall$', # hand lightmaps of the backwall bulbs, baked now
