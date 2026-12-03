@@ -22,6 +22,7 @@ output_path = "../starshollow/images/playfield.webp"
 insert_overlay_output_path = "../starshollow/images/playfield-insert-overlay.webp"
 plastics_output_path = "../starshollow/images/plastics.webp"
 apron_output_path = "../starshollow/images/ApronStarsHollow.webp"
+instruction_card_output_path = "../starshollow/images/InstructionCardStarsHollow.webp"
 NS = {
     "svg": "http://www.w3.org/2000/svg",
     "inkscape": "http://www.inkscape.org/namespaces/inkscape",
@@ -147,6 +148,25 @@ APRON_PIXELS = 1024
 PX_PER_MM = 96 / 25.4  # --export-area takes px at 96 dpi, not document mm
 
 
+def export_area(actions, area, width, height):
+    """Render a page area (x0, y0, x1, y1 in document mm) to an RGBA image."""
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = os.path.join(tmp, "area.png")
+        inkscape(
+            filename,
+            f"--actions={actions}",
+            "--export-type=png",
+            f"--export-filename={raw}",
+            "--export-area=" + ":".join(str(v * PX_PER_MM) for v in area),
+            f"--export-width={width}",
+            f"--export-height={height}",
+            "--export-overwrite",
+        )
+        image = Image.open(raw).convert("RGBA")
+        image.load()
+        return image
+
+
 def export_apron(output_path):
     area = (
         APRON_Y,
@@ -154,22 +174,54 @@ def export_apron(output_path):
         APRON_Y + APRON_SIZE,
         -APRON_X,
     )
-    with tempfile.TemporaryDirectory() as tmp:
-        raw = os.path.join(tmp, "apron.png")
-        inkscape(
-            filename,
-            f"--actions={show_only_actions('apron')}",
-            "--export-type=png",
-            f"--export-filename={raw}",
-            "--export-area=" + ":".join(str(v * PX_PER_MM) for v in area),
-            f"--export-width={APRON_PIXELS}",
-            f"--export-height={APRON_PIXELS}",
-            "--export-overwrite",
-        )
-        art = Image.open(raw).convert("RGBA").transpose(Image.Transpose.ROTATE_270)
+    art = export_area(
+        show_only_actions("apron"), area, APRON_PIXELS, APRON_PIXELS
+    ).transpose(Image.Transpose.ROTATE_270)
     image = Image.new("RGBA", art.size, (0, 0, 0, 255))
     image.alpha_composite(art)
     image.convert("RGB").save(output_path, lossless=True)
+
+
+# The left apron card (HOW TO PLAY) is outlined by a hidden rect in the apron
+# layer labeled "instruction card". The standalone card image is that same
+# area of the apron layer rendered at a higher resolution, so every bit of
+# card text drawn on the apron lands in both images with no second copy to
+# keep in sync. Unlike the apron texture, the card is upright (not rotated).
+# Its clipped corners show whatever the apron art has there (black).
+INSTRUCTION_CARD_LABEL = "instruction card"
+INSTRUCTION_CARD_PIXELS_WIDE = 2048
+
+
+def instruction_card_area():
+    xpath = (
+        f'//svg:g[@inkscape:groupmode="layer"][@inkscape:label="apron"]'
+        f'//svg:rect[@inkscape:label="{INSTRUCTION_CARD_LABEL}"]'
+    )
+    matches = tree.xpath(xpath, namespaces=NS)
+    if len(matches) != 1:
+        raise ValueError(
+            f"expected one rect labeled {INSTRUCTION_CARD_LABEL!r} in the apron "
+            f"layer, found {len(matches)}"
+        )
+    rect = matches[0]
+    for element in [rect, *rect.iterancestors()]:
+        if element.get("transform"):
+            raise ValueError(
+                f"{INSTRUCTION_CARD_LABEL!r} rect (or a parent) has a transform; "
+                "apply it (Object > Transform, or ungroup) so x/y/width/height "
+                "are page coordinates"
+            )
+    x, y = float(rect.get("x")), float(rect.get("y"))
+    w, h = float(rect.get("width")), float(rect.get("height"))
+    return (x, y, x + w, y + h)
+
+
+def export_instruction_card(output_path):
+    area = instruction_card_area()
+    width = INSTRUCTION_CARD_PIXELS_WIDE
+    height = round(width * (area[3] - area[1]) / (area[2] - area[0]))
+    card = export_area(show_only_actions("apron"), area, width, height)
+    card.save(output_path, lossless=True)
 
 
 parser_cli = argparse.ArgumentParser()
@@ -208,3 +260,5 @@ export(
 )
 
 export_apron(apron_output_path)
+
+export_instruction_card(instruction_card_output_path)
