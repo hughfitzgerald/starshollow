@@ -2440,6 +2440,18 @@ Dim glf_Light011_lmarr : glf_Light011_lmarr = Array(lm_light011_backwall)
 glf_lightMaps.Add "Light011", glf_Light011_lmarr
 Dim glf_Light012_lmarr : glf_Light012_lmarr = Array(lm_light012_backwall)
 glf_lightMaps.Add "Light012", glf_Light012_lmarr
+Dim glf_gi053_lmarr : glf_gi053_lmarr = Array()
+glf_lightMaps.Add "gi053", glf_gi053_lmarr
+Dim glf_gi054_lmarr : glf_gi054_lmarr = Array()
+glf_lightMaps.Add "gi054", glf_gi054_lmarr
+Dim glf_gi055_lmarr : glf_gi055_lmarr = Array()
+glf_lightMaps.Add "gi055", glf_gi055_lmarr
+Dim glf_gi056_lmarr : glf_gi056_lmarr = Array()
+glf_lightMaps.Add "gi056", glf_gi056_lmarr
+Dim glf_gi057_lmarr : glf_gi057_lmarr = Array()
+glf_lightMaps.Add "gi057", glf_gi057_lmarr
+Dim glf_gi058_lmarr : glf_gi058_lmarr = Array()
+glf_lightMaps.Add "gi058", glf_gi058_lmarr
 
 glf_funcRefMap.Add "text_input: {action: ""left""}", "Glf_0"
 glf_funcRefMap.Add "text_input: {action: ""right""}", "Glf_1"
