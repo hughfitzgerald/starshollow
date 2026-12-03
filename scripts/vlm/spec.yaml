@@ -156,6 +156,16 @@ blender:
   # the walls' profiles. The walls they replaced (Wall025, Wall015, Wall003, Wall37) are back,
   # through unhide_parts. Leave the list empty to keep the feature off.
   wire_guides: []
+  # Thin metal guide walls drawn as the library flat rail (1/16" aluminium sheet, beveled, a brushed
+  # 'Ball Guide' face) along the wall's centre line, from its bottom to its top, instead of VLM's 2-6 mm
+  # solid block. Centre line: each point on one side of the VLM wall's (smoothed) top outline paired with
+  # the nearest point on the other. VPX keeps the wall for collision; finish hides its visual.
+  # Per wall: reverse: true puts the brushed face on the other side. Trial on three walls (3 Dec 2026).
+  flat_rails:
+    library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+    part: Flat Rail - Bezier curve
+    step_mm: 1.0
+    walls: [Wall022, Wall025, Wall007]
   # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
   # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
   # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
@@ -258,7 +268,8 @@ blender:
     # Sign bulbs: VLM imports them on the playfield (it ignores the VPX light's surface); put them
     # at the sign top + 5 mm, inside the live VPX bulb domes, so they light the sign.
     light_at_object:
-      - { regex: '^FL(\d+)$', object: "AS.flashers.p_FLbase{0}.Flasher.Bulb." }
+      # Flashers.blend: light 8.7 mm up the bulb's axis, inside its glass (was the bulb mesh's centre, 15.9 mm)
+      - { regex: '^FL(\d+)$', object: "AS.flashers.p_FLbase{0}.Flasher.Bulb.", at: origin, offset_m: 0.0087 }
       - {
           regex: '^(Jess|Dean)Light\d+$',
           object: "{0}Sign",
@@ -270,7 +281,10 @@ blender:
     # FL 3.0 washed the whole table in the flasher colour (30% bake, 1 Dec 2026): 1.5, with the colour
     # softened in the lightmaps (finish.sync_desaturate).
     # 1.5 still threw a deep red / green wash past the middle of the playfield in play (1 Dec 2026): 1.0.
-    energy_mult: { '^FL\d+$': 0.7, '^(Jess|Dean)Light\d+$': 0.4, '^Light0\d\d$': 0.6, '^SSLight$': 0.3 } # sign bulbs sit 5 mm over the sign top: hot at import power
+    # Absolute bake energy (W), regex on the VPX light name; wins over energy_mult. Flashers at the library's
+    # Flashers.blend value (0.75 W R89, 2700 K) since the bulb is recessed as there (3 Dec 2026; were 2.83 W).
+    energy_w: { '^FL\d+$': 0.75 }
+    energy_mult: { '^(Jess|Dean)Light\d+$': 0.4, '^Light0\d\d$': 0.6, '^SSLight$': 0.3 } # sign bulbs sit 5 mm over the sign top: hot at import power
     # coloured bulbs: x 1.35 W (intensity 10). Skill shot 0.4 W (about a GI bulb, a first guess); backwall 0.8 W:
     # 0.4 W behind the panel looked dim in look-dev (3 Dec 2026, build/vlm/lookdev/bulbtest/v_compare3.png)
     # Lights inside a coloured library bulb (assembly 'coloured bulbs'): the light itself is a white
@@ -439,7 +453,9 @@ blender:
       ear_axis: Z
       parts:
         - Flasher # dome with ears, 30 mm
-        - { part: Flasher.Bulb.R89, offset_m: [0, 0, 0.012] }
+        # The bulb as Flashers.blend has it: origin on the dome's base, its lower half below the mounting surface
+        # (in the socket under the plastic / back wall). Lifted 12 mm, it filled the whole dome (3 Dec 2026).
+        - Flasher.Bulb.R89
       anchors: # colours from the script's InitFlasher calls (library 'Flasher - Colors' palette; orange -> Amber)
         - { name: p_FLbase1, material: { name: Flasher - White, palette: Red } }
         - {
@@ -1019,8 +1035,54 @@ blender:
           hide_from_others: true,
         }
     # Left live (VPX-rendered): the diverters (VPX flippers, VLM imports no flippers), the plunger.
-  playfield_cutouts: # real holes in the baked playfield; parts in UnderPF show through (as the inserts do)
-    - { at: s_DropTargetKicker, radius_m: 0.0143 } # Williams kicker seat bowl
+  # Real holes in the baked playfield lined with the library's wood-grain cutouts (Switches.blend /
+  # Kickers.blend 'Cutout - *', 1/2" plywood blocks; their top faces are dropped, the print is the top).
+  # Each liner sits under its part in UnderPF with a dark backing 45 mm down; the hole outlines go into the
+  # playfield mask (transparent there, as over the inserts). Anchors: regex on object names (MV.* movables,
+  # AS.* assembly parts). size_mm: the hole's size (the liner is scaled to it); default: the library's.
+  # Replaces the 28.6 mm circle at s_DropTargetKicker (3 Dec 2026).
+  # The two leaf switches of each slingshot (the table had no model for them): library leaf switch, offset_mm
+  # either side of the kicker arm along the rubber (the line between the sling's end posts), as far behind
+  # that line as the arm; lowered z_offset_m so the 28 mm blade stays under the sling plastics (27 mm).
+  sling_switches:
+    library: ~/Documents/pinball-parts-main/Switches/Switches.blend
+    part: Switch - Slingshot leaf switch
+    offset_mm: 25
+    z_offset_m: -0.0015
+    slings:
+      - { arm: MV.ArmL, posts: [EndPoint1LS, EndPoint2LS] }
+      - { arm: MV.ArmR, posts: [EndPoint1RS, EndPoint2RS] }
+      # upper sling: its posts are only 51 mm apart, so at 25 mm the switches sat inside the star posts
+      # (Primitive016/018, 23.7 mm out). At 19 mm the switch (6.2 mm long) clears the posts by 1.6 mm and
+      # its 15.5 mm round cutout clears the arm's oval (9.4 mm half-width) by 1.9 mm.
+      - { arm: MV.ArmT, posts: [EndPoint1TS, EndPoint2TS], offset_mm: 19 }
+  cutouts:
+    library: ~/Documents/pinball-parts-main/Switches/Switches.blend
+    backing_depth_m: 0.045 # below the deepest switch/arm (standup blades reach -36 mm)
+    groups:
+      # drop targets: the art's own dark slots, 24 x 10.7 mm, centred on each target (were made solid and dark)
+      # 24.4 x 11.25: the art's opening (22.376 x 10.171 SVG units = 24.09 x 10.95 mm) plus 0.15 mm a side, so
+      # no dark edge pixel of the art is left between the yellow frame and the liner. playfield.svg's masks-layer
+      # drop-target rects have no black stroke and corners rx 1.71 / ry 1.6 (the liner's, scaled) since 3 Dec 2026.
+      - { liner: CutOut - Rect, anchors: '^MV\.DT\d+$', size_mm: [24.4, 11.25] }
+      # standup targets: a slot under the target, a bit wider than its face (as on Medieval Madness)
+      - { liner: CutOut - Rect, anchors: '^MV\.T1\d$', size_mm: [27, 12] } # Target Rect Thin (red), ~23 mm face
+      - { liner: CutOut - Rect, anchors: '^MV\.T(Hid|Ramp)\d$', size_mm: [21, 10] } # Target Thin (white)
+      # wire rollovers: the library's rollover slot, sized to each wire as Switches.blend sizes it to its
+      # 30 mm wire (37 x 5.5 mm: +7 mm long, +4.5 mm wide); ours are 43-50 mm long (the library size was too small)
+      - { liner: Cutout - RollOver 2, anchors: '^MV\.Ro', fit_anchor: { margin_mm: [4.5, 7.0] } }
+      # sling arms come up through the library's oval (as Switches.blend has PlasticTipSlingArm), its long axis
+      # along the kick, across the rubber: our fitted arms' local X runs along the rubber, hence +90 deg
+      - { liner: Cutout - Oval, anchors: '^MV\.Arm[LRT]$', rot_deg: 90 }
+      # the slings' leaf switches (sling_switches) in the library's small round cutout (15.5 mm)
+      - { liner: Cutout - Round, anchors: '^LS\.' }
+      # Luke's diner kicker: placed where Kickers.blend has its liner relative to the Williams seat
+      - {
+          liner: Cutout - Round.004,
+          library: ~/Documents/pinball-parts-main/Kickers/Kickers.blend,
+          anchors: '^AS\.kickers\.s_DropTargetKicker\.Kicker - Williams - Seat$',
+          layout_from: Kicker - Williams - Seat,
+        }
   exclude_objects:
     - "^(PinCab_|VR_|DMD)"
     - "^InstructionCard$"
@@ -1028,6 +1090,7 @@ blender:
     - "^debug"
     - '^(Dean|Jess)Bulb\d+(Lit)?$'
     - "^LM_" # hand lightmap flashers
+    - "^(Wall016|Wall019)$" # VPX leaf-switch slabs at the upper sling; sling_switches replaces them
     - '^p_FL\d+_$' # Flupper "lit dome" overlays: the FL lightmaps light the dome now
     - "^(LeftRampHelper|RightRampHelper)$" # VPX ramp-entry flaps, replaced by the library ramp starts
     - "^(Primitive15|Primitive16|Primitive17|Primitive047)$" # VPX top lane guide meshes, replaced by library lane guides
@@ -1076,6 +1139,8 @@ finish:
       "^(bumperbase|bumpertop|bumperbulb|bumperscrews)[15]$",
       "^p_FLbase[1-5]$",
       "^(Wall5|Wall7|Wall12|Wall228)$",
+      "^(Wall022|Wall025|Wall007)$", # flat_rails
+      "^(Wall016|Wall019)$", # upper-sling leaf switches, now library parts (sling_switches)
       "^(LeftRampHelper|RightRampHelper)$",
       '^LM_gi\d+_plastics$',
       '^LM_Light0\d\d_backwall$', # hand lightmaps of the backwall bulbs, baked now

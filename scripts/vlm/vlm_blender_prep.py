@@ -443,19 +443,21 @@ def setup_fixtures(role_cols):
         if o.type == "LIGHT" and o.data.type in ("POINT", "SPOT"):
             o.data.shadow_soft_size = cfg["radius_m"]
     mult = [(re.compile(k), v) for k, v in (cfg.get("energy_mult") or {}).items()]
+    absolute = [(re.compile(k), v) for k, v in (cfg.get("energy_w") or {}).items()]
     done = []
     for o in role_cols["fixture"].objects:
         if o.type != "LIGHT":
             continue
         name = o.vlmSettings.vpx_object or o.name
         k = next((v for r, v in mult if r.search(name)), 1.0)
+        w = next((v for r, v in absolute if r.search(name)), None)   # energy_w wins over energy_mult
         # base = the import energy; kept on the light so re-runs don't compound (an Update that
         # resets the energy shows up as a value we didn't set, and becomes the new base)
         if abs(o.data.energy - o.data.get("vlm_energy_set", -1.0)) > 1e-6:
             o.data["vlm_energy_base"] = o.data.energy
-        o.data.energy = o.data["vlm_energy_base"] * k
+        o.data.energy = w if w is not None else o.data["vlm_energy_base"] * k
         o.data["vlm_energy_set"] = o.data.energy
-        if k != 1.0:
+        if k != 1.0 or w is not None:
             done.append(f"{o.name} {o.data.energy:.2f} W")
     if done:
         note("fixture energy x: " + ", ".join(done))
@@ -1619,9 +1621,11 @@ def _split_back(o, p, mov):
 
 
 def place_fixture_lights(role_cols):
-    """spec blender.fixture.light_at_object: rules {regex, object, at: center|top, offset_m}.
-    center: the light goes to the centre of the part (a flasher light inside its library bulb);
-    top: x/y kept, z = the part's top + offset_m. object is a name prefix, formatted with the
+    """spec blender.fixture.light_at_object: rules {regex, object, at: center|top|origin, offset_m}.
+    center: the light goes to the centre of the part;
+    top: x/y kept, z = the part's top + offset_m;
+    origin: the part's origin + offset_m along its own Z (a library bulb's filament: Flasher.Bulb.R89
+    has its light 8.7 mm up its axis in Flashers.blend), so it follows a part that hangs sideways. object is a name prefix, formatted with the
     regex groups ({0}). Runs after setup_assemblies, which builds the flasher parts."""
     rules = B.get("fixture", {}).get("light_at_object") or []
     if isinstance(rules, dict):
@@ -1644,7 +1648,9 @@ def place_fixture_lights(role_cols):
             vs = [t.matrix_world @ v.co for v in me.vertices]
             te.to_mesh_clear()
             old = o.matrix_world.translation.copy()
-            if rule.get("at", "center") == "top":
+            if rule.get("at") == "origin":
+                c = t.matrix_world @ mathutils.Vector((0, 0, rule.get("offset_m", 0.0) / max(t.matrix_world.to_scale().z, 1e-9)))
+            elif rule.get("at", "center") == "top":
                 c = mathutils.Vector((old.x, old.y, max(v.z for v in vs) + rule.get("offset_m", 0.0)))
             else:
                 c = sum(vs, mathutils.Vector()) / max(1, len(vs))
@@ -2100,6 +2106,387 @@ def _band_centerline(pts, n=48):
         return out
     a, b = resample(side1), resample(side2)
     return [((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in zip(a, b)]
+
+
+def _band_caps(poly):
+    """The two end caps of a thin closed band: short edges with a near-U-turn across their two corners
+    (the band doubles back there). Returns (i, j), i < j: the cap vertices the two sides run between.
+    Falls back to the two farthest-apart points (fine for a straight band, wrong for a V or a long curve)."""
+    m = len(poly)
+    per = sum((poly[(k + 1) % m] - poly[k]).length for k in range(m))
+    area = abs(sum(poly[k].x * poly[(k + 1) % m].y - poly[(k + 1) % m].x * poly[k].y for k in range(m))) / 2
+    width = 2 * area / max(per / 2, 1e-9)                       # mean band width
+    def turn(k):                                                 # turning angle at vertex k (0..pi)
+        a, b, c = poly[k - 1], poly[k], poly[(k + 1) % m]
+        u, v = b - a, c - b
+        if u.length == 0 or v.length == 0:
+            return 0.0
+        return u.angle(v)
+    cands = []
+    for k in range(m):
+        e = (poly[(k + 1) % m] - poly[k]).length
+        tot = turn(k) + turn((k + 1) % m)
+        if e <= 3 * width and tot > math.radians(140):
+            cands.append((k, tot))
+    arc = [0.0]
+    for k in range(m - 1):
+        arc.append(arc[-1] + (poly[k + 1] - poly[k]).length)
+    best = None
+    for a in range(len(cands)):
+        for b in range(a + 1, len(cands)):
+            d = abs(arc[cands[b][0]] - arc[cands[a][0]])
+            sep = min(d, per - d)
+            if best is None or sep > best[0]:
+                best = (sep, cands[a][0], cands[b][0])
+    if best is None or best[0] < per / 4:
+        i, j = max(((a, b) for a in range(m) for b in range(a + 1, m)),
+                   key=lambda ab: (poly[ab[0]] - poly[ab[1]]).length)
+        return i, j
+    return best[1] + 1, best[2]          # caps are edges a->a+1 and b->b+1: one side runs a+1 .. b
+
+
+def _band_medial(poly, step=0.001):
+    """Centre line of a thin closed band (a VPX guide wall's outline, as VLM smooths it): split the
+    outline at its two farthest-apart points, walk one side in steps and take the midpoint to the
+    nearest point on the other side (follows bends where the two sides differ in length)."""
+    m = len(poly)
+    i, j = _band_caps(poly)
+    s1 = poly[i:j + 1]
+    s2 = (poly[j:] + poly[:i + 1])[::-1]
+    def nearest(p, path):
+        best, bd = None, 1e9
+        for a, b in zip(path, path[1:]):
+            ab = b - a
+            t = 0.0 if ab.length_squared == 0 else max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+            q = a + ab * t
+            d = (p - q).length
+            if d < bd:
+                best, bd = q, d
+        return best
+    pts = []
+    for a, b in zip(s1, s1[1:]):
+        n = max(1, int((b - a).length / step))
+        for k in range(n):
+            p = a + (b - a) * (k / n)
+            pts.append((p + nearest(p, s2)) / 2)
+    pts.append((s1[-1] + nearest(s1[-1], s2)) / 2)
+    sm = [pts[0]] + [(pts[k - 1] + pts[k] * 2 + pts[k + 1]) / 4 for k in range(1, len(pts) - 1)] + [pts[-1]]
+    out = [sm[0]]
+    for p in sm[1:-1]:
+        if (p - out[-1]).length >= 2 * step:
+            out.append(p)
+    out.append(sm[-1])
+    return out
+
+
+def setup_flat_rails():
+    """spec blender.flat_rails: thin metal guide walls drawn as the library flat rail (Guides.blend
+    'Flat Rail - Bezier curve': 1/16" sheet, beveled, aluminium with a brushed ball-guide face) along the
+    wall's centre line, from its bottom to its top. VPX keeps the wall for collision; its visual leaves the
+    bake (finish hides it). Rebuilt every run (FR.<wall>)."""
+    cfg = B.get("flat_rails") or {}
+    for o in [o for o in bpy.data.objects if o.name.startswith("FR.")]:
+        cu = o.data
+        bpy.data.objects.remove(o)
+        if cu is not None and cu.users == 0:
+            bpy.data.curves.remove(cu)
+    if not cfg.get("walls"):
+        return
+    tpl = _library_object(cfg["library"], cfg["part"])
+    parts = col("Parts", col("VLM.Bake"))
+    hidden = col("VPX.Import.Hidden")
+    done = []
+    for it in cfg["walls"]:
+        it = {"wall": it} if isinstance(it, str) else it
+        wall = it["wall"]
+        src = next((w for w in bpy.data.objects if w.type == "MESH" and w.vlmSettings.vpx_object == wall
+                    and not w.name.startswith(("FR.", "LP.", "LM", "BM"))), None)
+        if src is None:
+            note(f"WARNING: flat_rails: no mesh for {wall}")
+            continue
+        me, M = src.data, src.matrix_world
+        top = max((p for p in me.polygons if p.normal.z > 0.9), key=lambda p: (M @ p.center).z * 1000 + len(p.vertices), default=None)
+        if top is None or len(top.vertices) < 4:
+            note(f"WARNING: flat_rails: {wall} has no top face")
+            continue
+        poly = [(M @ me.vertices[v].co).xy.to_2d() for v in top.vertices]
+        zs = [(M @ v.co).z for v in me.vertices]
+        z0, z1 = min(zs), max(zs)
+        line = _band_medial(poly, it.get("step_mm", cfg.get("step_mm", 1.0)) / 1000)
+        if it.get("reverse"):                     # which face is the brushed ball guide (solidify side)
+            line.reverse()
+        cu = tpl.data.copy()
+        cu.name = f"FR.{wall}"
+        cu.splines.clear()
+        sp = cu.splines.new("POLY")
+        sp.points.add(len(line) - 1)
+        for p, q in zip(sp.points, line):
+            p.co = (q.x, q.y, 0.0, 1.0)
+        sp.material_index = tpl.data.splines[0].material_index
+        cu.extrude = (z1 - z0) / 2
+        o = bpy.data.objects.new(f"FR.{wall}", cu)
+        parts.objects.link(o)
+        o.location = (0, 0, (z0 + z1) / 2)
+        for m in tpl.modifiers:                    # Solidify (1/16", ball-guide face), Bevel
+            n = o.modifiers.new(m.name, m.type)
+            for k in [p.identifier for p in m.bl_rna.properties if not p.is_readonly]:
+                try:
+                    setattr(n, k, getattr(m, k))
+                except (AttributeError, TypeError):
+                    pass
+        for mat in cu.materials:
+            if mat is not None:
+                _relink_images(mat)
+        o.vlmSettings.vpx_object = ""
+        if src.name not in hidden.objects:         # the VPX visual leaves the bake (collision stays in VPX)
+            move_to(src, hidden)
+        L = sum((b - a).length for a, b in zip(line, line[1:]))
+        done.append(f"{wall} ({len(line)} points, {L * 1000:.0f} mm, {(z1 - z0) * 1000:.1f} mm tall)")
+    note("flat rails: " + ", ".join(done))
+
+
+def _liner_mesh(path, name):
+    """A library playfield cutout (a 1/2" plywood block with a hole, Switches/Kickers.blend) reduced to
+    its hole walls: the top faces at the playfield surface are dropped (the printed playfield is the top
+    there). Returns (mesh, hole outline in mesh space as [(x, y)], cached)."""
+    import bmesh
+    mname = f"VLM.Liner.{name}"
+    me = bpy.data.meshes.get(mname)
+    if me is None:
+        raw, _ = _raw_library_mesh(path, name)
+        me = raw.copy()
+        me.name = mname
+        me.use_fake_user = True
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        zmax = max(v.co.z for v in bm.verts)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z > 0.9 and all(abs(v.co.z - zmax) < 1e-5 for v in f.verts)],
+                         context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+    if "vlm_hole" not in me:
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        zmax = max(v.co.z for v in bm.verts)
+        edges = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - zmax) < 1e-5 for v in e.verts)]
+        # chain the top boundary edges into loops; the hole is the loop enclosing the smallest area
+        # (a block whose outer top faces were all dropped still has only the hole's loop)
+        adj = {}
+        for e in edges:
+            a, b = e.verts
+            adj.setdefault(a.index, []).append(b.index); adj.setdefault(b.index, []).append(a.index)
+        co = {v.index: v.co.xy.copy() for v in bm.verts}
+        loops, seen = [], set()
+        for start in adj:
+            if start in seen:
+                continue
+            loop, prev, cur = [start], None, start
+            seen.add(start)
+            while True:
+                nxt = [n for n in adj[cur] if n != prev and n not in seen]
+                if not nxt:
+                    break
+                prev, cur = cur, nxt[0]
+                seen.add(cur); loop.append(cur)
+            if len(loop) >= 3:
+                loops.append([(co[i].x, co[i].y) for i in loop])
+        bm.free()
+        def area(l):
+            return abs(sum(l[k][0] * l[(k + 1) % len(l)][1] - l[(k + 1) % len(l)][0] * l[k][1] for k in range(len(l)))) / 2
+        hole = min(loops, key=area) if loops else []
+        me["vlm_hole"] = [c for p in hole for c in p]
+    h = list(me["vlm_hole"])
+    return me, [(h[k], h[k + 1]) for k in range(0, len(h), 2)]
+
+
+_CUTOUT_POLYS = []
+
+
+def setup_sling_switches():
+    """spec blender.sling_switches: the two leaf switches of each slingshot (library 'Switch - Slingshot
+    leaf switch'), which the table has no model for: offset_mm either side of the kicker arm along the
+    rubber (the line between the sling's two end posts), at the arm's distance behind that line, blade
+    along the rubber. Static, in Parts; their playfield holes come from the cutouts group anchored on
+    LS.*. Rebuilt every run (LS.<arm>.a / .b)."""
+    for o in [o for o in bpy.data.objects if o.name.startswith("LS.")]:
+        bpy.data.objects.remove(o)
+    cfg = B.get("sling_switches") or {}
+    if not cfg.get("slings"):
+        return
+    me, Mlib = _raw_library_mesh(cfg["library"], cfg["part"])
+    _, q, sc = Mlib.decompose()
+    parts = col("Parts", col("VLM.Bake"))
+    done = []
+    for sl in cfg["slings"]:
+        arm = bpy.data.objects.get(sl["arm"])
+        p1, p2 = (pack_part(n) for n in sl["posts"])
+        if arm is None or not p1.get("position") or not p2.get("position"):
+            note(f"WARNING: sling_switches: {sl['arm']} or its posts not found")
+            continue
+        a = mathutils.Vector(vpx_xy(p1["position"])); b = mathutils.Vector(vpx_xy(p2["position"]))
+        d = (b - a).normalized()
+        c = arm.matrix_world.translation.xy
+        foot = a + d * (c - a).dot(d)                     # the arm's foot on the rubber line
+        inset = c - foot                                  # from the line to the arm (behind the rubber)
+        ang = math.atan2(d.y, d.x)
+        for k, sgn in (("a", -1), ("b", 1)):
+            xy = foot + inset + d * (sgn * sl.get("offset_mm", cfg.get("offset_mm", 25)) / 1000)
+            M = (mathutils.Matrix.Translation((xy.x, xy.y, cfg.get("z_offset_m", 0.0)))
+                 @ mathutils.Matrix.Rotation(ang, 4, "Z") @ q.to_matrix().to_4x4()
+                 @ mathutils.Matrix.Diagonal((*sc, 1.0)))
+            o = bpy.data.objects.new(f"LS.{sl['arm']}.{k}", me)
+            parts.objects.link(o)
+            o.matrix_world = M
+            o.vlmSettings.vpx_object = ""
+        done.append(f"{sl['arm']} (rubber {math.degrees(ang):.0f} deg, {inset.length * 1000:.1f} mm behind it)")
+    note("sling leaf switches: 2 at each of " + ", ".join(done))
+
+
+def setup_cutouts():
+    """spec blender.cutouts: wood-grain library liners in real playfield holes under drop targets, standup
+    targets, rollovers, sling arms and kickers (Switches.blend / Kickers.blend 'Cutout - *').
+    Each group: liner (library object), library, anchors (regex on object names: the movable MV.* parts,
+    or assembly parts), size_mm [w, d] (scale the liner so its hole is w x d; default: library size),
+    rot_deg (extra turn), layout_from (the anchor is this library part: place the liner where the library
+    file has it relative to that part, e.g. the Williams kicker seat). The liner goes in UnderPF a hair
+    below the playfield, with a dark backing 45 mm down (past the deepest switch/arm); the hole outline
+    goes into the playfield mask (setup_playfield). Rebuilt every run (CO.<anchor>, CO.<anchor>.Back)."""
+    global _CUTOUT_POLYS
+    _CUTOUT_POLYS = []
+    for o in [o for o in bpy.data.objects if o.name.startswith("CO.")]:
+        data = o.data
+        bpy.data.objects.remove(o)
+        if data is not None and data.users == 0 and data.name.startswith("CO."):
+            bpy.data.meshes.remove(data)
+    cfg = B.get("cutouts") or {}
+    groups = cfg.get("groups") or []
+    if not groups:
+        return
+    under = col("UnderPF", col("VLM.Bake"))
+    hidden = col("VPX.Import.Hidden")
+    depth = cfg.get("backing_depth_m", 0.045)
+    def build_back(m):
+        nt = m.node_tree
+        bs = nt.nodes.get("Principled BSDF")
+        bs.inputs["Base Color"].default_value = (0.01, 0.01, 0.01, 1)
+        bs.inputs["Roughness"].default_value = 0.9
+    back_mat = material("VLM Cutout Backing", build_back)
+    counts = []
+    for g in groups:
+        lib = g.get("library", cfg.get("library"))
+        me, hole = _liner_mesh(lib, g["liner"])
+        if not hole:
+            note(f"WARNING: cutouts: no hole outline in {g['liner']}")
+            continue
+        hx = [p[0] for p in hole]; hy = [p[1] for p in hole]
+        w0, d0 = max(hx) - min(hx), max(hy) - min(hy)
+        cx0, cy0 = (max(hx) + min(hx)) / 2, (max(hy) + min(hy)) / 2
+        sx, sy = 1.0, 1.0
+        if g.get("size_mm"):
+            sx, sy = g["size_mm"][0] / 1000 / w0, g["size_mm"][1] / 1000 / d0
+        fit = g.get("fit_anchor")                     # size each hole to its part: max(library, part + margin)
+        rx = re.compile(g["anchors"])
+        anchors = sorted((o for o in bpy.data.objects if rx.search(o.name) and o.name not in hidden.objects
+                          and o.users_collection), key=lambda o: o.name)
+        if g.get("layout_from"):
+            _, Mref = _raw_library_mesh(lib, g["layout_from"])
+            _, Mlin = _raw_library_mesh(lib, g["liner"])
+            rel = Mref.inverted() @ Mlin
+        n = 0
+        for a in anchors:
+            if g.get("layout_from"):
+                M = a.matrix_world @ rel
+                loc, q, _ = M.decompose()
+                rot = q.to_euler().z
+                cx, cy = 0.0, 0.0                       # library layout: no recentring
+            else:
+                loc = a.matrix_world.translation.copy()
+                rot = a.matrix_world.to_euler().z
+                cx, cy = cx0, cy0                       # the hole's centre on the part's origin
+            rot += math.radians(g.get("rot_deg", 0.0))
+            R2 = mathutils.Matrix.Rotation(rot, 4, "Z")
+            shift = mathutils.Matrix.Identity(4)
+            if fit and a.type == "MESH":
+                asc = a.matrix_world.to_scale()
+                ax = [v.co.x * asc.x for v in a.data.vertices]; ay = [v.co.y * asc.y for v in a.data.vertices]
+                mw, ml = fit.get("margin_mm", (4.5, 7.0))
+                sx = max(w0, max(ax) - min(ax) + mw / 1000) / w0      # the part's extent + margin, in its frame
+                sy = max(d0, max(ay) - min(ay) + ml / 1000) / d0
+                shift = mathutils.Matrix.Translation(((max(ax) + min(ax)) / 2, (max(ay) + min(ay)) / 2, 0))  # centred on the part
+            S4 = mathutils.Matrix.Diagonal((sx, sy, 1.0, 1.0))
+            M = (mathutils.Matrix.Translation((loc.x, loc.y, -0.00005)) @ R2 @ shift @ S4
+                 @ mathutils.Matrix.Translation((-cx, -cy, 0)))
+            o = bpy.data.objects.new(f"CO.{a.name}", me)
+            under.objects.link(o)
+            o.matrix_world = M
+            o.vlmSettings.vpx_object = ""
+            poly = [(M @ mathutils.Vector((x, y, 0))).xy.to_tuple() for x, y in hole]
+            _CUTOUT_POLYS.append(poly)
+            # dark backing under the hole
+            pad = 0.002
+            bx = [p[0] for p in poly]; by = [p[1] for p in poly]
+            bme = bpy.data.meshes.new(f"CO.{a.name}.Back")
+            c = mathutils.Vector(((min(bx) + max(bx)) / 2, (min(by) + max(by)) / 2))
+            hw = mathutils.Vector((max(bx) - min(bx), max(by) - min(by))) / 2 + mathutils.Vector((pad, pad))
+            bme.from_pydata([(c.x - hw.x, c.y - hw.y, -depth), (c.x + hw.x, c.y - hw.y, -depth),
+                             (c.x + hw.x, c.y + hw.y, -depth), (c.x - hw.x, c.y + hw.y, -depth)], [], [(0, 1, 2, 3)])
+            bme.materials.append(back_mat)
+            bo = bpy.data.objects.new(f"CO.{a.name}.Back", bme)
+            under.objects.link(bo)
+            bo.vlmSettings.vpx_object = ""
+            n += 1
+        for mat in me.materials:
+            if mat is not None:
+                _relink_images(mat)
+        counts.append(f"{g['liner']} x{n}" + (f" ({g['size_mm'][0]} x {g['size_mm'][1]} mm)" if g.get("size_mm") else
+                                              " (fitted to each part)" if fit else f" ({w0 * 1000:.1f} x {d0 * 1000:.1f} mm)"))
+    note("playfield cutouts: " + ", ".join(counts))
+
+
+def _cutout_mask_image():
+    """Playfield-image-sized mask (1 = hole) of the cutouts' hole outlines (_CUTOUT_POLYS), for the
+    VLM Playfield material. None when there are none."""
+    import numpy as np
+    if not _CUTOUT_POLYS:
+        return None
+    hole = bpy.data.images.load(R["hole_mask"], check_existing=True)
+    W, H = hole.size
+    t = R["table"]
+    m = np.zeros((H, W), np.float32)                 # Blender rows: 0 = bottom of the image = table bottom
+    for poly in _CUTOUT_POLYS:
+        xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+        def col_of(x): return (x / S - t["left"]) / (t["right"] - t["left"]) * W - 0.5
+        def row_of(y): return H - 1 - ((-y / S - t["top"]) / (t["bottom"] - t["top"]) * H - 0.5)
+        i0, i1 = max(int(col_of(min(xs))) - 1, 0), min(int(col_of(max(xs))) + 2, W)
+        j0, j1 = max(int(row_of(min(ys))) - 1, 0), min(int(row_of(max(ys))) + 2, H)   # Blender rows run bottom-up
+        if i1 <= i0 or j1 <= j0:
+            continue
+        ii, jj = np.meshgrid(np.arange(i0, i1), np.arange(j0, j1))
+        px = (t["left"] + (ii + 0.5) / W * (t["right"] - t["left"])) * S
+        py = -(t["top"] + (H - 1 - jj + 0.5) / H * (t["bottom"] - t["top"])) * S
+        # A pixel is a hole only when the points one pixel away (x and y) are inside too: with linear
+        # filtering and the 0.5 threshold the see-through edge then sits ~half a pixel inside the liner's
+        # wall. Cut on the outline itself, the stair-stepped edge reached past the wall in places and
+        # showed the hollow (dark) plywood block as black specks around the drop-target holes.
+        dx = (t["right"] - t["left"]) / W * S; dy = (t["bottom"] - t["top"]) / H * S
+        inside = _pip(px, py, poly)
+        for ox, oy in ((dx, 0), (-dx, 0), (0, dy), (0, -dy)):
+            inside &= _pip(px + ox, py + oy, poly)
+        m[j0:j1, i0:i1] = np.maximum(m[j0:j1, i0:i1], inside.astype(np.float32))
+    name = "VLM.CutoutMask"
+    img = bpy.data.images.get(name)
+    if img is None or tuple(img.size) != (W, H):
+        if img is not None:
+            bpy.data.images.remove(img)
+        img = bpy.data.images.new(name, W, H, alpha=False, float_buffer=False, is_data=True)
+    px = np.repeat(m[:, :, None], 4, axis=2); px[:, :, 3] = 1.0
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = os.path.join(os.path.dirname(R["hole_mask"]), "pf_cutouts.png")
+    img.file_format = "PNG"
+    img.save()
+    img.colorspace_settings.name = "Non-Color"
+    return img
 
 
 def unhide_parts():
@@ -2865,9 +3252,15 @@ def setup_playfield():
             note(f"playfield cutout: {c['at']} not found")
             continue
         cuts.append((vpx_xy(vp["center"]), c["radius_m"], c["at"]))
-    if cuts:
+    cmask = _cutout_mask_image()
+    if cuts or cmask is not None:
         geo = N("ShaderNodeNewGeometry")
         cut = None
+        if cmask is not None:                           # library cutout holes (setup_cutouts)
+            t_cut = N("ShaderNodeTexImage"); t_cut.image = cmask; t_cut.interpolation = "Closest"
+            gt = N("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.5
+            Lk(t_cut.outputs["Color"], gt.inputs[0]); cut = gt.outputs[0]
+            note(f"playfield cutouts: {len(_CUTOUT_POLYS)} hole(s) in the playfield mask")
         for (x, y), r, name in cuts:
             d = N("ShaderNodeVectorMath"); d.operation = "DISTANCE"
             Lk(geo.outputs["Position"], d.inputs[0]); d.inputs[1].default_value = (x, y, 0.0)
@@ -3182,7 +3575,10 @@ def main():
     setup_ramp_starts()
     setup_library_parts()
     setup_wire_guides()
+    setup_flat_rails()
     setup_assemblies()
+    setup_sling_switches()
+    setup_cutouts()
     place_fixture_lights(role_cols)
     setup_backings()
     setup_light_exclude()
