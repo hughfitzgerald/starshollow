@@ -114,8 +114,7 @@ blender:
   camera_inclination: 15 # VLM "Fit Camera" default
   preview: true # all-lights-on test render -> build/vlm/preview.png
   preview_height: 1200
-  render:
-    {
+  render: {
       film_transparent: true,
       transparent_glass: true,
       roughness_threshold: 1.0,
@@ -125,8 +124,7 @@ blender:
     }
   # VLM Playfield finish: a clear coat over the print, so posts, lit inserts and ramp edges reflect
   # in it (the matte 0.35 playfield had none).
-  playfield:
-    {
+  playfield: {
       roughness: 0.5,
       coat_weight: 1.0,
       coat_roughness: 0.05,
@@ -952,7 +950,7 @@ finish:
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
-  table_overrides: { tonemapper: 0, global_emission_scale: 0.5 }
+  table_overrides: { tonemapper: 1, global_emission_scale: 0.35 }
   # Lightmap colour of RGB lights (regex on the light name): this much of the way from the light's
   # colour toward white at the same brightness. A flasher dome is coloured plastic over a white
   # bulb: the light it throws is less saturated than the dome looks.
