@@ -186,10 +186,14 @@ def export_apron(output_path):
 # layer labeled "instruction card". The standalone card image is that same
 # area of the apron layer rendered at a higher resolution, so every bit of
 # card text drawn on the apron lands in both images with no second copy to
-# keep in sync. Unlike the apron texture, the card is upright (not rotated).
-# Its clipped corners show whatever the apron art has there (black).
+# keep in sync. Unlike the apron texture, the card is upright (not rotated),
+# and the apron bitmap is hidden so the text sits on a plain, full-bleed gray
+# rectangle (the same gray as the card printed on the apron) instead of the
+# soft, upscaled bitmap with its cut corners.
 INSTRUCTION_CARD_LABEL = "instruction card"
 INSTRUCTION_CARD_PIXELS_WIDE = 2048
+INSTRUCTION_CARD_GRAY = (159, 159, 159, 255)  # #9f9f9f, sampled from the apron card
+APRON_BITMAP_LABEL = "original apron masked"
 
 
 def instruction_card_area():
@@ -220,8 +224,21 @@ def export_instruction_card(output_path):
     area = instruction_card_area()
     width = INSTRUCTION_CARD_PIXELS_WIDE
     height = round(width * (area[3] - area[1]) / (area[2] - area[0]))
-    card = export_area(show_only_actions("apron"), area, width, height)
-    card.save(output_path, lossless=True)
+    bitmap = tree.xpath(
+        f'//svg:image[@inkscape:label="{APRON_BITMAP_LABEL}"]', namespaces=NS
+    )
+    if len(bitmap) != 1:
+        raise ValueError(
+            f"expected one image labeled {APRON_BITMAP_LABEL!r}, found {len(bitmap)}"
+        )
+    actions = (
+        f"{show_only_actions('apron')};"
+        f"select-clear;select-by-id:{bitmap[0].get('id')};selection-hide"
+    )
+    text = export_area(actions, area, width, height)
+    card = Image.new("RGBA", text.size, INSTRUCTION_CARD_GRAY)
+    card.alpha_composite(text)
+    card.convert("RGB").save(output_path, lossless=True)
 
 
 parser_cli = argparse.ArgumentParser()
