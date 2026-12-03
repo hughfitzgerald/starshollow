@@ -92,4 +92,21 @@ The playfield holes in `scripts/playfield.svg` are sized to the library inserts:
 3. Re-export with `svg-to-playfield.py`.
 4. If a hole grew, scale that insert's `p<n>` / `p<n>off` primitive `size` uniformly so it still covers the hole.
 
+## Cutting an opening in a pack mesh (one-off, source art)
+
+`cut_glb_box.py` cuts a box out of a pack `.glb` (triangles inside dropped, crossing ones clipped; existing vertices keep their bytes, new ones are appended). Reports only unless given `--write`. Used on 3 Dec 2026 to open Luke's Diner's ground floor along the ball's path from the kicker to the left orbit: the storefront under the *Williams Hardware* sign (between Wall025's tip and Wall022), then the south and west walls. Run in this order on the original mesh:
+
+```
+uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \
+    --normal 0.69 -0.73 --u -50.6 -2.3 --d 243 256 --z -1e9 26.2 --write
+# then the south and west ground-floor walls the ball passes (between Wall022 and Wall025; the
+# south-west corner post goes too, it stood in the exit to the left orbit):
+uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \
+    --normal 0 -1 --u 72 136.5 --d 214.5 221 --z -1e9 26.2 --write
+uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \
+    --normal -1 0 --u 212.5 226 --d -77.5 -72 --z -1e9 26.2 --write
+```
+
+The box is in table millimetres (Blender axes): `--normal` is the storefront's outward direction, `u` runs along it (here between its two corner posts), `d` is the depth band of the storefront wall (the porch roof starts at 257), `z` below the frieze (26.2).
+
 The older one-off files in this folder (`vlm_prep.py`, `vlm_rig.py`, `vlm_vpx_prep.py`, `fix_gi_flasher_insert_properties.py`, `vlm-guide-v2.md`) aren't used by the pipeline.
