@@ -188,6 +188,21 @@ def apply_light_overrides(pack_dir, spec, log):
                 key = f"[{role}] {c}"
                 counts[key] = counts.get(key, 0) + 1
         lights[name] = {"role": role, "rgb": bool(r.get("rgb", False)), "doc": d}
+    # Lights mounted on a wall or plastic ('surface'): VLM ignores the surface and puts the bulb at its
+    # halo height over the playfield. Fold the surface's top into the halo (VPX draws them at the same
+    # height either way), so VLM imports them where they are.
+    rx = [re.compile(x) for x in spec.get("surface_lights_to_halo", [])]
+    for name, (p, d) in parts.items():
+        if d.get("$type") != "light" or not d.get("surface") or not any(r.search(name) for r in rx):
+            continue
+        sp = parts.get(d["surface"])
+        if sp is None or sp[1].get("$type") != "surface":
+            die(f"surface_lights_to_halo: {name} sits on '{d['surface']}', which is not a wall")
+        top = sp[1]["height_top"]
+        log.append(f"{name}: surface {d['surface']} ({top:.1f}) folded into the halo: {d['bulb_halo_height']:.1f} -> {d['bulb_halo_height'] + top:.1f} VPU")
+        d["bulb_halo_height"] = d["bulb_halo_height"] + top
+        d["surface"] = ""
+        save_json(p, d)
     for k, n in sorted(counts.items()):
         log.append(f"{k} on {n} light(s)")
     if unassigned:
@@ -286,7 +301,10 @@ def patch_script(script_path, patches, runtime_vbs, log):
     for pt in patches:
         if "regex" in pt:
             n = len(re.findall(pt["regex"], s))
-            if n != pt.get("count", 1):
+            if "min_count" in pt:                   # e.g. a rename used in many show steps
+                if n < pt["min_count"]:
+                    die(f"script patch regex matched {n}x (expected at least {pt['min_count']}): {pt['regex'][:60]}")
+            elif n != pt.get("count", 1):
                 die(f"script patch regex matched {n}x (expected {pt.get('count', 1)}): {pt['regex'][:60]}")
             s = re.sub(pt["regex"], pt["replace"], s)
         else:

@@ -22,6 +22,7 @@ renames:
   bumpersmalllight5: bsl5
   bumperbiglight1: bbl1
   bumperbiglight5: bbl5
+  SkillshotLight: SSLight # LM_FL_SkillshotLight_MV_RoROrbHi would be 32 chars (the light is 15 mm from that rollover)
 
 # Light roles. Each light gets exactly one role (first match wins, by part
 # name or part_group). Roles decide the derived-pack field overrides and the
@@ -38,13 +39,23 @@ light_roles:
           bg_logo,
         ],
     } # backglass
-  - { role: exclude, names: [SkillshotLight] } # wall-mounted, left live
-  - { role: exclude, regex: '^Light0\d\d$' } # backwall lights, keep hand lightmaps
+  # Coloured bulbs, baked (3 Dec 2026; were left live with hand lightmaps): white incandescent light inside a
+  # library bulb with a sleeve in the light's colour (blender.fixture.bulb_lights, assembly 'coloured bulbs').
+  # Not rgb: the colour is baked in, and the lightmaps follow only the brightness of GLF's colour (VLM_Sync mode 0).
+  # GLF always drives them in their own colour (characters.vbs / psc shows), or 000000 for off.
+  - { role: fixture, names: [SSLight] } # skill shot bulb, on the Wall027 plastic
+  - { role: fixture, regex: '^Light0\d\d$' } # backwall bulbs, behind the printed backwall (Sookie / Kirk / Lane / Paris)
   - { role: gi, regex: '^gi\d+$', rgb: true } # baked white, coloured from GLF's colour (blender.gi.white_bake)
   - { role: insert, part_group: Insert_Lights }
   - { role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true } # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
   - { role: fixture, regex: '^(Dean|Jess)Light\d+$', rgb: true } # sign bulbs: baked so they light the sign (live VPX lights don't light baked parts)
+
+# Lights on a wall or plastic ('surface' set) whose surface top is folded into the halo height, so VLM
+# (which ignores the surface) imports them at their real height. Regex on the (renamed) light name.
+#   Light001-012: 130 / 109 VPU (WallLightSurfaceHigh / Low), 70 / 59 mm, behind the backwall
+#   SSLight: Wall010 (58) + halo 28 = 86 VPU, 46 mm: on top of the Wall027 plastic
+surface_lights_to_halo: ['^Light0\d\d$', "^SSLight$"]
 
 # Field overrides applied to the derived copy, per role (pack JSON keys).
 light_overrides:
@@ -87,6 +98,9 @@ script_patches:
   # Lightmaps follow GLF light colour (GLF drives colour, not intensity): call
   # the sync from FrameTimer. The hidden p<n> primitives stay in GlfInsertPrims
   # (it is index-paired with GlfInsertLights, and updating hidden prims is harmless).
+  - regex: '\bSkillshotLight\b' # renames: SkillshotLight -> SSLight (GLF light lists and every show step)
+    replace: SSLight
+    min_count: 2
   - find: "\tPscBackglassMirror ' backglass bulbs follow their PSC proxy lights"
     replace: "\tPscBackglassMirror ' backglass bulbs follow their PSC proxy lights\n\tVLM_Update        ' baked lightmaps follow their light colour (vlm_runtime.vbs)"
     count: 1
@@ -154,6 +168,40 @@ blender:
   # (printed areas only); shadow_pass: shadow rays pass this much, so light reaches the print from
   # below and the playfield under a plastic gets a soft shadow instead of a black one.
   plastic_glow: { translucency: 0.35, shadow_pass: 0.5 }
+  # Printed translucent plastic sheets with bulbs behind them. The backwall is a 2.2 mm wall whose side
+  # image (backwall.webp: purple print, alpha ~0.84, the four character names) was a flat opaque plastic.
+  # Now a frosted sheet: the print (image colour, alpha = ink cover) is translucent (lit from behind by the
+  # coloured bulbs, translucency) and lets some light through rough (print_transmission); unprinted plastic
+  # is clear frosted (frost_roughness). Shadow rays pass in the print colour (shadow_pass), so the bulbs
+  # behind light the front of the sheet and the table. In Overlay (non-opaque), so VPX draws the bulbs
+  # behind it through it.
+  # The art's flat purple background (92% of the image, sRGB 146,122,222) is taken as the plastic itself
+  # (plastic_key): clear frosted acrylic in that colour; only the names and divider lines are ink. Compared in
+  # look-dev (3 Dec 2026, bulbtest/v_compare3-4.png): as ink the whole panel was a flat purple diffuser; as
+  # plastic the names glow with soft coloured halos and the bulbs show as soft blobs. frost_roughness 0.35
+  # showed the bulbs sharply, 0.7 blurs them.
+  translucent_panels:
+    Backwall:
+      collection: Overlay
+      image: backwall # VPX side image
+      plastic_key: [146, 122, 222] # sRGB of the art's background: plastic, not ink
+      key_range: [0.02, 0.08] # linear-RGB distance from the key: 0.02 still plastic, 0.08 fully ink
+      frost_roughness: 0.7
+      print_roughness: 0.45
+      print_transmission: 0.35
+      translucency: 0.5
+      shadow_pass: 0.8
+      ior: 1.49 # acrylic
+  # A box behind a translucent panel around its bulbs, as in a real backbox: white inside, so light that
+  # misses the panel bounces back onto it; baffles at the art's divider lines keep each character's colour
+  # in its own section. Without it the bulbs lit the open space behind the backwall (the cabinet is 88 mm
+  # back) and moving them back from the panel only made it dimmer (bulbtest/v_compare1-2.png).
+  light_boxes:
+    Backwall:
+      depth_mm: 44 # from the panel's back face
+      dividers_x: [296.2, 479.0, 661.8] # VPX x of the green divider lines in backwall.webp
+      inside: 0.8 # matte white
+      outside: 0.02 # seen over the panel's top edge
   # Toys lit from a bulb inside them: their VPX material's Translucent input, and shadow rays passing
   # their surfaces (shadow_pass) where inner walls would otherwise block the bulb (gi055 in the diner).
   # gi011 sits inside the mansion; translucency alone was enough there (test renders, 2 Dec 2026).
@@ -222,7 +270,14 @@ blender:
     # FL 3.0 washed the whole table in the flasher colour (30% bake, 1 Dec 2026): 1.5, with the colour
     # softened in the lightmaps (finish.sync_desaturate).
     # 1.5 still threw a deep red / green wash past the middle of the playfield in play (1 Dec 2026): 1.0.
-    energy_mult: { '^FL\d+$': 0.7, '^(Jess|Dean)Light\d+$': 0.4 } # sign bulbs sit 5 mm over the sign top: hot at import power
+    energy_mult: { '^FL\d+$': 0.7, '^(Jess|Dean)Light\d+$': 0.4, '^Light0\d\d$': 0.6, '^SSLight$': 0.3 } # sign bulbs sit 5 mm over the sign top: hot at import power
+    # coloured bulbs: x 1.35 W (intensity 10). Skill shot 0.4 W (about a GI bulb, a first guess); backwall 0.8 W:
+    # 0.4 W behind the panel looked dim in look-dev (3 Dec 2026, build/vlm/lookdev/bulbtest/v_compare3.png)
+    # Lights inside a coloured library bulb (assembly 'coloured bulbs'): the light itself is a white
+    # incandescent (blackbody_k) and small enough to sit inside the sleeve (radius_m), so the colour
+    # comes from the sleeve it shines through, as on a real coloured incandescent bulb.
+    bulb_lights:
+      - { regex: '^(Light0\d\d|SSLight)$', blackbody_k: 2700, radius_m: 0.003 }
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
@@ -329,10 +384,17 @@ blender:
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
       replace: [Wall5, Wall7] # VPX metal slabs, 50-53 VPU
       z_top: vpx_top
+      # Fitted on its own to Wall5/Wall7, its bulb holes were 4-6 mm off the plastic guide's (and 1 deg turned on
+      # the right). Instead its two bulb holes go over the plastic guide's (it sits on that guide on a real table).
+      align_holes_to: { Wall5: Wall228, Wall7: Wall12 }
     - part: Bottom Lane Guide - Plastic 2 Holes - Williams # plastic guide under it, on the playfield
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
       replace: [Wall228, Wall12] # VPX 'Peg' slabs, 25-30 VPU
       z_bottom: 0.0
+      # GI lights moved (x/y) into the guide's 12.7 mm bulb holes: at their VPX positions they were 9-12 mm
+      # beside them (the bulbs stood on the guide). Their 'gi bulbs' follow (anchor: light).
+      # The source pack's gi017-gi020 were moved to these holes on 3 Dec 2026, so this now only checks (~0 mm).
+      hole_lights: { Wall228: [gi019, gi020], Wall12: [gi017, gi018] }
     - part: Lane Guide - 2"1/8 [1"1/2 OC] - Single # top (SS bonus) lane guides, 21.8 x 54 mm (same size as the table's Primitive15/16/17/047)
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
       replace: [plastic5, plastic1, plastic2, Wall020] # invisible VPX collision boxes, 21.6 x 34.3 mm (no visual today)
@@ -426,6 +488,37 @@ blender:
         # no Kicker - Williams - Stopper: behind the cup is the pocket's back wall (Wall022) and the diner; it clipped both
       anchors:
         - { name: s_DropTargetKicker, rot_deg: -70 } # Luke's diner: kicks out at -110 deg (14_ZKIC); the library kicks toward -Y
+    # Coloured bulbs: #555 in a silicone sleeve tinted the light's VPX colour ('color: light'), the glass dome
+    # (filament) on the light, base 6.5 mm behind it. Anchor: the VPX light (surface folded into the halo by derive).
+    - name: skill shot bulb # upright, standing on the Wall027 plastic
+      library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
+      anchor: light
+      parts:
+        - { part: Bulb.R555.Sleeved, offset_m: [0, 0, -0.0065] }
+      material: { name: Bulb - Sleeve Red, slot: Bulb - Sleeve, color: light }
+      anchors: [SSLight]
+    - name: backwall bulbs # lying down, dome facing the panel 7 mm away (+90 deg X: up -> toward the player)
+      library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
+      anchor: light
+      rot_xyz_deg: [90, 0, 0] # upright, the base shaded the panel below each bulb: bright spots under the names
+      parts:
+        - { part: Bulb.R555.Sleeved, offset_m: [0, 0, -0.0065] }
+      material: { name: Bulb - Sleeve Red, slot: Bulb - Sleeve, color: light }
+      anchors:
+        [
+          Light001,
+          Light002,
+          Light003,
+          Light004,
+          Light005,
+          Light006,
+          Light007,
+          Light008,
+          Light009,
+          Light010,
+          Light011,
+          Light012,
+        ]
     - name: gi bulbs
       library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
       anchor: light # bulb centre on the GI light (halo 28 VPU = 15 mm)
@@ -985,6 +1078,7 @@ finish:
       "^(Wall5|Wall7|Wall12|Wall228)$",
       "^(LeftRampHelper|RightRampHelper)$",
       '^LM_gi\d+_plastics$',
+      '^LM_Light0\d\d_backwall$', # hand lightmaps of the backwall bulbs, baked now
       '^p_FL\d+_$',
     ]
 

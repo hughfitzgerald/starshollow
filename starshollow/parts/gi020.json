@@ -1,8 +1,8 @@
 {
   "$type": "light",
   "center": {
-    "x": 143.2222442626953,
-    "y": 1719.3331298828125
+    "x": 141.599,
+    "y": 1697.272
   },
   "timer_enabled": false,
   "timer_interval": 100,

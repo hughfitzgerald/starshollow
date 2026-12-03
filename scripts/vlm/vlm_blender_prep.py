@@ -459,6 +459,21 @@ def setup_fixtures(role_cols):
             done.append(f"{o.name} {o.data.energy:.2f} W")
     if done:
         note("fixture energy x: " + ", ".join(done))
+    # Lights inside a coloured library bulb: white incandescent emission (the sleeve gives the colour),
+    # small enough to sit inside the bulb. VLM's Update replaces the light data, so this runs every time.
+    rules = [(re.compile(r["regex"]), r) for r in cfg.get("bulb_lights") or []]
+    bl = []
+    for o in role_cols["fixture"].objects:
+        name = o.vlmSettings.vpx_object or o.name
+        r = next((r for rx, r in rules if rx.search(name)), None) if o.type == "LIGHT" else None
+        if r is None:
+            continue
+        light_nodes(o.data, r.get("blackbody_k"))
+        if "radius_m" in r:
+            o.data.shadow_soft_size = r["radius_m"]
+        bl.append(o.name)
+    if bl:
+        note(f"bulb lights (white incandescent, coloured by their bulb): {', '.join(sorted(bl))}")
 
 
 def setup_light_exclude():
@@ -1088,6 +1103,7 @@ def setup_assemblies():
     (bumper centre, Flupper flasher base, gate bracket axle, GI light). Parts keep their library
     size and their layout relative to each other ('offset_from'); the table visuals they replace
     are left out of the bake. Re-run safe: objects are named AS.<assembly>.<anchor>.<part>."""
+    bpy.context.view_layer.update()                   # anchors read matrix_world: lights moved by hole_lights etc.
     bake_parts = col("Parts", col("VLM.Bake"))
     hidden = col("VPX.Import.Hidden")
     made = set()
@@ -1103,6 +1119,8 @@ def setup_assemblies():
                 continue
             if acfg.get("rot_deg"):                       # turn the whole group about the anchor
                 A = A @ mathutils.Matrix.Rotation(math.radians(acfg["rot_deg"]), 4, "Z")
+            if acfg.get("rot_xyz_deg", a.get("rot_xyz_deg")):   # tip the group over (e.g. a bulb facing a panel)
+                A = A @ mathutils.Euler([math.radians(v) for v in acfg.get("rot_xyz_deg", a.get("rot_xyz_deg"))]).to_matrix().to_4x4()
             digits = re.sub(r"\D", "", aname)
             for item in acfg.get("parts", a["parts"]):
                 item = {"part": item} if isinstance(item, str) else item
@@ -1129,11 +1147,26 @@ def setup_assemblies():
                 S4 = mathutils.Matrix.Diagonal((*(sc_ or (1, 1, 1)), 1.0))
                 o.matrix_world = A @ off @ rel @ S4
                 o.vlmSettings.vpx_object = ""
-                mat = acfg.get("part_materials", {}).get(item["part"]) or acfg.get("material") or item.get("material")
+                mat = acfg.get("part_materials", {}).get(item["part"]) or acfg.get("material") or item.get("material") \
+                    or a.get("material")
                 if mat and o.material_slots:
-                    mm = _library_material(mat.get("library", lib), mat["name"], f"{a['name']} {aname}", mat.get("color"), mat.get("palette"))
-                    o.material_slots[0].link = "OBJECT"
-                    o.material_slots[0].material = mm
+                    color = mat.get("color")
+                    if color == "light":                   # the anchor light's VPX colour
+                        info = R["lights"].get(aname)
+                        if info is None:
+                            note(f"WARNING: assembly {a['name']}: {aname} is not a light, no colour")
+                            color = None
+                        else:
+                            color = vpx_rgb(info["color"])
+                    mm = _library_material(mat.get("library", lib), mat["name"], f"{a['name']} {aname}", color, mat.get("palette"))
+                    k = 0                                  # slot: by its library material's name (prefix), else the first
+                    if mat.get("slot"):
+                        k = next((i for i, s in enumerate(o.data.materials) if s and s.name.startswith(mat["slot"])), None)
+                        if k is None:
+                            note(f"WARNING: assembly {a['name']}: {item['part']} has no '{mat['slot']}' slot")
+                            k = 0
+                    o.material_slots[k].link = "OBJECT"
+                    o.material_slots[k].material = mm
                 n_placed += 1
             for pat in a.get("replaces", []):
                 tname = pat.format(name=aname, n=digits)
@@ -1745,6 +1778,172 @@ def setup_plastic_glow():
          f"(translucency {cfg.get('translucency', 0.35)}, shadow pass {cfg.get('shadow_pass', 0.5)})")
 
 
+def _panel_material(name, img, cfg):
+    """Frosted printed plastic sheet (rebuilt every run). Camera / bounce rays:
+    mix(clear frosted plastic, printed ink, ink cover = image alpha), the ink being
+    mix(rough tinted transmission + reflection, Translucent(print), translucency).
+    Shadow rays: Transparent in mix(white, print, cover) x shadow_pass, so the bulbs behind light it.
+    plastic_key (sRGB 0-255): art pixels of that colour are not ink but the plastic itself, clear
+    frosted plastic tinted that colour (ink cover = alpha x distance from it, mapped by key_range)."""
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    N, L = nt.nodes.new, nt.links.new
+    out = N("ShaderNodeOutputMaterial")
+    ior = cfg.get("ior", 1.49)
+    key = cfg.get("plastic_key")
+    plastic = (*(srgb_to_linear(c / 255) for c in key), 1.0) if key else (1, 1, 1, 1)
+    clear = N("ShaderNodeBsdfPrincipled"); clear.name = "Clear"
+    clear.inputs["Base Color"].default_value = plastic
+    clear.inputs["Roughness"].default_value = cfg.get("frost_roughness", 0.35)
+    clear.inputs["Transmission Weight"].default_value = 1.0
+    clear.inputs["IOR"].default_value = ior
+    lp = N("ShaderNodeLightPath")
+    sp = cfg.get("shadow_pass", 0.8)
+    tp = N("ShaderNodeBsdfTransparent"); tp.name = "ShadowPass"
+    ms = N("ShaderNodeMixShader")
+    L(lp.outputs["Is Shadow Ray"], ms.inputs[0]); L(tp.outputs[0], ms.inputs[2])
+    L(ms.outputs[0], out.inputs["Surface"])
+    if img is None:                                      # edges: clear frosted plastic, no print
+        tp.inputs["Color"].default_value = (sp * plastic[0], sp * plastic[1], sp * plastic[2], 1)
+        L(clear.outputs[0], ms.inputs[1])
+    else:
+        tex = N("ShaderNodeTexImage"); tex.image = img; tex.interpolation = "Linear"
+        uv = N("ShaderNodeUVMap"); uv.uv_map = "UVMap"; L(uv.outputs[0], tex.inputs["Vector"])
+        cover = tex.outputs["Alpha"]
+        if key:                                          # the key colour is plastic, not ink
+            dist = N("ShaderNodeVectorMath"); dist.operation = "DISTANCE"
+            dist.inputs[1].default_value = plastic[:3]
+            L(tex.outputs["Color"], dist.inputs[0])
+            kr = N("ShaderNodeMapRange")
+            kr.inputs["From Min"].default_value, kr.inputs["From Max"].default_value = cfg.get("key_range", (0.02, 0.08))
+            L(dist.outputs["Value"], kr.inputs["Value"])
+            cv = N("ShaderNodeMath"); cv.operation = "MULTIPLY"; cv.name = "Ink Cover"
+            L(tex.outputs["Alpha"], cv.inputs[0]); L(kr.outputs[0], cv.inputs[1])
+            cover = cv.outputs[0]
+        ink = N("ShaderNodeBsdfPrincipled"); ink.name = "Ink"
+        L(tex.outputs["Color"], ink.inputs["Base Color"])
+        ink.inputs["Roughness"].default_value = cfg.get("print_roughness", 0.45)
+        ink.inputs["Transmission Weight"].default_value = cfg.get("print_transmission", 0.35)
+        ink.inputs["IOR"].default_value = ior
+        tr = N("ShaderNodeBsdfTranslucent"); L(tex.outputs["Color"], tr.inputs["Color"])
+        mi = N("ShaderNodeMixShader"); mi.inputs[0].default_value = cfg.get("translucency", 0.5)
+        L(ink.outputs[0], mi.inputs[1]); L(tr.outputs[0], mi.inputs[2])
+        mc = N("ShaderNodeMixShader")
+        L(cover, mc.inputs[0]); L(clear.outputs[0], mc.inputs[1]); L(mi.outputs[0], mc.inputs[2])
+        L(mc.outputs[0], ms.inputs[1])
+        tint = N("ShaderNodeMix"); tint.data_type = "RGBA"
+        tint.inputs[6].default_value = plastic                            # A: no ink, the plastic
+        L(cover, tint.inputs["Factor"]); L(tex.outputs["Color"], tint.inputs[7])
+        mul = N("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"
+        mul.inputs["Factor"].default_value = 1.0
+        mul.inputs[6].default_value = (sp, sp, sp, 1)
+        L(tint.outputs[2], mul.inputs[7]); L(mul.outputs[2], tp.inputs["Color"])
+    m.surface_render_method = "DITHERED"
+    m["vlm_rule"] = "translucent_panels"
+    return m
+
+
+def setup_translucent_panels():
+    """spec blender.translucent_panels: printed plastic sheets with bulbs behind them (the backwall),
+    given a frosted, back-lit print material (_panel_material) and moved to a non-opaque bake
+    collection. Faces that carried the VPX side image get the print; the top edge clear plastic;
+    the invisible bottom stays as it is."""
+    done = []
+    for vname, cfg in (B.get("translucent_panels") or {}).items():
+        objs = [o for o in bpy.data.objects if o.type == "MESH" and o.vlmSettings.vpx_object == vname
+                and o.name not in col("VPX.Import.Hidden").objects]
+        if not objs:
+            note(f"WARNING: translucent_panels: no object for {vname}")
+            continue
+        img = next((i for i in bpy.data.images if i.name.casefold() == f"vpx.tex.{cfg['image']}".casefold()), None) \
+            or bpy.data.images.get(cfg["image"])
+        if img is None:
+            note(f"WARNING: translucent_panels: {vname}: no image {cfg['image']}")
+            continue
+        printed = _panel_material(f"VLM Panel - {vname}", img, cfg)
+        edge = _panel_material(f"VLM Panel - {vname} - Edge", None, cfg)
+        for o in objs:
+            for sl in o.material_slots:
+                mn = (sl.material.name if sl.material else "").casefold()
+                if "invisible" in mn:
+                    continue
+                uses_img = sl.material is not None and sl.material.use_nodes and any(
+                    n.bl_idname == "ShaderNodeTexImage" and n.image == img for n in sl.material.node_tree.nodes)
+                sl.link = "OBJECT"
+                sl.material = printed if (uses_img or sl.material == printed) else edge
+            if cfg.get("collection"):
+                c = col(cfg["collection"], col("VLM.Bake"))
+                if o.name not in c.objects:
+                    move_to(o, c)
+            done.append(o.name)
+    if done:
+        note(f"translucent panels: {', '.join(done)}")
+
+
+def setup_light_boxes():
+    """spec blender.light_boxes: a box behind a translucent panel, around the bulbs that light it,
+    as in a real backbox: matte white inside (light that misses the panel bounces back onto it),
+    near black outside (what the player sees over the panel's top edge), with baffles at dividers_x
+    (VPX x) so each section keeps its own colour. Open at the panel; rebuilt every run (LB.<panel>)."""
+    hidden = col("VPX.Import.Hidden")
+    for o in [o for o in bpy.data.objects if o.name.startswith("LB.")]:
+        me = o.data
+        bpy.data.objects.remove(o)
+        if me and me.users == 0:
+            bpy.data.meshes.remove(me)
+    done = []
+    for vname, cfg in (B.get("light_boxes") or {}).items():
+        panel = next((o for o in bpy.data.objects if o.type == "MESH" and o.vlmSettings.vpx_object == vname
+                      and o.name not in hidden.objects), None)
+        if panel is None:
+            note(f"WARNING: light_boxes: no object for {vname}")
+            continue
+        bb = [panel.matrix_world @ mathutils.Vector(c) for c in panel.bound_box]
+        x0, x1 = min(v.x for v in bb), max(v.x for v in bb)
+        z0, z1 = min(v.z for v in bb), max(v.z for v in bb)
+        yf = max(v.y for v in bb)                         # the panel's back face (Blender +y is up-table)
+        yb = yf + cfg.get("depth_mm", 40) / 1000
+        me = bpy.data.meshes.new(f"LB.{vname}")
+        bm = bmesh.new()
+        def quad(*ps):
+            bm.faces.new([bm.verts.new(p) for p in ps])
+        quad((x0, yb, z0), (x1, yb, z0), (x1, yb, z1), (x0, yb, z1))           # back
+        quad((x0, yf, z1), (x1, yf, z1), (x1, yb, z1), (x0, yb, z1))           # lid
+        quad((x0, yf, z0), (x1, yf, z0), (x1, yb, z0), (x0, yb, z0))           # floor
+        for x in [x0, x1] + [vx * S for vx in cfg.get("dividers_x", [])]:      # ends + baffles
+            quad((x, yf, z0), (x, yb, z0), (x, yb, z1), (x, yf, z1))
+        bm.to_mesh(me)
+        bm.free()
+        c = mathutils.Vector(((x0 + x1) / 2, (yf + yb) / 2, (z0 + z1) / 2))
+        for p in me.polygons:                             # front faces point into the box
+            if abs(p.normal.x) < 0.5 and p.normal.dot(c - p.center) < 0:
+                p.flip()
+        def build(m):
+            nt = m.node_tree
+            nt.nodes.clear()
+            out = nt.nodes.new("ShaderNodeOutputMaterial")
+            bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+            bs.inputs["Roughness"].default_value = 0.9
+            geo = nt.nodes.new("ShaderNodeNewGeometry")
+            mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.name = "Inside/Outside"
+            nt.links.new(geo.outputs["Backfacing"], mx.inputs["Factor"])
+            nt.links.new(mx.outputs[2], bs.inputs["Base Color"])
+            nt.links.new(bs.outputs[0], out.inputs[0])
+        m = material("VLM Light Box", build)
+        mx = m.node_tree.nodes["Inside/Outside"]
+        w, k = cfg.get("inside", 0.8), cfg.get("outside", 0.02)
+        mx.inputs[6].default_value = (w, w, w, 1); mx.inputs[7].default_value = (k, k, k, 1)
+        me.materials.append(m)
+        o = bpy.data.objects.new(f"LB.{vname}", me)
+        col(cfg.get("collection", "Parts"), col("VLM.Bake")).objects.link(o)
+        o.vlmSettings.vpx_object = ""
+        done.append(f"{o.name} ({(yb - yf) * 1000:.0f} mm deep, {len(cfg.get('dividers_x', []))} baffles)")
+    if done:
+        note("light boxes: " + ", ".join(done))
+
+
 def _round_edges(o, cfg):
     """Round a box's edges (unwrapped_bake <part>.bevel: {width_m, segments}), except where it
     sits on its base, so the light falls off around the edge instead of jumping between faces.
@@ -1997,14 +2196,89 @@ def setup_wire_guides():
     note("wire guides: " + ", ".join(done))
 
 
+_HOLES = {}
+
+
+def _mesh_holes(me, min_d_m=0.0, cell=0.00025):
+    """Through-holes of a flat part seen from above: [(centre xy in mesh space, diameter m)], sorted
+    by x. Faces facing up or down are rasterized; empty regions not connected to the border are holes."""
+    import numpy as np
+    key = (me.name, min_d_m)
+    if key in _HOLES:
+        return _HOLES[key]
+    tris = []
+    me.calc_loop_triangles()
+    co = [v.co for v in me.vertices]
+    for t in me.loop_triangles:
+        if abs(t.normal.z) > 0.5:
+            tris.append([co[i].xy for i in t.vertices])
+    xs = [p.x for t in tris for p in t]; ys = [p.y for t in tris for p in t]
+    x0, y0 = min(xs) - 2 * cell, min(ys) - 2 * cell
+    nx, ny = int((max(xs) - x0) / cell) + 3, int((max(ys) - y0) / cell) + 3
+    gx, gy = np.meshgrid(x0 + (np.arange(nx) + 0.5) * cell, y0 + (np.arange(ny) + 0.5) * cell)
+    solid = np.zeros(gx.shape, bool)
+    for a, b, c in tris:
+        i0, i1 = max(int((min(a.x, b.x, c.x) - x0) / cell), 0), min(int((max(a.x, b.x, c.x) - x0) / cell) + 2, nx)
+        j0, j1 = max(int((min(a.y, b.y, c.y) - y0) / cell), 0), min(int((max(a.y, b.y, c.y) - y0) / cell) + 2, ny)
+        d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+        if i1 <= i0 or j1 <= j0 or abs(d) < 1e-14:
+            continue
+        px, py = gx[j0:j1, i0:i1], gy[j0:j1, i0:i1]
+        l1 = ((b.y - c.y) * (px - c.x) + (c.x - b.x) * (py - c.y)) / d
+        l2 = ((c.y - a.y) * (px - c.x) + (a.x - c.x) * (py - c.y)) / d
+        solid[j0:j1, i0:i1] |= (l1 >= -1e-6) & (l2 >= -1e-6) & (1 - l1 - l2 >= -1e-6)
+    # empty cells reachable from the border: outside; the rest of the empty cells: holes
+    outside = np.zeros_like(solid)
+    outside[0, :] = outside[-1, :] = True; outside[:, 0] = outside[:, -1] = True
+    outside &= ~solid
+    while True:
+        grown = outside.copy()
+        grown[1:, :] |= outside[:-1, :]; grown[:-1, :] |= outside[1:, :]
+        grown[:, 1:] |= outside[:, :-1]; grown[:, :-1] |= outside[:, 1:]
+        grown &= ~solid
+        if (grown == outside).all():
+            break
+        outside = grown
+    inner = ~solid & ~outside
+    seen = np.zeros_like(inner)
+    holes = []
+    for j, i in zip(*np.nonzero(inner)):
+        if seen[j, i]:
+            continue
+        stack, cells = [(j, i)], []
+        seen[j, i] = True
+        while stack:
+            y, x = stack.pop()
+            cells.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < ny and 0 <= xx < nx and inner[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True
+                    stack.append((yy, xx))
+        dia = 2 * math.sqrt(len(cells) / math.pi) * cell
+        if dia >= min_d_m:
+            cy = sum(c[0] for c in cells) / len(cells); cx = sum(c[1] for c in cells) / len(cells)
+            holes.append((mathutils.Vector((x0 + (cx + 0.5) * cell, y0 + (cy + 0.5) * cell)), dia))
+    holes.sort(key=lambda h: h[0].x)
+    _HOLES[key] = holes
+    return holes
+
+
+def _world_xy(o, p2):
+    return (o.matrix_world @ mathutils.Vector((p2.x, p2.y, 0.0))).xy
+
+
 def setup_library_parts():
     """spec blender.library_parts: replace table parts (walls/primitives) with a pinball-parts
     library mesh, unscaled. The library footprint is fitted to the VPX part's outline seen from
     above (rotation + mirror, by overlap, as for inserts); its height comes from the VPX part
-    (z_top: the part's top, or z_bottom: metres). The VPX visual is left out of the bake."""
+    (z_top: the part's top, or z_bottom: metres). The VPX visual is left out of the bake.
+    align_holes_to {vpx: other vpx}: instead of the outline fit, the part's two largest holes go
+    over the other part's (fitted first), keeping its mirror; hole_lights {vpx: [lights]}: those
+    lights move (x/y) into the part's bulb holes (>= 10 mm), nearest first."""
     parts = col("Parts", col("VLM.Bake"))
     hidden = col("VPX.Import.Hidden")
-    for rule in B.get("library_parts", []):
+    rules = sorted(B.get("library_parts", []), key=lambda r: bool(r.get("align_holes_to")))   # aligned parts last
+    for rule in rules:
         lib, pname = rule["library"], rule["part"]
         for vname in rule["replace"]:
             vp = pack_part(vname)
@@ -2037,7 +2311,51 @@ def setup_library_parts():
             for t in bpy.data.objects:                        # the VPX visual it replaces: out of the bake
                 if t.vlmSettings.vpx_object == vname and t.users_collection and t.name not in hidden.objects:
                     move_to(t, hidden)
-            note(f"library part: {vname} <- {pname}{' (mirrored)' if mirror else ''}, covers {cover:.0%} of the VPX outline")
+            msg = f"library part: {vname} <- {pname}{' (mirrored)' if mirror else ''}, covers {cover:.0%} of the VPX outline"
+            ref_name = (rule.get("align_holes_to") or {}).get(vname)
+            if ref_name:
+                bpy.context.view_layer.update()
+                ref = bpy.data.objects.get(f"LP.{ref_name}")
+                mine = sorted(_mesh_holes(me, 0.008), key=lambda h: -h[1])[:2]
+                theirs = sorted(_mesh_holes(ref.data, 0.008), key=lambda h: -h[1])[:2] if ref else []
+                if len(mine) < 2 or len(theirs) < 2:
+                    note(f"WARNING: library part {vname}: align_holes_to {ref_name}: need 2 holes on each "
+                         f"(found {len(mine)} / {len(theirs)}); kept the outline fit")
+                else:
+                    mine.sort(key=lambda h: h[0].x); theirs.sort(key=lambda h: h[0].x)    # same library orientation
+                    M = mathutils.Matrix(((1, 0), (0, -1 if mirror else 1)))
+                    m = [M @ h[0] for h in mine]
+                    P = [_world_xy(ref, h[0]) for h in theirs]
+                    dm, dP = m[1] - m[0], P[1] - P[0]
+                    th = math.atan2(dP.y, dP.x) - math.atan2(dm.y, dm.x)
+                    Rt = mathutils.Matrix.Rotation(th, 2)
+                    t = (P[0] + P[1]) / 2 - Rt @ ((m[0] + m[1]) / 2)
+                    o.location = (t.x, t.y, z)
+                    o.rotation_euler = (0, 0, th)
+                    bpy.context.view_layer.update()
+                    err = max((_world_xy(o, h[0]) - p).length for h, p in zip(mine, P))
+                    moved = (t - loc.xy).length
+                    msg += (f"; holes aligned to LP.{ref_name} (moved {moved * 1000:.1f} mm, turned "
+                            f"{math.degrees((th - ang + math.pi) % (2 * math.pi) - math.pi):+.1f} deg; hole centres within {err * 1000:.1f} mm, "
+                            f"pitch {dm.length * 1000:.1f} vs {dP.length * 1000:.1f} mm)")
+            lights = (rule.get("hole_lights") or {}).get(vname)
+            if lights:
+                bpy.context.view_layer.update()
+                holes = [_world_xy(o, h[0]) for h in _mesh_holes(me, 0.010)]
+                done = []
+                for ln in lights:
+                    L = next((x for x in bpy.data.objects if x.type == "LIGHT" and x.vlmSettings.vpx_object == ln
+                              and not x.vlmSettings.vpx_subpart and x.name not in hidden.objects), None)
+                    if L is None or not holes:
+                        note(f"WARNING: library part {vname}: hole_lights: no light {ln} or no free bulb hole")
+                        continue
+                    h = min(holes, key=lambda q: (q - L.location.xy).length)
+                    holes.remove(h)
+                    d = (h - L.location.xy).length
+                    L.location.x, L.location.y = h.x, h.y
+                    done.append(f"{ln} {d * 1000:.1f} mm")
+                msg += "; lights into its bulb holes: " + ", ".join(done)
+            note(msg)
 
 
 def setup_gi_bulbs(role_cols):
@@ -2856,6 +3174,8 @@ def main():
     setup_movables()
     setup_materials()
     setup_plastic_glow()
+    setup_translucent_panels()
+    setup_light_boxes()
     setup_toy_glow()
     setup_unwrapped()
     setup_wire_ramps()

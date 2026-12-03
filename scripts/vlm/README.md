@@ -33,7 +33,8 @@ Hand edits to anything else in the `.blend` survive.
 **What each step changes.**
 
 - **derive**, in the copy only:
-  - bumper lights renamed (31-character limit);
+  - bumper lights and `SkillshotLight` (→ `SSLight`) renamed (31-character limit);
+  - lights on a wall or plastic (`surface_lights_to_halo`: the backwall bulbs, `SSLight`) get the surface's height folded into their halo, so VLM imports them at their real height;
   - insert lights set to halo 5 (they import as a point light above the insert, not through VLM's insert path);
   - `p<n>` / `p<n>off` and `PlayfieldInsertOutline` hidden;
   - the outline overlay flattened into `playfield.webp`;
@@ -51,9 +52,10 @@ Hand edits to anything else in the `.blend` survive.
     - a material rule remembers each object's original VPX material names, so it still matches after a run has replaced them;
   - **wire ramps** (`wire_ramps`): curves smoothed (VPX smooth flags -> auto/vector handles, resolution 24, points closer than 3 mm dropped) and given the library *Wire Ramps* geometry nodes (5/32" chrome); single-wire loops (Ramp006/010) are set to the height of the wires they continue;
   - **ramp starts** (`ramp_starts`): library *Ramp Start - 1* at the bottom of Ramp001/Ramp009, on top of the ramp lip, clear of the inserts in front; the VPX ramp helpers are hidden;
-  - **library parts** (`library_parts`): a library mesh fitted, unscaled, to a VPX wall's outline (rotation + mirror by overlap): inlane metal guides (Wall5/7), plastic guides under them (Wall228/12), top lane guides (on the invisible collision boxes plastic1/2/5, Wall020; the old Primitive15/16/17/047 visuals are hidden);
+  - **library parts** (`library_parts`): a library mesh fitted, unscaled, to a VPX wall's outline (rotation + mirror by overlap): inlane metal guides (Wall5/7), plastic guides under them (Wall228/12), top lane guides (on the invisible collision boxes plastic1/2/5, Wall020; the old Primitive15/16/17/047 visuals are hidden). The metal guides' bulb holes are put over the plastic guides' (`align_holes_to`), and gi017–gi020 move into those holes (`hole_lights`);
+  - **backwall** (`translucent_panels`): frosted purple acrylic (the art's background colour, `plastic_key`) with the names and lines as back-lit ink, in `Overlay`; a white-lined light box behind it with baffles between the four characters (`light_boxes`);
   - **playfield cutouts** (`playfield_cutouts`): real holes in the baked playfield (transparent in the `VLM Playfield` material, alpha through `Playfield.Mask`), so `UnderPF` parts show through: a 28.6 mm hole at `s_DropTargetKicker`;
-  - **assemblies** (`assemblies`): groups of library parts at an anchor from the table, keeping their library layout (parts can go to another bake collection with `collection:`, a group can be turned with `rot_deg:`): the Williams kicker cup and switch at Luke's diner kicker (`UnderPF`, turned so it kicks out at −110°; the stopper is left out, the pocket wall is behind the cup), bumpers (base, *Clear 3"* cap in the palette's Red / Yellow, socket + bulb, cap screws), flashers (dome + R89 bulb in the script's colours, palette; FL3/FL4 on the back wall), gate brackets (OrbitGate's shortened to 60%), a #555 bulb on every GI light;
+  - **assemblies** (`assemblies`): groups of library parts at an anchor from the table, keeping their library layout (parts can go to another bake collection with `collection:`, a group can be turned with `rot_deg:`): the Williams kicker cup and switch at Luke's diner kicker (`UnderPF`, turned so it kicks out at −110°; the stopper is left out, the pocket wall is behind the cup), bumpers (base, *Clear 3"* cap in the palette's Red / Yellow, socket + bulb, cap screws), flashers (dome + R89 bulb in the script's colours, palette; FL3/FL4 on the back wall), coloured bulbs (`Bulb.R555.Sleeved`, sleeve in the light's VPX colour, white 2700 K light inside: the skill shot upright, the 12 backwall bulbs lying down facing the panel), gate brackets (OrbitGate's shortened to 60%), a #555 bulb on every GI light;
   - missing images re-linked from the parts library (by file name, then by image name), and a check that no part has lost its VPX art (`parts missing their VPX art` in the report);
   - wire-ramp heights and polygonal wall side UVs corrected (see `VLM_UPSTREAM_ISSUES.md`);
   - playfield made clear over the inserts only (`pf_hole_mask.png`), with a camera holdout mask, so the `UnderPF` layer shows through in VPX. Other transparent art (the 8 drop-target slots, `pf_other_holes.png`) is solid and dark: clear slots showed the dropped targets underneath;
@@ -68,7 +70,7 @@ Hand edits to anything else in the `.blend` survive.
   - `VPX.Import.Hidden` hidden in the viewport;
   - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.
 - **finish:**
-  - baked lights, the `LM_gi*_plastics` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
+  - baked lights, the `LM_gi*_plastics` and `LM_Light0*_backwall` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
   - field overrides (`part_overrides_after_bake`, and `part_overrides_regex_after_bake` by regex): `show_bracket: false` on gates whose bracket is now baked; the *Playfield Reflections* probe on `BM_Playfield` (it was on the hidden `playfield_mesh`, so the baked table had no playfield reflections); reflections on for the baked flipper bats;
   - every `LM_` part checked for a `lightmap` binding;
   - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity;

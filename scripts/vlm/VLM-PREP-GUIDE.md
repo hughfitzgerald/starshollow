@@ -310,9 +310,9 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 | `Flashers` | `FL1`–`FL5` | bulb, halo 58/70, intensity 30 | bulb ✓ | Nothing in prep. |
 | `Flashers` | `bg_flash_lower_left`, `bg_flash_lower_right`, `bg_flash_upper_left`, `bg_flash_upper_right`, `bg_logo` | bulb, halo 58, visible false, backglass (e.g. `bg_logo` at y = −300) | bulb → **imported onto the playfield** | Exclude in Blender (§5.3). |
 | `Bumpers` | `bumperbiglight1/5`, `bumpersmalllight1/5` | bulb, halo 46/56, intensity 10/50 | bulb ✓ | **Rename** (A.2 names): `bumpersmalllight1` + `_s_Bumper1_Ring` is too long. Suggested: `bbl1/5`, `bsl1/5`. Update `scripts/src/vpx/23_ZFLB_Flupper_Bumpers.vbs` lines 88–89 (`Eval("bumpersmalllight" & nr)`, `Eval("bumperbiglight" & nr)`). Colours change in script → RGB (§5.5, §E.4). |
-| `GI_Layer` backwall | `Light001`–`Light012` | bulb, halo 0, surface `WallLightSurfaceHigh` (130 VPU) / `Low` (109 VPU), coloured, fader 2 | bulb → POINT **at the playfield** (surface ignored) | Leave live and exclude from the bake (first pass). They already have hand lightmaps `LM_Light001_backwall`…`012`. |
+| `GI_Layer` backwall | `Light001`–`Light012` | bulb, halo 0, surface `WallLightSurfaceHigh` (130 VPU) / `Low` (109 VPU), coloured, fader 2 | bulb → POINT **at the playfield** (surface ignored) | ~~Leave live and exclude from the bake (first pass).~~ **Baked since 3 Dec 2026** (§4.7, *Coloured bulbs and the backwall*): derive folds the surface into the halo (`surface_lights_to_halo`), the hand lightmaps `LM_Light001_backwall`…`012` are hidden after the bake. |
 | Sign lights | `DeanLight1`–`4`, `JessLight1`–`4` | bulb, halo 8, surface `DeanSign` / `JessSign` (115 VPU) | bulb → POINT at 8 VPU (wrong Z) | Exclude (first pass). Their lit overlays `DeanBulbNLit` / `JessBulbNLit` are script-driven (`GlfBulbPrims`). |
-| `SkillshotLight` | 1 | bulb, halo 28, surface `Wall010` (58 VPU), visible false | bulb → POINT at 28 VPU (wrong Z) | Exclude, or bake with Z fixed to (58 + 28) VPU = 46.4 mm. |
+| `SkillshotLight` | 1 | bulb, halo 28, surface `Wall010` (58 VPU), visible false | bulb → POINT at 28 VPU (wrong Z) | **Baked since 3 Dec 2026**, renamed `SSLight` (`LM_FL_SkillshotLight_MV_RoROrbHi` was 32 chars), Z from the surface fold: 46.4 mm, on the Wall027 plastic. |
 
 **Additive flashers** that will create Blender lights (delete those lights after import, §5.3):
 - `f_FL1_`–`f_FL5_` (duplicates of `FL1`–`FL5`)
@@ -510,11 +510,25 @@ The rest of the visible static hardware now comes from the pinball-parts library
 | `vpx_center` | part centre and orientation | bumpers |
 | `object_base` | the Flupper dome's local −Y as up, ears on local Z | flashers |
 | `object` | VLM's gate bracket, whose origin is the axle | gate brackets |
-| `light` | the light's position | GI bulbs |
+| `light` | the light's position | GI bulbs, coloured bulbs |
 
 Per-anchor options:
 - `part_materials` and `palette`: the library bumper and flasher colours are outputs of a colour node group, so a colour is chosen by reconnecting to the named output.
 - `scale`: used only for OrbitGate's bracket, which has a 35 mm wire.
+- `material` (per anchor, per part, or for the whole assembly): `slot:` picks the library slot by material-name prefix (default: the first slot); `color: light` tints it with the anchor light's VPX colour.
+
+**Library parts that stack** (`library_parts`):
+- `align_holes_to: {vpx: other vpx}`: the part's two largest holes are put over the other part's, instead of fitting its own outline. Holes are found from the mesh seen from above (empty regions not connected to the outside).
+- `hole_lights: {vpx: [lights]}`: those lights move (x/y) into the part's bulb holes (≥ 10 mm), nearest first, before the assemblies place their bulbs. Once the source pack's lights sit in the holes (Stars Hollow's gi017–gi020 since 3 Dec 2026), it only checks (0.0 mm in the report).
+- Stars Hollow's inlanes: fitted separately, the metal guides (Wall5/7) sat 4–6 mm off the plastic guides (Wall228/12), the right one also turned 1°, and the gi017–gi020 bulbs stood 9–12 mm beside the holes, on the guide. Now the metal holes are within 0.8 mm of the plastic ones (their library pitches differ: 39.0 vs 40.6 mm), and the lights are in the plastic guide's holes.
+
+**Coloured bulbs and the backwall** (3 Dec 2026):
+- The backwall (`Backwall`, a 2.2 mm wall, side image `backwall`: purple print at ~84% alpha with the four character names) has three bulbs behind each name, `Light001`–`012`, 7 mm behind it at 70 / 59 mm. The skill-shot bulb `SSLight` stands on the Wall027 plastic.
+- **Bulbs:** `Bulb.R555.Sleeved`, the glass dome on the light (−6.5 mm offset), its sleeve tinted the light's VPX colour (assemblies `skill shot bulb`, upright, and `backwall bulbs`, lying down facing the panel: `rot_xyz_deg: [90, 0, 0]`). Upright, a backwall bulb's metal base shaded the panel below it, so each name had bright spots under it. The light is a white 2700 K POINT of 3 mm radius inside the sleeve (`fixture.bulb_lights`), so the colour comes from the sleeve, as on a real coloured incandescent bulb. The sleeve's shadow rays pass in its colour (the library *Glass Transparency* group).
+- **Not RGB:** the colour is in the bake; VLM_Sync mode 0 makes the lightmaps follow only the brightness of GLF's colour. GLF only ever sets these lights to their own colour or `000000`. If a show ever recolours them, make them `rgb: true` with clear `Bulb.R555` bulbs instead.
+- **Light box** (`light_boxes`): a 44 mm box behind the backwall, matte white inside and near black outside, with baffles at the art's three green divider lines. Without it the bulbs lit the open space behind the backwall (the cabinet is 88 mm back): moving them back from the panel only made it dimmer. With it, each section glows evenly in its own colour.
+- **Backwall material** (`translucent_panels`): a frosted printed sheet. `plastic_key` takes the art's flat purple background (92% of the image) as the plastic itself, clear frosted acrylic in that colour at roughness 0.7; only the names and lines are ink. As ink, the whole panel was a flat purple diffuser. Ink (image colour, cover = image alpha × distance from the key) mixes a rough tinted transmission with a Translucent BSDF; unprinted plastic is clear at roughness 0.35. Shadow rays pass in the print colour ×0.8, so the bulbs light the sheet from behind (Translucent takes direct light from behind, which refraction can't). The top edge is clear frosted. It moves to `Overlay`, so VPX draws the baked bulbs behind it through it.
+- **Energy:** `fixture.energy_mult` 0.6 for the backwall (≈ 0.8 W; 0.4 W looked dim behind the panel), 0.3 for the skill shot (≈ 0.4 W, a GI bulb). From look-dev only (`build/vlm/lookdev/bulbtest/`).
 
 **Hiding what was replaced:**
 - **In the bake:** each replaced VPX visual is moved to `VPX.Import.Hidden`.
@@ -742,7 +756,7 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
   - `L`: the 46 insert lights.
   - `FL`: `FL1`–`FL5`, `bbl1/5`, `bsl1/5`.
 - **Delete these lights:** `f_FL1_`–`f_FL5_`, `bumperhighlight1/5`, `Flasherbloom4`, `DMDPlayfield`, all 33 `LM_*` flasher lights, `bg_flash_*`, `bg_logo`.
-- **Hidden:** `Light001`–`012`, `DeanLight*`, `JessLight*`, `SkillshotLight`, plus the parts listed in Phase A.
+- **Hidden:** the parts listed in Phase A. (`Light001`–`012`, `SkillshotLight` and the sign lights were hidden in the first pass; all are baked in `FL` now.)
 - `bsl1/5` and `bbl1/5` → **RGB Led** on.
 - **Plastics:** keep the custom `Plastic - Print.001` (HASHED) material and the `Extrude Plastic` Geometry Nodes modifier. `Wall30` / `Wall31` look more translucent than `Wall009` / `Wall010`. They are ≈35% thicker (0.0046 vs 0.0034 m) and closer to a GI bulb. Unresolved (§9).
 - **Metal-like materials** to swap: `Metal`, `Metal0.2`, `Metal0.8`, `MetalShiny`, maybe `bumpermetal`. **Not** `Peg`, `Plastic Cobalt Blue`, `zCol_*`, `bumperscrew*`.
