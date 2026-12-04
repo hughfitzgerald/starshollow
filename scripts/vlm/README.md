@@ -19,6 +19,8 @@ starshollow/ ──1 derive──► build/vlm/src/starshollow ──► starsho
 | 3. bake | Open `build/vlm/starshollow_vlm.blend` and click VLM → **Batch All** | Inspect the result with *Load Renders*. |
 | 4. finish | `npm run vlm-finish` (or `npm run vlm-play` to launch it) | Read `build/vlm/finish-report.md`, then play-test. |
 
+**Script-only changes.** A change to the game script (`scripts/src`) needs no new derive or bake: `npm run vlm-play`, `npm run vlm-finish` and `npm run build-vlm` all rebuild the baked pack's script from the current game script. Finish runs `grunt concat:vpx` (as `build-dev` does; `--no-concat` uses `starshollow/script.vbs` as it is), applies `script_patches` and `vlm_runtime.vbs` as derive does, then adds the arrays from VLM's export and its own code. It converts VLM's export again only when the export, `spec.yaml`, `resolved.json` or `vlm_finish.py` is newer than `build/vlm/out/starshollow/table.json`; otherwise it rewrites only `script.vbs` (`--full` forces the conversion). A new `script_patches` entry that no longer matches the script stops the step, as it does in derive. A script change that adds, removes or renames a table object still needs the full run, because the bake only knows the objects it had.
+
 **Re-running.** Every step can be run again. After you change the table, run 1 → 2 → 3 → 4 again. Step 2 runs VLM *Update* against the same `.blend`, and only rebuilds what it owns:
 - light collections;
 - `INS.*` insert parts and their `INS.*.BT` bake targets;
@@ -71,6 +73,7 @@ Hand edits to anything else in the `.blend` survive.
   - `VPX.Import.Hidden` hidden in the viewport;
   - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.
 - **finish:**
+  - the script rebuilt from the current game script (see *Script-only changes* above), with VLM's arrays;
   - baked lights, the `LM_gi*_plastics` and `LM_Light0*_backwall` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
   - field overrides (`part_overrides_after_bake`, and `part_overrides_regex_after_bake` by regex): `show_bracket: false` on gates whose bracket is now baked; the *Playfield Reflections* probe on `BM_Playfield` (it was on the hidden `playfield_mesh`, so the baked table had no playfield reflections); reflections on for the baked flipper bats;
   - every `LM_` part checked for a `lightmap` binding;

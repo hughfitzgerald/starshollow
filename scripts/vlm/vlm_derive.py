@@ -44,6 +44,8 @@ from PIL import Image
 from scipy import ndimage
 from skimage import measure
 
+from vlm_script import concat_script, patch_script_text
+
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
 VPU_M = 0.0254 * 1.0625 / 50.0          # 1 VPX unit in metres (VLM global_scale)
@@ -71,17 +73,6 @@ def part_name(path, doc):
 
 
 # --------------------------------------------------------------------- steps
-
-def concat_script(pack):
-    npx = shutil.which("npx")
-    if not npx:
-        die("npx not found on PATH (needed for `grunt concat:vpx`); pass --no-concat to reuse the existing script.vbs")
-    r = subprocess.run([npx, "grunt", "concat:vpx"], cwd=ROOT / "scripts")
-    if r.returncode != 0:
-        die("grunt concat:vpx failed")
-    if not (ROOT / pack / "script.vbs").exists():
-        die(f"{pack}/script.vbs missing after concat")
-
 
 def copy_pack(src, dst):
     if dst.exists():
@@ -297,23 +288,7 @@ def insert_outlines(lights, hole_alpha, img_size, table, log):
 
 
 def patch_script(script_path, patches, runtime_vbs, log):
-    s = script_path.read_text(encoding="utf-8")
-    for pt in patches:
-        if "regex" in pt:
-            n = len(re.findall(pt["regex"], s))
-            if "min_count" in pt:                   # e.g. a rename used in many show steps
-                if n < pt["min_count"]:
-                    die(f"script patch regex matched {n}x (expected at least {pt['min_count']}): {pt['regex'][:60]}")
-            elif n != pt.get("count", 1):
-                die(f"script patch regex matched {n}x (expected {pt.get('count', 1)}): {pt['regex'][:60]}")
-            s = re.sub(pt["regex"], pt["replace"], s)
-        else:
-            n = s.count(pt["find"])
-            if n != pt.get("count", 1):
-                die(f"script patch matched {n}x (expected {pt.get('count', 1)}): {pt['find'][:60]!r}")
-            s = s.replace(pt["find"], pt["replace"])
-    if runtime_vbs:
-        s = s.rstrip("\n") + "\n" + (ROOT / runtime_vbs).read_text(encoding="utf-8")
+    s = patch_script_text(script_path.read_text(encoding="utf-8"), patches, runtime_vbs)
     script_path.write_text(s, encoding="utf-8")
     log.append(f"applied {len(patches)} script patches" + (f" + appended {runtime_vbs}" if runtime_vbs else ""))
 
