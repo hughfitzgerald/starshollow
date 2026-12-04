@@ -16,7 +16,48 @@
 
 ## Inbox
 
-*(empty: triaged Dec 4 @ 4d80325)*
+* VLM artifact: outline of old inlane guides is visible
+* If Ms. Kim light is Red... should we make other scoring shots flashing? OR, just right ramp jackpot?
+* Insert lights plan:
+  * SINGLE PURPOSE LIGHTS
+    * LOCK LIGHT
+      * Traditional green... looks good right now.
+    * MYSTERY LIGHT
+      * Electric lime, kinda like Kirk color
+    * EXTRA BALL LIGHT
+      * Sookie light blue
+    * SHOOT AGAIN LIGHT
+      * Sookie light blue
+    * LOGAN LIGHTS (2)
+      * Pink
+    * STAR LIGHTS (6)
+      * Some kind of silver
+    * BONUS MULTIPLIER LIGHTS (4)
+      * Try a purple color.
+    * MODE LIGHTS (8)
+      * DEFAULT:
+        * Use the same color we have now
+      * ACTIVE MODE:
+        * Use the same amber as big orbit arrows
+    * INLANE LIGHTS (2)
+      * Electric lime, kinda like Kirk
+    * OUTLANE LIGHTS (2)
+      * Traditional red insert lights
+    * BONUS LANE LIGHTS (3)
+      * Violet
+    * JESS LIGHTS (4)
+      * Red, we like what we have
+    * DEAN LIGHTS (4)
+      * Green, we like what we have
+  * MULTI-PURPOSE LIGHTS
+    * SCOOP MODE COLOR: rainbow cycle
+    * JACKPOT COLOR: pink
+    * BIG ORBIT ARROW LIGHTS
+      * DEFAULT:
+        * Looks like the amber we're using is pretty close to the traditional one... so let's keep it! OR try to find out if there's a better hex code but it should still be close.
+    * SIMPLE SHOT ARROW LIGHTS
+      * DEFAULT:
+        * Some kind of yellow, but different from the mode light color. Try to figure out a traditional pinball hex code. It should be more yellow than what we're using for modes right now.
 
 ---
 

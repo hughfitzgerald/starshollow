@@ -107,7 +107,7 @@ Sub CreateHurryupMode()
                 .Speed = 4
                 .Priority = 100
                 With .Tokens()
-                    .Add "color", BonusLaneColor
+                    .Add "color", StarLightColor
                 End With
             End With
         End With

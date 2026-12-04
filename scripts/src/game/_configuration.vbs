@@ -26,14 +26,14 @@ Const GIColor2700k      = "ffA957"   ' warm white, GI during play
 Const GIColorAttract    = "ff8c3a"   ' attract, bright phase
 Const GIColorAttractDim = "5a3010"   ' attract, dim phase
 Const StandupColor      = "0023cc"   ' the 8 standup inserts l11..l18
-Const BonusLaneColor    = "fc7703"   ' the 2 bonus lane inserts l8, l9
+Const BonusLaneColor    = "ee82ee"   ' the 2 bonus lane inserts l8, l9
 Const SkillshotColor    = "fc7703"   ' the 2 bonus lane inserts l8, l9
 Const ShootAgainColor = "00ff00"
 Const ExtraBallColor = "0000ff"
 Const RampshotColor = "8800ff"
 Const LoganColor = "8800ff"
 Const MultiballColor = "1eff6b"
-Const StarLightColor = "ffff00"   ' yellow for star lights
+Const StarLightColor = "c0c0c0"   ' yellow for star lights
 
 
 Class BaseMusic
