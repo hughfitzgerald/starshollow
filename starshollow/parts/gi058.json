@@ -161,7 +161,7 @@
   "blink_interval": 250,
   "mesh_radius": 20.0,
   "modulate_vs_add": 0.8999999761581421,
-  "blink_pattern": "all_lights,all_lights_no_flashers,GI,groove_upper_left",
+  "blink_pattern": "all_lights,all_lights_no_flashers,GI,groove_mid_right",
   "bulb_light": true,
   "intensity": 3.0,
   "color2": 3837183,
