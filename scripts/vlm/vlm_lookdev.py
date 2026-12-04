@@ -50,6 +50,7 @@ def default_inserts():
 # FL holds the flashers, the sign bulbs and the backwall bulbs; these are representative subsets
 BACKWALL_SOME = ["Light001", "Light003", "Light005", "Light008", "Light010", "Light012"]
 FLASHERS_SOME = ["FL1", "FL3", "FL5"]
+SIGN_BULBS = [f"{p}Light{i}" for p in ("Jess", "Dean") for i in range(1, 5)]
 
 # per light collection: True (all), False (none), "some" (the insert pattern) or a list of names
 SCENES = {
@@ -58,6 +59,7 @@ SCENES = {
     "gi_inserts":    {"GI": True,  "L": "some", "FL": False},
     "gi_backwall":   {"GI": True,  "L": False, "FL": BACKWALL_SOME},
     "gi_flashers":   {"GI": True,  "L": False, "FL": FLASHERS_SOME},
+    "gi_signs":      {"GI": True,  "L": False, "FL": SIGN_BULBS},
     "gi_inserts_fl": {"GI": True,  "L": "some", "FL": True},
     "all":           {"GI": True,  "L": True,  "FL": True},
 }
