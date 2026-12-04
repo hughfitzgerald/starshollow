@@ -473,6 +473,8 @@ def setup_fixtures(role_cols):
         light_nodes(o.data, r.get("blackbody_k"))
         if "radius_m" in r:
             o.data.shadow_soft_size = r["radius_m"]
+        if "visible_camera" in r:                      # Bumpers.blend's bulb light: not seen directly
+            o.visible_camera = r["visible_camera"]
         bl.append(o.name)
     if bl:
         note(f"bulb lights (white incandescent, coloured by their bulb): {', '.join(sorted(bl))}")

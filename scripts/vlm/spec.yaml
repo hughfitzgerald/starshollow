@@ -272,6 +272,9 @@ blender:
     light_at_object:
       # Flashers.blend: light 8.7 mm up the bulb's axis, inside its glass (was the bulb mesh's centre, 15.9 mm)
       - { regex: '^FL(\d+)$', object: "AS.flashers.p_FLbase{0}.Flasher.Bulb.", at: origin, offset_m: 0.0087 }
+      # Bumpers.blend: the bumper bulb light ('Incandescent.Inner') 39.37 mm above the socket's origin, at the top
+      # of the bulb glass (was the VPX light height, 30.2 mm, just over the socket's black plastic).
+      - { regex: '^bsl(\d+)$', object: "AS.bumpers.s_Bumper{0}.Bumper Socket & Bulb.001", at: origin, offset_m: 0.03937 }
       - {
           regex: '^(Jess|Dean)Light\d+$',
           object: "{0}Sign",
@@ -285,7 +288,9 @@ blender:
     # 1.5 still threw a deep red / green wash past the middle of the playfield in play (1 Dec 2026): 1.0.
     # Absolute bake energy (W), regex on the VPX light name; wins over energy_mult. Flashers at the library's
     # Flashers.blend value (0.75 W R89, 2700 K) since the bulb is recessed as there (3 Dec 2026; were 2.83 W).
-    energy_w: { '^FL\d+$': 0.75 }
+    # Bumper bulbs: Bumpers.blend's 0.15 W barely lit the caps under the cup toys next to the GI (look-dev
+    # 4 Dec 2026, build/vlm/scratch/bumpers_after_bulbs_only_*W.png): 1 W. Were 6.75 W, the import energy.
+    energy_w: { '^FL\d+$': 0.75, '^bsl\d+$': 1.0 }
     energy_mult: { '^(Jess|Dean)Light\d+$': 0.4, '^Light0\d\d$': 0.6, '^SSLight$': 0.3 } # sign bulbs sit 5 mm over the sign top: hot at import power
     # coloured bulbs: x 1.35 W (intensity 10). Skill shot 0.4 W (about a GI bulb, a first guess); backwall 0.8 W:
     # 0.4 W behind the panel looked dim in look-dev (3 Dec 2026, build/vlm/lookdev/bulbtest/v_compare3.png)
@@ -294,6 +299,8 @@ blender:
     # comes from the sleeve it shines through, as on a real coloured incandescent bulb.
     bulb_lights:
       - { regex: '^(Light0\d\d|SSLight|(Jess|Dean)Light\d+)$', blackbody_k: 2700, radius_m: 0.003 }
+      # Bumper bulbs as in Bumpers.blend: 2.54 mm, not seen by the camera. White: RGB-baked, coloured from GLF.
+      - { regex: '^bsl\d+$', radius_m: 0.00254, visible_camera: false }
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
   # throat: an always-on bright patch in the scoop that the non-VLM table doesn't have.
   light_exclude:
@@ -437,7 +444,11 @@ blender:
               },
           }
       parts:
-        - Bumper Base - Williams/Bally
+        # As the Bumpers.blend demo bumper with this cap (front row): generic base, red plastic skirt
+        # ('Bumper Socket', 60 mm at 4.3 mm), socket & bulb; ring = MV.Ring* (movables). 4 Dec 2026: was the
+        # wider Williams/Bally base over the table's painted skirt (bumperdisk), which baked dark.
+        - Bumper Base
+        - Bumper Socket
         - Bumper Cap - Clear 3"
         - Bumper Socket & Bulb.001
         - { part: Cap Screw.001, offset_from: Bumper Cap - Clear 3" }
@@ -447,7 +458,8 @@ blender:
           "bumpertop{n}",
           "bumperbulb{n}",
           "bumperscrews{n}",
-        ] # Flupper bumper parts; skirt (bumperdisk) and ring stay
+          "bumperdisk{n}",
+        ] # Flupper bumper parts and the painted skirt; the ring stays (movables)
     - name: flashers
       library: ~/Documents/pinball-parts-main/Bulbs/Flashers.blend
       anchor: object_base # Flupper base: its base point + orientation (FL3/FL4 hang on the back wall)
@@ -1146,7 +1158,7 @@ finish:
   hide_after_bake_parts:
     [
       "^(Primitive15|Primitive16|Primitive17|Primitive047)$",
-      "^(bumperbase|bumpertop|bumperbulb|bumperscrews)[15]$",
+      "^(bumperbase|bumpertop|bumperbulb|bumperscrews|bumperdisk)[15]$",
       "^p_FLbase[1-5]$",
       "^(Wall5|Wall7|Wall12|Wall228)$",
       "^(Wall022|Wall025|Wall007)$", # flat_rails
