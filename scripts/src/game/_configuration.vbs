@@ -728,6 +728,9 @@ End Function
 Function ResetBallHandlingState(args)
     glf_subwayBallsReturning = 0
     RemovePinEventListener GLF_BALL_DRAIN, "subway_return_claim"
+    ' Recount the lock balls from the lock devices, so a miscount in one game cannot
+    ' arm the subway claim for a ball that is not there and swallow a drain in the next.
+    glf_machine_vars("num_balls_locked").Value = glf_ball_devices("lock1").Balls + glf_ball_devices("lock2").Balls
     captiveFreePending = False
     glf_machine_vars("captive_capture_pending").Value = 0
     LockClearDone Null

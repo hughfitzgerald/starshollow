@@ -4,8 +4,10 @@
 // unlocked, debug logging on. The source pack and build/vlm/out are not modified.
 // Output: build/<game>-vlm-<count>-<sha>.zip
 //
-// If VLM's export ("<vpx_name> - VLM.vpx") is newer than the baked pack, vlm-finish
-// runs first, so a fresh bake is never packaged half-finished.
+// vlm-finish always runs first. It rebuilds the baked pack's script from the current
+// game script (scripts/src, concatenated as build-dev does), so script changes need no
+// new bake, and converts VLM's export ("<vpx_name> - VLM.vpx") again only when that
+// or the spec is newer than the baked pack.
 
 const fs = require('fs');
 const path = require('path');
@@ -47,16 +49,12 @@ function main() {
     const baked = path.join(vlmBuild, 'out', spec.pack);
     const vlmExport = path.join(vlmBuild, `${spec.vpx_name} - VLM.vpx`);
 
-    // Make sure the baked pack is current
-    const mtime = (p) => (fs.existsSync(p) ? fs.statSync(p).mtimeMs : 0);
-    if (!mtime(vlmExport) && !mtime(path.join(baked, 'table.json'))) {
+    // Make sure the baked pack is current, script included
+    if (!fs.existsSync(vlmExport)) {
         console.error(`No VLM bake found (${path.relative(projectRoot, vlmExport)}): bake in Blender first.`);
         process.exit(1);
     }
-    if (mtime(vlmExport) > mtime(path.join(baked, 'table.json'))) {
-        console.log('VLM export is newer than the baked pack: running vlm-finish first');
-        run('uv', ['run', 'vlm/vlm_finish.py'], { cwd: __dirname });
-    }
+    run('uv', ['run', 'vlm/vlm_finish.py'], { cwd: __dirname });
 
     const name = `${game}-vlm-${gitBuildId()}`;
 

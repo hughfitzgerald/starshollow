@@ -8,8 +8,17 @@
 """
 VLM pipeline, step 3: turn VLM's exported table into a playable baked pack.
 
-    uv run scripts/vlm/vlm_finish.py            # convert + post-process
+    uv run scripts/vlm/vlm_finish.py            # convert + post-process (or just the script, see below)
     uv run scripts/vlm/vlm_finish.py --play     # ...then launch it in VPinball
+    uv run scripts/vlm/vlm_finish.py --full     # always convert again
+    uv run scripts/vlm/vlm_finish.py --no-concat  # use starshollow/script.vbs as it is
+
+The baked pack's script is always rebuilt from the current game script: grunt
+concat:vpx, spec.script_patches and vlm_runtime.vbs (as derive does), then the
+arrays block VLM's export wrote, then the code this step adds. So a script
+change needs no new bake and no new derive. The pack itself is only converted
+again when the VLM export, spec.yaml, resolved.json or this file is newer than
+it (or with --full); otherwise only script.vbs is rewritten.
 
 Input:  build/vlm/<vpx_name> - VLM.vpx   (written by VLM's Export next to the .blend)
 Output: build/vlm/out/<pack>/            (baked pack; the source pack is untouched)
@@ -20,7 +29,7 @@ Post-processing on the converted pack:
     -> visible: false (the bake provides their glow)
   - checks every LM_ part has a 'lightmap' light
   - appends the VLM_Sync table so lightmaps follow GLF light colours
-    (vlm_runtime.vbs, already in the script from the derive step)
+    (vlm_runtime.vbs, appended to the game script as in the derive step)
   - movables (spec blender.movables): script code that copies each VPX object's
     motion onto its baked BP_ array, and the starting visibility of parts that
     are hidden at rest (stretched sling rubbers)
@@ -36,6 +45,8 @@ import sys
 from pathlib import Path
 
 import yaml
+
+from vlm_script import arrays_block, concat_script, patch_script_text
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
@@ -171,34 +182,8 @@ def movables_code(movables, script, src_parts_dir, parts):
     return script, "\n".join(block) + "\n", log, hide, rest
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--play", action="store_true")
-    a = ap.parse_args()
-
-    spec = yaml.safe_load(SPEC.read_text())
-    build = ROOT / spec["build_dir"]
-    resolved = load_json(build / "resolved.json")
-    vlm_vpx = build / f"{spec['vpx_name']} - VLM.vpx"
-    if not vlm_vpx.exists():
-        die(f"{vlm_vpx.relative_to(ROOT)} not found: run VLM's Batch / Export first")
-    exe = os.environ.get("VPINBALL", DEFAULT_VPINBALL)
-
-    out = build / "out" / spec["pack"]
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)                     # -Convert needs an existing folder for folder-pack mode
-    r = subprocess.run([exe, "-Convert", str(vlm_vpx), str(out)])
-    if r.returncode != 0 or not (out / "table.json").exists():
-        die(f"-Convert to pack failed ({r.returncode})")
-    log = [f"converted {vlm_vpx.name} -> {out.relative_to(ROOT)}/"]
-    log += copy_companions(spec, out.parent)
-
-    parts = {}
-    for p in (out / "parts").glob("*.json"):
-        d = load_json(p)
-        parts[d.get("name", p.stem)] = (p, d)
-
+def convert_steps(spec, resolved, out, parts, log):
+    """Pack edits after a conversion (steps 1-2). A script-only run keeps them from the last one."""
     # 1. hide baked lights + replaced hand lightmaps
     fin = spec.get("finish", {})
     roles = set(fin.get("hide_after_bake_roles", []))
@@ -278,18 +263,69 @@ def main():
     for n in unbound:
         log.append(f"WARNING: {n} has no lightmap binding (never driven)")
 
-    # 3. Refresh the runtime block from scripts/vlm/vlm_runtime.vbs (so runtime
-    #    fixes don't need a new bake), then the VLM_Sync table after VLM's arrays.
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--play", action="store_true")
+    ap.add_argument("--full", action="store_true", help="convert the VLM export again even if the pack is current")
+    ap.add_argument("--no-concat", action="store_true", help="use <pack>/script.vbs as it is (no grunt concat:vpx)")
+    a = ap.parse_args()
+
+    spec = yaml.safe_load(SPEC.read_text())
+    build = ROOT / spec["build_dir"]
+    resolved = load_json(build / "resolved.json")
+    vlm_vpx = build / f"{spec['vpx_name']} - VLM.vpx"
+    if not vlm_vpx.exists():
+        die(f"{vlm_vpx.relative_to(ROOT)} not found: run VLM's Batch / Export first")
+    exe = os.environ.get("VPINBALL", DEFAULT_VPINBALL)
+
+    out = build / "out" / spec["pack"]
     script = out / "script.vbs"
-    s = script.read_text(encoding="utf-8")
-    rt_marker = "'  ZVLM: VPX Light Mapper runtime"
-    arr_marker = "' VLM  Arrays - Start"
-    a0, a1 = s.find(rt_marker), s.find(arr_marker)
-    if a0 < 0 or a1 < a0:
-        die("runtime block or VLM arrays not found in the baked script")
-    a0 = s.rfind("\n'****", 0, a0)                  # start of the block's banner
-    s = s[:a0] + "\n" + (ROOT / spec["runtime_vbs"]).read_text(encoding="utf-8").strip("\n") + "\n" + s[a1:]
-    log.append("refreshed the VLM runtime block from " + spec["runtime_vbs"])
+
+    # Convert again only when something the conversion uses is newer than the pack.
+    # out/table.json keeps its conversion time: a script-only run does not write it.
+    mtime = lambda p: p.stat().st_mtime if p.exists() else 0
+    inputs = [vlm_vpx, SPEC, build / "resolved.json", Path(__file__)]
+    stale = [p.name for p in inputs if mtime(p) > mtime(out / "table.json")]
+    convert = a.full or not script.exists() or bool(stale)
+
+    if not a.no_concat:
+        concat_script(spec["pack"])
+    game_script = (ROOT / spec["pack"] / "script.vbs").read_text(encoding="utf-8")
+
+    if convert:
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)                     # -Convert needs an existing folder for folder-pack mode
+        r = subprocess.run([exe, "-Convert", str(vlm_vpx), str(out)])
+        if r.returncode != 0 or not (out / "table.json").exists():
+            die(f"-Convert to pack failed ({r.returncode})")
+        log = [f"converted {vlm_vpx.name} -> {out.relative_to(ROOT)}/"
+               + (f" ({', '.join(stale)} newer than the pack)" if stale and not a.full else "")]
+    else:
+        log = [f"{out.relative_to(ROOT)}/ is current: script only (--full converts again)"]
+    log += copy_companions(spec, out.parent)
+
+    # VLM's arrays: from the export just converted, or from the baked script (finish
+    # only ever adds code after them)
+    vlm_arrays = arrays_block(script.read_text(encoding="utf-8"), str(script.relative_to(ROOT)))
+
+    parts = {}
+    for p in (out / "parts").glob("*.json"):
+        d = load_json(p)
+        parts[d.get("name", p.stem)] = (p, d)
+
+    if convert:
+        convert_steps(spec, resolved, out, parts, log)
+
+    fin = spec.get("finish", {})
+
+    # 3. The script: the current game script patched as derive does (with the current
+    #    vlm_runtime.vbs), VLM's arrays, then the VLM_Sync table.
+    s = patch_script_text(game_script, spec.get("script_patches", []), spec.get("runtime_vbs"))
+    s = s.rstrip("\n") + "\n" + vlm_arrays
+    log.append(f"script: {spec['pack']}/script.vbs + {len(spec.get('script_patches', []))} script patches"
+               f" + {spec.get('runtime_vbs')} + VLM's arrays")
     arrays = sorted(set(re.findall(r"^Dim (BL_\w+):", s, re.M)))
     light_col = resolved["blender"]["light_collections"]
     entries = []
