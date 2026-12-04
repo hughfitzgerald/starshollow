@@ -34,8 +34,10 @@ Sub CreateJDMultiballQualifyMode()
 
             .Add "multiball_lock_multiball_lock_locked_ball", Array(ScoreEvent(BallLockScore, WithMultiplier))
 
-            .Add "multiball_lock_multiball_lock_locked_ball{kwargs.total_balls_locked == 1}", Array("ball_1_locked", "ball_locked")
-            .Add "multiball_lock_multiball_lock_locked_ball{kwargs.total_balls_locked == 2}", Array("ball_2_locked", "ball_locked")
+            ' Not "ball_locked": basement posts that from the lock devices and counts it into
+            ' num_balls_locked, so posting it here too counted every locked ball twice.
+            .Add "multiball_lock_multiball_lock_locked_ball{kwargs.total_balls_locked == 1}", Array("ball_1_locked", "jd_ball_locked")
+            .Add "multiball_lock_multiball_lock_locked_ball{kwargs.total_balls_locked == 2}", Array("ball_2_locked", "jd_ball_locked")
         End With
 
         With .MultiballLocks("multiball_lock")
@@ -66,7 +68,7 @@ Sub CreateJDMultiballQualifyMode()
         End With
 
         With .RandomEventPlayer()
-            With .EventName("ball_locked")
+            With .EventName("jd_ball_locked")
                 .Add "ball_locked_callout1", 1
                 .Add "ball_locked_callout2", 1
                 .Add "ball_locked_callout3", 1
