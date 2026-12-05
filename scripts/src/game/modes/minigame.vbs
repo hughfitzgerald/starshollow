@@ -116,6 +116,10 @@ Sub CreateMiniGameMode
                     .Events = Array("start_" & minigame.ModeName)
                     .State = 2
                 End With
+                With .ControlEvents()
+                    .Events = Array("mode_" & minigame.ModeName & "_stopping")
+                    .State = 3
+                End With
             End With
         Next
 
@@ -127,11 +131,11 @@ Sub CreateMiniGameMode
             End With
             With .ControlEvents()
                 .Events = Array("mode_jd_multiball_started")
-                .State = 1
+                .State = 2
             End With
             With .ControlEvents()
                 .Events = Array("mode_jd_multiball_stopped")
-                .State = 2
+                .State = 3
             End With
         End With
 
@@ -149,8 +153,12 @@ Sub CreateMiniGameMode
                 .State = 1
             End With
             With .ControlEvents()
-                .Events = Array("start_ll_multiball","llmb_minigame_complete")
+                .Events = Array("start_ll_multiball")
                 .State = 2
+            End With
+            With .ControlEvents()
+                .Events = Array("mode_ll_multiball_stopping")
+                .State = 3
             End With
         End With
 
@@ -164,6 +172,10 @@ Sub CreateMiniGameMode
                 With .Tokens()
                     .Add "color", PscColor("l21")
                 End With
+            End With
+            With .States("active")
+                .Show = "rainbow"
+                .Speed = 4
             End With
             With .States("complete")
                 .Show = "flicker_color_on"
