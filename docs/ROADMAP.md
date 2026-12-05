@@ -44,7 +44,7 @@
     * OUTLANE LIGHTS (2)
       * Traditional red insert lights
     * BONUS LANE LIGHTS (3)
-      * Violet
+      * same purple as bonus multiplier lights
     * JESS LIGHTS (4)
       * Red, we like what we have
     * DEAN LIGHTS (4)
