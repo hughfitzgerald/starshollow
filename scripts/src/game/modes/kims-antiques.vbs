@@ -14,7 +14,7 @@ Const KimsAntiquesMoveTime = 5          'seconds Miss Kim stays on a shot, inclu
 Const KimsAntiquesWarningTime = 1       'seconds the next shot flashes before she moves there
 
 Sub CreateKimsAntiquesMode()
-    Dim kims_antiques_shots, shot, pauseEvent
+    Dim kims_antiques_shots, shot, pauseEvent, profile
     kims_antiques_shots = Array( _
         NewShot("kims_antiques_left_ramp", "s_complete_left_ramp_active", "l53", "kims_antiques_ramps"), _
         NewShot("kims_antiques_right_ramp", "s_complete_right_ramp_active", "l55", "kims_antiques_ramps"), _
@@ -324,10 +324,14 @@ Sub CreateKimsAntiquesMode()
         For Each shot In kims_antiques_shots
             With .Shots(shot.Name)
                 .HitEvents = Array(shot.HitEvent)
-                .Profile = "kims_antiques"
+                'Right ramp idles in the jackpot color; shot tokens would override every state, so it gets its own profile
+                If shot.Name = "kims_antiques_right_ramp" Then
+                    .Profile = "kims_antiques_ramp"
+                Else
+                    .Profile = "kims_antiques"
+                End If
                 With .Tokens()
                     .Add "lights", shot.Light
-                    .Add "color", "ff0000"
                 End With
                 With .ControlEvents()
                     .Events = Array("warn_" & shot.Name)
@@ -348,7 +352,7 @@ Sub CreateKimsAntiquesMode()
         With .Shots("kims_jackpot")
             .Profile = "kims_jackpot"
             With .Tokens()
-                .Add "color", "00ff00"
+                .Add "color", JackpotColor
             End With
             With .ControlEvents()
                 .Events = Array("timer_kims_antiques_intro_delay_complete", "kims_jackpot_relight")
@@ -372,26 +376,40 @@ Sub CreateKimsAntiquesMode()
             End With
         End With
 
-        With GlfShotProfiles("kims_antiques")
-            .AdvanceOnHit = False
-            With .States("unlit")
-                .Show = "off"
-                .Key = "key_unlit_ka"
-            End With
-            'The shot Miss Kim is about to move to. Still safe to hit.
-            With .States("warning")
-                .Show = "flash_color_with_fade"
-                .Key = "key_warning_ka"
-                .Speed = 5
-                With .Tokens()
-                    .Add "fade", 100
+        'Same profile twice; only the unlit color differs
+        For Each profile In Array(Array("kims_antiques", BasicShotColor), Array("kims_antiques_ramp", JackpotColor))
+            With GlfShotProfiles(profile(0))
+                .AdvanceOnHit = False
+                With .States("unlit")
+                    .Show = "flash_color_with_fade"
+                    .Speed = 5
+                    With .Tokens()
+                        .Add "fade", 100
+                        .Add "color", profile(1)
+                    End With
+                    .Key = "key_unlit_ka"
+                End With
+                'The shot Miss Kim is about to move to. Still safe to hit.
+                With .States("warning")
+                    .Show = "flash_color_with_fade"
+                    .Key = "key_warning_ka"
+                    .Speed = 8
+                    .Priority = 2
+                    With .Tokens()
+                        .Add "fade", 100
+                        .Add "color", WarningColor
+                    End With
+                End With
+                With .States("miss_kim")
+                    .Show = "on_color"
+                    .Key = "key_miss_kim_ka"
+                    .Speed = 10
+                    .Priority = 2
+                    With .Tokens()
+                        .Add "color", WarningColor
+                    End With
                 End With
             End With
-            With .States("miss_kim")
-                .Show = "on_color"
-                .Key = "key_miss_kim_ka"
-                .Speed = 10
-            End With
-        End With
+        Next
     End With
 End Sub

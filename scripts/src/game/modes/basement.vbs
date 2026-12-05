@@ -359,28 +359,6 @@ Sub CreateBasementMode()
 
 
         With .ShowPlayer()
-
-            'DEBUG to test show. To run test, uncomment and update section for given show. 
-            ' With .EventName("test_show") 
-            '     .Key = "key_test_show1"
-            '     .Show = "ship_saver_acquired"
-            '     .Speed = 1
-            '     .Loops = 0
-            '     .Priority = 20000
-            ' End With
-            ' With .EventName("test_show") 
-            '     .Key = "key_test_show1"
-            '     .Show = "fade_color_on_off_on"   'defined in CreateGeneralShows()
-            '     .Speed = 1
-            '     .Loops = 0
-            '     .Priority = 20000
-            '     With .Tokens()
-            '         .Add "lights", "GI"
-            '         .Add "color", "ff0000"
-            '     End With
-            ' End With
-
-
             ' 'Flicker off GI lights when tilted
             With .EventName("tilt") 
                 .Key = "key_tilted_gi"

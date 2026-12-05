@@ -38,7 +38,7 @@
       * DEFAULT:
         * Use the same color we have now
       * ACTIVE MODE:
-        * Use the same amber as big orbit arrows
+        * Use the purple
     * INLANE LIGHTS (2)
       * Electric lime, kinda like Kirk
     * OUTLANE LIGHTS (2)
@@ -50,7 +50,7 @@
     * DEAN LIGHTS (4)
       * Green, we like what we have
   * MULTI-PURPOSE LIGHTS
-    * SCOOP MODE COLOR: rainbow cycle
+    * SCOOP MODE COLOR: purple
     * JACKPOT COLOR: pink
     * BIG ORBIT ARROW LIGHTS
       * DEFAULT:

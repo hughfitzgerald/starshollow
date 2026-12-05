@@ -328,7 +328,7 @@ Sub CreateTownMeetingMode()
                 .Speed = 15
                 .Priority = 1000
                 With .Tokens()
-                    .Add "color", "ff0000"
+                    .Add "color", BasicShotColor
                 End With
             End With
         End With

@@ -258,7 +258,7 @@ Sub CreateDinnerMode()
                 .Profile = "mode_shot_flash"
                 With .Tokens()
                     .Add "lights", shot.Light
-                    .Add "color", PscColor(shot.Light)   ' each shot arrow in its default colour
+                    .Add "color", BasicShotColor
                 End With
                 With .ControlEvents()
                     .Events = Array("mode_dinner_started")

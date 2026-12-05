@@ -644,15 +644,6 @@ Sub CreateBaseMode()
         End With
 
         With .ShowPlayer()
-            ' With .EventName("mode_base_started")
-            '     .Key = "key_show_base"
-            '     .Show = "flicker_color_on"
-            '     .Speed = 15
-            '     With .Tokens()
-            '         .Add "color", "ff0000"
-            '         .Add "lights", "slim_inserts"
-            '     End With
-            ' End With
             With .EventName("play_spin1_show") 
                 .Key = "key_spin1_show"
                 .Show = "flash_color_with_fade"    'defined in CreateGeneralShows()
@@ -708,17 +699,6 @@ Sub CreateBaseMode()
                     .Add "color", PscColor("FL1")
                 End With
             End With
-            ' With .EventName("play_bumper3_show") 
-            '     .Key = "key_bumper3_show"
-            '     .Show = "flash_color_with_fade"    'defined in CreateGeneralShows()
-            '     .Speed = 10
-            '     .Loops = 0
-            '     With .Tokens()
-            '         .Add "lights", "FL3"
-            '         .Add "fade", 500
-            '         .Add "color", "0000ff"
-            '     End With
-            ' End With
             With .EventName("play_bumper5_show") 
                 .Key = "key_bumper5_show"
                 .Show = "flash_color_with_fade"    'defined in CreateGeneralShows()
@@ -950,36 +930,6 @@ Sub CreateBaseMode()
             .Time             = 2000
             .EventsWhenActive = Array("glf_game_cancel")
         End With
-
-        ' For x = 66 To 69
-        '     With .Shots("star_light_" & x)
-        '         .Profile = "star_lights"
-        '         .Switch = "s_slim_target_ramp" & (x - 65)
-        '         With .Tokens()
-        '             .Add "color", StarLightColor
-        '             .Add "lights", "l" & x
-        '         End With
-        '         With .ControlEvents()
-        '             .Events = Array("s_slim_target_ramp" & (x - 65) & "_active")
-        '             .State = 1
-        '         End With
-        '     End With
-        ' Next
-
-        ' For x = 70 To 71
-        '     With .Shots("star_light_" & x)
-        '         .Profile = "star_lights"
-        '         .Switch = "s_slim_target_hidden" & (x - 69)
-        '         With .Tokens()
-        '             .Add "color", StarLightColor
-        '             .Add "lights", "l" & x
-        '         End With
-        '         With .ControlEvents()
-        '             .Events = Array("s_slim_target_hidden" & (x - 69) & "_active")
-        '             .State = 1
-        '         End With
-        '     End With
-        ' Next
 
     End With
 
