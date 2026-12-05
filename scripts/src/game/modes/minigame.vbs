@@ -23,7 +23,9 @@ Sub CreateMiniGameMode
             .Add "logan_qualify_complete", Array("clear_selected_minigame")
             .Add "bonus_start", Array("clear_selected_minigame")
             .Add "mode_minigame_started", Array("select_minigame")
-            .Add "select_minigame", Array("clear_selected_minigame", "choose_new_minigame")
+            .Add "select_minigame", Array("clear_selected_minigame", "check_choose_new_minigame")
+
+            .Add "check_choose_new_minigame{modes.bonus.active == False and current_player.shot_logan_light == 0}", Array("choose_new_minigame", "light_scoop_minigame")
 
             .Add "check_minigame{current_player.shot_logan_light == 1}", Array("start_ll_multiball")
 
@@ -34,10 +36,28 @@ Sub CreateMiniGameMode
             .Add "mode_ll_multiball_stopped", Array("minigame_select_delay")
 
             For Each minigame In minigames
-                .Add "check_minigame{current_player.shot_" & minigame.ModeName & "_minigame == 1 and current_player.shot_logan_light == 0 and modes.ll_multiball.active == False and modes.jd_multiball.active == False}", Array("start_" & minigame.ModeName, "stop_rampshot")
+                .Add "check_minigame{current_player.shot_" & minigame.ModeName & "_minigame == 1 and current_player.shot_logan_light == 0 and modes.ll_multiball.active == False and modes.jd_multiball.active == False}", Array("start_" & minigame.ModeName, "stop_rampshot", "unlight_scoop_minigame")
                 .Add "mode_" & minigame.ModeName & "_stopped", Array("minigame_select_delay", "start_rampshot")
                 .Add "clear_selected_minigame{current_player.shot_" & minigame.ModeName & "_minigame == 1}", Array(minigame.ModeName & "_minigame_unlit")
             Next
+        End With
+
+        With .ShowPlayer()
+            With .EventName("light_scoop_minigame")
+                .Key = "key_scoop_minigame"
+                .Show = "rainbow"
+                .Speed = 5
+                With .Tokens()
+                    .Add "lights", "l59"
+                End With
+            End With
+            With .EventName("unlight_scoop_minigame")
+                .Key = "key_scoop_minigame"
+                .Show = "off"
+                With .Tokens()
+                    .Add "lights", "l59"
+                End With
+            End With
         End With
 
         With .Timers("minigame_select_delay")
@@ -68,7 +88,7 @@ Sub CreateMiniGameMode
             ' Logan lit owns the scoop until Logan multiball is played (or the ball ends), so
             ' don't light a minigame over it. Qualify can complete during the skill shot, a
             ' moment before mode_skillshots_stopped picks the ball's first minigame.
-            With .EventName("choose_new_minigame{modes.bonus.active == False and current_player.shot_logan_light == 0}")
+            With .EventName("choose_new_minigame")
                 For Each minigame In minigames
                     .Add minigame.ModeName & "_minigame_lit{current_player.shot_" & minigame.ModeName & "_minigame == 0}", 1
                 Next
