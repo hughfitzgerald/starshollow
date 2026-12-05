@@ -1,6 +1,6 @@
 # Stars Hollow Showdown — Roadmap
 
-*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `4d80325` (Dec 4, 2026): Inbox and Google Doc triaged, every open T/B item re-checked, and the TODO list re-tiered now that the trip is over. "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
+*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `83dea28` (Dec 5, 2026): Inbox triaged and every open T/B item re-checked. Since the previous full check (`4d80325`) only the light colours, the scoop mode light and Kim's Antiques lighting changed in game code. The Google Doc was last triaged @ `4d80325`. "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
 
 **Priority key:** **P1** = fix it or make it true: bugs a player will hit, and anything the apron or rules card already promises · **P2** = finish the core rules: rewards, jackpots, mystery and mode features that round out a game · **P3** = content and polish: callouts, shows, attract and someday ideas
 
@@ -16,48 +16,17 @@
 
 ## Inbox
 
-* VLM artifact: outline of old inlane guides is visible
-* If Ms. Kim light is Red... should we make other scoring shots flashing? OR, just right ramp jackpot?
-* Insert lights plan:
-  * SINGLE PURPOSE LIGHTS
-    * LOCK LIGHT
-      * Traditional green... looks good right now.
-    * MYSTERY LIGHT
-      * Electric lime, kinda like Kirk color
-    * EXTRA BALL LIGHT
-      * Sookie light blue
-    * SHOOT AGAIN LIGHT
-      * Sookie light blue
-    * LOGAN LIGHTS (2)
-      * Pink
-    * STAR LIGHTS (6)
-      * Some kind of silver
-    * BONUS MULTIPLIER LIGHTS (4)
-      * Try a purple color.
-    * MODE LIGHTS (8)
-      * DEFAULT:
-        * Use the same color we have now
-      * ACTIVE MODE:
-        * Use the purple
-    * INLANE LIGHTS (2)
-      * Electric lime, kinda like Kirk
-    * OUTLANE LIGHTS (2)
-      * Traditional red insert lights
-    * BONUS LANE LIGHTS (3)
-      * same purple as bonus multiplier lights
-    * JESS LIGHTS (4)
-      * Red, we like what we have
-    * DEAN LIGHTS (4)
-      * Green, we like what we have
-  * MULTI-PURPOSE LIGHTS
-    * SCOOP MODE COLOR: purple
-    * JACKPOT COLOR: pink
-    * BIG ORBIT ARROW LIGHTS
-      * DEFAULT:
-        * Looks like the amber we're using is pretty close to the traditional one... so let's keep it! OR try to find out if there's a better hex code but it should still be close.
-    * SIMPLE SHOT ARROW LIGHTS
-      * DEFAULT:
-        * Some kind of yellow, but different from the mode light color. Try to figure out a traditional pinball hex code. It should be more yellow than what we're using for modes right now.
+*(empty: triaged Dec 5 @ 83dea28 into T27, T30, T12, T34, T35, B18–B21 and I25)*
+
+--- particularly bad with extra ball because it gets obscured by wire ramp
+* light Luke's with jackpot color on hurryup
+* maybe use the same color for jackpot color as you use for outlanes --- deep fuschia rather than light pink
+* some kind of visual feedback when you make the grandparents shot --- short instantaneous light show? pulse the GI inside the mansion three times?
+* other jackpots that need special light: e.g., second shot after you make a first shot in dance marathon? ramps during jess/dean multiball? maybe orbits during logan --- showing the best way to get to bumpers? grandparents during friday night dinner? OTHERS?
+* turn off mode lit from scoop when the ball enters the scoop!
+* bug: ball and yello cup are invisible behind the clear scoop
+* on founders day punch, make jackpot for hitting luke's => mansion sequence, if you hit luke's, lit the mansion shot with jackpot color
+* more bugs on logan multiball ball return when you end the mode by draining...
 
 ---
 
@@ -66,31 +35,33 @@
 *Moved out of this list (IDs kept): T1 → D38 · T2 → D33 · T3 → D34 · T7 → D39 · T10 → D55 · T16 → D35 · T18 → D43 · T21 → D58 · T23 → D56 · T26 → D57 (what's left is T31).*
 
 ### P1 — fix it or make it true
-- **T32** **Playtest pass on the "verify" pile** (new, Dec 4). Most of what was built for the trip is only code-checked: B4, B6, B7, B8 and D38, D40–D42, D44–D46, D48–D50, D52–D61. One session that ticks them off (or files bugs) clears a lot of this file. The bug-side ones are listed in section 2.
-- **T31** (rest of T26) **Make the rules card true.** The card is on the apron (D57), but two lines promise what isn't built @ 4d80325: **"Make scoop w/lit to start mode"** needs the Start Mode light (T27), and **"Complete all modes for 6-ball multiball"** needs a wizard (I1, O16). Either build them or reword the card (`scripts/playfield.svg` "instruction card" rect → `svg-to-playfield.py`). The new EXTRA BALL line matches the code (right ramp collects, `extraball.vbs` line 33).
-- **T27** **"Start Mode" light at the scoop** (Inbox, Nov 29). Still only mystery's yellow `l58` at the scoop (`mystery.vbs` line 130) @ 4d80325. Needs a new insert in front of the scoop (room is tight, see I19), lit while a minigame is selected and nothing is running, and off while Logan is lit (Logan owns the scoop, `minigame.vbs` line 28).
-- **T9** **Status report**. The apron says "HOLD FLIPPER BUTTON FOR STATUS REPORT" on both sides, so players will try it; nothing is built @ 4d80325. Suggestion: O11 (hold one flipper ~2 s; both flippers are intro skip, `minigame.vbs` line 60).
-- **T30** **Pick the light colours for the VLM version** (Inbox, Dec 4: "now that it's all script-controlled"). Partly started: `_configuration.vbs` lines 23–36 already hold named colours (GI, standups, bonus lanes, skill shot, shoot again, EB, rampshot, Logan, multiball, stars). Still hard-coded in modes: `ffff00` (FD Punch line 302, Dinner line 261, mystery lines 131/176), `ff0000` (Kim's line 330, Town Meeting line 331), `00ff00` (Kim's line 351), and the Jess/Dean sign colours (`jd-multiball.vbs` lines 19–20). Note `SkillshotColor` reuses the bonus-lane orange and its comment is copied from the line above. Pairs with B17.
+- **T32** **Playtest pass on the "verify" pile** (new, Dec 4). Most of what was built for the trip is only code-checked: B4, B6, B7, B8 and D38, D40–D42, D44–D46, D48–D50, D52–D61, plus the scoop mode light (T27). One session that ticks them off (or files bugs) clears a lot of this file. The bug-side ones are listed in section 2.
+- **T31** (rest of T26) **Make the rules card true.** The card is on the apron (D57), but two lines promise what isn't built @ 83dea28: **"Make scoop w/lit to start mode"** needs the Start Mode light (T27), and **"Complete all modes for 6-ball multiball"** needs a wizard (I1, O16). Either build them or reword the card (`scripts/playfield.svg` "instruction card" rect → `svg-to-playfield.py`). The new EXTRA BALL line matches the code (right ramp collects, `extraball.vbs` line 33).
+- **T27** **"Start Mode" light at the scoop** (Inbox, Nov 29). **Mostly built @ 2265a49, 9386c8d:** `l59` flashes in `ModeLitColor` on `light_scoop_minigame` (only when Logan isn't lit) and goes off on `unlight_scoop_minigame` (`minigame.vbs` lines 28, 45–60). Left (Inbox, Dec 5): "turn off mode lit from scoop when the ball enters the scoop!" Today it only goes off when the mode actually starts, i.e. after any mystery show; add `unlight_scoop_minigame` on `balldevice_scoop_ball_entered`. **Verify** it relights if the ball leaves without starting a mode.
+- **T9** **Status report**. The apron says "HOLD FLIPPER BUTTON FOR STATUS REPORT" on both sides, so players will try it; nothing is built @ 83dea28. Suggestion: O11 (hold one flipper ~2 s; both flippers are intro skip, `minigame.vbs` line 84).
+- **T30** **Pick the light colours for the VLM version** (Inbox, Dec 4: "now that it's all script-controlled"). **Mostly done @ 0897962, 9386c8d:** no hex colours are hard-coded in `modes/` any more @ 83dea28. Every light's default colour lives in `scripts/src/psc/hardware.yaml`, modes read it with `PscColor()`, and the few feature colours are constants (`_configuration.vbs` lines 28–44: `WarningColor`, `JackpotColor`, `MultiballColor`). Left to decide: make `JackpotColor` (`ff1493`) the outlanes' deep fuchsia (`l62`/`l65` = `ff0040`, `hardware.yaml` line 71)? (Inbox, Dec 5.) Sharing the pink with Logan and the purple between the scoop and the bonus lanes is intentional (per Stephen). The stale `hardware.yaml` comment on line 86 is fixed (uncommitted).
 
 ### P2 — finish the core rules
-- **T4** **Character modes: rewards for Sookie and Lane** *(first line of doc)*. Kirk (super bumpers) and Paris (2X playfield) are done (D47); Sookie and Lane still award nothing beyond the `_complete` slide @ 4d80325. Open question from D47: should Paris's 2X last the ball or the game? Related: I19 (collect at Luke's), I21 (sling as bumper).
-- **T29** **Mode timeout when the ball is cradled** (Inbox, Dec 4: "see how long SpongeBob lets you cradle before timing out"). Timed minigames already lose clock while you cradle (their timers only pause in the scoop or the hurry-up, D38/D42), so this matters for the untimed parts: both multiballs, Logan qualify and the hurry-up's Luke's shot. Nothing watches for "no switch hit in N seconds" @ 4d80325. Measure SpongeBob's limit first.
-- **T33** **Put LoganBall in gBOT** (from O15). Not done @ 4d80325 (`04_ZINI` line 38 still only creates it; `lob` is still 1 in `01_ZCON` line 15). Fixes LoganBall's missing roll sounds, shadow and flipper tweaks in Logan MB, gives one of the five trough balls back its shadow, and is a prerequisite for a 6-ball wizard (O16, T31).
-- **T12** **Founder's Day Punch jackpots**: a cross-table super jackpot (Luke's → Mansion; same thing as the "combo jackpot", per Stephen) and a roaming jackpot. Still plain Luke's/Mansion/orbit scoring @ 4d80325.
+- **T4** **Character modes: rewards for Sookie and Lane** *(first line of doc)*. Kirk (super bumpers) and Paris (2X playfield) are done (D47); Sookie and Lane still award nothing beyond the `_complete` slide @ 83dea28. Open question from D47: should Paris's 2X last the ball or the game? Related: I19 (collect at Luke's), I21 (sling as bumper).
+- **T29** **Mode timeout when the ball is cradled** (Inbox, Dec 4: "see how long SpongeBob lets you cradle before timing out"). Timed minigames already lose clock while you cradle (their timers only pause in the scoop or the hurry-up, D38/D42), so this matters for the untimed parts: both multiballs, Logan qualify and the hurry-up's Luke's shot. Nothing watches for "no switch hit in N seconds" @ 83dea28. Measure SpongeBob's limit first.
+- **T33** **Put LoganBall in gBOT** (from O15). Not done @ 83dea28 (`04_ZINI` line 38 still only creates it; `lob` is still 1 in `01_ZCON` line 15). Fixes LoganBall's missing roll sounds, shadow and flipper tweaks in Logan MB, gives one of the five trough balls back its shadow, and is a prerequisite for a 6-ball wizard (O16, T31).
+- **T12** **Founder's Day Punch jackpots**: a cross-table super jackpot (Luke's → Mansion; same thing as the "combo jackpot", per Stephen) and a roaming jackpot. Still plain Luke's/Mansion/orbit scoring @ 83dea28. Light it (Inbox, Dec 5): after Luke's (`l60`), light the Mansion (`l61`) in `JackpotColor` until it's made (per Stephen). Part of T35.
+- **T34** **Light Luke's in jackpot colour during the hurry-up** (Inbox, Dec 5). The hurry-up only drives the star lights (`hurryup.vbs` lines 84–110) @ 83dea28; Luke's `l60` isn't lit while it counts. Part of T35.
+- **T35** **Light every jackpot shot in `JackpotColor`** (Inbox, Dec 5). Only rampshot and Kim's right ramp use it @ 83dea28 (`rampshot.vbs` line 69, `kims-antiques.vbs` lines 340, 372). Stephen's list so far: the second shot after a first in Dance Marathon, the ramps in Jess/Dean MB (`jd_jackpot`/`jd_super_jackpot`), the orbits in Logan MB (best way to the bumpers), the Mansion in Dinner (`dinner_jackpot_hit`), plus T12 and T34. "Others?" is still open: any other shot that scores a jackpot should join it.
 - **T11** **More mystery awards**: video mode, hold bonus X. Done: extra ball, add-a-ball, Jess/Dean MB, advance Logan, bonus X, scores, with conditions on the random pick @ a317590 (`mystery.vbs` line 99; verify, part of T32). Dropped: Grandparents' hurry-up, quick 2-ball, Super Jets (per Stephen). See also I30 (tiers by game state).
-- **T22** **Credits for high scores: 1 per high score, 2 for grand champion** (Nov 27). Not started @ 4d80325. Replay shows the pattern (`glf_credits.AddCredit`, `_configuration.vbs` line 690); the commented `high_score_award_display{kwargs.position == 1}` block in `high-score.vbs` is a natural hook.
-- **T25** **Place "real" ramp entry/exit switches** (Nov 27). Unchanged @ 4d80325: each ramp has `s_enter_*_ramp` (roll sounds), `s_*_ramp_gate` (`ramp_sfx`) and `s_complete_*_ramp` (all scoring). Decide which is the real exit on each ramp.
-- **T28** **"Do the same thing we did with the Jess/Dean lights, with the skill shot light"** (doc). Still unclear which treatment is meant (persist across balls, D10? sign chase? B3 flash fix?). Skill shot light is `l61`. **Stephen: which one?**
-- **T5** **Find a home for Babette's meteorologists callout** *(bold)*. Still registered but never played @ 4d80325. Candidates: tilt warning (O10) or the secret skill shot (I20).
-- **T8** **Post-ball callouts**: "No more talking…" and "I can't talk to you when you're like this…". No clips yet @ 4d80325.
+- **T22** **Credits for high scores: 1 per high score, 2 for grand champion** (Nov 27). Not started @ 83dea28. Replay shows the pattern (`glf_credits.AddCredit`, `_configuration.vbs` line 698); the commented `high_score_award_display{kwargs.position == 1}` block in `high-score.vbs` is a natural hook.
+- **T25** **Place "real" ramp entry/exit switches** (Nov 27). Unchanged @ 83dea28: each ramp has `s_enter_*_ramp` (roll sounds), `s_*_ramp_gate` (`ramp_sfx`) and `s_complete_*_ramp` (all scoring). Decide which is the real exit on each ramp.
+- **T28** **"Do the same thing we did with the Jess/Dean lights, with the skill shot light"** (doc). Still unclear which treatment is meant (persist across balls, D10? sign chase? B3 flash fix?). The skill shot uses `SkillshotLight` and `l61` (`skillshots.vbs` lines 112, 127); unchanged @ 83dea28. **Stephen: which one?**
+- **T5** **Find a home for Babette's meteorologists callout** *(bold)*. Still registered but never played @ 83dea28. Candidates: tilt warning (O10) or the secret skill shot (I20).
+- **T8** **Post-ball callouts**: "No more talking…" and "I can't talk to you when you're like this…". No clips yet @ 83dea28.
 
 ### P3 — content and polish
-- **T20** **List the interactions that should get light shows, big and small** (Nov 25). Shows exist for spinners, JESS/DEAN letters, bumpers 1 and 5, scoop eject, mystery, Dance Marathon intro, EOB sweep and attract; the Mansion has none (I25). Easier to judge now that the VLM lighting is in (D60).
+- **T20** **List the interactions that should get light shows, big and small** (Nov 25). Shows exist for spinners, JESS/DEAN letters, bumpers 1 and 5, scoop eject, mystery, Dance Marathon intro, EOB sweep and attract; the Mansion has none (I25) @ 83dea28. Easier to judge now that the VLM lighting is in (D60).
 - **T13** **Town Meeting: more topics** *(bold)*. Done: deer, cart/kiosk, coffee IV, punctuality. Not done: Taylor's wig, greenhouse, sores-and-boils alley, gnome banishing, Kirk leaving his mom's, "I'm a-gin it", Kirk under the sheet, and from the doc's longer list, releasing a pack of wolves and the town selectman.
 - **T14** **Kim's Antiques**: callouts for Lane, plus Mrs. Kim lines when you run into her (per Stephen); the doc also wants Rory and Lane calling for each other.
 - **T15** **Arrow insert in front of the captive ball** so it's clearer when it's lit.
 - **T17** **Sookie "math" line during the EOB tally**. The tally itself is done.
-- **T24** **Blink the pending initial and its selection rectangle** (Nov 27). Both still static @ 4d80325 (`display_scenes.vbs` `Letter Border` frame and `DmdTick_Initials`).
+- **T24** **Blink the pending initial and its selection rectangle** (Nov 27). Both still static @ 83dea28 (`display_scenes.vbs` `Letter Border` frame and `DmdTick_Initials`).
 - **T19** (was R1) **Attract extras** (per Stephen): a champion for each mode, "SAY NO TO DRUGS", maybe a second title slide or animation.
 - **T6** **Unused sounds: find a place for them or remove them** (per Stephen, most may never be used). List in section 7.
 
@@ -100,14 +71,17 @@
 
 | ID | P | Bug (from doc) | Status in code |
 |---|---|---|---|
-| B14 | **P1** | Ball reaches the scoop before skillshots ends without hitting the skillshot trigger: should end skillshots, then check mystery and minigame (Nov 27) | **Open @ 4d80325, cause found: the ball is held.** Mystery ignores scoop entries while skillshots is active (`mystery.vbs` line 14), and skillshots only releases the scoop if `ss1_started == 1` (`skillshots.vbs` line 34). Fix: on `balldevice_scoop_ball_entered{current_player.ss1_started == 0}` in skillshots, post `stop_skillshots` then `check_mystery`. |
-| B3 | **P1** | Mode insert lights flash wrongly when Logan or Jess/Dean is lit or running *(bold)* | **Logan half fixed (verify); Jess/Dean half still open @ 4d80325.** Nothing in `minigame.vbs` reacts to `mode_jd_multiball_started/stopped` except the JDMB insert `l23` (line 109), so a lit minigame insert keeps flashing through the multiball. Fix per O4. |
-| B15 | **P1** | Stale timer value in the corner when a mode starts (Nov 27) | **Open @ 4d80325, cause found.** Dinner, Dance Marathon, Town Meeting, Kim's and FD Punch only set `mode_display_timer` on their timer tick, and the timer is paused while the intro holds the ball; only LBTB sets it on start (`luke-breaks-the-bells.vbs` line 263). Fix: set it on each mode's start, or clear it on `check_minigame`. |
-| B17 | **P1** | Some lights (e.g. bonus lane lights) change colour and stay that way; maybe a light show sets them and never sets them back (Inbox, Dec 4) | **Open, no cause yet @ 4d80325.** No show in `shows/psc_shows.vbs` gives `l7`–`l9` anything but the bonus-lane orange, black or `stop`, and their only shot profile uses `BonusLaneColor` (`bonus-lanes.vbs` line 56). Next places to look: a show whose `stop` leaves the light at its last show colour rather than handing back to the shot, and the VLM light setup. Does it happen in the non-VLM build too? |
+| B14 | **P1** | Ball reaches the scoop before skillshots ends without hitting the skillshot trigger: should end skillshots, then check mystery and minigame (Nov 27) | **Open @ 83dea28, cause found: the ball is held.** Mystery ignores scoop entries while skillshots is active (`mystery.vbs` line 14), and skillshots only releases the scoop if `ss1_started == 1` (`skillshots.vbs` line 34). Fix: on `balldevice_scoop_ball_entered{current_player.ss1_started == 0}` in skillshots, post `stop_skillshots` then `check_mystery`. |
+| B3 | **P1** | Mode insert lights flash wrongly when Logan or Jess/Dean is lit or running *(bold)* | **Logan half fixed (verify); Jess/Dean half still open @ 83dea28.** Nothing in `minigame.vbs` reacts to `mode_jd_multiball_started/stopped` except the JDMB insert `l23` (line 134), so a lit minigame insert keeps flashing through the multiball. The new scoop light has the same gap: `check_choose_new_minigame` only checks Logan (line 28), so `l59` can flash "mode lit" during Jess/Dean MB, when the scoop won't start a mode. Fix per O4. |
+| B15 | **P1** | Stale timer value in the corner when a mode starts (Nov 27) | **Open @ 83dea28, cause found.** Dinner, Dance Marathon, Town Meeting, Kim's and FD Punch only set `mode_display_timer` on their timer tick, and the timer is paused while the intro holds the ball; only LBTB sets it on start (`luke-breaks-the-bells.vbs` line 263). Fix: set it on each mode's start, or clear it on `check_minigame`. |
 | B4 | P1 | Mystery during a mode traps the ball forever | **Verify** (T32). After the mystery show, `check_minigame` should release the scoop during single-ball modes. |
 | B6 | P1 | Logan qualified but not started: the captive ball isn't back before the drop target resets, or `captive_ball_is_home` never fires | **Verify** (T32), reworked @ 81ab26d: the next ball waits for `captive_return_done` (1.5 s settle, 12 s failsafe, `basement.vbs` ~line 99). |
 | B7 | P1 | During a minigame, lock isn't lit but the ramp diverter is open | **Verify** (T32). JD qualify posts `lock_unlit` and `close_ramp_diverter` whenever it stops for a mode. |
 | B8 | P1 | Mode that ends by drain resumes base music instead of EOB music | **Verify** (T32). `bonus_start` stops base music. |
+| B21 | **P1** | More bugs in the Logan MB ball return when the mode ends by draining (Inbox, Dec 5) | **Open, needs a repro @ 83dea28.** The drain path is `ll_multiball_stop_for_drain` → captive return, with the next ball held until `captive_return_done` (`ll-multiball.vbs` lines 4–52, `basement.vbs` ~line 99; last touched @ e80d166, 4644b64). Stephen: what did the ball do (stuck where, extra ball served, captive not home)? Related: B6. |
+| B19 | P2 | Insert text hard to read on "LITE ?" inlanes, EXTRA BALL and SHOOT AGAIN; EXTRA BALL is also hidden by the wire ramp. LOCK and the mode inserts read fine (Inbox, Dec 5) | **Open @ 83dea28.** Artwork/VLM, not script: the inserts are `l63`/`l64`, `l56` and `l1`. Bigger or bolder text in `scripts/playfield.svg`, or move the EB insert out from under the wire ramp. |
+| B20 | P2 | Ball and yellow cup are invisible behind the clear scoop (Inbox, Dec 5) | **Open @ 83dea28.** VLM render issue: likely the clear scoop's material or depth/render order hides what's behind it. |
+| B18 | P3 | VLM artifact: the outline of the old inlane guides is visible (Inbox, Dec 5) | **Open @ 83dea28.** VLM bake: the removed guides are probably still in the Blender scene or baked into the playfield. |
 | B9 | P3 | Sound priority: can one sound on a bus cut off another? | **Mostly done.** `mus`/`sfx`/`voc` buses exist, `voc` plays one sound at a time, and GLF ranks sounds by mode priority. |
 | B5 | — | Mystery in Jess/Dean ejected the ball immediately | **Explained, not a bug now** (O2). |
 | B10 | — | Scoop sometimes ejects at the Dance Marathon intro on ball 2 *(bold)* | **Fixed.** `scoop_hold` lives in basement. |
@@ -117,13 +91,14 @@
 | B12 | — | Mystery Jess/Dean MB starts during a minigame | → moved to D45 |
 | B13 | — | Hurry-up doesn't end with the ball and covers the EOB bonus | → moved to D52 |
 | B16 | — | Dinner jackpot left out of the mode score | → moved to D54 |
+| B17 | — | Some lights change colour and stay that way | → moved to D62 |
 
 ---
 
 ## 3. Ideas not yet implemented (no commitment)
 
 **Modes and features**
-- **I1** Wizard mode: Emily vs. Trix, or some kind of Luke/Lorelai mode (per Stephen). The draft rules card says completing all modes gives a **6-ball multiball** (Inbox, Nov 29); possible with the hardware, see O16. Not started @ 4d80325. The rules card on the apron now promises it (T31).
+- **I1** Wizard mode: Emily vs. Trix, or some kind of Luke/Lorelai mode (per Stephen). The draft rules card says completing all modes gives a **6-ball multiball** (Inbox, Nov 29); possible with the hardware, see O16. Not started @ 83dea28. The rules card on the apron now promises it (T31).
 - **I2** Video modes: egg hunt, driving the Jeep and dodging deer, Lorelai running from fiancés
 - **I3** Egg-hunt mode (find hidden shots, then a final shot)
 - **I4** → moved to R11 (per Stephen)
@@ -133,14 +108,14 @@
 - **I8** → moved to D36 (per Stephen)
 - **I19** Collect a completed character's reward (T4/I5) at Luke's rather than the scoop, with a new insert in front of Luke's to show a reward is ready (there's more room there than in front of the scoop) (per Stephen).
 - **I20** Secret skill shot (`s_skillshot` → scoop, `skillshots.vbs` line 33): besides points, play a random funny minor-character callout, e.g. Babette's meteorologists (registered, unused; T5) or Tom's "I'm more of a suit guy" (no clip yet; see I15), and later a small DMD cartoon or animation of that character.
-- **I21** (was R9) Super Jets as the Kirk reward (T4/I5) treats the bumper-area slingshot as a bumper; maybe do the same in Logan multiball (per Stephen). **Partial @ 4d1770a:** Kirk complete makes bumpers 1 and 5 score 3× (`base.vbs` line 71), and Logan MB bumpers too (`ll-multiball.vbs` line 23). The slingshot doesn't count as a bumper yet.
+- **I21** (was R9) Super Jets as the Kirk reward (T4/I5) treats the bumper-area slingshot as a bumper; maybe do the same in Logan multiball (per Stephen). **Partial @ 4d1770a:** Kirk complete makes bumpers 1 and 5 score 3× (`base.vbs` line 75), and Logan MB bumpers too (`ll-multiball.vbs` line 23). The slingshot doesn't count as a bumper yet.
 - **I22** (was R10) A light above the captive ball for some Logan feature (per Stephen). A Logan multiball insert has already been added among the mode inserts (per Stephen).
-- **I24** **Outlane special** (from Inbox, Nov 24): Stephen has insert lights on the outlanes. Light one for a special bonus when you drain down that outlane, with conditions for lighting it and for rotating which side is lit (e.g. on slings or a lane change), and give it its own callout instead of the usual drain callout. Today `outlane_drain` always plays the poodles callouts and `sfx_lowtrill` (`base.vbs` lines 308 and 387); nothing drives the outlane inserts @ 02e5871. A natural rotate trigger is the flipper lane change (see O12).
-- **I25** **Mansion shot light show** (Inbox, Nov 25): a small localized flash of inserts/GI or a sweep outward from the Mansion, maybe a little bulb in the chimney. The shot (`s_HiddenUpperRightKicker_active`, `base.vbs` line 65) only scores and plays a callout; no show, and I found no chimney light in the parts @ 07ea223. Part of T20.
+- **I24** **Outlane special** (from Inbox, Nov 24): Stephen has insert lights on the outlanes. Light one for a special bonus when you drain down that outlane, with conditions for lighting it and for rotating which side is lit (e.g. on slings or a lane change), and give it its own callout instead of the usual drain callout. Today `outlane_drain` always plays the poodles callouts and `sfx_lowtrill` (`base.vbs` lines 309 and 388); nothing drives the outlane inserts @ 83dea28. A natural rotate trigger is the flipper lane change (see O12).
+- **I25** **Mansion shot light show** (Inbox, Nov 25): a small localized flash of inserts/GI or a sweep outward from the Mansion, maybe a little bulb in the chimney. The shot (`s_HiddenUpperRightKicker_active`, `base.vbs` line 68) only scores and plays a callout; there's no show @ 83dea28, and I found no chimney light in the parts. Part of T20. More from the Inbox (Dec 5): a short, instant light show, or pulse the GI inside the Mansion three times.
 - **I27** **Multiballs keep progress within a game** (Inbox, Nov 25): restarting Jess/Dean MB picks up where it left off. Today the ramp and sign shots reset on `multiball_jdmb_started` (`jd-multiball.vbs` ~line 427), so every start is fresh; Logan MB already saves its qualify stage (D9) @ 07ea223.
 - **I28** **Hurry-up to resume Jess/Dean MB** (Inbox, Nov 25): after the multiball ends, a timed shot to restart it. Builds on I27; not started @ 07ea223.
 - **I29** **Mini-wizard: "A Christopher Interruption"** (Inbox, Nov 27). Final wizard is Luke (see I1), but every so often (e.g. after 3 and/or 5 modes, or 2 modes + 2 characters) shooting Luke's starts an interruption: the whole playfield stops scoring until you shoot the right ramp (or similar), maybe as a two-ball multiball. Annoying on purpose; it happens a few times before the final wizard mode. Nothing like it @ cbbea75.
-- **I30** **Mystery award tiers by how the game is going** (Inbox, Nov 27), e.g. on ball 3 below X points or with no modes started, weight the good awards up. Today weights are fixed (`_scores.vbs` lines 211–219). Since conditions are already applied on the random pick (`mystery.vbs` line 99), a tier can be a second entry for the same award with a game-state condition and a higher weight @ cbbea75.
+- **I30** **Mystery award tiers by how the game is going** (Inbox, Nov 27), e.g. on ball 3 below X points or with no modes started, weight the good awards up. Today weights are fixed (`_scores.vbs` lines 227–234 @ 83dea28). Since conditions are already applied on the random pick (`mystery.vbs` line 99), a tier can be a second entry for the same award with a game-state condition and a higher weight @ cbbea75.
 - **I31** → moved to D59 (done another way @ 45ae1fd)
 - **I23** Work the weird old TV Guide ads into the table somehow (Instagram post: https://www.instagram.com/p/DeEsFYYAcWr/?img_index=5).
 
@@ -214,8 +189,9 @@
 - **D57** (was T26) Rules card ("HOW TO PLAY") is on the left apron card and in the table's rules (`InstructionCardStarsHollow.webp`, generated from the "instruction card" rect by `svg-to-playfield.py`) @ 727c219, 2f734c9, 8fc7ebe. Two lines are not yet true: T31.
 - **D58** (was T21) Mansion shot easier to hit: `s_HiddenUpperRightKicker` moved and a guide wall (`Wall030`) added @ 3a5b211, tweaked again @ 4d80325. **Verify** the eject angle and force.
 - **D59** (was I31) Orbits only count a full orbit: sequence shots `left_orbit_sequence`/`right_orbit_sequence` need the orbit switch then its gate (`OrbitGate`/`OrbitGate2`) within 2 s (`base.vbs`) @ 11e58c4, 8878f37, and modes use them @ 45ae1fd. Uses the existing gates instead of new rollovers. **Verify.**
-- **D60** VLM (baked lighting) build pipeline: Blender prep/finish scripts, lighting scenes including sign bulbs, and the baked script rebuilt from the game script (e.g. bcb3bd8 … 43f5488, bd908dd). All lights are script-controlled there (per Stephen), hence T30 and B17.
+- **D60** VLM (baked lighting) build pipeline: Blender prep/finish scripts, lighting scenes including sign bulbs, and the baked script rebuilt from the game script (e.g. bcb3bd8 … 43f5488, bd908dd). All lights are script-controlled there (per Stephen), hence T30 and D62.
 - **D61** Lock balls were counted twice (JD qualify and basement both posted `ball_locked`), which armed the subway claim for a ball that wasn't there and swallowed a later drain. JD qualify now posts `jd_ball_locked`, and `num_balls_locked` is recounted from the lock devices (`jd-multiball-qualify.vbs`, `_configuration.vbs`) @ 02ab15c. **Verify.**
+- **D62** (was B17) Lights that changed colour and stayed that way (e.g. the bonus lanes) are fixed: colours are no longer baked into the inserts in the VLM build; the script sets every colour (per Stephen, Dec 5).
 
 **Callouts and music (one line per mode)**
 - **D21** **Jess/Dean MB:** every clip in your bold lists exists and is wired (start, lock, lose, target, complete, ramp, win), plus `voc_tall`/`voc_exboyfriend`

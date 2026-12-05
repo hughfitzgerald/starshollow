@@ -83,7 +83,7 @@ lights:
   l60: ffc000
   l61: ffc000 # also the skill shot light
 
-  l21: ff6a1a # mode inserts: the old bake's warm white, measured (2700 K bulb x White Clear); minigame.vbs still lights ffff00
+  l21: ff6a1a # mode inserts: the old bake's warm white, measured (2700 K bulb x White Clear); minigame.vbs uses it for lit and complete, ModeLitColor while a mode runs
   l22: ff6a1a
   l23: ff6a1a
   l24: ff6a1a
