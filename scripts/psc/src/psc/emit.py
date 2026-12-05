@@ -63,6 +63,24 @@ def emit_show(name: str, length: int, emissions: dict[str, list[Emission]], orde
     return "\n".join(lines)
 
 
+def emit_colors(hw: HardwareMap) -> list[str]:
+    """PscColor(name): each light's default color from hardware.yaml (its own entry, else a group color),
+    so scripts light a light in its default color without repeating the hex. An unknown name raises."""
+    out = ["' Default color per light, as resolved from hardware.yaml (`psc map` shows the source).",
+           "Function PscColor(name)",
+           "    Select Case LCase(name)"]
+    for name in hw.order:
+        light = hw.light(name)
+        if light.color:
+            # the name keeps its case (LCase at run time), so a whole-word rename of the light in the
+            # script (e.g. the VLM build's SkillshotLight -> SSLight) renames its entry here too
+            out.append(f'        Case LCase("{light.name}"): PscColor = "{light.color.lower()}"')
+    out.append('        Case Else: Err.Raise 5, "PscColor", "no PSC color for light " & name')
+    out.append("    End Select")
+    out.append("End Function")
+    return out
+
+
 def emit_file(shows: list[str], hw: HardwareMap, sources: str) -> str:
     bulbs = [l for l in (hw.light(n) for n in hw.order) if l.proxy]
     out = [HEADER.format(sources=sources)]
@@ -77,6 +95,8 @@ def emit_file(shows: list[str], hw: HardwareMap, sources: str) -> str:
     else:
         out.append("    PscBackglassBulbs = Array()")
     out.append("End Function")
+    out.append("")
+    out.extend(emit_colors(hw))
     out.append("")
     out.append("Sub CreatePscShows()")
     out.extend(shows)

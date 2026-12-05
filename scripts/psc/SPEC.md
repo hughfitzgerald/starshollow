@@ -112,6 +112,9 @@ doesn't set `color:`. The first match wins:
 There is no fallback to the VPX light color or a global default. If any light has no color, `psc map` and `psc compile`
 fail and list the lights to add. `psc map` shows where each light's color comes from.
 
+The compiled output also defines `PscColor(name)`, which returns a light's default color (`"rrggbb"`) for scripts,
+so a mode that lights a light in its usual color doesn't repeat the hex. An unknown name raises a runtime error.
+
 ---
 
 ## 4. Group sync (`psc sync`)

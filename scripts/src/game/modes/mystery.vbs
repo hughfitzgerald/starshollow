@@ -128,7 +128,7 @@ Sub CreateMysteryMode()
             .Profile = "qualified_shot"
             With .Tokens()
                 .Add "lights", "l58"
-                .Add "color", "ffff00"
+                .Add "color", PscColor("l58")
             End With
             With .ControlEvents()
                 .Events = Array("mystery_is_ready")
@@ -173,7 +173,7 @@ Sub CreateMysteryMode()
                 .Show = "flicker_color_on"
                 .Speed = 4
                 With .Tokens()
-                    .Add "color", "ffff00"
+                    .Add "color", PscColor("l63")   ' inlanes l63, l64
                 End With
             End With
         End With

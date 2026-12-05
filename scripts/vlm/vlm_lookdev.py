@@ -27,7 +27,14 @@ Knobs (all optional, applied temporarily):
     insert_mult     x energy of insert lights (L)
     flasher_mult    x energy of flashers / sign lights (FL)
     plastic_translucency   plastic glow amount (spec plastic_glow.translucency)
+    insert_colors   {insert light: "RRGGBB"}: preview colours instead of the PSC defaults (e.g. a show colour)
+
+Inserts are shown as the game lights them: rgb inserts (baked white) in their PSC colour from
+scripts/src/psc/hardware.yaml, read from build/vlm/resolved.json, so after editing hardware.yaml
+re-run derive only (no prep, no bake). Inserts baked in colour (the standups) are scaled by the
+brightest channel of their PSC colour, as VLM_Sync mode 0 does in VPX.
 """
+import json
 import os
 import re
 import time
@@ -123,6 +130,31 @@ def kelvin_vpx(k):
     a, b = _hex_rgb(KELVIN_VPX[lo]), _hex_rgb(KELVIN_VPX[hi])
     t = 0 if hi == lo else (k - lo) / (hi - lo)
     return "%02x%02x%02x" % tuple(round(255 * (x + (y - x) * t)) for x, y in zip(a, b))
+
+
+def apply_play_colors(st, v):
+    """Insert lights as VPX will show them: lightmap x Color bytes / 255 (read as linear) for rgb inserts
+    (mode 1), x the brightest channel for inserts baked in colour (mode 0). Colours: PSC defaults
+    (resolved.json play_color), overridden per light by variant insert_colors."""
+    p = os.path.join(repo_root(), "build", "vlm", "resolved.json")
+    if not os.path.exists(p):
+        return
+    with open(p) as f:
+        info = json.load(f)["lights"]
+    over = {k: x.lstrip("#") for k, x in (v.get("insert_colors") or {}).items()}
+    for o in lights("L"):
+        base = o.vlmSettings.vpx_object or o.name.removesuffix(".Under")
+        L = info.get(base)
+        hexc = over.get(base) or (L or {}).get("play_color")
+        if not L or not hexc:
+            continue
+        c = _hex_rgb(hexc)
+        if L.get("rgb"):
+            em = next((n for n in o.data.node_tree.nodes if n.type == "EMISSION"), None) if o.data.node_tree else None
+            if em is not None and not em.inputs["Color"].is_linked:
+                st.set(em.inputs["Color"], "default_value", (*c, 1.0))
+        else:
+            st.set(o.data, "energy", o.data.energy * max(c))
 
 
 def apply_variant(st, v):
@@ -293,6 +325,7 @@ def render_set(variant=None, scenes=None, tag="current", height_px=2000, samples
     try:
         made = setup_view(st, height_px, samples, cabinet, view)
         apply_variant(st, variant)
+        apply_play_colors(st, variant)
         sc = bpy.context.scene
         for name in scenes:
             inner = Stash()

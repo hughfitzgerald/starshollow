@@ -16,8 +16,8 @@ Function CreateJDMBLight(name, lights, color, hitEvent)
 End Function
 
 Dim jessLights, deanLights
-Set jessLights = CreateJDMBLight("jess", Array("JessLight1", "JessLight2", "JessLight3", "JessLight4"), "ff0000", "jess_ramp")
-Set deanLights = CreateJDMBLight("dean", Array("DeanLight1", "DeanLight2", "DeanLight3", "DeanLight4"), "00ff00", "dean_ramp")
+Set jessLights = CreateJDMBLight("jess", Array("JessLight1", "JessLight2", "JessLight3", "JessLight4"), PscColor("JessLight1"), "jess_ramp")
+Set deanLights = CreateJDMBLight("dean", Array("DeanLight1", "DeanLight2", "DeanLight3", "DeanLight4"), PscColor("DeanLight1"), "dean_ramp")
 
 Sub CreateJDMultiballMode()
     Dim x

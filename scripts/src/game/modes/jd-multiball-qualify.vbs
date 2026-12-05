@@ -119,7 +119,7 @@ Sub CreateJDMultiballQualifyMode()
                 .Speed = 5
                 With .Tokens()
                     .Add "fade", 200
-                    .Add "color", MultiballColor
+                    .Add "color", PscColor("l54")
                     .Add "lights", "l54"
                 End With
             End With

@@ -3043,6 +3043,10 @@ def setup_inserts(role_cols):
     lib_for = {n: g["library"] for g in R.get("insert_holes", {}).get("groups", []) for n in g["inserts"]}
     for name, ins in R["inserts"].items():
         L = R["lights"][name]
+        # rgb inserts: baked white (pure white lights, White Clear plastic), coloured in VPX by GLF (VLM_Sync
+        # mode 1). Others: baked in their VPX colour (2700 K tinted top light, nearest library plastic).
+        rgb = bool(L.get("rgb"))
+        plastic_color = 0xFFFFFF if rgb else L["color"]
         cx, cy = vpx_xy(L["center"])
         poly = [(x * S, -y * S) for x, y in ins["polygon_vpu"]]
         # polygon winding: make it counter-clockwise seen from above (+Z)
@@ -3074,7 +3078,7 @@ def setup_inserts(role_cols):
             body.rotation_euler = (0, 0, ang)
             body.scale = (1, -1 if mirror else 1, 1)
             body.vlmSettings.indirect_only = False
-            cm = library_color_material(L["color"])
+            cm = library_color_material(plastic_color)
             if cm and body.material_slots:
                 body.material_slots[0].link = "OBJECT"
                 body.material_slots[0].material = cm
@@ -3113,7 +3117,7 @@ def setup_inserts(role_cols):
         else:
             # traced insert (no library part assigned)
             body = bpy.data.objects.get(bname)
-            me = build_prism(bname, local, -0.00025, cfg["body_depth_m"], insert_plastic_mat(L["color"]))
+            me = build_prism(bname, local, -0.00025, cfg["body_depth_m"], insert_plastic_mat(plastic_color))
             if body is None or body.data.name != bname:
                 if body is not None:
                     bpy.data.objects.remove(body)
@@ -3145,12 +3149,18 @@ def setup_inserts(role_cols):
             top.data.type = "POINT"
         if top.data.users > 1:
             top.data = top.data.copy()
-        top.data.energy = cfg["top_energy_w"]
+        # rgb inserts: Cycles' 2700 K blackbody peaks at ~1.96 in red, VPX colours can't go above ff, so the
+        # white bake gets that factor back (rgb_energy_mult) to match the old 2700 K inserts at full colour
+        ek = cfg.get("rgb_energy_mult", 1.0) if rgb else 1.0
+        top.data.energy = cfg["top_energy_w"] * ek
         top.data.shadow_soft_size = cfg["top_radius_m"]
         # The 51 mm light sphere sits on the insert; seen through clear plastic (Ramp001) it showed
         # as a bright disk on the ramp. Not visible to transmission rays: same glow, no disk.
         top.visible_transmission = cfg.get("top_visible_transmission", False)
-        light_nodes(top.data, cfg["blackbody_k"], tint=vpx_rgb(L["color"]))
+        if rgb:
+            light_nodes(top.data, None)
+        else:
+            light_nodes(top.data, cfg["blackbody_k"], tint=vpx_rgb(L["color"]))
         top.location = (cx, cy, cfg["top_z_m"])
         lock(top)
         if top.name not in lcol.objects:
@@ -3166,8 +3176,8 @@ def setup_inserts(role_cols):
         u.data.shape = "DISK"
         fit = cfg.get("under_fit", 0.8) * min(ins["size_mm"]) / 1000.0     # stay inside the well
         u.data.size = min(cfg["under_size_m"], fit)
-        u.data.energy = cfg["under_energy_w"]
-        light_nodes(u.data, cfg["blackbody_k"])
+        u.data.energy = cfg["under_energy_w"] * ek
+        light_nodes(u.data, None if rgb else cfg["blackbody_k"])
         u.location = (cx, cy, cfg["under_z_m"])
         u.rotation_euler = (0.0, math.pi, 0.0)       # emit upward
         u.vlmSettings.vpx_object = name

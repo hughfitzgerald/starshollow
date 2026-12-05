@@ -31,10 +31,14 @@ lights:
   FL4: ffa500
   FL5: ffea00
 
-  l1: 00ff00 # shoot again (ShootAgainColor)
-  l7: fc7703 # bonus lanes (BonusLaneColor)
-  l8: fc7703
-  l9: fc7703
+  # Inserts: first pass from the ROADMAP insert lights plan (4 Dec 2026). These are the default
+  # colours; scripts that set their own colour (shot profiles, named constants) still win in play.
+  l1: 1a8cff # shoot again: Sookie light blue (bluer than 4fc3ff, lighter than the library Blue insert)
+  l56: 1a8cff # extra ball: same blue
+
+  l7: ee82ee # bonus lanes: violet (BonusLaneColor)
+  l8: ee82ee
+  l9: ee82ee
   SkillshotLight: fc7703 # SkillshotColor
 
   DeanLight1: 00ff00
@@ -46,46 +50,47 @@ lights:
   JessLight3: ff0000
   JessLight4: ff0000
 
-  l11: 0023cc # standups (StandupColor)
-  l12: 0023cc
-  l13: 0023cc
-  l14: 0023cc
-  l15: 0023cc
-  l16: 0023cc
-  l17: 0023cc
-  l18: 0023cc
+  l11: ff0000 # Jess standups (JessStandupColor), red plastic
+  l12: ff0000
+  l13: ff0000
+  l14: ff0000
+  l15: 00ff00 # Dean standups (DeanStandupColor), green plastic
+  l16: 00ff00
+  l17: 00ff00
+  l18: 00ff00
 
-  l31: fc7703 # bonus multipliers (qualify_multiplier profile, BonusLaneColor)
-  l32: fc7703
-  l33: fc7703
-  l34: fc7703
+  l31: a020f0 # bonus multipliers: purple
+  l32: a020f0
+  l33: a020f0
+  l34: a020f0
 
-  l53: 1eff6b # JD multiball (MultiballColor)
-  l54: 1eff6b
-  l55: 8800ff # ramp shot (RampshotColor); JD multiball also lights it green
-  l56: 0000ff # extra ball (ExtraBallColor)
-  l57: 8800ff # Logan (LoganColor)
-  l72: 8800ff
-  l58: ffff00 # mystery
+  l54: 38ff06 # lock: the old bake's green, measured (2700 K bulb x library Green plastic)
+  l58: b4ff00 # mystery: electric lime (Kirk), yellower than the standup / lock green
+  l63: b4ff00 # inlanes: same lime as mystery (mystery lights them)
+  l64: b4ff00
+  l62: ff0040 # outlanes: raspberry red, more purple than the standup red
+  l65: ff0040
 
-  l51: ff9c15 # orange insert material; no code evidence
-  l52: ff9c15
+  l57: ff1493 # Logan: pink (LoganColor; l57 is also the captive-ball shot)
+  l72: ff1493
 
-  l21: ffffff # minigame inserts; no code evidence
-  l22: ffffff
-  l23: ffffff
-  l24: ffffff
-  l25: ffffff
-  l26: ffffff
-  l27: ffffff
-  l28: ffffff
-  l59: ffffff # no code evidence
-  l60: ffffff
-  l61: ffffff
-  l62: ffffff
-  l63: ffffff
-  l64: ffffff
-  l65: ffffff
+  l51: ff1602 # big orbit arrows: the old bake's amber, measured (2700 K bulb x library Amber plastic)
+  l52: ff1602
+
+  l53: ffc000 # shot arrows (left ramp, right ramp, scoop, Luke's, Mansion): yellow, yellower than the modes
+  l55: ffc000 # (RampshotColor and JD multiball set their own colours in play)
+  l59: ffc000
+  l60: ffc000
+  l61: ffc000 # also the skill shot light
+
+  l21: ff6a1a # mode inserts: the old bake's warm white, measured (2700 K bulb x White Clear); minigame.vbs still lights ffff00
+  l22: ff6a1a
+  l23: ff6a1a
+  l24: ff6a1a
+  l25: ff6a1a
+  l26: ff6a1a
+  l27: ff6a1a
+  l28: ff6a1a
 
   Light001: 78bec0
   Light002: 78bec0
@@ -105,7 +110,7 @@ groups:
     color: ffa957 # GIColor2700k, in-play GI
     members: ["@collection:GI"]
   slim_inserts:
-    color: ffff00 # star lights (StarLightColor)
+    color: dde6ff # star lights: silver (a cool white; StarLightColor is c0c0c0)
     members: [l66, l67, l68, l69, l70, l71]
   flashers:
     members: [FL1, FL2, FL3, FL4, FL5]

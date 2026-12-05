@@ -18,7 +18,7 @@
 
 Sub CreateBaseMode()
 
-    Dim x, giName, baseMusicStopEvents, bm, timedMode
+    Dim x, giName, baseMusicStopEvents, bm, timedMode, jdBank
 
     ' programmatically build the Array of base music stop events
     baseMusicStopEvents = Array()
@@ -661,7 +661,7 @@ Sub CreateBaseMode()
                 With .Tokens()
                     .Add "lights", "FL1"
                     .Add "fade", 500
-                    .Add "color", "ff0000"
+                    .Add "color", PscColor("FL1")
                 End With
             End With
             With .EventName("play_spin2_show") 
@@ -672,7 +672,7 @@ Sub CreateBaseMode()
                 With .Tokens()
                     .Add "lights", "FL2"
                     .Add "fade", 500
-                    .Add "color", "00ff00"
+                    .Add "color", PscColor("FL2")
                 End With
             End With
             With .EventName("play_jess_letter_show")
@@ -683,7 +683,7 @@ Sub CreateBaseMode()
                 With .Tokens()
                     .Add "lights", "FL1"
                     .Add "fade", 500
-                    .Add "color", "ff0000"
+                    .Add "color", PscColor("FL1")
                 End With
             End With
             With .EventName("play_dean_letter_show")
@@ -694,7 +694,7 @@ Sub CreateBaseMode()
                 With .Tokens()
                     .Add "lights", "FL2"
                     .Add "fade", 500
-                    .Add "color", "00ff00"
+                    .Add "color", PscColor("FL2")
                 End With
             End With
             With .EventName("play_bumper1_show") 
@@ -705,7 +705,7 @@ Sub CreateBaseMode()
                 With .Tokens()
                     .Add "lights", "FL1"
                     .Add "fade", 500
-                    .Add "color", "ff0000"
+                    .Add "color", PscColor("FL1")
                 End With
             End With
             ' With .EventName("play_bumper3_show") 
@@ -727,7 +727,7 @@ Sub CreateBaseMode()
                 With .Tokens()
                     .Add "lights", "FL4"
                     .Add "fade", 500
-                    .Add "color", "FFA500"
+                    .Add "color", PscColor("FL4")
                 End With
             End With
             With .EventName("play_scoop_eject_show")
@@ -738,7 +738,7 @@ Sub CreateBaseMode()
                 .EventsWhenCompleted = Array("scoop_eject_show_complete")
                 With .Tokens()
                     .Add "lights", "FL5"
-                    .Add "color", "ffea00"
+                    .Add "color", PscColor("FL5")
                 End With
             End With
         End With
@@ -905,22 +905,25 @@ Sub CreateBaseMode()
         ' Completing all four of a bank scores it and resets that bank.
         ' NOTE: the profile must be defined before the shot groups - see the
         ' note in bonus-lanes.vbs.
-        With .ShotProfiles("jd_target")
-            With .States("unlit")
-                .Show = "off"
-            End With
-            With .States("lit")
-                .Show = "on_color"
-                With .Tokens()
-                    .Add "color", StandupColor
+        ' One profile per bank: Jess (l11..l14) lights red, Dean (l15..l18) green.
+        For Each jdBank In Array(Array("jd_target_jess", JessStandupColor), Array("jd_target_dean", DeanStandupColor))
+            With .ShotProfiles(jdBank(0))
+                With .States("unlit")
+                    .Show = "off"
+                End With
+                With .States("lit")
+                    .Show = "on_color"
+                    With .Tokens()
+                        .Add "color", jdBank(1)
+                    End With
                 End With
             End With
-        End With
+        Next
 
         For x = 11 To 18
             With .Shots("jd_target_" & x)
                 .Switch = "s_ST" & x
-                .Profile = "jd_target"
+                If x <= 14 Then .Profile = "jd_target_jess" Else .Profile = "jd_target_dean"
                 With .Tokens()
                     .Add "lights", "l" & x
                 End With

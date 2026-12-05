@@ -212,6 +212,9 @@ def test_compile_all_writes_file_and_detects_collisions(env):
     text = cfg.output_file.read_text()
     assert "Sub CreatePscShows()" in text and 'CreateGlfShow("hello")' in text
     assert "PscBackglassBulbs = Array()" in text
+    assert "Function PscColor(name)" in text
+    for name in hw.order:
+        assert f'Case LCase("{hw.light(name).name}"): PscColor = "{hw.light(name).color.lower()}"' in text
     assert compile_all(cfg)[1] is False  # unchanged on rerun
 
     (project / "src" / "game" / "old.vbs").write_text('With CreateGlfShow("hello")\nEnd With\n')

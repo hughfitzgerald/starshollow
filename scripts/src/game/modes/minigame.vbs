@@ -142,14 +142,14 @@ Sub CreateMiniGameMode
                 .Show = "fade_color_on_off_on"
                 .Speed = 4
                 With .Tokens()
-                    .Add "color", "ffff00"
+                    .Add "color", PscColor("l21")
                 End With
             End With
             With .States("complete")
                 .Show = "flicker_color_on"
                 .Speed = 4
                 With .Tokens()
-                    .Add "color", "ffff00"
+                    .Add "color", PscColor("l21")
                 End With
             End With
         End With

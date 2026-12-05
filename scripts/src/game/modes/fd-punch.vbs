@@ -299,7 +299,7 @@ Sub CreateFdPunchMode()
                 .Profile = "mode_shot_flash"
                 With .Tokens()
                     .Add "lights", shot.Light
-                    .Add "color", "ffff00"
+                    .Add "color", PscColor(shot.Light)   ' each shot arrow in its default colour
                 End With
                 With .ControlEvents()
                     .Events = Array("mode_fd_punch_started")

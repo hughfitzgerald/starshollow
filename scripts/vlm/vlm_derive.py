@@ -337,6 +337,29 @@ def resolve_script_consts(bcfg, log):
     return bcfg
 
 
+def psc_play_colors(spec, log):
+    """Each light's default play colour ("rrggbb") as PSC resolves it from hardware.yaml (its own entry,
+    else a group colour): the colour GLF lights it in unless a show sets another. Uses PSC's own code
+    (scripts/psc), so group colours resolve exactly as `psc map` shows them. Keyed by source light name."""
+    cfg_path = ROOT / spec.get("psc_config", "scripts/src/psc/hardware.yaml")
+    sys.path.insert(0, str(ROOT / "scripts" / "psc" / "src"))
+    try:
+        from psc.config import load_config
+        from psc.errors import PscError
+        from psc.hwmap import build_map
+        from psc.table import Table
+    finally:
+        sys.path.pop(0)
+    try:
+        cfg = load_config(cfg_path)
+        hw = build_map(cfg, Table(cfg.table_dir))
+    except PscError as e:
+        die(f"PSC ({cfg_path.relative_to(ROOT)}): {e}")
+    colors = {l.name: l.color.lower() for l in hw.lights.values() if l.color}
+    log.append(f"PSC play colours: {len(colors)} light(s) from {cfg_path.relative_to(ROOT)}")
+    return colors
+
+
 def convert(pack_dir, vpx_out):
     exe = os.environ.get("VPINBALL", DEFAULT_VPINBALL)
     if not Path(exe).exists():
@@ -400,6 +423,11 @@ def main():
 
     # resolved.json for the Blender step
     rev = {v: k for k, v in spec.get("renames", {}).items()}
+    play = psc_play_colors(spec, log)
+    # rgb inserts are baked white and coloured by GLF: look-dev previews them in their PSC colour
+    nocolor = sorted(n for n, L in lights.items() if L["role"] == "insert" and L["rgb"] and rev.get(n, n) not in play)
+    if nocolor:
+        die(f"rgb inserts with no PSC colour (add them to hardware.yaml): {', '.join(nocolor)}")
     resolved = {
         "pack_dir": str(der),
         "vpx": str(build / f"{spec['vpx_name']}.vpx"),
@@ -414,6 +442,7 @@ def main():
             n: {
                 "role": L["role"], "rgb": L["rgb"], "source_name": rev.get(n, n),
                 "center": L["doc"]["center"], "color": L["doc"]["color"],
+                "play_color": play.get(rev.get(n, n)),
                 "halo": L["doc"]["bulb_halo_height"], "surface": L["doc"]["surface"],
                 "vlm_branch": vlm_branch({**L["doc"], "_name": n}, pf_image),
             } for n, L in sorted(lights.items())

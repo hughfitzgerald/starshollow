@@ -10,6 +10,7 @@
 
 pack: starshollow # pack folder, relative to the repo root
 build_dir: build/vlm # everything generated goes here (git-ignored)
+psc_config: scripts/src/psc/hardware.yaml # PSC light colours (play colours for look-dev), relative to the repo
 vpx_name: starshollow_vlm # build/vlm/<vpx_name>.vpx, .blend uses the same stem
 
 # ---------------------------------------------------------------- derive step
@@ -47,7 +48,11 @@ light_roles:
   - { role: fixture, regex: '^Light0\d\d$' } # backwall bulbs, behind the printed backwall (Sookie / Kirk / Lane / Paris)
   - { role: fixture, regex: '^(Dean|Jess)Light\d+$' } # sign bulbs on top of the Jess (red) / Dean (green) signs (jd-multiball, psc shows)
   - { role: gi, regex: '^gi\d+$', rgb: true } # baked white, coloured from GLF's colour (blender.gi.white_bake)
-  - { role: insert, part_group: Insert_Lights }
+  # Inserts. The standups (Jess l11-14 red, Dean l15-18 green) keep coloured plastic and are baked in their
+  # colour (mode 0: GLF's colour only sets brightness). Every other insert is baked white with White Clear
+  # plastic and coloured by GLF (mode 1); look-dev previews it in its PSC colour (hardware.yaml, psc_config).
+  - { role: insert, regex: '^l1[1-8]$' }
+  - { role: insert, part_group: Insert_Lights, rgb: true }
   - { role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true } # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
 
@@ -240,6 +245,9 @@ blender:
   insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend # parts named in insert_holes.groups
   insert:
     top_energy_w: 0.01 # POINT above the insert, insert colour
+    # rgb inserts (baked white): x the peak channel of Cycles' 2700 K blackbody (~1.96), so a PSC colour at ff matches
+    # the old 2700 K insert's brightness (measured 4 Dec 2026: modes 1.96, lock 2.05, orbit arrows 2.75 old/new)
+    rgb_energy_mult: 1.96
     top_radius_m: 0.0254
     top_z_m: 0.0025
     under_energy_w: 0.0785 # AREA disk under the insert, white
