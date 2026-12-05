@@ -36,9 +36,9 @@ lights:
   l1: 1a8cff # shoot again: Sookie light blue (bluer than 4fc3ff, lighter than the library Blue insert)
   l56: 1a8cff # extra ball: same blue
 
-  l7: ee82ee # bonus lanes: violet (BonusLaneColor)
-  l8: ee82ee
-  l9: ee82ee
+  l7: a020f0 # bonus lanes: purple (BonusLaneColor)
+  l8: a020f0
+  l9: a020f0
   SkillshotLight: fc7703 # SkillshotColor
 
   DeanLight1: 00ff00
@@ -59,7 +59,7 @@ lights:
   l17: 00ff00
   l18: 00ff00
 
-  l31: a020f0 # bonus multipliers: purple
+  l31: a020f0 # bonus multipliers: purple (BonusLaneColor)
   l32: a020f0
   l33: a020f0
   l34: a020f0
