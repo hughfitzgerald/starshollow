@@ -66,7 +66,7 @@ Sub CreateRampshotsMode()
                 .Priority = 1000
                 With .Tokens()
                     .Add "lights", "l55"
-                    .Add "color", RampshotColor
+                    .Add "color", JackpotColor
                 End With
             End With
         End With

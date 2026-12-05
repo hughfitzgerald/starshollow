@@ -78,7 +78,7 @@ lights:
   l52: ff1602
 
   l53: ffc000 # shot arrows (left ramp, right ramp, scoop, Luke's, Mansion): yellow, yellower than the modes
-  l55: ffc000 # (RampshotColor and JD multiball set their own colours in play)
+  l55: ffc000 # (JackpotColor and JD multiball set their own colours in play)
   l59: ffc000
   l60: ffc000
   l61: ffc000 # also the skill shot light

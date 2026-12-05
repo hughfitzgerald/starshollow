@@ -45,10 +45,11 @@ Sub CreateMiniGameMode
         With .ShowPlayer()
             With .EventName("light_scoop_minigame")
                 .Key = "key_scoop_minigame"
-                .Show = "rainbow"
-                .Speed = 5
+                .Show = "flash_color_with_fade"
+                .Speed = 2
                 With .Tokens()
                     .Add "lights", "l59"
+                    .Add "color", ModeLitColor
                 End With
             End With
             With .EventName("unlight_scoop_minigame")
@@ -174,8 +175,10 @@ Sub CreateMiniGameMode
                 End With
             End With
             With .States("active")
-                .Show = "rainbow"
-                .Speed = 4
+                .Show = "flicker_color_on"
+                With .Tokens()
+                    .Add "color", ModeLitColor
+                End With
             End With
             With .States("complete")
                 .Show = "flicker_color_on"
