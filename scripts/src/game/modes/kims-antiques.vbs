@@ -14,7 +14,7 @@ Const KimsAntiquesMoveTime = 5          'seconds Miss Kim stays on a shot, inclu
 Const KimsAntiquesWarningTime = 1       'seconds the next shot flashes before she moves there
 
 Sub CreateKimsAntiquesMode()
-    Dim kims_antiques_shots, shot, pauseEvent, profile
+    Dim kims_antiques_shots, shot, pauseEvent, shotIdx
     kims_antiques_shots = Array( _
         NewShot("kims_antiques_left_ramp", "s_complete_left_ramp_active", "l53", "kims_antiques_ramps"), _
         NewShot("kims_antiques_right_ramp", "s_complete_right_ramp_active", "l55", "kims_antiques_ramps"), _
@@ -321,15 +321,32 @@ Sub CreateKimsAntiquesMode()
             End With
         End With
 
+        shotIdx = 0
         For Each shot In kims_antiques_shots
+            shotIdx = shotIdx + 1
+            'Idle flash runs underneath the shot's states for the whole mode, so every shot stays in sync
+            'when Miss Kim leaves it. Right ramp idles in the jackpot color.
+            With .ShowPlayer()
+                'Show player events are keyed by their full string, so a .N suffix keeps them unique (same event, priority +N)
+                With .EventName("mode_kims_antiques_started." & shotIdx)
+                    .Key = "key_ka_shotflash_" & shot.Name
+                    .Show = "flash_color_with_fade"
+                    .Speed = 5
+                    .Priority = 1
+                    With .Tokens()
+                        .Add "lights", shot.Light
+                        .Add "fade", 100
+                        If shot.Name = "kims_antiques_right_ramp" Then
+                            .Add "color", JackpotColor
+                        Else
+                            .Add "color", BasicShotColor
+                        End If
+                    End With
+                End With
+            End With
             With .Shots(shot.Name)
                 .HitEvents = Array(shot.HitEvent)
-                'Right ramp idles in the jackpot color; shot tokens would override every state, so it gets its own profile
-                If shot.Name = "kims_antiques_right_ramp" Then
-                    .Profile = "kims_antiques_ramp"
-                Else
-                    .Profile = "kims_antiques"
-                End If
+                .Profile = "kims_antiques"
                 With .Tokens()
                     .Add "lights", shot.Light
                 End With
@@ -376,40 +393,33 @@ Sub CreateKimsAntiquesMode()
             End With
         End With
 
-        'Same profile twice; only the unlit color differs
-        For Each profile In Array(Array("kims_antiques", BasicShotColor), Array("kims_antiques_ramp", JackpotColor))
-            With GlfShotProfiles(profile(0))
-                .AdvanceOnHit = False
-                With .States("unlit")
-                    .Show = "flash_color_with_fade"
-                    .Speed = 5
-                    With .Tokens()
-                        .Add "fade", 100
-                        .Add "color", profile(1)
-                    End With
-                    .Key = "key_unlit_ka"
-                End With
-                'The shot Miss Kim is about to move to. Still safe to hit.
-                With .States("warning")
-                    .Show = "flash_color_with_fade"
-                    .Key = "key_warning_ka"
-                    .Speed = 8
-                    .Priority = 2
-                    With .Tokens()
-                        .Add "fade", 100
-                        .Add "color", WarningColor
-                    End With
-                End With
-                With .States("miss_kim")
-                    .Show = "on_color"
-                    .Key = "key_miss_kim_ka"
-                    .Speed = 10
-                    .Priority = 2
-                    With .Tokens()
-                        .Add "color", WarningColor
-                    End With
+        With GlfShotProfiles("kims_antiques")
+            .AdvanceOnHit = False
+            'No show: the show player's idle flash underneath shows through
+            With .States("unlit")
+                .Show = "off"
+                .Key = "key_unlit_ka"
+            End With
+            'The shot Miss Kim is about to move to. Still safe to hit.
+            With .States("warning")
+                .Show = "flash_color_with_fade"
+                .Key = "key_warning_ka"
+                .Speed = 8
+                .Priority = 2
+                With .Tokens()
+                    .Add "fade", 100
+                    .Add "color", WarningColor
                 End With
             End With
-        Next
+            With .States("miss_kim")
+                .Show = "on_color"
+                .Key = "key_miss_kim_ka"
+                .Speed = 10
+                .Priority = 2
+                With .Tokens()
+                    .Add "color", WarningColor
+                End With
+            End With
+        End With
     End With
 End Sub
