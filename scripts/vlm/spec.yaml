@@ -603,6 +603,8 @@ blender:
   #   back_split  (spinners) bake the flap's back as a second part <name>B, turned over so it faces the
   #               player and gets the front's light; finish turns it back (RotX 180 + angle)
   #   source   VLM object whose mesh is used (ignored when 'library' is set; still sets the pivot)
+  #   blade    instead of a source: a flat blade built from the driver flipper's own values (VPX flippers
+  #            have no VLM visual), for the diverters; options in movables.blade, or a dict here
   #   (the MV object takes the source's VPX name, so VLM's export hides that VPX part in the baked table)
   #   driver   VPX object whose motion is copied
   #   motion   flipper  RotZ = CurrentAngle                (Sub <driver>_Animate)
@@ -682,6 +684,9 @@ blender:
           fit: { z: top },
           art: { slot: DropTarget - Circles, map: metric },
         } # the table's bell art (DropTargetBeveledBell), at its real size
+    # blade movables: thickness (at least the flipper's own 2 x base/end radius) and the rounded ends'
+    # segments. 4.5 VPU (2.4 mm) as the metal wall guides (Wall026, Wall012: 4-5 VPU).
+    blade: { thickness_vpu: 4.5, cap_segments: 8 }
     parts:
       # flippers
       - {
@@ -706,6 +711,45 @@ blender:
           driver: LeftFlipper2,
           motion: flipper,
           library: flipper,
+          hide_from_others: true,
+        }
+      # diverters: VPX flippers with no visual VLM can import, so prep builds a blade from each one's
+      # own VPX values (pivot, flipper_radius_max, height, surface; see `blade` below). The blade takes the
+      # flipper's VPX material through blender.materials: Metal0.8/metal3 -> steel, as the metal wall
+      # guides; ombra -> pink ramp, as the ramp. RotZ = CurrentAngle from a <diverter>_Animate sub.
+      - {
+          name: MV.DivOrbL,
+          driver: LeftOrbitDiverter,
+          motion: flipper,
+          blade: true,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DivOrbR,
+          driver: RightOrbitDiverter,
+          motion: flipper,
+          blade: true,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DivSkill,
+          driver: SkillshotDiverter,
+          motion: flipper,
+          blade: true,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DivRamp,
+          driver: RampDiverter,
+          motion: flipper,
+          blade: true,
+          hide_from_others: true,
+        }
+      - {
+          name: MV.DivRamp2,
+          driver: RampDiverter2,
+          motion: flipper,
+          blade: true,
           hide_from_others: true,
         }
       # gate wires (library W wire, on the same axle as the library brackets)
@@ -1064,7 +1108,7 @@ blender:
           motion: visible,
           hide_from_others: true,
         }
-    # Left live (VPX-rendered): the diverters (VPX flippers, VLM imports no flippers), the plunger.
+    # Left live (VPX-rendered): the plunger (VLM imports no plungers). The diverters are blades (above).
   # Real holes in the baked playfield lined with the library's wood-grain cutouts (Switches.blend /
   # Kickers.blend 'Cutout - *', 1/2" plywood blocks; their top faces are dropped, the print is the top).
   # Each liner sits under its part in UnderPF with a dark backing 45 mm down; the hole outlines go into the
@@ -1173,6 +1217,7 @@ finish:
       "^(Wall016|Wall019)$", # upper-sling leaf switches, now library parts (sling_switches)
       "^(Dean|Jess)Bulb\\d+(Lit)?$", # sign bulbs, now baked library bulbs (assembly 'sign bulbs')
       "^(LeftRampHelper|RightRampHelper)$",
+      "^(LeftOrbitDiverter|RightOrbitDiverter|SkillshotDiverter|RampDiverter|RampDiverter2)$", # baked blades (movables)
       '^LM_gi\d+_plastics$',
       '^LM_Light0\d\d_backwall$', # hand lightmaps of the backwall bulbs, baked now
       '^p_FL\d+_$',

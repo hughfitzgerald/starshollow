@@ -568,7 +568,7 @@ The moving parts are §4.8.
 
 ### 4.8 Movables **[pipeline]**
 
-Every moving part is listed in the spec (`blender.movables.parts`), because VLM's own detection doesn't work (§2.3). Stars Hollow has 53: 3 flipper bats, 4 gate wires, 2 spinner plates, 11 rollovers, 2 bumper rings, 14 standup targets, 8 drop targets, 3 sling arms and 6 stretched sling-rubber states.
+Every moving part is listed in the spec (`blender.movables.parts`), because VLM's own detection doesn't work (§2.3). Stars Hollow has 58: 3 flipper bats, 5 diverter blades, 4 gate wires, 2 spinner plates, 11 rollovers, 2 bumper rings, 14 standup targets, 8 drop targets, 3 sling arms and 6 stretched sling-rubber states.
 
 **How a movable is baked [code: `vlm_meshes_baker.py`, `vlm_export.py`].**
 - In a **split** collection each object is its own bake: `BM_<object>` plus one `LM_<collection>_<light>_<object>` per light, grouped in a `BP_<object>` script array.
@@ -603,7 +603,9 @@ Why the copies: VLM's own primitive objects carry a mesh flip in their rotation 
 
 **Spinner backs (`back_split`).** A flap bakes at rest, so its back faces up-table, away from nearly every light, and showed dark every time the flap turned over. Prep moves the back faces of its plastic and art (not the metal) to a second movable `<name>B`, turned 180° about the axle so they bake facing the player. Finish sets that part's `prim_rot1_x` (RotX) to 180 in the pack and drives it with `RotX = 180 + (-CurrentAngle)` in the same `_Animate` sub. This works because the library flap is centred on its axle.
 
-**Left live:** the diverters are VPX flippers (not imported by VLM), and the plunger.
+**Blades (`blade: true`).** A VPX flipper with no visual primitive (the diverters) gives VLM nothing to import. Prep builds a stadium-shaped blade instead: from the pivot to `flipper_radius_max`, `thickness_vpu` thick (spec `movables.blade`, 4.5 VPU as the metal wall guides, never thinner than the flipper's own radii), `height` VPU tall on the flipper's `surface`, at its start angle. The blade remembers the flipper's VPX material (`metal0.8.metal3`, `ombra`), so the ordinary material rules give it steel or the pink ramp plastic. The pink rule's `collection: Parts` doesn't apply to movables. Finish hides the VPX flippers (`hide_after_bake_parts`).
+
+**Left live:** the plunger (VLM imports no plungers).
 
 ---
 
@@ -927,7 +929,7 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | AgX Punchy enum value | Read from a saved `table.json`. |
 | Pipeline finish step + `vlm_runtime.vbs` in game | Written, not yet run (no bake yet). |
 | VR (a later target) | Not yet addressed. VPW: flat toolkit inserts look flat in VR (cups/trays, or Space Station's two-layer insert with a non-opaque top in `layer0`); camera-baked (POV-dependent) glossy reflections and the clear ramp break off-axis; render-probe roughness must be 0; static rendering on semi-transparent parts makes lights swim; normal maps on additive parts break `UpdateMaterial`. |
-| Moving parts | Baked (§4.8). Script code written by the finish step; **not yet play-tested**. Diverters and the plunger stay live. |
+| Moving parts | Baked (§4.8). Script code written by the finish step; **not yet play-tested**. The plunger stays live; the diverters are baked blades (not yet baked). |
 | Custom plastics from the earlier Stars Hollow `.blend` | Not carried into the pipeline's `.blend` yet. |
 | GI bulb meshes | Off until the origin of `Bulb.R555` is checked. |
 | VPX version used | 10.9.0 Beta, rev. 7048 (macOS BGFX). `-Convert` both ways works there. |

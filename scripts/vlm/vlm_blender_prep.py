@@ -750,6 +750,8 @@ def setup_materials():
                     o.data.materials[i] = mats[0]
                 if not o.data.materials:
                     o.data.materials.append(mats[0])
+            if o.get("vlm_mov"):                  # movables stay in Movables (pink ramp's collection: Parts)
+                continue
             if rule.get("collection") or o.name not in bake_root.all_objects:
                 c = col(rule.get("collection", "Parts"), bake_root)
                 if o.name not in c.objects:
@@ -1243,6 +1245,67 @@ def _mv_library_mesh(p, lib, drv):
     return me, sx
 
 
+def _mv_blade_mesh(p, drv, F, cfg):
+    """spec movables part `blade`: a flat blade for a VPX flipper that has no visual of its own
+    (VLM imports no flippers): the diverters. A stadium outline (rounded ends) from the pivot to
+    flipper_radius_max, `thickness_vpu` thick (at least the flipper's own base/end radius), standing
+    `height` VPU on the flipper's surface, built where the flipper is at rest (start_angle) and
+    re-expressed in the pivot frame F. VPX draws a flipper at angle a pointing along (sin a, -cos a)
+    in table coordinates. Its material comes from the flipper's VPX material through the
+    blender.materials rules (metal0.8.metal3 -> steel, as the wall guides; ombra -> pink ramp)."""
+    opts = {**(cfg.get("blade") or {}), **(p["blade"] if isinstance(p["blade"], dict) else {})}
+    t = max(opts.get("thickness_vpu", 4.5), 2 * drv.get("base_radius", 0.0), 2 * drv.get("end_radius", 0.0))
+    r = t / 2 * S
+    L = drv["flipper_radius_max"] * S
+    seg = int(opts.get("cap_segments", 8))
+    surf = pack_part(drv["surface"]) if drv.get("surface") else {}
+    z0 = surf.get("height_top", 0.0) * S
+    z1 = z0 + drv.get("height", 50.0) * S
+    a = math.radians(drv["start_angle"])
+    d = mathutils.Vector((math.sin(a), math.cos(a), 0.0))        # Blender y = -VPX y
+    n = mathutils.Vector((d.y, -d.x, 0.0))
+    cx, cy = vpx_xy(drv["center"])
+    c0 = mathutils.Vector((cx, cy, 0.0))
+    ring = []                                                   # outline, counter-clockwise from above
+    for k in range(seg + 1):                                    # tip cap: from -n round to +n
+        th = -math.pi / 2 + math.pi * k / seg
+        ring.append(c0 + d * L + (d * math.cos(th) + n * math.sin(th)) * r)
+    for k in range(seg + 1):                                    # pivot cap: from +n round to -n
+        th = math.pi / 2 + math.pi * k / seg
+        ring.append(c0 + (d * math.cos(th) + n * math.sin(th)) * r)
+    bm = bmesh.new()
+    bot = [bm.verts.new((v.x, v.y, z0)) for v in ring]
+    top = [bm.verts.new((v.x, v.y, z1)) for v in ring]
+    m = len(ring)
+    for i in range(m):
+        j = (i + 1) % m
+        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+    bm.faces.new(top)
+    bm.faces.new(list(reversed(bot)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    uv = bm.loops.layers.uv.new("UVMap")                        # sides: along the outline x height; caps: plan
+    per = [0.0]
+    for i in range(m):
+        per.append(per[-1] + (ring[(i + 1) % m] - ring[i]).length)
+    for f in bm.faces:
+        side = abs(f.normal.z) < 0.5
+        for lp in f.loops:
+            co = lp.vert.co
+            if side:
+                i = (bot + top).index(lp.vert) % m
+                u = per[i]
+                if i == 0 and any(l.vert in (bot[m - 1], top[m - 1]) for l in f.loops):
+                    u = per[m]                                  # the seam face closes at the full length
+                lp[uv].uv = (u, co.z - z0)
+            else:
+                lp[uv].uv = ((co - c0).dot(d), (co - c0).dot(n))
+    me = bpy.data.meshes.new(f"MV.Mesh.{p['name']}")
+    bm.to_mesh(me)
+    bm.free()
+    me.transform(F.inverted())
+    return me, f"blade {t:.1f} x {drv['flipper_radius_max']:.0f} x {drv.get('height', 50.0):.0f} VPU on z {z0 / S:.0f}"
+
+
 def _strip_suffix(n):
     return re.sub(r"\.\d{3}$", "", n)
 
@@ -1488,6 +1551,34 @@ def setup_movables():
     libs = cfg.get("libraries", {})
     built, missing, lib_notes = [], [], []
     for p in cfg.get("parts", []):
+        if p.get("blade"):                     # no VPX visual to copy (VLM imports no flippers): built here
+            drv = pack_part(p["driver"])
+            if not drv or p["motion"] != "flipper":
+                missing.append(f"{p['name']} ({'driver ' + p['driver'] if not drv else 'blade needs motion: flipper'})")
+                continue
+            x, y = vpx_xy(drv["center"])
+            F = mathutils.Matrix.Translation((x, y, 0.0)) @ mathutils.Matrix.Rotation(_mv_rot_z(p, drv, None), 4, "Z")
+            me, how = _mv_blade_mesh(p, drv, F, cfg)
+            lib_notes.append(f"{p['name']} <- {how}")
+            o = bpy.data.objects.new(p["name"], me)
+            mov.objects.link(o)
+            o.matrix_world = F
+            o["vlm_mov"] = p["name"]
+            o["vlm_mov_motion"] = p["motion"]
+            m = (drv.get("material") or "").casefold()
+            o["vlm_vpx_mats"] = [m + (f".{drv['image'].casefold()}" if drv.get("image") else "")] if m else []
+            st = o.vlmSettings
+            st.vpx_object = p["driver"]
+            st.vpx_subpart = "Mov"
+            lock(o)
+            st.is_movable = True
+            st.use_obj_pos = False
+            st.hide_from_others = bool(p.get("hide_from_others", False))
+            st.use_bake = False
+            if o.name != p["name"]:
+                raise RuntimeError(f"movable name {p['name']} is taken (got {o.name})")
+            built.append(p["name"])
+            continue
         src = next((o for o in bpy.data.objects if o.name == p["source"] and not o.get("vlm_mov")), None)
         if src is None:                        # by VPX name (Update renames objects after their part)
             sname, _, sub = p["source"].partition(".")
