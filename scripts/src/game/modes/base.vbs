@@ -131,6 +131,8 @@ Sub CreateBaseMode()
             .Add "timer_base_music_complete{modes.bonus.active == False and modes.dance_marathon.active == False and modes.town_meeting.active == False and modes.dinner.active == False and modes.fd_punch.active == False and modes.kims_antiques.active == False and modes.lbtb.active == False}", Array("base_music_stop","start_new_song")
             .Add "start_new_song", Array("base_music_start")
 
+            .Add "lukes_mansion_hit", Array(ScoreEvent(LukesMansionHitScore, WithMultiplier))
+
             For Each bm in baseMusicArray
                 .Add bm.Name & "_start", Array("base_music_start_at_new_duration")
             Next
@@ -142,6 +144,10 @@ Sub CreateBaseMode()
         End With
         With .SequenceShots("right_orbit_sequence")
             .EventSequence = Array("s_right_orbit_active", "s_right_orbit_high_active")
+            .SequenceTimeout = 2000
+        End With
+        With .SequenceShots("lukes_mansion")
+            .EventSequence = Array("s_DropTargetKicker_active", "s_HiddenUpperRightKicker_active")
             .SequenceTimeout = 2000
         End With
 
@@ -609,6 +615,26 @@ Sub CreateBaseMode()
         End With
 
         With .ShowPlayer()
+            With .EventName("s_DropTargetKicker_active")
+                .Key = "key_show_lukes_mansion"
+                .Show = "flash_color_with_fade"
+                .Speed = 10
+                With .Tokens()
+                    .Add "lights", "l61"
+                    .Add "fade", 500
+                    .Add "color", JackpotColor
+                End With
+            End With
+            With .EventName("lukes_mansion_hit")
+                .Key = "key_show_lukes_mansion"
+                .Show = "flash_color_with_fade"
+                .Action = "stop"
+            End With
+            With .EventName("sequence_shot_lukes_mansion_timeout")
+                .Key = "key_show_lukes_mansion"
+                .Show = "off"
+                .Action = "stop"
+            End With
             With .EventName("gi_lights_on")
                 .Key = "key_show_gi_lights_on"
                 .Show = "on_color"

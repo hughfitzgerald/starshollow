@@ -130,6 +130,7 @@ Dim LitRampScore        : LitRampScore        = ScoreX(3)
 Dim ExtraBallScore      : ExtraBallScore      = ScoreX(2)
 Dim BallLockScore       : BallLockScore       = ScoreX(5)      ' Jess/Dean ball locked
 Dim ComboStepScore      : ComboStepScore      = ScoreX(2)      ' NOT WIRED, times combo length (no combo system yet)
+Dim LukesMansionHitScore   : LukesMansionHitScore   = ScoreX(4)
 
 '*********** SKILLSHOTS ***********
 Dim Skillshot1Score     : Skillshot1Score     = ScoreX(15)     ' hardest

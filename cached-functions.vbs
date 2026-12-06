@@ -2151,13 +2151,13 @@ Function Glf_450(args)
 	Glf_450 = 250000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_451(args)
-	Glf_451 = 750000 * GetPlayerState("scoring_multiplier")
+	Glf_451 = 200000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_452(args)
-	Glf_452 = 200000 * GetPlayerState("scoring_multiplier")
+	Glf_452 = 200000
 End Function
 Function Glf_453(args)
-	Glf_453 = 200000
+	Glf_453 = 750000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_454(args)
 	Glf_454 = 400000 * GetPlayerState("scoring_multiplier")
@@ -2901,9 +2901,9 @@ glf_funcRefMap.Add "50000 * current_player.scoring_multiplier", "Glf_447"
 glf_funcRefMap.Add "150000 * current_player.scoring_multiplier", "Glf_448"
 glf_funcRefMap.Add "100000 * current_player.scoring_multiplier", "Glf_449"
 glf_funcRefMap.Add "250000 * current_player.scoring_multiplier", "Glf_450"
-glf_funcRefMap.Add "750000 * current_player.scoring_multiplier", "Glf_451"
-glf_funcRefMap.Add "200000 * current_player.scoring_multiplier", "Glf_452"
-glf_funcRefMap.Add "200000", "Glf_453"
+glf_funcRefMap.Add "200000 * current_player.scoring_multiplier", "Glf_451"
+glf_funcRefMap.Add "200000", "Glf_452"
+glf_funcRefMap.Add "750000 * current_player.scoring_multiplier", "Glf_453"
 glf_funcRefMap.Add "400000 * current_player.scoring_multiplier", "Glf_454"
 glf_funcRefMap.Add "400000", "Glf_455"
 glf_funcRefMap.Add "1000000 * current_player.scoring_multiplier", "Glf_456"
