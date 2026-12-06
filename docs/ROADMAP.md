@@ -19,6 +19,7 @@
 * jackpot looks great as deep fuschia, but in Kim's Antiques it then becomes hard to tell the difference between Ms. Kim shots and jackpot shots... maybe for this one mode we have a different jackpot color?
 * try slowing down the mystery light show so it's more obvious it's fanning out from the scoop
 * put skillshots (at least the DMD slides) as higher priority than character slides!!
+* make sure the invisible redirect walls from fd punch are not being baked — but the visible ones are baked as movables!!!
 
 ---
 
