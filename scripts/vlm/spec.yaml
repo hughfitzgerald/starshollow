@@ -717,19 +717,21 @@ blender:
       # own VPX values (pivot, flipper_radius_max, height, surface; see `blade` below). The blade takes the
       # flipper's VPX material through blender.materials: Metal0.8/metal3 -> steel, as the metal wall
       # guides; ombra -> pink ramp, as the ramp. RotZ = CurrentAngle from a <diverter>_Animate sub.
+      # The orbit blades cast a baked shadow in their closed position (rest = start angle = closed: GLF's
+      # open_*_orbit_diverter calls RotateToEnd); it stays there while a diverter is open.
       - {
           name: MV.DivOrbL,
           driver: LeftOrbitDiverter,
           motion: flipper,
           blade: true,
-          hide_from_others: true,
+          hide_from_others: false, # baked shadow, closed (start angle = rest = closed)
         }
       - {
           name: MV.DivOrbR,
           driver: RightOrbitDiverter,
           motion: flipper,
           blade: true,
-          hide_from_others: true,
+          hide_from_others: false, # baked shadow, closed (start angle = rest = closed)
         }
       - {
           name: MV.DivSkill,
