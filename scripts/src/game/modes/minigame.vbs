@@ -51,7 +51,7 @@ Sub CreateMiniGameMode
                 With .Tokens()
                     .Add "lights", "l59"
                     .Add "color", ModeLitColor
-                    .Add "fade", 100
+                    .Add "fade", 500
                 End With
             End With
             With .EventName("unlight_scoop_minigame")

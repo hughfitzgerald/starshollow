@@ -1207,7 +1207,7 @@ Public Sub CreateSharedShotProfiles()
             .SyncMs = 1000
             .Speed = 2
             With .Tokens()
-                .Add "fade", 100
+                .Add "fade", 500
             End With
         End With
     End With

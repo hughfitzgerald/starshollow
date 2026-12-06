@@ -189,6 +189,7 @@ Sub CreateSkillshotsMode()
                 ' while putting the lit skillshot light on top of the toplane lights.
                 .Priority = 1000   
                 .Speed = 3
+                .SyncMs = 667
                 With .Tokens()
                     .Add "fade", 200
                     .Add "color", SkillshotColor
