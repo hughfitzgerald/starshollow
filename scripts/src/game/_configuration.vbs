@@ -41,6 +41,7 @@ Function StarLightColor   : StarLightColor = PscColor("l66") : End Function   ' 
 Function BasicShotColor   : BasicShotColor = PscColor("l55") : End Function  ' basic shot arrow l55
 Const WarningColor = "ff0000"   ' at least for Ms. Kim's antiques warning/danger state
 Const JackpotColor = "ff0040"   ' jackpot color for all shots with special heightened scoring, like rampshots, hurryup, and mode jackpots
+Const LighterJackpotColor = "ff1493"  ' lighter pink when we are worried the user might confuse the darker pink with the red
 Const MultiballColor = "1eff6b"  ' JD / LL multiball shows; the lock insert l54 uses its PSC default
 
 

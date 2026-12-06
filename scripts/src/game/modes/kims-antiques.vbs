@@ -31,17 +31,17 @@ Sub CreateKimsAntiquesMode()
 
         With .EventPlayer()
             'Scoring
-            .Add "kims_antiques_shot_hit", Array(ModeScoreEvent(KimsAntiquesShotScore), "kims_jackpot_relight")
-            .Add "kims_jackpot_hit", Array(ModeScoreEvent(KimsAntiquesJackpotScore))
+            .Add "kims_antiques_shot_hit", Array(ModeScoreEvent(KimsAntiquesShotScore), "kims_jackpot_shows_start")
+            .Add "kims_jackpot_hit", Array(ModeScoreEvent(KimsAntiquesJackpotScore), "kims_jackpot_shows_stop")
 
-            .Add "mode_kims_antiques_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_kims_antiques_mode_slide", "AVOID MS. KIM", KimsAntiquesPlayfieldX & "X SCORING - RIGHT RAMP JACKPOT"))
-            .Add "mode_kims_antiques_stopping", Array("kims_antiques_shots_off")
+            .Add "mode_kims_antiques_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_kims_antiques_mode_slide", "AVOID MS. KIM", KimsAntiquesPlayfieldX & "X SCORING - RIGHT RAMP JACKPOT"), "kims_jackpot_shows_stop")
+            .Add "mode_kims_antiques_stopping", Array("kims_antiques_shots_off", "kims_jackpot_shows_stop")
             'Survived the full timer without hitting Miss Kim
             .Add "timer_kims_antiques_mode_complete", Array("base_music_start", ModeScoreEvent(KimsAntiquesCompleteScore))
 
             'Shots go live. The move timer is jumped straight to its warning second,
             'so the first shot flashes and Miss Kim arrives there a second later.
-            .Add "timer_kims_antiques_intro_delay_complete", Array("release_scoop_hold", "start_kims_antiques_music", "prime_move_miss_kim", "start_move_miss_kim", "play_voc_ka_kimsantiques")
+            .Add "timer_kims_antiques_intro_delay_complete", Array("release_scoop_hold", "start_kims_antiques_music", "prime_move_miss_kim", "start_move_miss_kim", "play_voc_ka_kimsantiques", "kims_jackpot_shows_start")
 
             'Miss Kim moves: flash the next shot at KimsAntiquesWarningTime left, then move
             'her there when the timer runs out. A paused timer re-sends its current tick
@@ -321,6 +321,27 @@ Sub CreateKimsAntiquesMode()
             End With
         End With
 
+        With .ShowPlayer()
+            With .EventName("kims_jackpot_shows_start")
+                .Key = "key_kims_jackpot_shows_start"
+                .Show = "flash_color_with_fade"
+                .Priority = 2
+                .Speed = 5
+                .SyncMs = 400
+                With .Tokens()
+                    .Add "lights", "l55"
+                    .Add "fade", 100
+                    ' .Add "color", LighterJackpotColor
+                    .Add "color", "00ff00"
+                End With
+            End With
+            With .EventName("kims_jackpot_shows_stop")
+                .Key = "key_kims_jackpot_shows_start"
+                .Show = "flash_color_with_fade"
+                .Action = "stop"
+            End With
+        End With
+
         shotIdx = 0
         For Each shot In kims_antiques_shots
             shotIdx = shotIdx + 1
@@ -333,14 +354,11 @@ Sub CreateKimsAntiquesMode()
                     .Show = "flash_color_with_fade"
                     .Speed = 5
                     .Priority = 1
+                    .SyncMs = 400
                     With .Tokens()
                         .Add "lights", shot.Light
                         .Add "fade", 100
-                        If shot.Name = "kims_antiques_right_ramp" Then
-                            .Add "color", JackpotColor
-                        Else
-                            .Add "color", BasicShotColor
-                        End If
+                        .Add "color", BasicShotColor
                     End With
                 End With
             End With
@@ -372,11 +390,11 @@ Sub CreateKimsAntiquesMode()
                 .Add "color", JackpotColor
             End With
             With .ControlEvents()
-                .Events = Array("timer_kims_antiques_intro_delay_complete", "kims_jackpot_relight")
+                .Events = Array("kims_jackpot_shows_start")
                 .State = 1
             End With
             With .ControlEvents()
-                .Events = Array("kims_jackpot_hit", "mode_kims_antiques_started", "mode_kims_antiques_stopping")
+                .Events = Array("kims_jackpot_shows_stop")
                 .State = 0
             End With
         End With
@@ -405,7 +423,7 @@ Sub CreateKimsAntiquesMode()
                 .Show = "flash_color_with_fade"
                 .Key = "key_warning_ka"
                 .Speed = 8
-                .Priority = 2
+                .Priority = 3
                 With .Tokens()
                     .Add "fade", 100
                     .Add "color", WarningColor
@@ -415,7 +433,7 @@ Sub CreateKimsAntiquesMode()
                 .Show = "on_color"
                 .Key = "key_miss_kim_ka"
                 .Speed = 10
-                .Priority = 2
+                .Priority = 3
                 With .Tokens()
                     .Add "color", WarningColor
                 End With
