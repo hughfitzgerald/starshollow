@@ -734,34 +734,48 @@ Sub DmdBuild_MysteryShared(entry)
   entry.SetScene scene
 End Sub
 
-Sub DmdBuild_Mystery(entry, choice)
+' The index in mysteryAwards of the award a mystery_<short> slide is for.
+Function DmdMystery_Choice(entry)
+  Dim i
+  DmdMystery_Choice = -1
+  For i = 0 to UBound(mysteryAwards)
+    If "mystery_" & mysteryAwards(i).Short = entry.Name Then DmdMystery_Choice = i
+  Next
+End Function
+
+' Builds the actors only. The shuffle-and-blink is added by
+' DmdStart_Mystery every time the slide goes on screen - an action added
+' here would play the first time this award came up and never again.
+Sub DmdBuild_Mystery(entry)
+  Dim choice : choice = DmdMystery_Choice(entry)
+
   Dim scene
   Set scene = FlexDMD.NewGroup("Mystery" & choice)
   scene.SetSize 128, 30
   scene.SetPosition 0, 2
-  
+
   Dim woman
   Set woman = FlexDMD.NewLabel("woman" & choice, smallFont, "Woman of Mystery")
   woman.AutoPack = False
   woman.FillParent = True
   woman.Alignment = FlexDMD_Align_Top
   scene.AddActor woman
-  
+
   Dim words, i, groupNumber
   ' For i = 0 to Int(UBound(mysteryAwards) / 4)
   For i = 0 to 10
     If i * 4 + (choice Mod 4) = choice Then groupNumber = i
   Next
   words = Array(mysteryAwards(groupNumber * 4 + 0).Text, mysteryAwards(groupNumber * 4 + 1).Text, mysteryAwards(groupNumber * 4 + 2).Text, mysteryAwards(groupNumber * 4 + 3).Text)
-  
+
   Dim alignment
   alignment = Array(FlexDMD_Align_TopLeft, FlexDMD_Align_TopRight, FlexDMD_Align_BottomLeft, FlexDMD_Align_BottomRight)
-  
+
   Dim wordGroup
   Set wordGroup = FlexDMD.NewGroup("wordGroup" & choice)
   wordGroup.SetBounds 10, 10, 108, 18
   scene.AddActor wordGroup
-  
+
   Dim word
   For i = 0 to 3
     Set word = FlexDMD.NewLabel("dim_word" & choice & i, tinyFontDim, words(i))
@@ -769,13 +783,34 @@ Sub DmdBuild_Mystery(entry, choice)
     word.FillParent = True
     word.Alignment = alignment(i)
     wordGroup.AddActor(word)
-    
+
     Set word = FlexDMD.NewLabel("word" & choice & i, tinyFont, words(i))
     word.AutoPack = False
     word.FillParent = True
     word.Alignment = alignment(i)
     word.Visible = False
     wordGroup.AddActor(word)
+  Next
+
+  entry.SetScene scene
+End Sub
+
+' .OnShow - runs each time a mystery slide goes on screen. Puts the words
+' back to all-dim and starts a fresh shuffle (a new random order each
+' time), ending on the award blinking.
+Sub DmdStart_Mystery(entry)
+  Dim choice : choice = DmdMystery_Choice(entry)
+
+  Dim scene, wordGroup, i
+  Set scene = entry.Scene()
+  Set wordGroup = scene.GetGroup("wordGroup" & choice)
+
+  ' Whatever is left of the last run - its blink may still be going if
+  ' the same award is replayed before it finished.
+  scene.ClearActions
+  For i = 0 to 3
+    wordGroup.GetLabel("word" & choice & i).ClearActions
+    wordGroup.GetLabel("word" & choice & i).Visible = False
   Next
 
   Dim mysteryRandomStepSecs, steps, af, seq, idx, prev, mysteryDuration, mysteryShowDuration, mysterySelectedDuration, mysterySelectedBlinkSecs, mysterySelectedSteps
@@ -796,77 +831,11 @@ Sub DmdBuild_Mystery(entry, choice)
     seq.Add wordGroup.GetLabel("word" & choice & idx).ActionFactory.Show(False)
     prev = idx
   Next
-  
+
   mysterySelectedSteps = mysterySelectedDuration / mysterySelectedBlinkSecs
   seq.Add wordGroup.GetLabel("word" & choice & (choice Mod 4)).ActionFactory.Blink(mysterySelectedBlinkSecs/2.0, mysterySelectedBlinkSecs/2.0, mysterySelectedSteps)
 
   scene.AddAction seq
-
-  entry.SetScene scene
-End Sub
-
-Sub DmdBuild_Mystery_eb(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "eb" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_ab(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "ab" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_bs(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "bs" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_ib(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "ib" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_jd(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "jd" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_ss(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "ss" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_al(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "al" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
-End Sub
-
-Sub DmdBuild_Mystery_ms(entry)
-  Dim i, choice
-  For i = 0 to UBound(mysteryAwards)
-    If mysteryAwards(i).Short = "ms" Then choice = i
-  Next
-  DmdBuild_Mystery entry, choice
 End Sub
 
 Sub DmdBuild_InsertCoins(entry)
