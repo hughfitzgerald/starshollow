@@ -40,7 +40,7 @@ Function LoganColor       : LoganColor = PscColor("l57") : End Function       ' 
 Function StarLightColor   : StarLightColor = PscColor("l66") : End Function   ' slim_inserts l66..l71
 Function BasicShotColor   : BasicShotColor = PscColor("l55") : End Function  ' basic shot arrow l55
 Const WarningColor = "ff0000"   ' at least for Ms. Kim's antiques warning/danger state
-Const JackpotColor = "ff1493"   ' jackpot color for all shots with special heightened scoring, like rampshots, hurryup, and mode jackpots
+Const JackpotColor = "ff0040"   ' jackpot color for all shots with special heightened scoring, like rampshots, hurryup, and mode jackpots
 Const MultiballColor = "1eff6b"  ' JD / LL multiball shows; the lock insert l54 uses its PSC default
 
 
