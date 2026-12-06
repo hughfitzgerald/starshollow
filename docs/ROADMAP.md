@@ -18,16 +18,6 @@
 
 *(empty: triaged Dec 5 @ 83dea28 into T27, T30, T12, T34, T35, B18–B21 and I25)*
 
---- particularly bad with extra ball because it gets obscured by wire ramp
-* light Luke's with jackpot color on hurryup
-* maybe use the same color for jackpot color as you use for outlanes --- deep fuschia rather than light pink
-* some kind of visual feedback when you make the grandparents shot --- short instantaneous light show? pulse the GI inside the mansion three times?
-* other jackpots that need special light: e.g., second shot after you make a first shot in dance marathon? ramps during jess/dean multiball? maybe orbits during logan --- showing the best way to get to bumpers? grandparents during friday night dinner? OTHERS?
-* turn off mode lit from scoop when the ball enters the scoop!
-* bug: ball and yello cup are invisible behind the clear scoop
-* on founders day punch, make jackpot for hitting luke's => mansion sequence, if you hit luke's, lit the mansion shot with jackpot color
-* more bugs on logan multiball ball return when you end the mode by draining...
-
 ---
 
 ## 1. Prioritized TODO list
