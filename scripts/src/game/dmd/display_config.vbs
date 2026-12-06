@@ -89,6 +89,10 @@
 '   .Builder    Sub name, builds the scene once at Flex_Init
 '   .Ticker     Sub name, runs every DMD frame while this is on screen;
 '               reads the event's kwargs with entry.Kwargs()
+'   .OnShow     Sub name, runs each time the scene goes on screen (and on
+'               a replay). Put FlexDMD actions here, not in the .Builder:
+'               an action finishes once and is gone, so one added at
+'               build time plays only the first time the scene is shown
 '   .Callback   Sub name, replaces the default render entirely
 '   .RenderMode one of the FlexDMD_RenderMode_* constants (default DMD_GRAY_4)
 '   .Effect     "solid" or "blink"  (default blink)
@@ -315,7 +319,8 @@ Sub CreateFlexDmdDisplay()
 
     For i = 0 to UBound(mysteryAwards)
         With CreateDmdSlide("mystery_" & mysteryAwards(i).Short)
-            .Builder       = "DmdBuild_Mystery_" & mysteryAwards(i).Short
+            .Builder       = "DmdBuild_Mystery"
+            .OnShow        = "DmdStart_Mystery"
             .Ticker        = "DmdTick_Static"
             .Transition    = "move_in down 0.5 out_bounce"
         End With

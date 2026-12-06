@@ -892,6 +892,8 @@ Class GlfDmdEntry
     Public Builder       ' Sub name: builds the scene once, at Flex_Init
     Public Ticker        ' Sub name: runs every frame while this is on screen,
                          ' and can read the event's kwargs - see Kwargs()
+    Public OnShow        ' Sub name: runs each time the scene goes on screen,
+                         ' to restart one-shot FlexDMD actions - see FlexDmd_Started
     Public Callback      ' Sub name: replaces the render entirely
     Public RenderMode    ' one of the FlexDMD_RenderMode_* constants
     Public Effect        ' "solid" or "blink"
@@ -988,6 +990,7 @@ Class GlfDmdEntry
         Text = ""
         Builder = ""
         Ticker = ""
+        OnShow = ""
         Callback = ""
         RenderMode = FlexDMD_RenderMode_DMD_GRAY_4
         ResetFrame = False
@@ -1300,8 +1303,26 @@ Sub FlexDmd_Present(entry, transition)
     FlexDmd_ClearLayers()
 
     If entry.ResetFrame Then FlexFrame = 0
+    FlexDMD.LockRenderThread
+    FlexDmd_Started entry
+    FlexDMD.UnlockRenderThread
     ShowScene entry.Scene(), entry.RenderMode, transition
     Set FlexDmdCurrent = entry
+End Sub
+
+
+' Run an entry's .OnShow, if it has one. Called each time its scene goes
+' on screen - as a full-screen scene (FlexDmd_Present, which also covers a
+' replay of what is already showing) or as a layer (FlexDmd_SetLayers) -
+' with the render thread locked, before the first frame is drawn.
+'
+' A scene is built once, and a FlexDMD action is dropped from its actor
+' when it finishes, so an action added by a .Builder plays the first time
+' the scene is shown and never again. Anything meant to play every time
+' belongs here instead: ClearActions, put the actors back how they start,
+' and add the actions afresh.
+Sub FlexDmd_Started(entry)
+    If entry.OnShow <> "" Then GetRef(entry.OnShow)(entry)
 End Sub
 
 
@@ -1381,6 +1402,7 @@ Sub FlexDmd_SetLayers(wanted, last)
         If Not FlexDmdLayers.Exists(wanted(i).Key) Then
             wanted(i).SetParent FlexDmdCurrent
             wanted(i).SetAttachFrame FlexFrame
+            FlexDmd_Started wanted(i)
             parentScene.AddActor wanted(i).Scene()
             FlexDmdLayers.Add wanted(i).Key, wanted(i)
             note = note & " " & wanted(i).Name
