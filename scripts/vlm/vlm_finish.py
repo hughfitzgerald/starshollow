@@ -196,11 +196,16 @@ def convert_steps(spec, resolved, out, parts, log):
             log.append(f"WARNING: {n} not found in the baked pack")
             continue
         p, d = parts[n]
-        if d.get("visible", False):
-            d["visible"] = False
+        # walls: visible is only the top; their sides stayed drawn (the old inlane guides' outline)
+        changed = False
+        for k in ("visible", "side_visible"):
+            if d.get(k, False):
+                d[k] = False
+                changed = True
+        if changed:
             save_json(p, d)
             n_hidden += 1
-    log.append(f"set visible:false on {n_hidden} baked lights / replaced lightmaps")
+    log.append(f"set visible:false (and side_visible:false on walls) on {n_hidden} baked lights / replaced parts")
 
     # 1a. guide walls drawn in the bake as wire guides: hide the wall's visual, keep its collision
     for it in (resolved["blender"].get("wire_guides") or []):
