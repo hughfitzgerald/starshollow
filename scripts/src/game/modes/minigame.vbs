@@ -25,7 +25,7 @@ Sub CreateMiniGameMode
             .Add "mode_minigame_started", Array("select_minigame")
             .Add "select_minigame", Array("clear_selected_minigame", "check_choose_new_minigame")
 
-            .Add "check_choose_new_minigame{modes.bonus.active == False and current_player.shot_logan_light == 0}", Array("choose_new_minigame", "light_scoop_minigame")
+            .Add "check_choose_new_minigame{modes.bonus.active == False and current_player.shot_logan_light == 0 and modes.jd_multiball.active == False}", Array("choose_new_minigame", "light_scoop_minigame")
 
             .Add "check_minigame{current_player.shot_logan_light == 1}", Array("start_ll_multiball")
 
@@ -34,6 +34,11 @@ Sub CreateMiniGameMode
             .Add "timer_minigame_select_delay_complete", Array("select_minigame")
 
             .Add "mode_ll_multiball_stopped", Array("minigame_select_delay")
+
+            ' Jess/Dean MB: the scoop can't start a mode, so stop flashing the lit minigame
+            ' insert and the Start Mode light, and pick a new one once it ends (B3)
+            .Add "mode_jd_multiball_started", Array("clear_selected_minigame", "unlight_scoop_minigame")
+            .Add "mode_jd_multiball_stopped", Array("minigame_select_delay")
 
             For Each minigame In minigames
                 .Add "check_minigame{current_player.shot_" & minigame.ModeName & "_minigame == 1 and current_player.shot_logan_light == 0 and modes.ll_multiball.active == False and modes.jd_multiball.active == False}", Array("start_" & minigame.ModeName, "stop_rampshot")

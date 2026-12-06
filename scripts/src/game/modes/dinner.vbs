@@ -168,6 +168,11 @@ Sub CreateDinnerMode()
                     .Action = "set"
                     .Int = "{current_player.mode_dinner_score}"
                 End With
+                'Show the full time now, not the last mode's leftover value (B15)
+                With .Variable("mode_display_timer")
+                    .Action = "set"
+                    .String = CStr(DinnerTime)
+                End With
             End With
 
             With .EventName("timer_dinner_mode_tick")

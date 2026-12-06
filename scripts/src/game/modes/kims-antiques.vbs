@@ -192,6 +192,11 @@ Sub CreateKimsAntiquesMode()
                     .Action = "set"
                     .Int = "{current_player.mode_kims_antiques_score}"
                 End With
+                'Show the full time now, not the last mode's leftover value (B15)
+                With .Variable("mode_display_timer")
+                    .Action = "set"
+                    .String = CStr(KimsAntiquesTime)
+                End With
             End With
 
             With .EventName("timer_kims_antiques_mode_tick")

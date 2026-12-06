@@ -846,6 +846,8 @@ Sub CreateBaseMode()
                 ' .Widget = "skillshot"
                 .Slide = "skillshot"
                 .Action = "play"
+                ' Lift it above the character slides (characters mode, 230) (B22)
+                .Priority = 200
                 ' .Expire = 1.3
             End With
         End With

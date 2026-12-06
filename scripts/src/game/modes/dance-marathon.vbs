@@ -174,6 +174,11 @@ Sub CreateDanceMarathonMode()
                     .Action = "set"
                     .Int = "{current_player.mode_dance_marathon_score}"
                 End With
+                'Show the full time now, not the last mode's leftover value (B15)
+                With .Variable("mode_display_timer")
+                    .Action = "set"
+                    .String = CStr(DanceMarathonShotTime * DanceMarathonModeNumShots)
+                End With
             End With
 
             With .EventName("timer_dm_mode_tick")

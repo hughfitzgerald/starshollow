@@ -211,6 +211,11 @@ Sub CreateTownMeetingMode()
                     .Action = "set"
                     .Int = "{current_player.mode_town_meeting_score}"
                 End With
+                'Show the full time now, not the last mode's leftover value (B15)
+                With .Variable("mode_display_timer")
+                    .Action = "set"
+                    .String = CStr(TownMeetingTime)
+                End With
             End With
 
             With .EventName("timer_tm_mode_tick")

@@ -1,6 +1,6 @@
 # Stars Hollow Showdown — Roadmap
 
-*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `5a6f6b4` (Dec 6, 2026): Inbox triaged and every commit since `83dea28` checked (jackpot colour, Luke's → Mansion light, scoop light off on entry, SyncMs flashing, Kim's green jackpot, mystery DMD restart). The Google Doc was last triaged @ `4d80325`. "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
+*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `5a6f6b4` (Dec 6, 2026). Bugs re-checked @ `dcd3524`; B3, B14, B15 and B22 are fixed in the working tree, not yet committed (Dec 6). The Google Doc was last triaged @ `4d80325`. "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
 
 **Priority key:** **P1** = fix it or make it true: bugs a player will hit, and anything the apron or rules card already promises · **P2** = finish the core rules: rewards, jackpots, mystery and mode features that round out a game · **P3** = content and polish: callouts, shows, attract and someday ideas
 
@@ -25,7 +25,7 @@
 *Moved out of this list (IDs kept): T1 → D38 · T2 → D33 · T3 → D34 · T7 → D39 · T10 → D55 · T16 → D35 · T18 → D43 · T21 → D58 · T23 → D56 · T26 → D57 (what's left is T31) · T27 → D65 · T30 → D66.*
 
 ### P1 — fix it or make it true
-- **T32** **Playtest pass on the "verify" pile** (new, Dec 4). Most of what was built for the trip is only code-checked: B4, B6, B7, B8 and D38, D40–D42, D44–D46, D48–D50, D52–D61, plus D63–D67 (Dec 6). One session that ticks them off (or files bugs) clears a lot of this file. The bug-side ones are listed in section 2.
+- **T32** **Playtest pass on the "verify" pile** (new, Dec 4). Most of what was built for the trip is only code-checked: B3, B4, B6, B7, B8, B14, B15, B22 and D38, D40–D42, D44–D46, D48–D50, D52–D61, plus D63–D67 (Dec 6). One session that ticks them off (or files bugs) clears a lot of this file. The bug-side ones are in section 2, "Fixed in code, needs a playtest".
 - **T31** (rest of T26) **Make the rules card true.** The card is on the apron (D57). **"Make scoop w/lit to start mode"** is now true (Start Mode light, D65); **"Complete all modes for 6-ball multiball"** still needs a wizard @ 5a6f6b4 (I1, O16). Either build it or reword the card (`scripts/playfield.svg` "instruction card" rect → `svg-to-playfield.py`). The new EXTRA BALL line matches the code (right ramp collects, `extraball.vbs` line 33).
 - **T9** **Status report**. The apron says "HOLD FLIPPER BUTTON FOR STATUS REPORT" on both sides, so players will try it; nothing is built @ 5a6f6b4. Suggestion: O11 (hold one flipper ~2 s; both flippers are intro skip, `minigame.vbs` line 84).
 
@@ -56,34 +56,40 @@
 
 ---
 
-## 2. Prioritized bug list
+## 2. Bugs
 
-| ID | P | Bug (from doc) | Status in code |
+### Open bugs
+
+*Only bugs that don't have a fix yet. Bugs fixed in code but not yet played are in the next table, and closed ones are below that.*
+
+| ID | P | Bug | Status in code |
 |---|---|---|---|
-| B14 | **P1** | Ball reaches the scoop before skillshots ends without hitting the skillshot trigger: should end skillshots, then check mystery and minigame (Nov 27) | **Open @ 5a6f6b4, cause found: the ball is held.** Mystery ignores scoop entries while skillshots is active (`mystery.vbs` line 14), and skillshots only releases the scoop if `ss1_started == 1` (`skillshots.vbs` line 34). Fix: on `balldevice_scoop_ball_entered{current_player.ss1_started == 0}` in skillshots, post `stop_skillshots` then `check_mystery`. |
-| B22 | **P1** | Skill shot DMD slide shows below character slides; skill shots should win (Inbox, Dec 5) | **Open @ 5a6f6b4, cause found.** The `skillshot` slide is played from base mode on `ss_achieved` (`base.vbs` line 845), priority 110; character slides play from `characters` at 230 (`characters.vbs` line 33). Fix: move that SlidePlayer entry into `skillshots.vbs` (priority 400), or give it a `.Priority` that lifts it above 230. |
-| B3 | **P1** | Mode insert lights flash wrongly when Logan or Jess/Dean is lit or running *(bold)* | **Logan half fixed (verify); Jess/Dean half still open @ 5a6f6b4.** Nothing in `minigame.vbs` reacts to `mode_jd_multiball_started/stopped` except the JDMB insert `l23` (line 134), so a lit minigame insert keeps flashing through the multiball. The new scoop light has the same gap: `check_choose_new_minigame` only checks Logan (line 28), so `l59` can flash "mode lit" during Jess/Dean MB, when the scoop won't start a mode. Fix per O4. |
-| B15 | **P1** | Stale timer value in the corner when a mode starts (Nov 27) | **Open @ 5a6f6b4, cause found.** Dinner, Dance Marathon, Town Meeting, Kim's and FD Punch only set `mode_display_timer` on their timer tick, and the timer is paused while the intro holds the ball; only LBTB sets it on start (`luke-breaks-the-bells.vbs` line 263). Fix: set it on each mode's start, or clear it on `check_minigame`. |
+| B21 | **P1** | More bugs in the Logan MB ball return when the mode ends by draining (Inbox, Dec 5) | **Open, needs a repro @ dcd3524.** The drain path is `ll_multiball_stop_for_drain` → captive return, with the next ball held until `captive_return_done` (`ll-multiball.vbs` lines 4–52, `basement.vbs` ~line 99; last touched @ e80d166, 4644b64). Stephen: what did the ball do (stuck where, extra ball served, captive not home)? Related: B6. |
+| B23 | P2 | FD Punch orbit diverters in the VLM build: the invisible redirect walls must not be baked, but the visible diverters should be baked as movables (Inbox, Dec 5) | **Open @ dcd3524.** The visible diverters (`LeftOrbitDiverter`/`RightOrbitDiverter`, VPX flippers) are deliberately left live, not baked: VLM imports no flippers (`scripts/vlm/spec.yaml` line 1067), so they need a `movables` entry with a stand-in mesh. The invisible walls are `ROrbitDiverterWallOpen`/`Closed` (`13_ZSOL_Other_Solenoids.vbs` lines 50–55); nothing in `spec.yaml` excludes them, so check they're invisible in the VPX (VLM only bakes visible parts). |
+| B19 | P2 | Insert text hard to read on "LITE ?" inlanes, EXTRA BALL and SHOOT AGAIN; EXTRA BALL is also hidden by the wire ramp. LOCK and the mode inserts read fine (Inbox, Dec 5) | **Open @ dcd3524.** Artwork/VLM, not script: the inserts are `l63`/`l64`, `l56` and `l1`. Bigger or bolder text in `scripts/playfield.svg`, or move the EB insert out from under the wire ramp. |
+| B20 | P2 | Ball and yellow cup are invisible behind the clear scoop (Inbox, Dec 5) | **Open @ dcd3524.** VLM render issue: likely the clear scoop's material or depth/render order hides what's behind it. |
+| B18 | P3 | VLM artifact: the outline of the old inlane guides is visible (Inbox, Dec 5) | **Open @ dcd3524.** VLM bake: the removed guides are probably still in the Blender scene or baked into the playfield. |
+
+### Fixed in code, needs a playtest (T32)
+
+| ID | P | Bug | Status in code |
+|---|---|---|---|
+| B14 | **P1** | Ball reaches the scoop before skillshots ends without hitting the skillshot trigger: should end skillshots, then check mystery and minigame (Nov 27) | **Fixed, verify (working tree, Dec 6).** New handler `balldevice_scoop_ball_entered{current_player.ss1_started == 0}` → `stop_skillshots`, `check_mystery`, `unlight_scoop_minigame` (`skillshots.vbs` line 37). Check that the ball's first minigame is still picked and that mystery or the mode starts normally off that scoop. |
+| B22 | **P1** | Skill shot DMD slide shows below character slides; skill shots should win (Inbox, Dec 5) | **Fixed, verify (working tree, Dec 6).** The `skillshot` SlidePlayer entry in base now has `.Priority = 200` (110 + 200 = 310, above `characters` at 230; `base.vbs` line 850). |
+| B3 | **P1** | Mode insert lights flash wrongly when Logan or Jess/Dean is lit or running *(bold)* | **Fixed, verify (working tree, Dec 6).** Jess/Dean half done per O4: `mode_jd_multiball_started` posts `clear_selected_minigame` and `unlight_scoop_minigame`, `mode_jd_multiball_stopped` posts `minigame_select_delay`, and `check_choose_new_minigame` now also requires `modes.jd_multiball.active == False` (`minigame.vbs` lines 28 and 40–41). The lit mode is re-picked after the MB, as it already is after Logan. The Logan half was fixed earlier (verify). |
+| B15 | **P1** | Stale timer value in the corner when a mode starts (Nov 27) | **Fixed, verify (working tree, Dec 6).** Dinner, Dance Marathon, Town Meeting, Kim's and FD Punch now set `mode_display_timer` to their full time on `mode_*_started`, as LBTB already did. |
 | B4 | P1 | Mystery during a mode traps the ball forever | **Verify** (T32). After the mystery show, `check_minigame` should release the scoop during single-ball modes. |
 | B6 | P1 | Logan qualified but not started: the captive ball isn't back before the drop target resets, or `captive_ball_is_home` never fires | **Verify** (T32), reworked @ 81ab26d: the next ball waits for `captive_return_done` (1.5 s settle, 12 s failsafe, `basement.vbs` ~line 99). |
 | B7 | P1 | During a minigame, lock isn't lit but the ramp diverter is open | **Verify** (T32). JD qualify posts `lock_unlit` and `close_ramp_diverter` whenever it stops for a mode. |
 | B8 | P1 | Mode that ends by drain resumes base music instead of EOB music | **Verify** (T32). `bonus_start` stops base music. |
-| B21 | **P1** | More bugs in the Logan MB ball return when the mode ends by draining (Inbox, Dec 5) | **Open, needs a repro @ 5a6f6b4.** The drain path is `ll_multiball_stop_for_drain` → captive return, with the next ball held until `captive_return_done` (`ll-multiball.vbs` lines 4–52, `basement.vbs` ~line 99; last touched @ e80d166, 4644b64). Stephen: what did the ball do (stuck where, extra ball served, captive not home)? Related: B6. |
-| B24 | — | FD Punch right orbit redirect came back at a bad angle | → moved to D69 |
-| B23 | P2 | FD Punch orbit diverters in the VLM build: the invisible redirect walls must not be baked, but the visible diverters should be baked as movables (Inbox, Dec 5) | **Open @ 5a6f6b4.** The visible diverters (`LeftOrbitDiverter`/`RightOrbitDiverter`, VPX flippers) are deliberately left live, not baked: VLM imports no flippers (`scripts/vlm/spec.yaml` line 1067), so they need a `movables` entry with a stand-in mesh. The invisible walls are `ROrbitDiverterWallOpen`/`Closed` (`13_ZSOL_Other_Solenoids.vbs` lines 50–55); nothing in `spec.yaml` excludes them, so check they're invisible in the VPX (VLM only bakes visible parts). |
-| B19 | P2 | Insert text hard to read on "LITE ?" inlanes, EXTRA BALL and SHOOT AGAIN; EXTRA BALL is also hidden by the wire ramp. LOCK and the mode inserts read fine (Inbox, Dec 5) | **Open @ 5a6f6b4.** Artwork/VLM, not script: the inserts are `l63`/`l64`, `l56` and `l1`. Bigger or bolder text in `scripts/playfield.svg`, or move the EB insert out from under the wire ramp. |
-| B20 | P2 | Ball and yellow cup are invisible behind the clear scoop (Inbox, Dec 5) | **Open @ 5a6f6b4.** VLM render issue: likely the clear scoop's material or depth/render order hides what's behind it. |
-| B18 | P3 | VLM artifact: the outline of the old inlane guides is visible (Inbox, Dec 5) | **Open @ 5a6f6b4.** VLM bake: the removed guides are probably still in the Blender scene or baked into the playfield. |
-| B9 | P3 | Sound priority: can one sound on a bus cut off another? | **Mostly done.** `mus`/`sfx`/`voc` buses exist, `voc` plays one sound at a time, and GLF ranks sounds by mode priority. |
-| B5 | — | Mystery in Jess/Dean ejected the ball immediately | **Explained, not a bug now** (O2). |
-| B10 | — | Scoop sometimes ejects at the Dance Marathon intro on ball 2 *(bold)* | **Fixed.** `scoop_hold` lives in basement. |
-| B11 | — | Kim's Antiques doesn't award any shots *(bold)* | **Fixed.** Unlit shots score `KimsAntiquesShotScore`. |
-| B1 | — | "Lock Away Logan" rectangle still flashes on the next ball | → moved to D46 |
-| B2 | — | Hurry-up slide overwrites other things | → moved to D41 |
-| B12 | — | Mystery Jess/Dean MB starts during a minigame | → moved to D45 |
-| B13 | — | Hurry-up doesn't end with the ball and covers the EOB bonus | → moved to D52 |
-| B16 | — | Dinner jackpot left out of the mode score | → moved to D54 |
-| B17 | — | Some lights change colour and stay that way | → moved to D62 |
+
+### Closed
+
+- **B9** Sound priority: can one sound on a bus cut off another? **Mostly done.** `mus`/`sfx`/`voc` buses exist, `voc` plays one sound at a time, and GLF ranks sounds by mode priority.
+- **B5** Mystery in Jess/Dean ejected the ball immediately. **Explained, not a bug now** (O2).
+- **B10** Scoop sometimes ejects at the Dance Marathon intro on ball 2 *(bold)*. **Fixed.** `scoop_hold` lives in basement.
+- **B11** Kim's Antiques doesn't award any shots *(bold)*. **Fixed.** Unlit shots score `KimsAntiquesShotScore`.
+- Moved to Implemented: **B1** → D46 · **B2** → D41 · **B12** → D45 · **B13** → D52 · **B16** → D54 · **B17** → D62 · **B24** → D69
 
 ---
 
@@ -186,10 +192,10 @@
 - **D62** (was B17) Lights that changed colour and stayed that way (e.g. the bonus lanes) are fixed: colours are no longer baked into the inserts in the VLM build; the script sets every colour (per Stephen, Dec 5).
 - **D63** (Inbox, Dec 5) Kim's Antiques jackpot no longer looks like Miss Kim: the right-ramp arrow `l55` now flashes green while the jackpot is lit (`kims_jackpot_shows_start/stop`, `kims-antiques.vbs` lines 324–343), Miss Kim's red shows moved above it (priority 3), and all Kim's shot flashes share `SyncMs` 400 @ 1ad8256. The green is a hard-coded `00ff00`, not a constant; the unused `LighterJackpotColor` (`ff1493`) was the other option. **Verify.**
 - **D64** (Inbox, Dec 5) A repeated mystery award now replays its DMD shuffle: new `.OnShow` hook on DMD entries (`28_ZFBC_FlexDMD_Bcp_Controller.vbs`, `FlexDmd_Started`), and the mystery slides build once and restart their actions in `DmdStart_Mystery` (`display_scenes.vbs`) @ 38094b0 (PR #29). **Verify.**
-- **D65** (was T27) "Start Mode" light at the scoop: `l59` flashes in `ModeLitColor` when a mode is lit (2265a49, 9386c8d) and now goes off as soon as the ball enters the scoop (`mystery.vbs` line 14) @ 91057ac. **Verify** it relights if the ball leaves without starting a mode, and note it isn't turned off on a scoop entry during skill shots (B14's path).
+- **D65** (was T27) "Start Mode" light at the scoop: `l59` flashes in `ModeLitColor` when a mode is lit (2265a49, 9386c8d) and now goes off as soon as the ball enters the scoop (`mystery.vbs` line 14) @ 91057ac. **Verify** it relights if the ball leaves without starting a mode, and that it goes off on a scoop entry during skill shots (B14's new path, working tree).
 - **D66** (was T30) Light colours for the VLM build: every default in `hardware.yaml`, feature colours as constants in `_configuration.vbs`, and `JackpotColor` is now the outlanes' deep fuchsia `ff0040` @ 556e66f. Only hex left in `modes/`: Kim's green (D63).
 - **D68** Luke's → Mansion combo in every mode: a `lukes_mansion` sequence shot (Luke's then Mansion within 2 s, `base.vbs` lines 149–152) flashes `l61` in `JackpotColor` and scores `LukesMansionHitScore` (4X) @ 171c590. The 2 s window and lighting it in every mode are intended (per Stephen, Dec 6); bigger FD Punch and Dinner versions are T12. **Verify.**
-- **D69** (was B24) FD Punch right orbit redirect angle: the Mansion kicker now kicks at 160 instead of 134 (`14_ZKIC_Kickers.vbs` line 58). It's a correction needed after the kicker was moved in a recent commit. It applies in every mode, and the other Mansion ejects look fine, maybe better (per Stephen, Dec 6). **In the working tree, not committed @ c683730.**
+- **D69** (was B24) FD Punch right orbit redirect angle: the Mansion kicker now kicks at 160 instead of 134 (`14_ZKIC_Kickers.vbs` line 58). It's a correction needed after the kicker was moved in a recent commit. It applies in every mode, and the other Mansion ejects look fine, maybe better (per Stephen, Dec 6). Committed @ dcd3524. **Verify.**
 - **D67** Flashing lights stay in phase: GLF updated to support MPF-style `SyncMs` and drift-free show steps (`glf.vbs` @ c8848b1 of the fork), and the scoop mode/mystery lights, shoot-again, Logan hit1, skill shot and every Speed 2 `flash_color_with_fade` show use it @ caec265, 819f5f0, daa3812. **Verify.**
 
 **Callouts and music (one line per mode)**

@@ -32,6 +32,9 @@ Sub CreateSkillshotsMode()
             'Handle successful skillshots
             .Add "s_skillshot_active", Array("ss1_achieved")
             .Add "balldevice_scoop_ball_entered{current_player.ss1_started == 1}", Array("ss_achieved:{points:" & Skillshot1Score & "}", "release_scoop_hold")
+            'Ball reached the scoop without the skillshot trigger (B14): end skillshots, then let
+            'mystery/minigame handle the scoop, since mystery ignores scoop entries while we're active
+            .Add "balldevice_scoop_ball_entered{current_player.ss1_started == 0}", Array("stop_skillshots", "check_mystery", "unlight_scoop_minigame")
             .Add "s_HiddenUpperRightKicker_active", Array("ss2_achieved", "ss_achieved:{points:" & Skillshot2Score & "}")
             .Add "s_sw7_active{current_player.shot_ss_bonus_lane_7 == 1}", Array("ss3_achieved", "ss_achieved:{points:" & Skillshot3Score & "}")
             .Add "s_sw8_active{current_player.shot_ss_bonus_lane_8 == 1}", Array("ss3_achieved", "ss_achieved:{points:" & Skillshot3Score & "}")
