@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*(empty: triaged Dec 6 @ 5a6f6b4)*
+*(empty: triaged Dec 6 @ c683730)*
 
 ---
 
@@ -69,6 +69,7 @@
 | B7 | P1 | During a minigame, lock isn't lit but the ramp diverter is open | **Verify** (T32). JD qualify posts `lock_unlit` and `close_ramp_diverter` whenever it stops for a mode. |
 | B8 | P1 | Mode that ends by drain resumes base music instead of EOB music | **Verify** (T32). `bonus_start` stops base music. |
 | B21 | **P1** | More bugs in the Logan MB ball return when the mode ends by draining (Inbox, Dec 5) | **Open, needs a repro @ 5a6f6b4.** The drain path is `ll_multiball_stop_for_drain` → captive return, with the next ball held until `captive_return_done` (`ll-multiball.vbs` lines 4–52, `basement.vbs` ~line 99; last touched @ e80d166, 4644b64). Stephen: what did the ball do (stuck where, extra ball served, captive not home)? Related: B6. |
+| B24 | — | FD Punch right orbit redirect came back at a bad angle | → moved to D69 |
 | B23 | P2 | FD Punch orbit diverters in the VLM build: the invisible redirect walls must not be baked, but the visible diverters should be baked as movables (Inbox, Dec 5) | **Open @ 5a6f6b4.** The visible diverters (`LeftOrbitDiverter`/`RightOrbitDiverter`, VPX flippers) are deliberately left live, not baked: VLM imports no flippers (`scripts/vlm/spec.yaml` line 1067), so they need a `movables` entry with a stand-in mesh. The invisible walls are `ROrbitDiverterWallOpen`/`Closed` (`13_ZSOL_Other_Solenoids.vbs` lines 50–55); nothing in `spec.yaml` excludes them, so check they're invisible in the VPX (VLM only bakes visible parts). |
 | B19 | P2 | Insert text hard to read on "LITE ?" inlanes, EXTRA BALL and SHOOT AGAIN; EXTRA BALL is also hidden by the wire ramp. LOCK and the mode inserts read fine (Inbox, Dec 5) | **Open @ 5a6f6b4.** Artwork/VLM, not script: the inserts are `l63`/`l64`, `l56` and `l1`. Bigger or bolder text in `scripts/playfield.svg`, or move the EB insert out from under the wire ramp. |
 | B20 | P2 | Ball and yellow cup are invisible behind the clear scoop (Inbox, Dec 5) | **Open @ 5a6f6b4.** VLM render issue: likely the clear scoop's material or depth/render order hides what's behind it. |
@@ -188,6 +189,7 @@
 - **D65** (was T27) "Start Mode" light at the scoop: `l59` flashes in `ModeLitColor` when a mode is lit (2265a49, 9386c8d) and now goes off as soon as the ball enters the scoop (`mystery.vbs` line 14) @ 91057ac. **Verify** it relights if the ball leaves without starting a mode, and note it isn't turned off on a scoop entry during skill shots (B14's path).
 - **D66** (was T30) Light colours for the VLM build: every default in `hardware.yaml`, feature colours as constants in `_configuration.vbs`, and `JackpotColor` is now the outlanes' deep fuchsia `ff0040` @ 556e66f. Only hex left in `modes/`: Kim's green (D63).
 - **D68** Luke's → Mansion combo in every mode: a `lukes_mansion` sequence shot (Luke's then Mansion within 2 s, `base.vbs` lines 149–152) flashes `l61` in `JackpotColor` and scores `LukesMansionHitScore` (4X) @ 171c590. The 2 s window and lighting it in every mode are intended (per Stephen, Dec 6); bigger FD Punch and Dinner versions are T12. **Verify.**
+- **D69** (was B24) FD Punch right orbit redirect angle: the Mansion kicker now kicks at 160 instead of 134 (`14_ZKIC_Kickers.vbs` line 58). It's a correction needed after the kicker was moved in a recent commit. It applies in every mode, and the other Mansion ejects look fine, maybe better (per Stephen, Dec 6). **In the working tree, not committed @ c683730.**
 - **D67** Flashing lights stay in phase: GLF updated to support MPF-style `SyncMs` and drift-free show steps (`glf.vbs` @ c8848b1 of the fork), and the scoop mode/mystery lights, shoot-again, Logan hit1, skill shot and every Speed 2 `flash_color_with_fade` show use it @ caec265, 819f5f0, daa3812. **Verify.**
 
 **Callouts and music (one line per mode)**
