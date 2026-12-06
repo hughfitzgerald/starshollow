@@ -20,6 +20,7 @@
 * try slowing down the mystery light show so it's more obvious it's fanning out from the scoop
 * put skillshots (at least the DMD slides) as higher priority than character slides!!
 * make sure the invisible redirect walls from fd punch are not being baked — but the visible ones are baked as movables!!!
+* repeat mystery awards don't reset the DMD animations!!
 
 ---
 
