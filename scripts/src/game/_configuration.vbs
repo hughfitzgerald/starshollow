@@ -1179,6 +1179,7 @@ Public Sub CreateSharedShotProfiles()
           .Key = "key_shoot_again_flashing"
           .Speed = 2
           .Priority = 5000
+          .SyncMs = 1000
           With .Tokens()
               .Add "lights", "l1"
               .Add "fade", 500

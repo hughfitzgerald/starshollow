@@ -173,6 +173,7 @@ Sub CreateLLMultiballQualifyMode()
             With .States("hit1")
                 .Key = "key_logan_ball_hit1"
                 .Show = "flash_color_with_fade"
+                .SyncMs = 1000
                 .Speed = 2
                 With .Tokens()
                     .Add "fade", 500
