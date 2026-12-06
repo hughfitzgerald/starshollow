@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*(empty: triaged Dec 5 @ 83dea28 into T27, T30, T12, T34, T35, B18–B21 and I25)*
+* jackpot looks great as deep fuschia, but in Kim's Antiques it then becomes hard to tell the difference between Ms. Kim shots and jackpot shots... maybe for this one mode we have a different jackpot color?
 
 ---
 
