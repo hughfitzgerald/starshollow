@@ -1203,7 +1203,8 @@ Public Sub CreateSharedShotProfiles()
         With .States("ready")
             .Show = "flash_color_with_fade"
             .Key = "key_on_d"
-            .Speed = 6
+            .SyncMs = 1000
+            .Speed = 2
             With .Tokens()
                 .Add "fade", 100
             End With

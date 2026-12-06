@@ -1,4 +1,4 @@
-' GLF build: hughfitzgerald/vpx-glf starshollow @ 090c657 (2026-11-21). Do not edit; see FORK.md in that repo.
+' GLF build: hughfitzgerald/vpx-glf starshollow @ c8848b1 (2026-12-06). Do not edit; see FORK.md in that repo.
 'VPX Game Logic Framework (https://mpcarr.github.io/vpx-glf/)
 
 '
@@ -13852,6 +13852,7 @@ Class GlfRunningShow
     Private m_loops
     Private m_shows_added
     Private m_mode
+    Private m_next_step_time
 
     Public Property Get CacheName(): CacheName = m_show_name & "_" & m_internal_cache_id & "_" & ShowSettings.InternalCacheId: End Property
     Public Property Get Tokens(): Set Tokens = m_tokens : End Property
@@ -13864,6 +13865,11 @@ Class GlfRunningShow
     
     Public Property Get Mode(): Mode = m_mode End Property
     Public Property Let Mode(input): m_mode = input End Property
+
+    ' Game time (ms) the next step is due. Steps are scheduled against this, not
+    ' against when the previous step actually ran, so lateness does not build up.
+    Public Property Get NextStepTime(): NextStepTime = m_next_step_time End Property
+    Public Property Let NextStepTime(input): m_next_step_time = input End Property
 
     Public Property Get CurrentStep(): CurrentStep = m_current_step End Property
     Public Property Let CurrentStep(input): m_current_step = input End Property        
@@ -13942,7 +13948,19 @@ Class GlfRunningShow
     Public Sub Play()
         'Play the show.
         Log "Playing show: " & m_show_name & " With Key: " & m_key
-        GlfShowStepHandler(Array(Me))
+        m_next_step_time = gametime
+        Dim sync_ms : sync_ms = m_show_settings.SyncMs
+        If sync_ms > 0 Then
+            ' MPF sync_ms: hold the first step until the next multiple of sync_ms on the
+            ' global clock so shows sharing a sync_ms value run in phase. As in MPF, a
+            ' start that lands exactly on a boundary waits a full sync_ms period.
+            Dim sync_delay : sync_delay = sync_ms - (gametime Mod sync_ms)
+            Log "Syncing show: " & m_show_name & " start delayed " & sync_delay & "ms (sync_ms: " & sync_ms & ")"
+            m_next_step_time = m_next_step_time + sync_delay
+            SetDelay m_show_name & "_" & m_key, "GlfShowStepHandler", Array(Me), sync_delay
+        Else
+            GlfShowStepHandler(Array(Me))
+        End If
     End Sub
 
     Public Sub StopRunningShow()
@@ -14106,7 +14124,7 @@ Function GlfShowStepHandler(args)
                 running_show.Loops = running_show.Loops - 1
             End If
             running_show.CurrentStep = 0
-            SetDelay running_show.ShowName & "_" & running_show.Key, "GlfShowStepHandler", Array(running_show), (nextStep.Duration / running_show.ShowSettings.Speed) * 1000
+            GlfScheduleNextShowStep running_show, (nextStep.Duration / running_show.ShowSettings.Speed) * 1000
         Else
 '            glf_debugLog.WriteToLog "Running Show", "STOPPING SHOW, NO Loops"
             If UBound(running_show.ShowSettings().EventsWhenCompleted) > -1 Then
@@ -14120,9 +14138,25 @@ Function GlfShowStepHandler(args)
         End If
     Else
 '        glf_debugLog.WriteToLog "Running Show", "Scheduling Next Step"
-        SetDelay running_show.ShowName & "_" & running_show.Key, "GlfShowStepHandler", Array(running_show), (nextStep.Duration / running_show.ShowSettings.Speed) * 1000
+        GlfScheduleNextShowStep running_show, (nextStep.Duration / running_show.ShowSettings.Speed) * 1000
     End If
 End Function
+
+Sub GlfScheduleNextShowStep(running_show, duration_ms)
+    ' As in MPF, the next step is due one step duration after the previous step was
+    ' due, not after it actually ran. DelayTick runs steps a little late; scheduling
+    ' against the planned time stops that lateness carrying into every later step,
+    ' so shows started together (or on the same SyncMs boundary) stay together.
+    running_show.NextStepTime = running_show.NextStepTime + duration_ms
+    Dim step_delay : step_delay = running_show.NextStepTime - gametime
+    If step_delay < -1000 Then
+        ' More than a second behind (a long stall). MPF would run the missed steps
+        ' back to back to catch up; here the show carries on from now instead.
+        running_show.NextStepTime = gametime
+        step_delay = 0
+    End If
+    SetDelay running_show.ShowName & "_" & running_show.Key, "GlfShowStepHandler", Array(running_show), step_delay
+End Sub
 
 Class GlfShowStep
 

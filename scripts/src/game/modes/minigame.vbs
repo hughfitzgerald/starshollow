@@ -47,9 +47,11 @@ Sub CreateMiniGameMode
                 .Key = "key_scoop_minigame"
                 .Show = "flash_color_with_fade"
                 .Speed = 2
+                .SyncMs = 1000
                 With .Tokens()
                     .Add "lights", "l59"
                     .Add "color", ModeLitColor
+                    .Add "fade", 100
                 End With
             End With
             With .EventName("unlight_scoop_minigame")
