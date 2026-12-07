@@ -798,6 +798,12 @@ Sub CreateBaseMode()
                 .Action = "DOF_PULSE"
                 .DOFEvent = 109
             End With
+            ' The top sling counts as a bumper and flashes FL3 (T41). E110 is wired in
+            ' the DOF config to the toy FL3's show pulses (E128) already use.
+            With .EventName("play_top_sling_show")
+                .Action = "DOF_PULSE"
+                .DOFEvent = 110
+            End With
             With .EventName("play_spin1_show")
                 .Action = "DOF_PULSE"
                 .DOFEvent = 120
