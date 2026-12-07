@@ -17,6 +17,7 @@
 ## Inbox
 
 - the roaming jackpot in founders day punch doesn't actually work as implemented. it needs to roam: the two ramps, the scoop, Luke's, and the captive ball.
+- Maybe to look more realistic the diverter walls should pop up or down out of/into the floor? not sure about the ramp diverter... think about it
 
 ---
 
