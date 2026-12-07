@@ -38,9 +38,9 @@ Sub Table1_Init
 	Set LoganBall = LoganBallKicker.CreateBall
 	LoganBallKicker.Kick 0, 0
 	' GLF filled gBOT with the five trough balls in Glf_Init and never resets it. Put
-	' LoganBall on the end so the gBOT loops (rolling/drop sounds, ball shadow, flipper
-	' nudge and cradle fix, drop-target pop) cover it too, e.g. when Logan MB frees it.
-	' BallShadow5 is its shadow; tnob stays 5 because GLF counts the trough against it.
+	' LoganBall on the end so the gBOT loops (rolling/drop sounds, flipper nudge and
+	' cradle fix, drop-target pop) cover it too, e.g. when Logan MB frees it. tnob
+	' stays 5 because GLF counts the trough against it.
 	Dim gbIdx, gbAll
 	ReDim gbAll(UBound(gBOT) + 1)
 	For gbIdx = 0 To UBound(gBOT)

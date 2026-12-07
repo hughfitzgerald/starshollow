@@ -12,7 +12,6 @@ Const cGameName = "starshollow"
 Const BallSize  = 50                'Ball diameter in VPX units; must be 50
 Const BallMass  = 1                 'Ball mass must be 1
 Const tnob      = 5                 'Total playable balls (must equal swTrough count)
-Const lob       = 0                 'First gBOT index to shadow: gBOT(0) is a real trough ball here
 
 Dim gBOT                            'GLF fills this (5 trough balls); Table1_Init appends LoganBall. Use instead of GetBalls
 Dim tablewidth  : tablewidth  = Table1.width

@@ -27,7 +27,6 @@
 '   ZTRI: Triggers
 '   ZTAR: Targets
 '   ZRST: Roth Stand-Up Targets
-'   ZSHA: Ambient Ball Shadows
 '   ZBRL: Ball Rolling and Drop Sounds
 '   ZRRL: Ramp Rolling Sounds
 '   ZFLE: Fleep Mechanical Sounds
