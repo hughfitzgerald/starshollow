@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*Empty (triaged Dec 6 @ ce00909).*
+- the roaming jackpot in founders day punch doesn't actually work as implemented. it needs to roam: the two ramps, the scoop, Luke's, and the captive ball.
 
 ---
 
