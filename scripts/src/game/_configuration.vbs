@@ -298,6 +298,7 @@ Sub ConfigureGlfDevices()
     Glf_SetInitialPlayerVar "kirk_super_bumpers", 0   ' Kirk's reward, collected: super bumpers for the rest of the game
     Glf_SetInitialPlayerVar "lane_extra_mode_time", 0   ' Lane's reward, collected: extra time for modes for the rest of the game
     Glf_SetInitialPlayerVar "paris_2x_active", 0      ' Paris's reward, collected: 2X playfield for the rest of the ball
+    Glf_SetInitialPlayerVar "bonus_held", 0             ' Bonus count that is held
 
     Glf_SetInitialPlayerVar "fd_punch_jackpot_shot", -1  ' FD Punch roaming jackpot: index into fd_punch_shots, -1 = not lit
 

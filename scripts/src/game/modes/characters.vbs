@@ -97,6 +97,12 @@ Sub CreateCharactersMode()
                         .Int = 0
                     End With
                     Select Case characters(x).Name
+                        Case "sookie"
+                            ' Bonus held for the rest of the game
+                            With .Variable("sookie_bonus_held")
+                                .Action = "set"
+                                .Int = 1
+                            End With
                         Case "kirk"
                             ' Super bumpers for the rest of the game (base.vbs, ll-multiball.vbs)
                             With .Variable("kirk_super_bumpers")

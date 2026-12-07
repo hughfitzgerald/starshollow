@@ -54,7 +54,8 @@ Function EobBonusCountedLines()
         Array("coffee",       "bumper_count",       BonusBumperFactor,       KwargText("COFFEE COFFEE COFFEE"), "current_player.bumper_count & "" CUPS x "" & BonusBumperFactor"), _
         Array("diners",       "diner_count",        BonusDinerFactor,        KwargText("LUKE'S DINER"),         "current_player.diner_count & "" MEALS x "" & BonusDinerFactor"), _
         Array("grandparents", "grandparents_count", BonusGrandparentsFactor, KwargText("GRANDPARENTS"),         "current_player.grandparents_count & "" VISITS x "" & BonusGrandparentsFactor"), _
-        Array("talking",      "spinner_count",      BonusSpinnerFactor,      KwargText("FAST TALKING"),         "current_player.spinner_count & "" QUIPS x "" & BonusSpinnerFactor") _
+        Array("talking",      "spinner_count",      BonusSpinnerFactor,      KwargText("FAST TALKING"),         "current_player.spinner_count & "" QUIPS x "" & BonusSpinnerFactor"), _
+        Array("held",         "bonus_held_total", "current_player.bonus_x * " & BonusMultiplierFactor, KwargText("BONUS HELD"), "current_player.bonus_x * BonusMultiplierFactor * current_player.bonus_held_total") _
     )
     If DeferModeScoring Then
         Dim modes : modes = EobBonusTimedModes()
@@ -257,6 +258,22 @@ Sub CreateBonusMode
                     .Action = "set"
 					.Int = 1
 				End With
+            End With
+            With .EventName("mode_bonus_stopping{current_player.sookie_bonus_held == 0}")
+                With .Variable("bonus_held_total")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+            With .EventName("mode_bonus_stopping{current_player.sookie_bonus_held == 1}")
+                With .Variable("bonus_held_total")
+                    .Action = "set"
+                    .Int = "current_player.total_switches_hit"
+                End With
+                With .Variable("sookie_bonus_held")
+                    .Action = "set"
+                    .Int = 0
+                End With
             End With
         End With
 
