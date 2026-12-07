@@ -261,6 +261,56 @@ def convert_steps(spec, resolved, out, parts, log):
         save_json(tp, td)
         log.append(f"table.json: {tov}")
 
+    # 1d. room light for raytraced ball shadows on the base bake (spec finish.room_shadow_light).
+    #     VPX casts a ball shadow on a primitive only from the light named in its 'lightmap' field;
+    #     the table's own room light (table.json light_*) casts none. The base bake (BM_) is lit by the
+    #     room HDRI, so this invisible light stands in for it: position, height and softness fitted to
+    #     Blender renders of a ball in the room-only scene (vlm_shadow_test.py + shadow_fit.py).
+    rsl = fin.get("room_shadow_light")
+    if rsl:
+        name = rsl.get("name", "RoomLight")
+        tmpl = rsl.get("template")
+        if tmpl not in parts:
+            die(f"room_shadow_light: template light {tmpl} not in the baked pack")
+        d = json.loads(json.dumps(parts[tmpl][1]))
+        if d.get("$type") != "light":
+            die(f"room_shadow_light: template {tmpl} is not a light")
+        x, y = float(rsl["x"]), float(rsl["y"])
+        dx, dy = x - d["center"]["x"], y - d["center"]["y"]
+        d["center"] = {"x": x, "y": y}
+        for dp in d.get("dragpoints", []):
+            dp["center"] = {"x": dp["center"]["x"] + dx, "y": dp["center"]["y"] + dy}
+        # Softness: VPX uses 'light_radius' where the build knows it, else 0.45 x mesh_radius for a
+        # bulb light (10 VPU for a classic light), so set both ways.
+        fields = {
+            "height": float(rsl["height"]), "surface": "", "bulb_light": True, "show_bulb_mesh": False,
+            "static_bulb_mesh": False, "mesh_radius": float(rsl["light_radius"]) / 0.45,
+            "shadows": 1, "visible": False, "show_reflection_on_ball": False, "intensity": 0.1,
+            "state": 1.0, "blink_pattern": "", "timer_enabled": False, "fader": 0,
+            "named_layer": "VLM_Visuals", "part_group": "",
+        }
+        if "light_radius" in d:
+            fields["light_radius"] = float(rsl["light_radius"])
+        for k, v in fields.items():
+            if k in d:
+                d[k] = v
+        lp = out / "parts" / f"{name}.json"
+        save_json(lp, d)
+        parts[name] = (lp, d)
+        tp = out / "table.json"
+        td = load_json(tp)
+        if name not in td["parts"]:
+            td["parts"].append(name)
+            save_json(tp, td)
+        rx_l = re.compile(rsl["parts"])
+        bound = sorted(n for n in parts if rx_l.search(n) and parts[n][1].get("$type") == "primitive")
+        for n in bound:
+            pp, pd = parts[n]
+            pd["lightmap"] = name
+            save_json(pp, pd)
+        log.append(f"{name}: shadow light at ({x:.0f}, {y:.0f}, {rsl['height']}), radius {rsl['light_radius']}"
+                   f" (from {tmpl}); lightmap of {', '.join(bound) or 'NOTHING'}")
+
     # 2. lightmap bindings
     lms = {n: d for n, (p, d) in parts.items() if n.startswith("LM_") and d.get("$type") == "primitive"}
     unbound = sorted(n for n, d in lms.items() if not d.get("lightmap"))
