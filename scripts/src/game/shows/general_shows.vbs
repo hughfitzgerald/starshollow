@@ -178,6 +178,17 @@ Sub CreateGeneralShows()
     End With
 
 
+    ' Same as flash_color_with_fade, for two lights at once: (lights) and (lights2)
+    With CreateGlfShow("flash_color_with_fade_pair")
+      With .AddStep(Null, Null, 1)
+          .Lights = Array("(lights)|100|(color)|(fade)", "(lights2)|100|(color)|(fade)")
+      End With
+      With .AddStep(Null, Null, 1)
+          .Lights = Array("(lights)|100|000000|(fade)", "(lights2)|100|000000|(fade)")
+      End With
+    End With
+
+
     With CreateGlfShow("flash_color_fadeout")
         With .AddStep(Null, Null, 0.16)
           .Lights = Array("(lights)|50|(color)")

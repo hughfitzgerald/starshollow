@@ -4,13 +4,28 @@ Const FdPunchTime = 60   'seconds
 Const FdPunchRoamSeconds = 4   'the roaming jackpot moves to another shot this often
 
 Sub CreateFdPunchMode()
-    Dim fd_punch_shots, shot, x
+    Dim fd_punch_shots, jackpot_spots, jackpot_lights2, shot, x
+    ' The two scoring shots are the kickers. The orbit redirects stop the ball
+    ' going round, so each orbit arrow leads to a kicker: l51 (left orbit) and
+    ' l60 both mean Luke's, l52 (right orbit) and l61 both mean the Mansion
+    ' (per Stephen, Dec 7).
     fd_punch_shots = Array( _
-        NewShot("fd_punch_orbit_left",  "left_orbit_sequence_hit",  "l51", "fd_punch_orbits"), _
-        NewShot("fd_punch_orbit_right", "right_orbit_sequence_hit", "l52", "fd_punch_orbits"), _
-        NewShot("fd_punch_lukes", "s_DropTargetKicker_active", "l60", "fd_punch_lukes_group"), _
-        NewShot("fd_punch_mansion", "s_HiddenUpperRightKicker_active", "l61", "fd_punch_mansion_group") _
+        NewShot("fd_punch_orbit_left",  "s_DropTargetKicker_active",       "l51", "fd_punch_lukes_group"), _
+        NewShot("fd_punch_lukes",       "s_DropTargetKicker_active",       "l60", "fd_punch_lukes_group"), _
+        NewShot("fd_punch_orbit_right", "s_HiddenUpperRightKicker_active", "l52", "fd_punch_mansion_group"), _
+        NewShot("fd_punch_mansion",     "s_HiddenUpperRightKicker_active", "l61", "fd_punch_mansion_group") _
     )
+    ' Where the roaming jackpot can sit. Luke's and the Mansion light both of
+    ' their arrows (jackpot_lights2); the others light one insert.
+    jackpot_spots = Array( _
+        NewShot("fd_punch_jp_left_ramp",  "s_complete_left_ramp_active",     "l53", ""), _
+        NewShot("fd_punch_jp_right_ramp", "s_complete_right_ramp_active",    "l55", ""), _
+        NewShot("fd_punch_jp_scoop",      "s_VUK1_active",                   "l59", ""), _
+        NewShot("fd_punch_jp_lukes",      "s_DropTargetKicker_active",       "l60", ""), _
+        NewShot("fd_punch_jp_mansion",    "s_HiddenUpperRightKicker_active", "l61", ""), _
+        NewShot("fd_punch_jp_captive",    "s_captive_ball_active",           "l57", "") _
+    )
+    jackpot_lights2 = Array("", "", "", "l51", "l52", "")
     With CreateGlfMode("fd_punch", 700)
 
         'Define the events that start and stop this mode
@@ -48,18 +63,19 @@ Sub CreateFdPunchMode()
             ' lukes_mansion sequence shot). Base skips its own smaller award in this mode.
             .Add "lukes_mansion_hit", Array("fd_punch_super_jackpot", ModeScoreEvent(FdPunchSuperJackpotScore))
 
-            ' Roaming jackpot (T12): one of the four shots is lit in JackpotColor, and
-            ' it moves to another every FdPunchRoamSeconds, or when it's collected
+            ' Roaming jackpot (T12, reworked D80): one of six spots (both ramps, the
+            ' scoop, Luke's, the Mansion, the captive ball) is lit in JackpotColor,
+            ' and it moves to another every FdPunchRoamSeconds, or when it's collected
             .Add "timer_fd_punch_roaming_jackpot_complete", Array("fd_punch_jackpot_move")
             .Add "fd_punch_roaming_jackpot_hit", Array(ModeScoreEvent(FdPunchRoamingJackpotScore), "fd_punch_jackpot_move")
-            For x = 0 To UBound(fd_punch_shots)
-                .Add fd_punch_shots(x).HitEvent & "{current_player.fd_punch_jackpot_shot == " & x & "}", Array("fd_punch_roaming_jackpot_hit")
+            For x = 0 To UBound(jackpot_spots)
+                .Add jackpot_spots(x).HitEvent & "{current_player.fd_punch_jackpot_shot == " & x & "}", Array("fd_punch_roaming_jackpot_hit")
             Next
         End With
 
         With .RandomEventPlayer()
             With .EventName("fd_punch_jackpot_move")
-                For x = 0 To UBound(fd_punch_shots)
+                For x = 0 To UBound(jackpot_spots)
                     .Add "fd_punch_jackpot_to_" & x, 1
                 Next
                 .ForceDifferent = True
@@ -80,17 +96,31 @@ Sub CreateFdPunchMode()
                 .EventName = "fd_punch_jackpot_off"
                 .Action = "stop"
             End With
+            ' Hold the jackpot where it is while the scoop has the ball
+            With .ControlEvents
+                .EventName = "balldevice_scoop_ball_entered"
+                .Action = "pause"
+            End With
+            With .ControlEvents
+                .EventName = "scoop_eject_show_complete{current_player.fd_punch_jackpot_shot >= 0}"
+                .Action = "start"
+            End With
         End With
 
         With .ShowPlayer()
-            For x = 0 To UBound(fd_punch_shots)
+            For x = 0 To UBound(jackpot_spots)
                 With .EventName("fd_punch_jackpot_to_" & x)
                     .Key = "key_fd_punch_roaming_jackpot"
-                    .Show = "flash_color_with_fade"
+                    If jackpot_lights2(x) = "" Then
+                        .Show = "flash_color_with_fade"
+                    Else
+                        .Show = "flash_color_with_fade_pair"
+                    End If
                     .Speed = 5
                     .Priority = 5   ' above the mode's own shot lights
                     With .Tokens()
-                        .Add "lights", fd_punch_shots(x).Light
+                        .Add "lights", jackpot_spots(x).Light
+                        If jackpot_lights2(x) <> "" Then .Add "lights2", jackpot_lights2(x)
                         .Add "fade", 100
                         .Add "color", JackpotColor
                     End With
@@ -102,14 +132,15 @@ Sub CreateFdPunchMode()
                 .Action = "stop"
             End With
 
-            ' After Luke's, the Mansion arrow flashes fast for the super jackpot
+            ' After Luke's, both Mansion arrows flash fast for the super jackpot
             With .EventName("s_DropTargetKicker_active")
                 .Key = "key_fd_punch_super_jackpot"
-                .Show = "flash_color_with_fade"
+                .Show = "flash_color_with_fade_pair"
                 .Speed = 20
                 .Priority = 6
                 With .Tokens()
                     .Add "lights", "l61"
+                    .Add "lights2", "l52"
                     .Add "fade", 50
                     .Add "color", JackpotColor
                 End With
@@ -349,7 +380,7 @@ Sub CreateFdPunchMode()
                 End With
             End With
 
-            For x = 0 To UBound(fd_punch_shots)
+            For x = 0 To UBound(jackpot_spots)
                 With .EventName("fd_punch_jackpot_to_" & x)
                     With .Variable("fd_punch_jackpot_shot")
                         .Action = "set"
