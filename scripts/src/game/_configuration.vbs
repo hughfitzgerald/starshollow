@@ -294,7 +294,9 @@ Sub ConfigureGlfDevices()
     Glf_SetInitialPlayerVar "kirk_reward_ready", 0
     Glf_SetInitialPlayerVar "lane_reward_ready", 0
     Glf_SetInitialPlayerVar "paris_reward_ready", 0
+    Glf_SetInitialPlayerVar "sookie_bonus_held", 0    ' Sookie's reward, collected: bonus for the next ball
     Glf_SetInitialPlayerVar "kirk_super_bumpers", 0   ' Kirk's reward, collected: super bumpers for the rest of the game
+    Glf_SetInitialPlayerVar "lane_extra_mode_time", 0   ' Lane's reward, collected: extra time for modes for the rest of the game
     Glf_SetInitialPlayerVar "paris_2x_active", 0      ' Paris's reward, collected: 2X playfield for the rest of the ball
 
     Glf_SetInitialPlayerVar "fd_punch_jackpot_shot", -1  ' FD Punch roaming jackpot: index into fd_punch_shots, -1 = not lit
@@ -1297,6 +1299,13 @@ End Function
 ' while the slide is up.
 Function ModeSlideEvent(eventName, title, instructions)
     ModeSlideEvent = eventName & ":{text:" & KwargText(title) & ",instructions:" & KwargText(instructions) & "}"
+End Function
+
+' A timed mode's length as a GLF expression, including any bonus seconds
+' (Lane's reward). Used for the mode timer's StartValue and the time shown
+' on the mode slide before the timer starts, so the two always agree.
+Function ModeTimeExpr(seconds)
+    ModeTimeExpr = seconds & " + current_player.lane_extra_mode_time"
 End Function
 
 Class ShotDef

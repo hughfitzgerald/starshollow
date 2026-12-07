@@ -336,7 +336,7 @@ Sub CreateFdPunchMode()
                 'Show the full time now, not the last mode's leftover value (B15)
                 With .Variable("mode_display_timer")
                     .Action = "set"
-                    .String = CStr(FdPunchTime)
+                    .String = ModeTimeExpr(FdPunchTime)
                 End With
             End With
 
@@ -399,7 +399,7 @@ Sub CreateFdPunchMode()
         With .Timers("fd_punch_mode")
             .StartRunning = False
             .Direction = "down"      ' Count down
-            .StartValue = FdPunchTime
+            .StartValue = ModeTimeExpr(FdPunchTime)
             .EndValue = 0            ' End at 0
             .TickInterval = 1000     ' Tick every 1 second (1000 ms)
             With .ControlEvents

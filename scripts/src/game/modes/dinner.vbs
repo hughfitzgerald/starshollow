@@ -175,7 +175,7 @@ Sub CreateDinnerMode()
                 'Show the full time now, not the last mode's leftover value (B15)
                 With .Variable("mode_display_timer")
                     .Action = "set"
-                    .String = CStr(DinnerTime)
+                    .String = ModeTimeExpr(DinnerTime)
                 End With
             End With
 
@@ -223,7 +223,7 @@ Sub CreateDinnerMode()
         With .Timers("dinner_mode")
             .StartRunning = False
             .Direction = "down"      ' Count down
-            .StartValue = DinnerTime
+            .StartValue = ModeTimeExpr(DinnerTime)
             .EndValue = 0            ' End at 0
             .TickInterval = 1000     ' Tick every 1 second (1000 ms)
             With .ControlEvents

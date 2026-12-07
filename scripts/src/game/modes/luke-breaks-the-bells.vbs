@@ -262,7 +262,7 @@ Sub CreateLbtbMode()
                 End With
                 With .Variable("mode_display_timer")
                     .Action = "set"
-                    .String = "LbtbTime"
+                    .String = ModeTimeExpr(LbtbTime)
                 End With
             End With
 
@@ -288,7 +288,7 @@ Sub CreateLbtbMode()
         With .Timers("lbtb_mode")
             .StartRunning = False
             .Direction = "down"      ' Count down
-            .StartValue = LbtbTime
+            .StartValue = ModeTimeExpr(LbtbTime)
             .EndValue = 0            ' End at 0
             .TickInterval = 1000     ' Tick every 1 second (1000 ms)
             With .ControlEvents

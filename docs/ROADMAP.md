@@ -16,6 +16,7 @@
 
 ## Inbox
 * setup a logging mode that includes various scoring elements so that we can analyze the log across a bunch of games and see if anything is out of balance. (it would also be great to turn off the light show logging at the same time)
+* other mystery ideas: Lite J-E-S-S (if you have JESS letters >= DEAN), Lite D-E-A-N (if you have DEAN letters >= JESS), Lite Lock (if you've lit all of JESS or all of DEAN)
 
 ---
 

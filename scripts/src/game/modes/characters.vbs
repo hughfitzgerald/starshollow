@@ -103,6 +103,12 @@ Sub CreateCharactersMode()
                                 .Action = "set"
                                 .Int = 1
                             End With
+                        Case "lane"
+                            ' Extra mode time for the rest of the game
+                            With .Variable("lane_extra_mode_time")
+                                .Action = "set"
+                                .Int = 10
+                            End With
                         Case "paris"
                             ' 2X playfield for the rest of the ball. Kim's Antiques sets its own
                             ' multiplier while it runs and puts Paris's back when it stops.

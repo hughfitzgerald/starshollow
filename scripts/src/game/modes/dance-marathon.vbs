@@ -178,7 +178,7 @@ Sub CreateDanceMarathonMode()
                 'Show the full time now, not the last mode's leftover value (B15)
                 With .Variable("mode_display_timer")
                     .Action = "set"
-                    .String = CStr(DanceMarathonShotTime * DanceMarathonModeNumShots)
+                    .String = ModeTimeExpr(DanceMarathonShotTime * DanceMarathonModeNumShots)
                 End With
             End With
 
@@ -228,7 +228,7 @@ Sub CreateDanceMarathonMode()
         With .Timers("dm_mode")
             .StartRunning = False
             .Direction = "down"      ' Count down
-            .StartValue = DanceMarathonShotTime * DanceMarathonModeNumShots
+            .StartValue = ModeTimeExpr(DanceMarathonShotTime * DanceMarathonModeNumShots)
             .EndValue = 0            ' End at 0
             .TickInterval = 1000     ' Tick every 1 second (1000 ms)
             With .ControlEvents
