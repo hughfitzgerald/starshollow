@@ -34,7 +34,6 @@ Sub FrameTimer_Timer()
 	RollingUpdate
 	DoSTAnim
 	DoDTAnim
-	BSUpdate
 	Cor.Update         ' rubber dampener incoming-velocity tracking (was CorTimer)
 	UpdateGlfInserts   ' insert primitives follow GLF light colour
 	UpdateGlfBulbs   ' sign bulb overlays follow GLF light colour

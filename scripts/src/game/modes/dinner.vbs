@@ -21,6 +21,10 @@ Sub CreateDinnerMode()
             .add "s_HiddenUpperRightKicker_active", Array("dinner_jackpot_hit")
             .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore))
 
+            ' Luke's -> Mansion within 2 s (base's lukes_mansion sequence shot): a super
+            ' jackpot on top of the Mansion jackpot (T12). Base skips its own smaller award.
+            .Add "lukes_mansion_hit", Array("dinner_super_jackpot", ModeScoreEvent(DinnerSuperJackpotScore))
+
             .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "SHOOT ORBITS TO SCORE"))
             'Lasted the full timer without draining
             .Add "timer_dinner_mode_complete", Array("dinner_post_mode", ModeScoreEvent(ModeCompleteScore))
@@ -203,6 +207,17 @@ Sub CreateDinnerMode()
                     .Int = DinnerJackpotScore
                 End With
             End With
+
+            With .EventName("dinner_super_jackpot")
+                With .Variable("mode_display_score")
+                    .Action = "add"
+                    .Int = DinnerSuperJackpotScore
+                End With
+                With .Variable("mode_dinner_score")
+                    .Action = "add"
+                    .Int = DinnerSuperJackpotScore
+                End With
+            End With
         End With
 
         With .Timers("dinner_mode")
@@ -254,6 +269,54 @@ Sub CreateDinnerMode()
                 .Add "dinner_jackpot_voc_3", 1
                 .ForceAll = True
                 .ForceDifferent = True
+            End With
+        End With
+
+        ' The Mansion jackpot, lit in JackpotColor for the whole mode (T35). Scoring is in
+        ' the event player above, so this shot has no hit events: it only shows the light.
+        With .Shots("dinner_jackpot")
+            .Profile = "mode_shot_flash"
+            With .Tokens()
+                .Add "lights", "l61"
+                .Add "color", JackpotColor
+            End With
+            With .ControlEvents()
+                .Events = Array("mode_dinner_started")
+                .State = 1
+            End With
+            With .ControlEvents()
+                .Events = Array("mode_dinner_stopping", "dinner_post_mode")
+                .State = 0
+            End With
+        End With
+
+        ' After Luke's, the Mansion arrow flashes fast for the super jackpot
+        With .ShowPlayer()
+            With .EventName("s_DropTargetKicker_active")
+                .Key = "key_dinner_super_jackpot"
+                .Show = "flash_color_with_fade"
+                .Speed = 20
+                .Priority = 6   ' above the jackpot shot light
+                With .Tokens()
+                    .Add "lights", "l61"
+                    .Add "fade", 50
+                    .Add "color", JackpotColor
+                End With
+            End With
+            With .EventName("lukes_mansion_hit")
+                .Key = "key_dinner_super_jackpot"
+                .Show = "off"
+                .Action = "stop"
+            End With
+            With .EventName("sequence_shot_lukes_mansion_timeout")
+                .Key = "key_dinner_super_jackpot"
+                .Show = "off"
+                .Action = "stop"
+            End With
+            With .EventName("dinner_post_mode")
+                .Key = "key_dinner_super_jackpot"
+                .Show = "off"
+                .Action = "stop"
             End With
         End With
 

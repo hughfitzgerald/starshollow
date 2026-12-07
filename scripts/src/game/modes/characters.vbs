@@ -20,13 +20,45 @@ Function NewCharacter(name, lights, color, hitEvent, count, callouts)
 End Function
 
 Dim sookie, kirk, lane, paris
-Set sookie = NewCharacter("sookie", Array("Light001", "Light002", "Light003"), PscColor("Light001"), "any_spinner_hit", 50, Array("voc_sookie1", "voc_sookie2", "voc_sookie3", "voc_sookie4"))
-Set kirk = NewCharacter("kirk", Array("Light004", "Light005", "Light006"), PscColor("Light004"), "any_bumper_hit", 10, Array("voc_kirk_15000jobs", "voc_kirk_animal", "voc_kirk_crazy", "voc_kirk_dadsuit", "voc_kirk_makinglove", "voc_kirk_naked", "voc_kirk_pants", "voc_kirk_townsashmaker"))
-Set lane = NewCharacter("lane", Array("Light007", "Light008", "Light009"), PscColor("Light007"), "any_sling_hit", 10, Array("voc_lane_damnation", "voc_lane_musicstore", "voc_lane_stereos", "voc_lane_thelord", "voc_lane_writingasong"))
-Set paris = NewCharacter("paris", Array("Light010", "Light011", "Light012"), PscColor("Light010"), "any_ramp_hit", 5, Array("voc_paris_marx", "voc_paris_monkey", "voc_paris_nothing", "voc_paris_patient"))
+Set sookie = NewCharacter("sookie", Array("Light001", "Light002", "Light003"), SookieColor(), "any_spinner_hit", 50, Array("voc_sookie1", "voc_sookie2", "voc_sookie3", "voc_sookie4"))
+Set kirk = NewCharacter("kirk", Array("Light004", "Light005", "Light006"), KirkColor(), "any_bumper_hit", 10, Array("voc_kirk_15000jobs", "voc_kirk_animal", "voc_kirk_crazy", "voc_kirk_dadsuit", "voc_kirk_makinglove", "voc_kirk_naked", "voc_kirk_pants", "voc_kirk_townsashmaker"))
+Set lane = NewCharacter("lane", Array("Light007", "Light008", "Light009"), LaneColor(), "any_sling_hit", 10, Array("voc_lane_damnation", "voc_lane_musicstore", "voc_lane_stereos", "voc_lane_thelord", "voc_lane_writingasong"))
+Set paris = NewCharacter("paris", Array("Light010", "Light011", "Light012"), ParisColor(), "any_ramp_hit", 5, Array("voc_paris_marx", "voc_paris_monkey", "voc_paris_nothing", "voc_paris_patient"))
 
 Dim characters
 characters = Array(sookie, kirk, lane, paris)
+
+' Character rewards (T38). Completing a character readies its reward; Luke's arrow l60
+' flashes in that character's colour and the next Luke's shot (s_DropTargetKicker)
+' collects it. With several ready, they're collected one per shot in the order of
+' the characters array, and l60 shows the next one's colour.
+'   kirk   - super bumpers for the rest of the game (kirk_super_bumpers)
+'   paris  - ParisPlayfieldX playfield for the rest of the ball (paris_2x_active)
+'   sookie, lane - no reward defined yet (T4): <name>_reward_collected is the hook
+' The ready flags are player variables, so an uncollected reward carries over to
+' the next ball.
+Const LukesRewardLight = "l60"
+
+' A GLF condition that is true when the reward for characters(index) is the next
+' one to collect: it's ready and no earlier character's is.
+Function CharacterRewardIsNext(index)
+    Dim i, cond
+    cond = "current_player." & characters(index).Name & "_reward_ready == 1"
+    For i = 0 To index - 1
+        cond = cond & " and current_player." & characters(i).Name & "_reward_ready == 0"
+    Next
+    CharacterRewardIsNext = cond
+End Function
+
+Function NoCharacterRewardReady()
+    Dim i, cond
+    cond = ""
+    For i = 0 To UBound(characters)
+        If i > 0 Then cond = cond & " and "
+        cond = cond & "current_player." & characters(i).Name & "_reward_ready == 0"
+    Next
+    NoCharacterRewardReady = cond
+End Function
 
 Sub CreateCharactersMode()
     Dim x, y
@@ -39,17 +71,62 @@ Sub CreateCharactersMode()
                     .Add characters(x).Name & "_" & (y+1) & "_lit", Array(characters(x).Name & "_lit:{light:" & (y+1) & "}")
                 Next
                 .Add characters(x).Name & "_lit{kwargs.light == " & UBound(characters(x).Lights) + 1 & "}", Array(characters(x).Name & "_complete")
+
+                ' Rewards: complete -> ready (variable player below) -> collect at Luke's
+                .Add characters(x).Name & "_complete", Array("character_reward_update")
+                .Add "s_DropTargetKicker_active{" & CharacterRewardIsNext(x) & "}", Array(characters(x).Name & "_reward_collected")
+                .Add characters(x).Name & "_reward_collected", Array("character_reward_update", "character_reward_collected")
             Next
+            .Add "mode_characters_started", Array("character_reward_update")
             ' Add a cool sound effect when you earn each one
             ' ALONG WITH a funny callout for each one
             ' When you actually COMPLETE one, do a quick fun lightshow, too
             ' AND I still like the idea of a 3d mesh for each character: spoon in bowl for Sookie, snare drum (or kick drum) for lane, something for Paris, "Kirk's" sign for Kirk
         End With
         With .VariablePlayer()
-            With .EventName("paris_complete{modes.kims_antiques.active == False}")
+            For x = 0 To UBound(characters)
+                With .EventName(characters(x).Name & "_complete")
+                    With .Variable(characters(x).Name & "_reward_ready")
+                        .Action = "set"
+                        .Int = 1
+                    End With
+                End With
+                With .EventName(characters(x).Name & "_reward_collected")
+                    With .Variable(characters(x).Name & "_reward_ready")
+                        .Action = "set"
+                        .Int = 0
+                    End With
+                    Select Case characters(x).Name
+                        Case "kirk"
+                            ' Super bumpers for the rest of the game (base.vbs, ll-multiball.vbs)
+                            With .Variable("kirk_super_bumpers")
+                                .Action = "set"
+                                .Int = 1
+                            End With
+                        Case "paris"
+                            ' 2X playfield for the rest of the ball. Kim's Antiques sets its own
+                            ' multiplier while it runs and puts Paris's back when it stops.
+                            With .Variable("paris_2x_active")
+                                .Action = "set"
+                                .Int = 1
+                            End With
+                        ' Sookie and Lane: no reward yet (T4)
+                    End Select
+                End With
+            Next
+
+            With .EventName("paris_reward_collected{modes.kims_antiques.active == False}")
                 With .Variable("scoring_multiplier")
                     .Action = "set"
                     .Int = ParisPlayfieldX
+                End With
+            End With
+
+            ' Paris's 2X lasts the ball; base sets scoring_multiplier back to 1 at ball start
+            With .EventName("mode_characters_started")
+                With .Variable("paris_2x_active")
+                    .Action = "set"
+                    .Int = 0
                 End With
             End With
         End With
@@ -69,6 +146,11 @@ Sub CreateCharactersMode()
                     .Slide = characters(x).Name
                     .Action = "play"
                     .Priority = 0
+                End With
+                With .EventName(characters(x).Name & "_reward_collected")
+                    .Slide = characters(x).Name & "_reward"
+                    .Action = "play"
+                    .Priority = 3
                 End With
             Next
         End With
@@ -91,6 +173,44 @@ Sub CreateCharactersMode()
                 Next
             Next
         End With
+        ' Luke's arrow while a reward is ready: one state per character, in that
+        ' character's colour. No switch: character_reward_update sets the state from
+        ' the ready flags, and the event player above does the collecting.
+        With .ShotProfiles("character_reward")
+            With .States("unlit")
+                .Show = "off"
+                .Key = "key_character_reward_unlit"
+            End With
+            For x = 0 To UBound(characters)
+                With .States(characters(x).Name)
+                    .Show = "flash_color_with_fade"   'defined in CreateGeneralShows()
+                    .Key = "key_character_reward_" & characters(x).Name
+                    .Speed = 2
+                    .SyncMs = 1000
+                    With .Tokens()
+                        .Add "color", characters(x).Color
+                        .Add "fade", 500
+                    End With
+                End With
+            Next
+        End With
+        With .Shots("lukes_character_reward")
+            .Profile = "character_reward"
+            With .Tokens()
+                .Add "lights", LukesRewardLight
+            End With
+            With .ControlEvents()
+                .Events = Array("character_reward_update{" & NoCharacterRewardReady() & "}")
+                .State = 0
+            End With
+            For x = 0 To UBound(characters)
+                With .ControlEvents()
+                    .Events = Array("character_reward_update{" & CharacterRewardIsNext(x) & "}")
+                    .State = x + 1
+                End With
+            Next
+        End With
+
         For x = 0 To UBound(characters)
             For y = 0 To UBound(characters(x).Lights)
                 With .Shots(characters(x).Name & "_" & (y+1))

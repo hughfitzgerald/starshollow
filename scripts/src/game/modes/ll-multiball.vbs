@@ -1,4 +1,5 @@
 Sub CreateLLMultiballMode()
+    Dim llOrbit
     With CreateGlfMode("ll_multiball", 1005)
         .StartEvents = Array("start_ll_multiball")
         'A win (Logan locked away) and a loss (a drain down to one ball sends the
@@ -20,8 +21,8 @@ Sub CreateLLMultiballMode()
             .Add "initiate_ll_multiball", Array("close_orbit_gate2", "release_scoop_hold", "clear_multiball_locks", "open_captive_diverter")
             
             'Scoring
-            .Add "logan_bumper_hit{current_player.shot_kirk_3 == 0}", Array(ScoreEvent(LoganBumperScore, NoMultiplier))
-            .Add "logan_bumper_hit{current_player.shot_kirk_3 == 1}", Array(ScoreEvent(LoganSuperBumperScore, NoMultiplier))
+            .Add "logan_bumper_hit{current_player.kirk_super_bumpers == 0}", Array(ScoreEvent(LoganBumperScore, NoMultiplier))
+            .Add "logan_bumper_hit{current_player.kirk_super_bumpers == 1}", Array(ScoreEvent(LoganSuperBumperScore, NoMultiplier))
             .Add "logan_totally_bashed", Array(ScoreEvent(LoganTotallyBashedScore, NoMultiplier), ModeSlideEvent("play_llmb_mode_slide", "LOCK-AWAY LOGAN", "LOCK-AWAY LOGAN IN THE SCOOP"), "logan_totally_bashed_callouts")
             'The win callout plays at the end of the mode, once the ball is home.
             .Add "logan_ball_captured", Array(ScoreEvent(LoganLockedAwayScore, NoMultiplier))
@@ -34,6 +35,8 @@ Sub CreateLLMultiballMode()
             ' Once Logan is totally bashed (win light lit), bumpers stop feeding the mode; only the scoop lock scores from here.
             .Add "auto_fire_coil_bumper1_activate{current_player.shot_win_logan_light==0}", Array("logan_bumper_hit")
             .Add "auto_fire_coil_bumper5_activate{current_player.shot_win_logan_light==0}", Array("logan_bumper_hit")
+            ' The top sling in the bumper area counts as a bumper (T39)
+            .Add "auto_fire_coil_top_sling_activate{current_player.shot_win_logan_light==0}", Array("logan_bumper_hit")
 
             .Add "logan_bumper_hit{current_player.mode_llmb_score>=" & LoganScoreToWin & "}", Array("logan_totally_bashed")
 
@@ -246,7 +249,7 @@ Sub CreateLLMultiballMode()
                     .Int = LoganLockedAwayScore
                 End With
             End With
-            With .EventName("logan_bumper_hit{current_player.shot_kirk_3 == 0}")
+            With .EventName("logan_bumper_hit{current_player.kirk_super_bumpers == 0}")
                 With .Variable("mode_display_score")
                     .Action = "add"
                     .Int = LoganBumperScore
@@ -256,7 +259,7 @@ Sub CreateLLMultiballMode()
                     .Int = LoganBumperScore
                 End With
             End With
-            With .EventName("logan_bumper_hit{current_player.shot_kirk_3 == 1}")
+            With .EventName("logan_bumper_hit{current_player.kirk_super_bumpers == 1}")
                 With .Variable("mode_display_score")
                     .Action = "add"
                     .Int = LoganSuperBumperScore
@@ -348,6 +351,47 @@ Sub CreateLLMultiballMode()
             End With
         End With
 
+        'With Logan's scoop light, the scoop arrow l59 flashes in JackpotColor: locking
+        'Logan away is the mode's jackpot (LoganLockedAwayScore). Light only.
+        With .Shots("win_logan_arrow")
+            .Persist = True
+            .Profile = "llmb"
+            With .Tokens()
+                .Add "lights", "l59"
+                .Add "color", JackpotColor
+            End With
+            With .ControlEvents()
+                .Events = Array("mode_ll_multiball_started", "mode_base_stopping")
+                .State = 0
+            End With
+            With .ControlEvents()
+                .Events = Array("logan_totally_bashed")
+                .State = 1
+            End With
+        End With
+
+        'The orbits feed the bumpers in Logan MB (orbit_gate2 is closed), so they're
+        'the best way to bash Logan: flash them in JackpotColor until he's totally
+        'bashed (T35). Lights only; the bumpers do the scoring.
+        For Each llOrbit In Array(Array("ll_orbit_left", "l51"), Array("ll_orbit_right", "l52"))
+            With .Shots(llOrbit(0))
+                .Persist = False
+                .Profile = "llmb"
+                With .Tokens()
+                    .Add "lights", llOrbit(1)
+                    .Add "color", JackpotColor
+                End With
+                With .ControlEvents()
+                    .Events = Array("initiate_ll_multiball")
+                    .State = 1
+                End With
+                With .ControlEvents()
+                    .Events = Array("logan_totally_bashed", "mode_ll_multiball_stopping")
+                    .State = 0
+                End With
+            End With
+        Next
+
         With .ShotProfiles("llmb")
             With .States("unlit")
                 .Key = "key_llmb_unlit"
@@ -367,7 +411,7 @@ Sub CreateLLMultiballMode()
         With .Shots("ll_mb_shoot_again")
             .Profile = "shoot_again"
             With .Tokens()
-                .Add "color", MultiballColor
+                .Add "color", ShootAgainColor
             End With
             With .ControlEvents()
                 .Events = Array("multiball_llmb_started")

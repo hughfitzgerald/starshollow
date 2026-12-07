@@ -71,8 +71,12 @@ Sub CreateBaseMode()
             .Add "s_Bumper1_active", Array("bumper_score", "play_bumper1_show", "bumper_count_increment", "total_switches_hit_increment", "backglass_flash1", "any_bumper_hit")
             ' .Add "s_Bumper3_active", Array(ScoreEvent(BumperScore, WithMultiplier), "play_bumper3_show", "bumper_count_increment", "total_switches_hit_increment")
             .Add "s_Bumper5_active", Array("bumper_score", "play_bumper5_show", "bumper_count_increment", "total_switches_hit_increment", "backglass_flash3", "any_bumper_hit")
-            .Add "bumper_score{current_player.shot_kirk_3 == 0}", Array(ScoreEvent(BumperScore, WithMultiplier))
-            .Add "bumper_score{current_player.shot_kirk_3 == 1}", Array(ScoreEvent(SuperBumperScore, WithMultiplier))
+            ' The top sling sits in the bumper area and counts as a bumper (T39): it scores
+            ' like one (super bumpers once Kirk is done), counts for Kirk and the coffee
+            ' bonus, and flashes FL3 (the flasher the old bumper 3 used).
+            .Add "s_TopSlingShot_active", Array("bumper_score", "play_top_sling_show", "bumper_count_increment", "total_switches_hit_increment", "any_bumper_hit")
+            .Add "bumper_score{current_player.kirk_super_bumpers == 0}", Array(ScoreEvent(BumperScore, WithMultiplier))
+            .Add "bumper_score{current_player.kirk_super_bumpers == 1}", Array(ScoreEvent(SuperBumperScore, WithMultiplier))
 
             'Slingshots
             .Add "s_LeftSlingShot_active", Array(ScoreEvent(SlingScore, WithMultiplier), "total_switches_hit_increment", "backglass_flash2", "any_sling_hit")
@@ -131,7 +135,8 @@ Sub CreateBaseMode()
             .Add "timer_base_music_complete{modes.bonus.active == False and modes.dance_marathon.active == False and modes.town_meeting.active == False and modes.dinner.active == False and modes.fd_punch.active == False and modes.kims_antiques.active == False and modes.lbtb.active == False}", Array("base_music_stop","start_new_song")
             .Add "start_new_song", Array("base_music_start")
 
-            .Add "lukes_mansion_hit", Array(ScoreEvent(LukesMansionHitScore, WithMultiplier))
+            ' FD Punch and Dinner score their own, bigger Luke's -> Mansion super jackpot (T12)
+            .Add "lukes_mansion_hit{modes.fd_punch.active == False and modes.dinner.active == False}", Array(ScoreEvent(LukesMansionHitScore, WithMultiplier))
 
             For Each bm in baseMusicArray
                 .Add bm.Name & "_start", Array("base_music_start_at_new_duration")
@@ -581,6 +586,10 @@ Sub CreateBaseMode()
                 .Key = "key_sfx_bumper2"
                 .Sound = "sfx_bumper2"
             End With
+            With .EventName("auto_fire_coil_top_sling_activate{modes.ll_multiball.active==False}")
+                .Key = "key_sfx_bumper3"
+                .Sound = "sfx_bumper3"
+            End With
             ' With .EventName("auto_fire_coil_bumper3_activate{modes.ll_multiball.active==False}")
             '     .Key = "key_sfx_bumper3"
             '     .Sound = "sfx_bumper3"
@@ -736,6 +745,17 @@ Sub CreateBaseMode()
                     .Add "color", PscColor("FL4")
                 End With
             End With
+            With .EventName("play_top_sling_show")
+                .Key = "key_top_sling_show"
+                .Show = "flash_color_with_fade"    'defined in CreateGeneralShows()
+                .Speed = 10
+                .Loops = 0
+                With .Tokens()
+                    .Add "lights", "FL3"
+                    .Add "fade", 500
+                    .Add "color", PscColor("FL3")
+                End With
+            End With
             With .EventName("play_scoop_eject_show")
                 .Key = "key_scoop_eject_show"
                 .Show = "flash_color"
@@ -777,6 +797,12 @@ Sub CreateBaseMode()
             With .EventName("play_bumper5_show")
                 .Action = "DOF_PULSE"
                 .DOFEvent = 109
+            End With
+            ' The top sling counts as a bumper and flashes FL3 (T41). E110 is wired in
+            ' the DOF config to the toy FL3's show pulses (E128) already use.
+            With .EventName("play_top_sling_show")
+                .Action = "DOF_PULSE"
+                .DOFEvent = 110
             End With
             With .EventName("play_spin1_show")
                 .Action = "DOF_PULSE"
