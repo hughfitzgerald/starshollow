@@ -1190,16 +1190,19 @@ finish:
   # Invisible light that casts VPX's raytraced ball shadows on the base bake (BM_ parts are lit by the
   # room HDRI, and VPX only shadows a primitive from the light in its 'lightmap' field). Fitted to Blender
   # renders of a ball in the room-only scene (build/vlm/shadowtest, Dec 7 2026): the room's light comes
-  # from the player's right, ~60 deg up, and is very soft (~31 deg angular radius). Far away so the
-  # shadow direction barely changes across the table. Re-fit after changing the HDRI or world settings:
-  # vlm_shadow_test.py render_balls() in Blender, then shadow_fit.py on its output.
+  # from the player's right, ~60 deg up, and is very soft. The best fit is a light at infinity; height is
+  # capped at 3000 VPU (about where Guns N' Roses' RoomLight sits) to stay in a range known to work. In play
+  # (Dec 7) the shadow is ~30% darker at the ball's edge, fading by ~2 ball radii: weaker than in Blender,
+  # where the GI adds less light near the flippers. A smaller light_radius gives a darker, tighter shadow.
+  # Re-fit after changing the HDRI or world settings: vlm_shadow_test.py render_balls() in Blender, then
+  # shadow_fit.py on its output.
   room_shadow_light:
     name: RoomLight
     template: gi006 # any light in the pack; only its field layout is used
-    x: 3050
-    y: 5800
-    height: 8600
-    light_radius: 6100
+    x: 1340
+    y: 2970
+    height: 3000
+    light_radius: 2120
     parts: "^BM_(Playfield|Overlay)$" # BM_Parts is static (prerendered without balls): no live shadow there
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]

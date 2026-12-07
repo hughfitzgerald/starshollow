@@ -10,6 +10,7 @@ Run inside Blender with starshollow_vlm.blend open:
     import runpy; ns = runpy.run_path(".../scripts/vlm/vlm_shadow_test.py")
     ns["render_balls"]()                       # default spots -> build/vlm/shadowtest/
     ns["render_balls"](spots=[(476, 1100)], tag="one")
+    ns["render_balls"](scene="gi", tag="gi")   # any vlm_lookdev SCENES key
 """
 import json
 import os
@@ -84,7 +85,7 @@ def write_png(path, arr):
     bpy.data.images.remove(img)
 
 
-def render_balls(spots=None, tag="room", samples=256, out_dir=None):
+def render_balls(spots=None, tag="room", samples=256, out_dir=None, scene="room"):
     if bpy.app.is_job_running("RENDER"):
         raise RuntimeError("a render or bake is running")
     spots = spots or SPOTS
@@ -98,7 +99,7 @@ def render_balls(spots=None, tag="room", samples=256, out_dir=None):
     try:
         made = LD["setup_view"](st, 100, samples, cabinet=False)
         cab, cam, cam_data = made
-        LD["set_scene"](st, LD["SCENES"]["room"], set())
+        LD["set_scene"](st, LD["SCENES"][scene], set())
         sc = bpy.context.scene
         r = sc.render
         n = int(CROP * PX_PER_VPU)

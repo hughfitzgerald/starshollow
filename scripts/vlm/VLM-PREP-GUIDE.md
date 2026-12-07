@@ -279,7 +279,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 
 - **On/off insert primitive pairs** (`p<n>` / `p<n>off`, `Insert_*on*` / `*off*` textures) get baked frozen in whatever state they were in. Set `visible: false` on them **and** remove them from any script array that drives them, or delete them.
 - **Hand-made lightmap flashers or primitives** (anything with a `lightmap` pointing at a light you're about to bake) would add on top of VLM's lightmap. Delete them (or set `visible: false`) once the VLM bake replaces them.
-- **Pre-baked shadow objects** (`BallShadow*`, `RtxBallShadow*`, `FlipperLSh` / `FlipperRSh`, playfield shadow flashers): exclude them from the bake (§5.3). The table no longer has script-driven ambient ball shadows (removed Dec 7: VPX 10.9's raytraced ball shadows from the lights and the room light replace them).
+- **Pre-baked shadow objects** (`BallShadow*`, `RtxBallShadow*`, `FlipperLSh` / `FlipperRSh`, playfield shadow flashers): exclude them from the bake (§5.3). The table no longer has script-driven ambient ball shadows (removed Dec 7: VPX's raytraced ball shadows replace them: the GI lights shadow their lightmaps, and `vlm_finish.py` adds an invisible `RoomLight` that shadows the base bake; see spec `finish.room_shadow_light`. The table's own room light, Table → Light, casts no ball shadow).
 
 ### A.5 Playfield image prep
 
