@@ -286,8 +286,11 @@ Sub CreateTownMeetingMode()
         With .Shots("tm_lukes")
             .Profile = "tm_profile"   'defined below
             .Switch = "s_DropTargetKicker"
+            'Luke's is the big shot (TownMeetingLukesShotScore): JackpotColor, not
+            'tm_profile's BasicShotColor (shot tokens win over the profile's)
             With .Tokens()
                 .Add "lights", "l60"
+                .Add "color", JackpotColor
             End With
             With .ControlEvents()
                 .Events = Array("tm_lukes_lit_hit", "tm_shots_off")

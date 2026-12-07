@@ -339,7 +339,7 @@ Sub CreateLLMultiballMode()
             .Profile = "llmb"
             With .Tokens()
                 .Add "lights", "l72"
-                .Add "color", LoganColor
+                .Add "color", JackpotColor   'locking Logan away is the mode's jackpot (LoganLockedAwayScore)
             End With
             With .ControlEvents()
                 .Events = Array("mode_ll_multiball_started", "mode_base_stopping")
