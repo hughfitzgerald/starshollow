@@ -22,7 +22,7 @@ BSInit
 Sub BSInit()
 	Dim iii
 	'Prepare the shadow objects before play begins
-	For iii = 0 To tnob - 1
+	For iii = 0 To tnob   ' BallShadow0-4 for the trough balls, BallShadow5 for LoganBall
 		Set objBallShadow(iii) = Eval("BallShadow" & iii)
 		objBallShadow(iii).material = "BallShadow" & iii
 		UpdateMaterial objBallShadow(iii).material,1,0,0,0,0,0,AmbientBSFactor,RGB(0,0,0),0,0,False,True,0,0,0,0

@@ -262,13 +262,13 @@ Sub CreateKimsAntiquesMode()
                     .Int = KimsAntiquesPlayfieldX
                 End With
             End With
-            With .EventName("mode_kims_antiques_stopping{current_player.shot_paris_3 == 0}")
+            With .EventName("mode_kims_antiques_stopping{current_player.paris_2x_active == 0}")
                 With .Variable("scoring_multiplier")
                     .Action = "set"
                     .Int = 1
                 End With
             End With
-            With .EventName("mode_kims_antiques_stopping{current_player.shot_paris_3 == 1}")
+            With .EventName("mode_kims_antiques_stopping{current_player.paris_2x_active == 1}")
                 With .Variable("scoring_multiplier")
                     .Action = "set"
                     .Int = ParisPlayfieldX
@@ -337,7 +337,7 @@ Sub CreateKimsAntiquesMode()
                     .Add "lights", "l55"
                     .Add "fade", 100
                     ' .Add "color", LighterJackpotColor
-                    .Add "color", "00ff00"
+                    .Add "color", DeanRampColor
                 End With
             End With
             With .EventName("kims_jackpot_shows_stop")

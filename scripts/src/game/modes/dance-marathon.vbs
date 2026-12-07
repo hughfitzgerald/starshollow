@@ -51,6 +51,7 @@ Sub CreateDanceMarathonMode()
 
             For Each shot In dm_shots
                 .Add shot.Name & "_lit_hit", Array("dm_shot_hit")
+                .Add shot.Name & "_jackpot_hit", Array("dm_shot_hit")
             Next
         End With
 
@@ -314,12 +315,18 @@ Sub CreateDanceMarathonMode()
                     .Add "lights", shot.Light
                 End With
                 With .ControlEvents()
-                    .Events = Array(shot.Name & "_lit_hit", "dm_shots_off")
+                    .Events = Array(shot.Name & "_lit_hit", shot.Name & "_jackpot_hit", "dm_shots_off")
                     .State = 0
                 End With
                 With .ControlEvents()
                     .Events = Array(shot.Group)
                     .State = 1
+                End With
+                'After the first shot of the pair, the one still lit is the combo super
+                'jackpot: show it in JackpotColor (T35)
+                With .ControlEvents()
+                    .Events = Array("dm_first_shot_hit{current_player.shot_" & shot.Name & " == 1}")
+                    .State = 2
                 End With
             End With
         Next
@@ -337,6 +344,15 @@ Sub CreateDanceMarathonMode()
                 .Priority = 1000
                 With .Tokens()
                     .Add "color", BasicShotColor
+                End With
+            End With
+            With .States("jackpot")
+                .Key = "key_dm_jackpot"
+                .Show = "flash_color"
+                .Speed = 15
+                .Priority = 1000
+                With .Tokens()
+                    .Add "color", JackpotColor
                 End With
             End With
         End With

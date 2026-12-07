@@ -402,7 +402,7 @@ Sub CreateJDMultiballMode()
         With .Shots("jd_mb_shoot_again")
             .Profile = "shoot_again"
             With .Tokens()
-                .Add "color", MultiballColor
+                .Add "color", ShootAgainColor
             End With
             With .ControlEvents()
                 .Events = Array("multiball_jdmb_started")
@@ -420,7 +420,7 @@ Sub CreateJDMultiballMode()
             .Switch = "s_complete_left_ramp"
             .DisableEvents = Array("mode_jd_multiball_stopping")
             With .Tokens()
-                .Add "color", MultiballColor
+                .Add "color", JackpotColor
                 .Add "lights", "l53"
             End With
             With .ControlEvents()
@@ -435,7 +435,7 @@ Sub CreateJDMultiballMode()
             .DisableEvents = Array("mode_jd_multiball_stopping")
             
             With .Tokens()
-                .Add "color", MultiballColor
+                .Add "color", DeanRampColor
                 .Add "lights", "l55"
             End With
             With .ControlEvents()

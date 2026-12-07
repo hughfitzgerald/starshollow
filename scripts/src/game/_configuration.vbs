@@ -39,10 +39,17 @@ Function ExtraBallColor   : ExtraBallColor = PscColor("l56") : End Function
 Function LoganColor       : LoganColor = PscColor("l57") : End Function       ' l57, l72
 Function StarLightColor   : StarLightColor = PscColor("l66") : End Function   ' slim_inserts l66..l71
 Function BasicShotColor   : BasicShotColor = PscColor("l55") : End Function  ' basic shot arrow l55
+' Character colours: each character's backwall light colour (Light001-Light012 in hardware.yaml).
+' The character lights use them, and Luke's arrow l60 flashes in one while that character's
+' reward is ready to collect (characters.vbs).
+Function SookieColor      : SookieColor = PscColor("Light001") : End Function  ' Light001..Light003
+Function KirkColor        : KirkColor = PscColor("Light004") : End Function    ' Light004..Light006
+Function LaneColor        : LaneColor = PscColor("Light007") : End Function    ' Light007..Light009
+Function ParisColor       : ParisColor = PscColor("Light010") : End Function   ' Light010..Light012
 Const WarningColor = "ff0000"   ' at least for Ms. Kim's antiques warning/danger state
 Const JackpotColor = "ff0040"   ' jackpot color for all shots with special heightened scoring, like rampshots, hurryup, and mode jackpots
 Const LighterJackpotColor = "ff1493"  ' lighter pink when we are worried the user might confuse the darker pink with the red
-Const MultiballColor = "1eff6b"  ' JD / LL multiball shows; the lock insert l54 uses its PSC default
+Const DeanRampColor = "1eff6b"   ' was MultiballColor: the Dean ramp in Jess/Dean MB and Kim's jackpot arrow; the lock insert l54 uses its PSC default
 
 
 Class BaseMusic
@@ -108,6 +115,8 @@ Sub ConfigureGlfDevices()
     ' Replay: runs after every change to the current player's score
     AddPlayerStateEventListener "score", "replay_check", -1, "ReplayCheck", 100, Null
     AddPinEventListener "play_match_knocker", "play_match_knocker_called", "PlayMatchKnocker", 100, Null
+    ' High score credits: GLF posts high_score_award_display once per player who made the table
+    AddPinEventListener "high_score_award_display", "high_score_credits", "HighScoreCredits", 100, Null
     AddPinEventListener GLF_BALL_DRAIN, "ball_drain_sound", "BallDrainSound", 100, Null
 
     ' TODO: You probably don't want to use balldevice ball entered events to do this! because do they fire during the multiball relay?
@@ -278,6 +287,17 @@ Sub ConfigureGlfDevices()
     Glf_SetInitialPlayerVar "kims_warning_active", 0  ' Kim's Antiques: a shot is flashing before Miss Kim moves there
     Glf_SetInitialPlayerVar "replay_awarded", 0       ' set once this player has earned the replay this game
     Glf_SetInitialPlayerVar "scoring_multiplier", 1
+
+    ' Character rewards (characters.vbs): <name>_reward_ready is 1 from completing a
+    ' character until its reward is collected at Luke's. Kept for the game.
+    Glf_SetInitialPlayerVar "sookie_reward_ready", 0
+    Glf_SetInitialPlayerVar "kirk_reward_ready", 0
+    Glf_SetInitialPlayerVar "lane_reward_ready", 0
+    Glf_SetInitialPlayerVar "paris_reward_ready", 0
+    Glf_SetInitialPlayerVar "kirk_super_bumpers", 0   ' Kirk's reward, collected: super bumpers for the rest of the game
+    Glf_SetInitialPlayerVar "paris_2x_active", 0      ' Paris's reward, collected: 2X playfield for the rest of the ball
+
+    Glf_SetInitialPlayerVar "fd_punch_jackpot_shot", -1  ' FD Punch roaming jackpot: index into fd_punch_shots, -1 = not lit
 
     Glf_SetInitialPlayerVar "ss1_started", 0
 
@@ -704,6 +724,34 @@ End Function
 
 Function PlayMatchKnocker(args)
     KnockerSolenoid
+End Function
+
+' High score credits: 1 credit for a high score, 2 for the grand champion.
+' GLF posts high_score_award_display with the entry as kwargs after each player's
+' initials; "position" is 1 for GRAND CHAMPION, 2-5 for HIGH SCORE 1-4.
+Const HighScoreCreditsGrandChampion = 2
+Const HighScoreCreditsOther = 1
+
+Function HighScoreCredits(args)
+    Dim kwargs, position, credits, i
+    If Not IsObject(args(1)) Then Exit Function
+    Set kwargs = args(1)
+    If Not kwargs.Exists("position") Then Exit Function
+    position = CInt(kwargs("position"))
+    If position = 1 Then
+        credits = HighScoreCreditsGrandChampion
+    Else
+        credits = HighScoreCreditsOther
+    End If
+    ' No credits on free play
+    If Not IsObject(glf_credits) Then Exit Function
+    If glf_credits.FreePlay Then Exit Function
+    For i = 1 To credits
+        glf_credits.AddCredit False
+    Next
+    ' One knock per credit, like a replay
+    KnockerSolenoid
+    If credits > 1 Then SetDelay "high_score_credit_knock", "PlayMatchKnocker", Null, 400
 End Function
 
 Dim glf_subwayBallsReturning : glf_subwayBallsReturning = 0

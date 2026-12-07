@@ -334,11 +334,14 @@ Sub CreateFlexDmdDisplay()
         .Text = "HURRY-UP BONUS (points:,)"
     End With
 
-    Dim characterNames, characterImages, characterHitEvents, characterCompleteMessages
+    Dim characterNames, characterImages, characterHitEvents, characterCompleteMessages, characterRewardMessages
     characterNames = Array("sookie", "kirk", "lane", "paris")
     characterImages = Array("sookie.png", "kirk_stern.png", "lane_glasses.png", "paris.png")
     characterHitEvents = Array("SPINS", "BUMPERS", "SLINGS", "RAMPS")
-    characterCompleteMessages = Array("SOOKIE COMPLETE", "KIRK COMPLETE SUPER BUMPERS", "LANE COMPLETE", "PARIS COMPLETE 2x PLAYFIELD")
+    ' Completing a character readies its reward; shooting Luke's collects it (characters.vbs)
+    characterCompleteMessages = Array("SOOKIE COMPLETE SHOOT LUKE'S", "KIRK COMPLETE SHOOT LUKE'S", "LANE COMPLETE SHOOT LUKE'S", "PARIS COMPLETE SHOOT LUKE'S")
+    ' Sookie and Lane have no reward yet (T4): change their text when they get one
+    characterRewardMessages = Array("SOOKIE REWARD COLLECTED", "KIRK SUPER BUMPERS", "LANE REWARD COLLECTED", "PARIS 2x PLAYFIELD")
 
 
     For i = 0 To UBound(characterNames)
@@ -361,6 +364,13 @@ Sub CreateFlexDmdDisplay()
             .Image = characterImages(i)
             .Effect = "solid"
             .Hold = 4
+        End With
+
+        With CreateDmdSlide(characterNames(i) & "_reward")
+            .Text = characterRewardMessages(i)
+            .Image = characterImages(i)
+            .Effect = "solid"
+            .Hold = 3
         End With
     Next
 

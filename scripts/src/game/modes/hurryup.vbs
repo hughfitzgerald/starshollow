@@ -74,6 +74,25 @@ Sub CreateHurryupMode()
             End With
         End With
 
+        ' Luke's (l60) collects the hurry-up: flash it in JackpotColor while it counts (T34)
+        With .ShowPlayer()
+            With .EventName("start_hurryup_timer")
+                .Key = "key_hurryup_lukes"
+                .Show = "flash_color_with_fade"
+                .Speed = 5
+                With .Tokens()
+                    .Add "lights", "l60"
+                    .Add "fade", 100
+                    .Add "color", JackpotColor
+                End With
+            End With
+            With .EventName("hurryup_is_over")
+                .Key = "key_hurryup_lukes"
+                .Show = "off"
+                .Action = "stop"
+            End With
+        End With
+
         With .ShotGroups("star_light_group")
             .Shots = Array("star_light_1", "star_light_2", "star_light_3", "star_light_4", "star_light_5", "star_light_6")
             .RestartEvents = Array("star_light_group_on_complete")

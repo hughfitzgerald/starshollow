@@ -130,7 +130,7 @@ Dim LitRampScore        : LitRampScore        = ScoreX(3)
 Dim ExtraBallScore      : ExtraBallScore      = ScoreX(2)
 Dim BallLockScore       : BallLockScore       = ScoreX(5)      ' Jess/Dean ball locked
 Dim ComboStepScore      : ComboStepScore      = ScoreX(2)      ' NOT WIRED, times combo length (no combo system yet)
-Dim LukesMansionHitScore   : LukesMansionHitScore   = ScoreX(4)
+Dim LukesMansionHitScore   : LukesMansionHitScore   = ScoreX(4)      ' every mode but FD Punch and Dinner, which score bigger versions
 
 '*********** SKILLSHOTS ***********
 Dim Skillshot1Score     : Skillshot1Score     = ScoreX(15)     ' hardest
@@ -156,7 +156,10 @@ Dim ModeCompleteScore           : ModeCompleteScore           = ScoreX(10)   ' l
 Dim KimsAntiquesCompleteScore   : KimsAntiquesCompleteScore   = ScoreX(20)   ' same, and without hitting Miss Kim (a second way to lose)
 Dim DinnerShotScore             : DinnerShotScore             = ScoreX(5)
 Dim DinnerJackpotScore          : DinnerJackpotScore          = ScoreX(20)
+Dim DinnerSuperJackpotScore     : DinnerSuperJackpotScore     = ScoreX(40)   ' Luke's -> Mansion combo in Dinner, on top of the Mansion jackpot
 Dim FdPunchShotScore            : FdPunchShotScore            = ScoreX(5)
+Dim FdPunchSuperJackpotScore    : FdPunchSuperJackpotScore    = ScoreX(25)   ' Luke's -> Mansion combo in FD Punch (the cross-table super jackpot)
+Dim FdPunchRoamingJackpotScore  : FdPunchRoamingJackpotScore  = ScoreX(15)   ' the shot the roaming jackpot is on
 Dim LbtbShotScore               : LbtbShotScore               = ScoreX(5)
 Dim KimsAntiquesShotScore       : KimsAntiquesShotScore       = ScoreX(2)    ' any shot but the right ramp; relights the jackpot
 Dim KimsAntiquesJackpotScore    : KimsAntiquesJackpotScore    = ScoreX(10)   ' right ramp, when lit

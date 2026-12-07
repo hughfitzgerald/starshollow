@@ -1,9 +1,10 @@
 ' Founder's Day Punch Mode
 
 Const FdPunchTime = 60   'seconds
+Const FdPunchRoamSeconds = 4   'the roaming jackpot moves to another shot this often
 
 Sub CreateFdPunchMode()
-    Dim fd_punch_shots, shot
+    Dim fd_punch_shots, shot, x
     fd_punch_shots = Array( _
         NewShot("fd_punch_orbit_left",  "left_orbit_sequence_hit",  "l51", "fd_punch_orbits"), _
         NewShot("fd_punch_orbit_right", "right_orbit_sequence_hit", "l52", "fd_punch_orbits"), _
@@ -22,7 +23,7 @@ Sub CreateFdPunchMode()
 
             .Add "mode_fd_punch_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", "open_left_orbit_diverter", "open_right_orbit_diverter", "dt1_knockdown", ModeSlideEvent("play_fd_punch_mode_slide", "FOUNDER'S DAY PUNCH", "SHOOT LUKE'S OR MANSION TO SCORE"))
             .Add "mode_fd_punch_stopping", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music")
-            .Add "fd_punch_post_mode", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music", "play_fd_punch_post_mode")
+            .Add "fd_punch_post_mode", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music", "play_fd_punch_post_mode", "fd_punch_jackpot_off")
             .Add "timer_fd_punch_post_mode_complete", Array("base_music_start")
             'Lasted the full timer without draining
             .Add "timer_fd_punch_mode_complete", Array("fd_punch_post_mode", ModeScoreEvent(ModeCompleteScore))
@@ -34,7 +35,7 @@ Sub CreateFdPunchMode()
 
             
 
-            .Add "timer_fd_punch_intro_delay_complete", Array("release_scoop_hold","start_fd_punch_music")
+            .Add "timer_fd_punch_intro_delay_complete", Array("release_scoop_hold","start_fd_punch_music", "fd_punch_jackpot_move")
 
             ' For Each shot In fd_punch_shots
             '     .Add shot.Name & "_hit", Array("fd_punch_shot_hit")
@@ -42,6 +43,87 @@ Sub CreateFdPunchMode()
 
             .Add "s_HiddenUpperRightKicker_active", Array("fd_punch_shot_hit")
             .Add "s_DropTargetKicker_active", Array("fd_punch_shot_hit")
+
+            ' Cross-table super jackpot (T12): Luke's then Mansion within 2 s (base's
+            ' lukes_mansion sequence shot). Base skips its own smaller award in this mode.
+            .Add "lukes_mansion_hit", Array("fd_punch_super_jackpot", ModeScoreEvent(FdPunchSuperJackpotScore))
+
+            ' Roaming jackpot (T12): one of the four shots is lit in JackpotColor, and
+            ' it moves to another every FdPunchRoamSeconds, or when it's collected
+            .Add "timer_fd_punch_roaming_jackpot_complete", Array("fd_punch_jackpot_move")
+            .Add "fd_punch_roaming_jackpot_hit", Array(ModeScoreEvent(FdPunchRoamingJackpotScore), "fd_punch_jackpot_move")
+            For x = 0 To UBound(fd_punch_shots)
+                .Add fd_punch_shots(x).HitEvent & "{current_player.fd_punch_jackpot_shot == " & x & "}", Array("fd_punch_roaming_jackpot_hit")
+            Next
+        End With
+
+        With .RandomEventPlayer()
+            With .EventName("fd_punch_jackpot_move")
+                For x = 0 To UBound(fd_punch_shots)
+                    .Add "fd_punch_jackpot_to_" & x, 1
+                Next
+                .ForceDifferent = True
+            End With
+        End With
+
+        With .Timers("fd_punch_roaming_jackpot")
+            .StartRunning = False
+            .Direction = "down"
+            .StartValue = FdPunchRoamSeconds
+            .EndValue = 0
+            .TickInterval = 1000
+            With .ControlEvents
+                .EventName = "fd_punch_jackpot_move"
+                .Action = "restart"
+            End With
+            With .ControlEvents
+                .EventName = "fd_punch_jackpot_off"
+                .Action = "stop"
+            End With
+        End With
+
+        With .ShowPlayer()
+            For x = 0 To UBound(fd_punch_shots)
+                With .EventName("fd_punch_jackpot_to_" & x)
+                    .Key = "key_fd_punch_roaming_jackpot"
+                    .Show = "flash_color_with_fade"
+                    .Speed = 5
+                    .Priority = 5   ' above the mode's own shot lights
+                    With .Tokens()
+                        .Add "lights", fd_punch_shots(x).Light
+                        .Add "fade", 100
+                        .Add "color", JackpotColor
+                    End With
+                End With
+            Next
+            With .EventName("fd_punch_jackpot_off")
+                .Key = "key_fd_punch_roaming_jackpot"
+                .Show = "off"
+                .Action = "stop"
+            End With
+
+            ' After Luke's, the Mansion arrow flashes fast for the super jackpot
+            With .EventName("s_DropTargetKicker_active")
+                .Key = "key_fd_punch_super_jackpot"
+                .Show = "flash_color_with_fade"
+                .Speed = 20
+                .Priority = 6
+                With .Tokens()
+                    .Add "lights", "l61"
+                    .Add "fade", 50
+                    .Add "color", JackpotColor
+                End With
+            End With
+            With .EventName("lukes_mansion_hit")
+                .Key = "key_fd_punch_super_jackpot"
+                .Show = "off"
+                .Action = "stop"
+            End With
+            With .EventName("sequence_shot_lukes_mansion_timeout")
+                .Key = "key_fd_punch_super_jackpot"
+                .Show = "off"
+                .Action = "stop"
+            End With
         End With
 
         With .Timers("fd_punch_post_mode")
@@ -206,6 +288,11 @@ Sub CreateFdPunchMode()
             End With
 
             With .EventName("mode_fd_punch_started")
+                'Roaming jackpot not lit until the intro is over
+                With .Variable("fd_punch_jackpot_shot")
+                    .Action = "set"
+                    .Int = -1
+                End With
                 'Start award, before mode_display_score is copied from it below
                 With .Variable("mode_fd_punch_score")
                     .Action = "add"
@@ -237,6 +324,43 @@ Sub CreateFdPunchMode()
                 With .Variable("mode_fd_punch_score")
                     .Action = "add"
                     .Int = FdPunchShotScore
+                End With
+            End With
+
+            With .EventName("fd_punch_super_jackpot")
+                With .Variable("mode_display_score")
+                    .Action = "add"
+                    .Int = FdPunchSuperJackpotScore
+                End With
+                With .Variable("mode_fd_punch_score")
+                    .Action = "add"
+                    .Int = FdPunchSuperJackpotScore
+                End With
+            End With
+
+            With .EventName("fd_punch_roaming_jackpot_hit")
+                With .Variable("mode_display_score")
+                    .Action = "add"
+                    .Int = FdPunchRoamingJackpotScore
+                End With
+                With .Variable("mode_fd_punch_score")
+                    .Action = "add"
+                    .Int = FdPunchRoamingJackpotScore
+                End With
+            End With
+
+            For x = 0 To UBound(fd_punch_shots)
+                With .EventName("fd_punch_jackpot_to_" & x)
+                    With .Variable("fd_punch_jackpot_shot")
+                        .Action = "set"
+                        .Int = x
+                    End With
+                End With
+            Next
+            With .EventName("fd_punch_jackpot_off")
+                With .Variable("fd_punch_jackpot_shot")
+                    .Action = "set"
+                    .Int = -1
                 End With
             End With
         End With
