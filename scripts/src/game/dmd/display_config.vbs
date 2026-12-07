@@ -339,7 +339,7 @@ Sub CreateFlexDmdDisplay()
     characterImages = Array("sookie.png", "kirk_stern.png", "lane_glasses.png", "paris.png")
     characterHitEvents = Array("SPINS", "BUMPERS", "SLINGS", "RAMPS")
     ' Completing a character readies its reward; shooting Luke's collects it (characters.vbs)
-    characterCompleteMessages = Array("SOOKIE COMPLETE SHOOT LUKE'S", "KIRK COMPLETE SHOOT LUKE'S", "LANE COMPLETE SHOOT LUKE'S", "PARIS COMPLETE SHOOT LUKE'S")
+    characterCompleteMessages = Array("SOOKIE COMPLETE HIT LUKES", "KIRK COMPLETE HIT LUKES", "LANE COMPLETE HIT LUKES", "PARIS COMPLETE HIT LUKES")
     ' Sookie and Lane have no reward yet (T4): change their text when they get one
     characterRewardMessages = Array("SOOKIE REWARD COLLECTED", "KIRK SUPER BUMPERS", "LANE REWARD COLLECTED", "PARIS 2x PLAYFIELD")
 
