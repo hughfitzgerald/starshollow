@@ -313,8 +313,8 @@
   "blurb": "",
   "description": "",
   "rules": "# Stars Hollow Showdown (Original 2027)\r\n![Rules](InstructionCardStarsHollow)",
-  "date_saved": "Thu Dec  3 23:00:12 2026",
-  "save_rev": 256,
+  "date_saved": "Mon Dec  7 15:57:51 2026",
+  "save_rev": 257,
   "parts": [
     "Flippers",
     "Shadows",
@@ -1066,7 +1066,9 @@
     "gi055",
     "gi056",
     "gi057",
-    "gi058"
+    "gi058",
+    "DrainSubwayLid",
+    "DrainSubwayOuterWall"
   ],
   "collections": [
     "Rubbers",
