@@ -23,6 +23,9 @@ Sub BSInit()
 	Dim iii
 	'Prepare the shadow objects before play begins
 	For iii = 0 To tnob   ' BallShadow0-4 for the trough balls, BallShadow5 for LoganBall
+		' Skip a shadow part the table doesn't have: the VLM build only gets new parts
+		' from a new bake, so it lacks BallShadow5 until then (that ball has no shadow).
+		If Not IsObject(Eval("BallShadow" & iii)) Then Exit For
 		Set objBallShadow(iii) = Eval("BallShadow" & iii)
 		objBallShadow(iii).material = "BallShadow" & iii
 		UpdateMaterial objBallShadow(iii).material,1,0,0,0,0,0,AmbientBSFactor,RGB(0,0,0),0,0,False,True,0,0,0,0
@@ -34,6 +37,7 @@ End Sub
 
 Sub BSUpdate
 	Dim s: For s = lob To UBound(gBOT)
+		If Not IsObject(objBallShadow(s)) Then Exit For   ' no shadow part for this ball (see BSInit)
 		' *** Normal "ambient light" ball shadow
 		
 		'Primitive shadow on playfield, flasher shadow in ramps
