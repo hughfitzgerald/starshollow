@@ -62,12 +62,15 @@ End Sub
 ' Runs after GLF has counted the drain. One ball left in play means the ball now in
 ' the drain is the one that goes back to the captive spot.
 Sub ReturnCaptiveFromDrain(ball)
+	CaptiveDbg "ReturnCaptiveFromDrain: " & CaptiveDbgIIf(glf_BIP = 1, "kicking drain to captivity", "NOT kicking (BIP<>1)")
 	If glf_BIP = 1 Then KickDrainToCaptivity
 	' If Drain.BallCntOver = 1 Then Drain.kick 93, 10
 End Sub
 
 Sub KickDrainToCaptivity()
 	If Drain.BallCntOver = 1 Then glf_ball_audit_extra_balls = 0
+	CaptiveDbg "KickDrainToCaptivity: Drain.kick 93, 10"
+	CaptiveTrackStart CaptiveTrackNearest(Drain.x, Drain.y), "drain kick"
 	Drain.kick 93, 10
 End Sub
 
@@ -97,6 +100,7 @@ Sub CaptiveRecoveryCheck(args)
 	' Switch events are not posted during a tilt, so the ball's arrival would go
 	' unnoticed. CaptiveRecoveryAfterTilt handles that case once the tilt clears.
 	If Not glf_gameTilted Then
+		If Drain.BallCntOver = 1 And TroughIsFull() Then CaptiveDbg "CaptiveRecoveryCheck: recovering"
 		If Drain.BallCntOver = 1 And TroughIsFull() Then KickDrainToCaptivity
 	End If
 	SetDelay "captive_recovery", "CaptiveRecoveryCheck", Null, 300
@@ -106,6 +110,7 @@ End Sub
 ' away. Check now, and keep checking in case the trough is still settling.
 Sub CaptiveRecoveryAfterTilt(args)
 	If glf_machine_vars("captive_ball_captive").GetValue() <> 0 Then Exit Sub
+	CaptiveDbg "CaptiveRecoveryAfterTilt"
 	If Drain.BallCntOver = 1 And TroughIsFull() Then KickDrainToCaptivity
 	CaptiveRecoveryStart Null
 End Sub
@@ -118,6 +123,8 @@ Sub DrainSubwayKickerEject(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_DrainSubwayKicker
+	CaptiveDbg "DrainSubwayKickerEject: Kick 8, 85; enabling upper kicker"
+	CaptiveTrackStart ball, "drain subway kick"
 	' 100 and 90 were too hot: the ball flew over s_CaptiveRampKicker and could stall
 	' in the dip short of s_CaptiveRampUpperKicker. At 85 it drops into the kicker.
 	s_DrainSubwayKicker.Kick 8, 85
@@ -183,6 +190,7 @@ Sub CaptiveRampKickerEjectCallback(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_CaptiveRampKicker
+	CaptiveDbg "CaptiveRampKickerEjectCallback: " & CaptiveDbgIIf(captiveFreePending, "to left scoop", "home")
 	If captiveFreePending Then
 		s_CaptiveRampKicker.Kick -90, 70 ' Kick towards left scoop
 	Else
@@ -195,11 +203,13 @@ Sub CaptiveRampUpperKickerEjectCallback(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_CaptiveRampUpperKicker
+	CaptiveDbg "CaptiveRampUpperKickerEjectCallback: Kick -160, 45"
 	s_CaptiveRampUpperKicker.Kick -160, 45
 	' s_CaptiveRampUpperKicker.Enabled = False ' Probably we want to put a trigger to know when the ball is back in captivity to disable it
 End Sub
 
 Sub DisableCaptiveRampUpperKicker(ball)
+	CaptiveDbg "DisableCaptiveRampUpperKicker"
 	s_CaptiveRampUpperKicker.Enabled = False
 End Sub
 
@@ -329,4 +339,112 @@ Sub SubwayTroughEjectCallback(ball)
 	vel = 30
 	' KickBall ball, ang, vel, 0, 0
 	s_subway_trough_kicker.Kick ang, vel
+End Sub
+
+' --- TEMPORARY: captive return debugging (lost ball on the drain subway return) ---
+' Everything here logs under "captive_debug" in the debug log. CaptiveDbg logs a step
+' of the return with the state that decides where the ball goes. CaptiveTrackStart
+' follows one ball (position and speed) every 50ms for 8s, starting from the drain
+' kick and again from the drain subway kick, then lists every ball on the table.
+' LoganBall (made at table init) is not in gBOT, so balls come from GetBalls.
+' Remove once the lost return is understood.
+Const CaptiveTrackMs = 8000
+Const CaptiveTrackStepMs = 50
+Dim captiveTrackBall : captiveTrackBall = Empty
+Dim captiveTrackT0 : captiveTrackT0 = 0
+Dim captiveTrackLabel : captiveTrackLabel = ""
+
+Function CaptiveDbgIIf(cond, a, b)
+	If cond Then CaptiveDbgIIf = a Else CaptiveDbgIIf = b
+End Function
+
+Function CaptiveDbgState()
+	Dim m
+	On Error Resume Next
+	m = "BIP=" & glf_BIP & " drain=" & Drain.BallCntOver & " troughFull=" & TroughIsFull() & " tilted=" & glf_gameTilted
+	m = m & " | captive=" & glf_machine_vars("captive_ball_captive").GetValue()
+	m = m & " returning=" & glf_machine_vars("captive_returning").GetValue()
+	m = m & " capturePending=" & glf_machine_vars("captive_capture_pending").GetValue()
+	m = m & " freePending=" & captiveFreePending
+	m = m & " | rampKicker en=" & s_CaptiveRampKicker.Enabled & " n=" & s_CaptiveRampKicker.BallCntOver
+	m = m & " upperKicker en=" & s_CaptiveRampUpperKicker.Enabled & " n=" & s_CaptiveRampUpperKicker.BallCntOver
+	m = m & " subwayKicker en=" & s_DrainSubwayKicker.Enabled & " n=" & s_DrainSubwayKicker.BallCntOver
+	m = m & " | rampHold held=" & glf_ball_holds("captive_ramp_kicker_hold").GetValue("balls_held")
+	m = m & " | captiveDiv active=" & glf_diverters("captive_diverter").GetValue("active")
+	m = m & " subwayDiv active=" & glf_diverters("subway_diverter").GetValue("active")
+	If Err.Number <> 0 Then m = m & " (state read error: " & Err.Description & ")"
+	Err.Clear
+	On Error GoTo 0
+	CaptiveDbgState = m
+End Function
+
+Sub CaptiveDbg(msg)
+	Glf_WriteDebugLog "captive_debug", msg & " || " & CaptiveDbgState()
+End Sub
+
+Function CaptiveTrackNearest(x, y)
+	Dim b, best, bestD, d
+	Set best = Nothing
+	bestD = 1E+30
+	On Error Resume Next
+	For Each b In GetBalls
+		d = (b.x - x) ^ 2 + (b.y - y) ^ 2
+		If d < bestD Then bestD = d : Set best = b
+	Next
+	Err.Clear
+	On Error GoTo 0
+	Set CaptiveTrackNearest = best
+End Function
+
+Function CaptiveTrackAllBalls()
+	Dim b, m
+	m = ""
+	On Error Resume Next
+	For Each b In GetBalls
+		m = m & " [" & b.ID & " " & Round(b.x) & "," & Round(b.y) & "," & Round(b.z) & CaptiveDbgIIf(b Is LoganBall, " Logan", "") & "]"
+	Next
+	Err.Clear
+	On Error GoTo 0
+	CaptiveTrackAllBalls = m
+End Function
+
+Sub CaptiveTrackStart(ball, label)
+	Dim msg
+	captiveTrackBall = Empty
+	captiveTrackT0 = gametime
+	captiveTrackLabel = label
+	On Error Resume Next
+	If IsObject(ball) Then
+		If Not ball Is Nothing Then Set captiveTrackBall = ball
+	End If
+	msg = "track start (" & label & ")"
+	If IsObject(captiveTrackBall) Then
+		msg = msg & ": ball ID=" & captiveTrackBall.ID & " x=" & Round(captiveTrackBall.x, 1) & " y=" & Round(captiveTrackBall.y, 1) & " z=" & Round(captiveTrackBall.z, 1)
+	Else
+		msg = msg & ": no ball"
+	End If
+	msg = msg & " | all:" & CaptiveTrackAllBalls()
+	Err.Clear
+	On Error GoTo 0
+	Glf_WriteDebugLog "captive_debug", msg
+	SetDelay "captive_track", "CaptiveTrackTick", Null, CaptiveTrackStepMs
+End Sub
+
+Sub CaptiveTrackTick(args)
+	Dim b, t, msg
+	t = gametime - captiveTrackT0
+	If Not IsObject(captiveTrackBall) Then Exit Sub
+	On Error Resume Next
+	Set b = captiveTrackBall
+	msg = "track (" & captiveTrackLabel & ") t=" & t & " ID=" & b.ID & " x=" & Round(b.x, 1) & " y=" & Round(b.y, 1) & " z=" & Round(b.z, 1) & _
+		" vx=" & Round(b.velx, 2) & " vy=" & Round(b.vely, 2) & " vz=" & Round(b.velz, 2)
+	If Err.Number <> 0 Then msg = "track (" & captiveTrackLabel & ") t=" & t & " ball gone (" & Err.Description & ")"
+	Err.Clear
+	On Error GoTo 0
+	Glf_WriteDebugLog "captive_debug", msg
+	If t < CaptiveTrackMs Then
+		SetDelay "captive_track", "CaptiveTrackTick", Null, CaptiveTrackStepMs
+	Else
+		CaptiveDbg "track end (" & captiveTrackLabel & "), all:" & CaptiveTrackAllBalls()
+	End If
 End Sub
