@@ -339,7 +339,26 @@ Sub CreateLLMultiballMode()
             .Profile = "llmb"
             With .Tokens()
                 .Add "lights", "l72"
-                .Add "color", JackpotColor   'locking Logan away is the mode's jackpot (LoganLockedAwayScore)
+                .Add "color", LoganColor
+            End With
+            With .ControlEvents()
+                .Events = Array("mode_ll_multiball_started", "mode_base_stopping")
+                .State = 0
+            End With
+            With .ControlEvents()
+                .Events = Array("logan_totally_bashed")
+                .State = 1
+            End With
+        End With
+
+        'With Logan's scoop light, the scoop arrow l59 flashes in JackpotColor: locking
+        'Logan away is the mode's jackpot (LoganLockedAwayScore). Light only.
+        With .Shots("win_logan_arrow")
+            .Persist = True
+            .Profile = "llmb"
+            With .Tokens()
+                .Add "lights", "l59"
+                .Add "color", JackpotColor
             End With
             With .ControlEvents()
                 .Events = Array("mode_ll_multiball_started", "mode_base_stopping")
