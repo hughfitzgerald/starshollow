@@ -54,7 +54,8 @@ Sub CreateJDMultiballMode()
             .Add "jess_hit3_hit", Array(ScoreEvent(JDSuperJackpotScore, NoMultiplier), ScoreEvent(JDWinScore, NoMultiplier), "jess_lit:{light:4}", "jd_super_jackpot", "jd_win_score", "jess_wins")
             .Add "dean_hit3_hit", Array(ScoreEvent(JDSuperJackpotScore, NoMultiplier), ScoreEvent(JDWinScore, NoMultiplier), "dean_lit:{light:4}", "jd_super_jackpot", "jd_win_score", "dean_wins")
 
-            .Add "balldevice_scoop_ball_entered", Array("release_scoop_hold")
+            ' With mystery lit the mystery mode holds the ball for the award and releases it after.
+            .Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
         End With
 
         With .QueueRelayPlayer()

@@ -14,12 +14,17 @@ Sub CreateMysteryMode()
             .Add "balldevice_scoop_ball_entered{modes.skillshots.active==False}", Array("check_mystery", "unlight_scoop_minigame")
 
             .Add "check_mystery{current_player.shot_mystery_ready==0}", Array("check_minigame")
-            .Add "check_mystery{current_player.shot_mystery_ready==1 and modes.jd_multiball.active==False and modes.ll_multiball.active==False}", Array("select_random_mystery")
+            ' Mystery is collected in Jess/Dean and Logan multiball too: the scoop holds the ball
+            ' for the award, and those modes keep running (nothing in them pauses). The one
+            ' exception is Logan's win light, when the scoop is the lock-away shot instead.
+            .Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1)}", Array("select_random_mystery")
 
             .Add "timer_mystery_show_tick{devices.timers.mystery_show.ticks == 1}", Array("award_mystery")
             .Add "timer_mystery_show_complete", Array("restart_qualify_mystery", "remove_mystery_show")
 
-            .Add "restart_qualify_mystery", Array("check_minigame")
+            ' In a multiball the scoop can't start a minigame or Logan multiball, so just kick the ball out.
+            .Add "restart_qualify_mystery{modes.jd_multiball.active==False and modes.ll_multiball.active==False}", Array("check_minigame")
+            .Add "restart_qualify_mystery{modes.jd_multiball.active==True or modes.ll_multiball.active==True}", Array("release_scoop_hold")
 
             .Add "inlane_1_lit_hit", Array("mystery_is_ready")
             .Add "inlane_2_lit_hit", Array("mystery_is_ready")
