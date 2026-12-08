@@ -51,7 +51,15 @@ function main() {
 
     // Concat the dev-mode script into <game>/script.vbs (no cached functions, glf_production_mode stays False)
     run('npx', ['grunt', 'concat:vpx'], { cwd: __dirname });
-    const script = fs.readFileSync(path.join(projectRoot, game, 'script.vbs'), 'utf8');
+    let script = fs.readFileSync(path.join(projectRoot, game, 'script.vbs'), 'utf8');
+
+    // Stamp the build id into the score log (see _score_log.vbs), so a log says which build wrote it
+    const buildStamp = /^Const ScoreLog_Build = "local"\r?$/m;
+    if (!buildStamp.test(script)) {
+        console.error('Could not find the ScoreLog_Build line to stamp in script.vbs');
+        process.exit(1);
+    }
+    script = script.replace(buildStamp, `Const ScoreLog_Build = "${build}"`);
 
     // Stage a copy of the table pack folder with the script in CRLF, as a Windows build would
     fs.rmSync(stageDir, { recursive: true, force: true });

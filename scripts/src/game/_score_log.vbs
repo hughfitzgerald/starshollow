@@ -14,6 +14,7 @@
 ' most the ball in play.
 '
 ' Columns:
+'   build   the build this table came from: ScoreLog_Build, below
 '   time    gametime in ms
 '   game    game number in this session
 '   player  1-4
@@ -50,7 +51,11 @@ Dim ScoreLog_GameNumber : ScoreLog_GameNumber = 0
 Dim ScoreLog_Players : ScoreLog_Players = 0
 
 Const ScoreLog_Folder = "score_logs"
-Dim ScoreLog_Header : ScoreLog_Header = Join(Array("time", "game", "player", "ball", "kind", "source", "detail", "base", "mult", "points", "score"), vbTab)
+' Stamped by the builds: dev-<commit count>-<sha>[-dirty] by build-dev.js (as in
+' the zip's name), <run number>-<sha> by CI. "local" when played from the source.
+' Keep this line exactly as it is: both builds find and replace it whole.
+Const ScoreLog_Build = "local"
+Dim ScoreLog_Header : ScoreLog_Header = Join(Array("build", "time", "game", "player", "ball", "kind", "source", "detail", "base", "mult", "points", "score"), vbTab)
 
 ' From Table1_OptionEvent. Turning it off writes what is buffered.
 Sub ScoreLog_SetEnabled(enabled)
@@ -98,7 +103,7 @@ End Sub
 
 Sub ScoreLog_WriteFor(player, ball, kind, source, detail, base, mult, points, score)
     If Not ScoreLog_Enabled Then Exit Sub
-    ScoreLog_Buffer = ScoreLog_Buffer & gametime & vbTab & ScoreLog_GameNumber & vbTab & player & vbTab & ball & vbTab & _
+    ScoreLog_Buffer = ScoreLog_Buffer & ScoreLog_Build & vbTab & gametime & vbTab & ScoreLog_GameNumber & vbTab & player & vbTab & ball & vbTab & _
         kind & vbTab & source & vbTab & detail & vbTab & base & vbTab & mult & vbTab & points & vbTab & score & vbCrLf
 End Sub
 
