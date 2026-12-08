@@ -195,7 +195,17 @@ just below the posts, in the air: z 29 to 80 and falling at 7 to 18 units per fr
 does not squeeze between the posts: it comes down the lane high enough to clear them. The posts
 reach z 50, and `InvisibleCaptiveBallCeiling` (z 68) only covers the lane itself. The
 `upper_max_z` columns now give the highest point after the upper kicker and where it was, and the
-first 1.2 s after the upper kicker is sampled every 1 ms. `disable_parts` turns collision off
+first 1.2 s after the upper kicker is sampled every 1 ms.
+
+**Cause, from the trajectories** (`home_escape_uf34_002` and `_004`): the ball rolls down the lane at
+playfield height, about 4 units per frame. At about (706, 845), right over drop target 2 (705, 822),
+it trips `s_captive_ball`. Within 10–20 ms it gets vz +18 and rises to z 95 (riding on top of
+`InvisibleCaptiveBallCeiling`) or 138, then comes down past the posts. `s_captive_ball` posts
+`captive_ball_is_home`, which posted `dt2_enable_keepup`. `DTEnableKeepup` raises the target at
+once, and the Roth drop target code gives any ball over a rising target `velz = 20` (`DTAnimate`,
+the raise branch). A slow ball is still over the target when the switch fires, which is why weak
+upper kicks escape more often. Fix: `dt2_enable_keepup` now comes with `captive_return_done`, once
+the ball has settled at the captive spot, instead of on `captive_ball_is_home` (basement mode). `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
