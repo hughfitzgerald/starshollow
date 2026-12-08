@@ -93,15 +93,62 @@ corners at non-smooth points; total length ≈2644), floor height = -115 + 55 ×
 end / length), and compare tracked points by lateral offset and height above the floor. It matched
 the good run to within ~12 units.
 
-## Ideas for a testbed script (not built)
+## Test bed
 
-- Without playing a game: create a ball at `s_DrainSubwayKicker` (or drop one in the drain) and fire
-  the same kick N times, with the same tracker, logging outcome per run: reached `s_CaptiveRampKicker`,
-  fell below z -150, or a playfield kicker's switch fired. Report counts.
-- Vary the kick strength (e.g. 80–90) and angle to find the margin, with and without the lid/wall.
-- Sample faster (every frame) between ~250 and ~450 ms after the kick to see the hairpin launch.
-- Print which subway parts exist at start (`CaptiveDbgPart`) so a VLM vs dev build is obvious.
-- Keep it out of normal play: a debug key or table option, removed with the rest of the logging.
+`scripts/captive-testbed.js` plays the table in VPinball, sets up the captive return over and over,
+logs every run, and closes VPinball when it's done. Nothing is added to the real table: it stages a
+copy of the pack under `build/captive-testbed/<time>/pack/` with `scripts/testbed/captive_testbed.vbs`
+appended to the script, and a timer part, `CTB_Timer`, that drives it.
+
+```
+cd scripts
+npm run captive-testbed                                   # every scenario in testbed/captive-scenarios.json
+npm run captive-testbed -- --only subway_real --repeat 50
+npm run captive-testbed -- --vlm                          # the baked VLM pack, build/vlm/out/starshollow
+npm run captive-report -- ../build/captive-testbed/<time> # plots and per-run analysis
+```
+
+Other options: `--pack <dir>` (any pack, with its own script.vbs), `--out <dir>`, `--timeout <min>`,
+`--no-timer`, `--dry-run` (stage only). `VPINBALL` picks the executable, as for `npm run play`.
+
+**How a run works.** The table is in attract mode (no game). The test bed waits for GLF to finish
+starting up, then for each run: sets the machine vars as they are when a Logan multiball drains to one
+ball (`captive_ball_captive` 0), posts `disable_captive_ramp_kicker_hold`, and moves `LoganBall` to the
+scenario's start. From there it is the table's own code: `KickDrainToCaptivity`, the
+`drain_subway_kicker` device and `DrainSubwayKickerEject`, the ramp kickers, and the basement mode's
+`captive_ball_is_home` / `captive_return_done`. Afterwards the ball is put back at the captive spot,
+the captive machine vars are reset, and the next run starts once the table is clean (ball home, drain
+empty, trough full, subway kickers empty); three failed clean-ups stop the session.
+
+**Outcomes** (`results.tsv`, one line per run):
+`home` (GLF posted `captive_return_done` and the ball is at the captive spot), `home_left`, `fell`
+(center below z -250), `escaped_up` (center above z -25 over the subway, where playfield kickers can
+grab it), `switch:<name>` (a switch that isn't on the route home fired, e.g.
+`switch:s_HiddenUpperRightKicker`), `out_of_bounds`, `stalled`, `timeout`, `setup_failed`.
+Each line also has the time the ball reached each kicker, the highest point after the subway kick,
+and every switch hit. `traj/<scenario>_<run>.tsv` has every sample: every 10 ms, and every 1 ms from
+150 to 700 ms after the subway kick (the hairpin); VPX fires timers in its 1 ms physics loop.
+`session.txt` starts with the build and whether `DrainSubwayLid` / `DrainSubwayOuterWall` are in the
+running table, so a VLM build without them is obvious.
+
+**Scenarios** (`scripts/testbed/captive-scenarios.json`): `start` is `drain` (ball dropped in the
+drain, then `KickDrainToCaptivity`, or with `"trigger": "recovery"` the attract-mode
+`CaptiveRecoveryStart`), `subway_kicker` (ball dropped into `s_DrainSubwayKicker`), or `position`
+(ball placed at `x y z` with `vx vy vz`, e.g. just before the hairpin). `subway_kick_angle` /
+`subway_kick_force` replace the table's kick (8, 85) through the device's eject callback,
+`drain_kick_angle` / `drain_kick_force` the drain kick (93, 10), and `ball_mass` / `ball_radius` change
+the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
+thresholds above.
+
+**Report** (`scripts/testbed/captive_report.py`): rebuilds the `DrainSubway` centerline (length 2644,
+as above) and, for each run, where the ball left the ramp and how high above the floor it got;
+plots outcome counts, top view of the hairpin and left leg, height above the floor and distance from
+the centerline along the ramp, and home rate against swept values.
+
+Not covered: a real game (start, Logan multiball, drain to one ball). The attract-mode setup skips
+the game logic around the drain but runs the same kick code and devices. The test bed was written
+without a VPinball to run it in, so the first run may need fixes (if it never starts, look in
+`vpinball.log` in the output folder).
 
 Open questions: why the hairpin launches the ball (likely the ramp floor's tight turn); whether the
 lid's bounce changes how often the ball reaches the kicker; whether other playfield kickers sit over

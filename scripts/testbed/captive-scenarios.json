@@ -1,0 +1,54 @@
+{
+  "_comment": "Scenarios for npm run captive-testbed. See docs/captive-return-debugging.md, 'Test bed'. A list value in subway_kick_force / subway_kick_angle / drain_kick_force / drain_kick_angle / ball_mass makes one scenario per value.",
+  "settings": {
+    "boot_delay_ms": 5000,
+    "settle_ms": 1500,
+    "tick_ms": 10,
+    "dense_tick_ms": 1,
+    "dense_from_ms": 150,
+    "dense_to_ms": 700,
+    "fall_z": -250,
+    "escape_z": -25,
+    "home_radius": 40,
+    "stall_ms": 4000,
+    "stall_speed": 0.3,
+    "allowed_switches": []
+  },
+  "scenarios": [
+    {
+      "name": "drain_real",
+      "_comment": "The whole route as the game runs it: ball in the drain, KickDrainToCaptivity, the table's own subway kick.",
+      "start": "drain",
+      "trigger": "kick",
+      "repeat": 25
+    },
+    {
+      "name": "subway_real",
+      "_comment": "Ball dropped straight into s_DrainSubwayKicker; GLF ejects it with DrainSubwayKickerEject.",
+      "start": "subway_kicker",
+      "repeat": 25
+    },
+    {
+      "name": "subway_force",
+      "_comment": "Kick strength sweep, same angle as the table (8).",
+      "start": "subway_kicker",
+      "subway_kick_angle": 8,
+      "subway_kick_force": [78, 80, 82, 85, 88, 90],
+      "repeat": 10
+    },
+    {
+      "name": "subway_angle",
+      "start": "subway_kicker",
+      "subway_kick_angle": [5, 8, 11],
+      "subway_kick_force": 85,
+      "repeat": 10
+    },
+    {
+      "name": "drain_recovery",
+      "_comment": "The attract-mode captive recovery path (CaptiveRecoveryStart) instead of the end-of-multiball drain.",
+      "start": "drain",
+      "trigger": "recovery",
+      "repeat": 5
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+// captive-testbed.js
+// Test bed for the captive ball's return through the drain subway.
+// See docs/captive-return-debugging.md, "Test bed".
+//
+//   npm run captive-testbed                       all scenarios in testbed/captive-scenarios.json
+//   npm run captive-testbed -- --only subway_real --repeat 50
+//   npm run captive-testbed -- --vlm              the baked VLM pack (build/vlm/out/<game>) instead
+//   npm run captive-testbed -- --dry-run          stage the pack and stop (no VPinball)
+//
+// Options:
+//   --scenarios <file>   scenario file (default testbed/captive-scenarios.json)
+//   --only a,b           only these scenarios (names before sweep expansion, or expanded names)
+//   --repeat N           override every scenario's repeat count
+//   --pack <dir>         play this pack folder, with its own script.vbs (default: the source
+//                        pack with a freshly concatenated dev script)
+//   --vlm                same as --pack build/vlm/out/<game>
+//   --out <dir>          output folder (default build/captive-testbed/<timestamp>)
+//   --timeout <min>      give up after this many minutes (default: worked out from the scenarios)
+//   --no-timer           don't add the CTB_Timer part (the test bed then ticks once per frame)
+//   --dry-run            stage everything, print the VPinball command, don't run it
+//
+// What it does: stages a copy of the pack (big asset folders are symlinked) with the
+// table script + testbed/captive_testbed.vbs + the scenarios, adds a timer part that
+// drives the test bed, plays it with VPinball, follows results.tsv as the runs finish,
+// and closes VPinball when the test bed writes DONE.
+
+const fs = require('fs');
+const path = require('path');
+const { spawn, spawnSync } = require('child_process');
+const { VPINBALL } = require('./vpinball');
+
+const projectRoot = path.join(__dirname, '..');
+const game = fs.readFileSync(path.join(projectRoot, 'gamename.txt'), 'utf8').split(/\r?\n/)[0].trim();
+
+function parseArgs(argv) {
+    const a = { scenarios: path.join(__dirname, 'testbed', 'captive-scenarios.json'), timer: true };
+    for (let i = 0; i < argv.length; i++) {
+        const k = argv[i];
+        const next = () => {
+            if (i + 1 >= argv.length) die(`${k} needs a value`);
+            return argv[++i];
+        };
+        switch (k) {
+            case '--scenarios': a.scenarios = path.resolve(next()); break;
+            case '--only': a.only = next().split(',').map(s => s.trim()).filter(Boolean); break;
+            case '--repeat': a.repeat = parseInt(next(), 10); break;
+            case '--pack': a.pack = path.resolve(next()); break;
+            case '--vlm': a.pack = path.join(projectRoot, 'build', 'vlm', 'out', game); a.vlm = true; break;
+            case '--out': a.out = path.resolve(next()); break;
+            case '--timeout': a.timeoutMin = parseFloat(next()); break;
+            case '--no-timer': a.timer = false; break;
+            case '--dry-run': a.dryRun = true; break;
+            case '-h': case '--help':
+                console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n'));
+                process.exit(0);
+            default: die(`unknown option ${k}`);
+        }
+    }
+    return a;
+}
+
+function die(msg) {
+    console.error(`error: ${msg}`);
+    process.exit(1);
+}
+
+function stamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+// --- scenarios ---
+const SWEEP_KEYS = {
+    subway_kick_force: 'sf', subway_kick_angle: 'sa',
+    drain_kick_force: 'df', drain_kick_angle: 'da',
+    ball_mass: 'm', ball_radius: 'r',
+};
+
+function expandScenarios(list) {
+    const out = [];
+    for (const s of list) {
+        let variants = [{ ...s, base: s.name }];
+        for (const [key, short] of Object.entries(SWEEP_KEYS)) {
+            if (!Array.isArray(s[key])) continue;
+            const next = [];
+            for (const v of variants) {
+                for (const value of s[key]) {
+                    next.push({ ...v, [key]: value, name: `${v.name}_${short}${String(value).replace('.', 'p').replace('-', 'm')}` });
+                }
+            }
+            variants = next;
+        }
+        out.push(...variants);
+    }
+    for (const s of out) {
+        if (s.subway_kick_force != null && s.subway_kick_angle == null) s.subway_kick_angle = 8;
+        if (s.subway_kick_angle != null && s.subway_kick_force == null) s.subway_kick_force = 85;
+        if (s.drain_kick_force != null && s.drain_kick_angle == null) s.drain_kick_angle = 93;
+        if (s.drain_kick_angle != null && s.drain_kick_force == null) s.drain_kick_force = 10;
+        if (!/^[A-Za-z0-9_]+$/.test(s.name)) die(`scenario name "${s.name}": letters, digits and _ only`);
+    }
+    const names = new Set();
+    for (const s of out) {
+        if (names.has(s.name)) die(`two scenarios are called ${s.name}`);
+        names.add(s.name);
+    }
+    return out;
+}
+
+function vbsValue(v) {
+    if (Array.isArray(v)) return `Array(${v.map(vbsValue).join(', ')})`;
+    if (typeof v === 'number') return String(v);
+    if (typeof v === 'boolean') return v ? 'True' : 'False';
+    return `"${String(v).replace(/"/g, '""')}"`;
+}
+
+const SCENARIO_KEYS = ['start', 'trigger', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
+    'drain_kick_angle', 'drain_kick_force', 'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
+
+function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
+    const L = [];
+    L.push("' --- generated by scripts/captive-testbed.js ---");
+    L.push('Sub CTB_LoadConfig()');
+    L.push(`\tCTB_OutDir = ${vbsValue(outDir.replace(/\\/g, '/'))}`);
+    L.push(`\tCTB_Cfg("build_label") = ${vbsValue(buildLabel)}`);
+    for (const [k, v] of Object.entries(settings || {})) {
+        if (k.startsWith('_')) continue;
+        L.push(`\tCTB_Cfg(${vbsValue(k)}) = ${vbsValue(v)}`);
+    }
+    L.push(`\tCTB_Kickers = ${vbsValue(kickers)}`);
+    L.push('\tDim s');
+    for (const s of scenarios) {
+        L.push(`\tSet s = CTB_NewScenario(${vbsValue(s.name)})`);
+        for (const k of SCENARIO_KEYS) {
+            if (s[k] == null) continue;
+            if (Array.isArray(s[k])) die(`${s.name}.${k}: a list is only allowed for ${Object.keys(SWEEP_KEYS).join(', ')}`);
+            L.push(`\ts(${vbsValue(k)}) = ${vbsValue(s[k])}`);
+        }
+    }
+    L.push('End Sub');
+    return L.join('\n') + '\n';
+}
+
+// --- staging ---
+function stagePack(srcPack, stagedPack, script, timer) {
+    fs.rmSync(stagedPack, { recursive: true, force: true });
+    fs.mkdirSync(stagedPack, { recursive: true });
+    const copyDirs = new Set(['parts', 'collections']);
+    for (const ent of fs.readdirSync(srcPack, { withFileTypes: true })) {
+        const src = path.join(srcPack, ent.name);
+        const dst = path.join(stagedPack, ent.name);
+        if (ent.isDirectory()) {
+            if (copyDirs.has(ent.name)) fs.cpSync(src, dst, { recursive: true });
+            else fs.symlinkSync(src, dst, process.platform === 'win32' ? 'junction' : 'dir');
+        } else if (ent.name !== 'script.vbs') {
+            fs.copyFileSync(src, dst);
+        }
+    }
+    fs.writeFileSync(path.join(stagedPack, 'script.vbs'), script);
+
+    // The test bed's driver: a timer part, CTB_Timer (10 ms; 1 ms around the hairpin).
+    if (timer) {
+        const tablePath = path.join(stagedPack, 'table.json');
+        const table = JSON.parse(fs.readFileSync(tablePath, 'utf8'));
+        const templatePath = path.join(stagedPack, 'parts', 'CorTimer.json');
+        let part;
+        if (fs.existsSync(templatePath)) {
+            part = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+        } else {
+            const anyTimer = fs.readdirSync(path.join(stagedPack, 'parts'))
+                .map(f => path.join(stagedPack, 'parts', f))
+                .map(f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } })
+                .find(p => p && p.$type === 'timer');
+            if (!anyTimer) die('no timer part in the pack to copy for CTB_Timer (use --no-timer)');
+            part = anyTimer;
+        }
+        part.timer_enabled = true;
+        part.timer_interval = 10;
+        fs.writeFileSync(path.join(stagedPack, 'parts', 'CTB_Timer.json'), JSON.stringify(part, null, 2));
+        if (!table.parts.includes('CTB_Timer')) table.parts.push('CTB_Timer');
+        fs.writeFileSync(tablePath, JSON.stringify(table, null, 2));
+    }
+}
+
+function kickerNames(packDir) {
+    const partsDir = path.join(packDir, 'parts');
+    const names = [];
+    for (const f of fs.readdirSync(partsDir)) {
+        if (!f.endsWith('.json')) continue;
+        try {
+            const p = JSON.parse(fs.readFileSync(path.join(partsDir, f), 'utf8'));
+            if (p.$type === 'kicker') names.push(f.slice(0, -5));
+        } catch { /* not a part */ }
+    }
+    // never kick the trough's balls or the captive ball's own kicker
+    return names.filter(n => !/^swTrough/i.test(n) && n !== 'LoganBallKicker').sort();
+}
+
+function gitLabel() {
+    const git = (...args) => spawnSync('git', args, { cwd: projectRoot, encoding: 'utf8' });
+    const sha = git('rev-parse', '--short', 'HEAD');
+    if (sha.status !== 0) return 'unknown';
+    const dirty = git('status', '--porcelain').stdout.trim() ? '-dirty' : '';
+    return `${sha.stdout.trim()}${dirty}`;
+}
+
+// --- results ---
+function readResults(dir) {
+    const f = path.join(dir, 'results.tsv');
+    if (!fs.existsSync(f)) return [];
+    const lines = fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) return [];
+    const head = lines[0].split('\t');
+    return lines.slice(1).map(l => {
+        const cols = l.split('\t');
+        return Object.fromEntries(head.map((h, i) => [h, cols[i] ?? '']));
+    });
+}
+
+function summary(rows) {
+    const by = new Map();
+    for (const r of rows) {
+        if (!by.has(r.scenario)) by.set(r.scenario, new Map());
+        const m = by.get(r.scenario);
+        const o = r.outcome.startsWith('switch:') ? r.outcome : r.outcome;
+        m.set(o, (m.get(o) || 0) + 1);
+    }
+    const out = [];
+    for (const [scn, m] of by) {
+        const total = [...m.values()].reduce((a, b) => a + b, 0);
+        const home = m.get('home') || 0;
+        const parts = [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
+        out.push(`${scn.padEnd(28)} ${String(home).padStart(3)}/${String(total).padEnd(3)} home  (${parts})`);
+    }
+    return out.join('\n');
+}
+
+function main() {
+    const a = parseArgs(process.argv.slice(2));
+    const cfg = JSON.parse(fs.readFileSync(a.scenarios, 'utf8'));
+    let scenarios = expandScenarios(cfg.scenarios);
+    if (a.only) scenarios = scenarios.filter(s => a.only.includes(s.name) || a.only.includes(s.base));
+    if (!scenarios.length) die('no scenarios selected');
+    if (a.repeat) for (const s of scenarios) s.repeat = a.repeat;
+    for (const s of scenarios) {
+        s.repeat = s.repeat ?? 10;
+        s.timeout_ms = s.timeout_ms ?? 15000;
+    }
+
+    const srcPack = a.pack || path.join(projectRoot, game);
+    if (!fs.existsSync(path.join(srcPack, 'table.json'))) die(`no pack at ${srcPack} (table.json missing)`);
+    const out = a.out || path.join(projectRoot, 'build', 'captive-testbed', stamp());
+    fs.mkdirSync(out, { recursive: true });
+
+    // the table script
+    let script;
+    let buildLabel;
+    if (a.pack) {
+        const sp = path.join(srcPack, 'script.vbs');
+        if (!fs.existsSync(sp)) die(`${sp} not found`);
+        script = fs.readFileSync(sp, 'utf8');
+        buildLabel = `${a.vlm ? 'VLM' : 'pack'} ${path.relative(projectRoot, srcPack) || srcPack} (git ${gitLabel()})`;
+    } else {
+        const r = spawnSync('npx', ['grunt', 'concat:vpx'], { cwd: __dirname, stdio: 'inherit', shell: process.platform === 'win32' });
+        if (r.status !== 0) die('grunt concat:vpx failed');
+        script = fs.readFileSync(path.join(srcPack, 'script.vbs'), 'utf8');
+        buildLabel = `dev ${game} (git ${gitLabel()})`;
+    }
+    const eol = script.includes('\r\n') ? '\r\n' : '\n';
+    const testbed = fs.readFileSync(path.join(__dirname, 'testbed', 'captive_testbed.vbs'), 'utf8');
+    const config = configVbs({ outDir: out, settings: cfg.settings, scenarios, kickers: kickerNames(srcPack), buildLabel });
+    const full = script.replace(/\s*$/, '') + '\n\n' + testbed + '\n' + config;
+    const stagedPack = path.join(out, 'pack', game);
+    stagePack(srcPack, stagedPack, full.replace(/\r?\n/g, eol), a.timer);
+    fs.writeFileSync(path.join(out, 'scenarios.json'), JSON.stringify({ settings: cfg.settings, scenarios }, null, 2));
+
+    const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
+    const settle = (cfg.settings && cfg.settings.settle_ms) || 1500;
+    const budgetMs = a.timeoutMin ? a.timeoutMin * 60000
+        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000), 0);
+    console.log(`Test bed: ${scenarios.length} scenario(s), ${totalRuns} run(s), build: ${buildLabel}`);
+    console.log(`Output:   ${out}`);
+    const args = ['-Play', stagedPack];
+    if (a.dryRun) {
+        console.log(`Dry run. To play it yourself: "${VPINBALL}" ${args.map(x => `"${x}"`).join(' ')}`);
+        return;
+    }
+
+    const log = fs.openSync(path.join(out, 'vpinball.log'), 'a');
+    const child = spawn(VPINBALL, args, { cwd: out, stdio: ['ignore', log, log] });
+    let exited = false;
+    child.on('error', e => { console.error(`Failed to launch ${VPINBALL}: ${e.message}`); process.exit(1); });
+    child.on('exit', code => { exited = true; console.log(`VPinball exited (${code})`); });
+
+    const t0 = Date.now();
+    let resultsDir = out;
+    let seen = 0;
+    let doneAt = 0;
+    const candidates = [out, path.join(out, 'captive_testbed_out'), path.join(stagedPack, 'captive_testbed_out')];
+    const timer = setInterval(() => {
+        // the test bed falls back to a relative folder if it can't write to the absolute one
+        if (!fs.existsSync(path.join(resultsDir, 'results.tsv'))) {
+            const found = candidates.find(d => fs.existsSync(path.join(d, 'results.tsv')));
+            if (found) resultsDir = found;
+        }
+        const rows = readResults(resultsDir);
+        for (const r of rows.slice(seen)) {
+            console.log(`[${String(rows.indexOf(r) + 1).padStart(3)}/${totalRuns}] ${r.scenario} #${r.run}: ${r.outcome}${r.detail ? ` (${r.detail})` : ''}  ${r.t_end} ms`);
+        }
+        seen = rows.length;
+        const done = fs.existsSync(path.join(resultsDir, 'DONE'));
+        if (done && !doneAt) doneAt = Date.now();
+        const timedOut = Date.now() - t0 > budgetMs;
+        const silent = Date.now() - t0 > 180000 && !fs.existsSync(path.join(resultsDir, 'session.txt'));
+        if ((doneAt && Date.now() - doneAt > 1500) || timedOut || silent || exited) {
+            clearInterval(timer);
+            if (!done) {
+                if (silent) console.error('No session.txt after 3 minutes: the test bed never started (see vpinball.log).');
+                else if (timedOut) console.error('Timed out.');
+                else console.error('VPinball closed before the test bed finished.');
+            } else {
+                console.log(`Test bed: ${fs.readFileSync(path.join(resultsDir, 'DONE'), 'utf8').trim()}`);
+            }
+            if (!exited) {
+                child.kill('SIGTERM');
+                setTimeout(() => { if (!exited) child.kill('SIGKILL'); }, 5000).unref();
+            }
+            const sum = summary(readResults(resultsDir));
+            if (sum) {
+                fs.writeFileSync(path.join(resultsDir, 'summary.txt'), sum + '\n');
+                console.log('\n' + sum);
+            }
+            console.log(`\nResults: ${resultsDir}`);
+            console.log(`Report:  uv run testbed/captive_report.py "${resultsDir}"`);
+            process.exitCode = done ? 0 : 1;
+        }
+    }, 1000);
+}
+
+main();
