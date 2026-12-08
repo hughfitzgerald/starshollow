@@ -58,7 +58,8 @@ Dim CTB_Switches, CTB_TrajN
 Dim CTB_Traj()
 Dim CTB_SlowSince, CTB_ReturnDone
 Dim CTB_SwCount : Set CTB_SwCount = CreateObject("Scripting.Dictionary")
-Dim CTB_Kicks, CTB_TBallStarted, CTB_SentIdx, CTB_LeftHome, CTB_WasHome
+Dim CTB_Kicks, CTB_TBallStarted, CTB_SentIdx, CTB_LeftHome, CTB_WasHome, CTB_SecondSent
+Dim CTB_UMaxZ, CTB_UMaxZX, CTB_UMaxZY, CTB_UMaxZT
 
 '----- config helpers, called from the generated CTB_LoadConfig -----
 Function CTB_NewScenario(name)
@@ -314,6 +315,7 @@ Sub CTB_Boot()
 		"base", "balls", "drains", "drain_gap_ms", "sent_ball", "t_ball_started", "kicks", _
 		"t_subway_hit", "t_subway_eject", "t_ramp_kicker", "t_upper_kicker", "t_home", "t_return_done", _
 		"subway_max_z", "subway_max_z_x", "subway_max_z_y", "subway_max_z_t", "min_z", _
+		"upper_max_z", "upper_max_z_x", "upper_max_z_y", "upper_max_z_t", _
 		"end_x", "end_y", "end_z", "switches", "traj"), vbTab) & vbLf
 
 	CTB_ScnKeys = CTB_Scns.Keys
@@ -415,7 +417,8 @@ Sub CTB_StartRun()
 	CTB_SlowSince = Empty
 	CTB_ReturnDone = False
 	CTB_SwCount.RemoveAll
-	CTB_Kicks = "" : CTB_TBallStarted = Empty : CTB_SentIdx = Empty : CTB_LeftHome = "" : CTB_WasHome = False
+	CTB_Kicks = "" : CTB_TBallStarted = Empty : CTB_SentIdx = Empty : CTB_LeftHome = "" : CTB_WasHome = False : CTB_SecondSent = ""
+	CTB_UMaxZ = -1E+30 : CTB_UMaxZX = Empty : CTB_UMaxZY = Empty : CTB_UMaxZT = Empty
 	CTB_T0 = gametime
 
 	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat") & " (start " & s("start") & ")" & _
@@ -594,6 +597,19 @@ Sub CTB_TickRun()
 	CTB_Sample
 	x = b.X : y = b.Y : z = b.Z
 
+	' after the upper kicker: the highest point on the way into the captive lane, and
+	' dense sampling for the first 1.2 s
+	If Not IsEmpty(CTB_TUpperKicker) And CTB_LeftHome = "" Then
+		If t > CTB_TUpperKicker + 20 And z > CTB_UMaxZ Then
+			CTB_UMaxZ = z : CTB_UMaxZX = x : CTB_UMaxZY = y : CTB_UMaxZT = t
+		End If
+		If t <= CTB_TUpperKicker + CTB_C("dense_upper_ms", 1200) Then
+			CTB_SetTickMs CTB_C("dense_tick_ms", 1)
+		Else
+			CTB_SetTickMs CTB_C("tick_ms", 10)
+		End If
+	End If
+
 	' dense sampling just after the subway kick (the hairpin)
 	If Not IsEmpty(CTB_TSubwayEject) And IsEmpty(CTB_TRampKicker) Then
 		If t >= CTB_TSubwayEject + CTB_C("dense_from_ms", 150) And t <= CTB_TSubwayEject + CTB_C("dense_to_ms", 700) Then
@@ -685,6 +701,19 @@ Sub CTB_OnSwitch(args)
 				CTB_Log "  ball " & CTB_IIf(IsEmpty(CTB_SentIdx), "?", CTB_SentIdx) & " (in drain order) went to the subway"
 			End If
 		End If
+		' Another ball on the route home: note it, and keep its switches out of this run's.
+		If IsObject(args(1)) And Not IsEmpty(CTB_TSubwayHit) Then
+			If Not (args(1) Is CTB_Ball) And CTB_InList(sw, CTB_RouteSwitches) Then
+				If sw = "s_DrainSubwayKicker" And CTB_SecondSent = "" Then
+					CTB_SecondSent = "ball " & CTB_IIf(IsEmpty(CTB_GIndexOf(args(1))), "?", CTB_GIndexOf(args(1))) & _
+						" also went to the subway at " & t & " ms (BIP " & glf_BIP & ")"
+					CTB_Log "  " & CTB_SecondSent
+				End If
+				CTB_Switches = CTB_Switches & "other:" & sw & "@" & t & ";"
+				CTB_Log "  " & t & " ms: " & sw & " (the other ball)"
+				Exit Sub
+			End If
+		End If
 		' Trough and plunger lane switches are the game going on as usual.
 		If CTB_StartsWithAny(sw, CTB_C("game_ignore_switches", Array("swTrough", "s_Trigger1"))) Then
 			CTB_Switches = CTB_Switches & sw & "@" & t & ";"
@@ -754,6 +783,10 @@ End Sub
 Sub CTB_EndRun(outcome, detail)
 	Dim s, tf, f, i, line
 	Set s = CTB_Scn
+	If CTB_SecondSent <> "" Then
+		detail = outcome & CTB_IIf(detail <> "", " (" & detail & ")", "") & "; " & CTB_SecondSent
+		outcome = "two_sent"
+	End If
 	tf = "traj/" & s("name") & "_" & Right("000" & (CTB_RunIdx + 1), 3) & ".tsv"
 	On Error Resume Next
 	Set f = CTB_fso.OpenTextFile(CTB_Path(tf), 2, True)
@@ -774,11 +807,18 @@ Sub CTB_EndRun(outcome, detail)
 		CTB_Num(CTB_SentIdx), CTB_Num(CTB_TBallStarted), CTB_Kicks, _
 		CTB_Num(CTB_TSubwayHit), CTB_Num(CTB_TSubwayEject), CTB_Num(CTB_TRampKicker), CTB_Num(CTB_TUpperKicker), CTB_Num(CTB_THome), CTB_Num(CTB_TDone), _
 		CTB_IIf(CTB_MaxZ > -1E+29, Round(CTB_MaxZ, 2), ""), CTB_Num(CTB_MaxZX), CTB_Num(CTB_MaxZY), CTB_Num(CTB_MaxZT), Round(CTB_MinZ, 2), _
+		CTB_IIf(CTB_UMaxZ > -1E+29, Round(CTB_UMaxZ, 2), ""), CTB_Num(CTB_UMaxZX), CTB_Num(CTB_UMaxZY), CTB_Num(CTB_UMaxZT), _
 		Round(CTB_Ball.X, 1), Round(CTB_Ball.Y, 1), Round(CTB_Ball.Z, 1), CTB_Switches, tf), vbTab)
 	CTB_Append "results.tsv", line & vbLf
 	CTB_Log "  -> " & outcome & CTB_IIf(detail <> "", " (" & detail & ")", "")
 
 	CTB_RunIdx = CTB_RunIdx + 1
+	If outcome = "two_sent" And CTB_C("stop_on_two_sent", True) Then
+		' Two balls on their way to the captive spot: the clean-up can't sort that out.
+		CTB_RestoreRunSettings
+		CTB_Finish "stopped: two balls went up the drain subway in run " & CTB_RunNo & " (" & s("name") & "); " & CTB_SecondSent
+		Exit Sub
+	End If
 	If CTB_IsGame(s) And (outcome = "not_sent" Or outcome = "setup_failed") Then
 		' No ball (or not the right one) is on the route home: let the game finish,
 		' then the table's own attract-mode recovery brings a ball home.
@@ -887,8 +927,10 @@ Sub CTB_Park(b)
 End Sub
 
 ' Into the drain, the way a ball comes down between the flippers.
-Sub CTB_DropIntoDrain(b)
-	CTB_Place b, Drain.X + CTB_C("drop_dx", 0), Drain.Y + CTB_C("drop_dy", -40), CTB_C("drop_z", 25), _
+' xoff spreads balls that drain together, so two balls are never put in the same place
+' (overlapping balls are pushed apart violently).
+Sub CTB_DropIntoDrain(b, xoff)
+	CTB_Place b, Drain.X + CTB_C("drop_dx", 0) + xoff, Drain.Y + CTB_C("drop_dy", -40), CTB_C("drop_z", 25), _
 		0, CTB_C("drop_vy", 3), 0
 End Sub
 
@@ -999,7 +1041,8 @@ Sub CTB_GameDrops(t)
 	Do While CTB_GNextDrop < CTB_GDrains()
 		If t < CTB_GNextDrop * CTB_Scn("drain_gap_ms") Then Exit Sub
 		CTB_GParked(CTB_GNextDrop) = False
-		CTB_DropIntoDrain CTB_GBalls(CTB_GNextDrop)
+		' side by side: -28, +28, -28, ...
+		CTB_DropIntoDrain CTB_GBalls(CTB_GNextDrop), CTB_C("drop_spread", 28) * (2 * (CTB_GNextDrop Mod 2) - 1)
 		CTB_Log "  " & t & " ms: ball " & (CTB_GNextDrop + 1) & " into the drain (BIP " & glf_BIP & ")"
 		CTB_GNextDrop = CTB_GNextDrop + 1
 	Loop
@@ -1014,7 +1057,7 @@ Function CTB_DropParkedStep()
 			CTB_DropParkedStep = False
 			If gametime - CTB_EGT > 1000 Then
 				CTB_GParked(i) = False
-				CTB_DropIntoDrain CTB_GBalls(i)
+				CTB_DropIntoDrain CTB_GBalls(i), 0
 				CTB_EGT = gametime
 				CTB_Log "  draining parked ball " & (i + 1)
 			End If
@@ -1060,7 +1103,7 @@ Sub CTB_TickEndgame()
 	If Not glf_gameStarted Then CTB_StartAwaitHome : Exit Sub
 	If Not CTB_EGBall Is Nothing Then
 		If CTB_LaneDone(CTB_EGBall) Then
-			CTB_DropIntoDrain CTB_EGBall
+			CTB_DropIntoDrain CTB_EGBall, 0
 			Set CTB_EGBall = Nothing
 			CTB_EGT = gametime
 		ElseIf gametime - CTB_EGT > 5000 Then

@@ -187,7 +187,15 @@ is a ball loose on the playfield while GLF counts the captive ball as home. The 
 from the upper kicker down to the captive spot, between `InvisibleCaptiveBallWall` and `Wall017`,
 under `InvisibleCaptiveBallCeiling` (z 68), and two invisible posts (`Primitive014` at 698,950 and
 `Primitive021` at 638,930, 44 units apart) close its lower end. The `home_escape` scenario repeats
-upper kicks of 32 to 36. A run's detail now says where and how fast the ball left the spot. `disable_parts` turns collision off
+upper kicks of 32 to 36. A run's detail says where and how fast the ball left the spot.
+
+`home_escape` (20 runs each): at 32 every run looped in the upper kicker. At 34, 16 of 20 left the
+captive spot (2 looped, 2 stayed home), and at 36 one of 20 did. Every one left at about (676, 997),
+just below the posts, in the air: z 29 to 80 and falling at 7 to 18 units per frame. So the ball
+does not squeeze between the posts: it comes down the lane high enough to clear them. The posts
+reach z 50, and `InvisibleCaptiveBallCeiling` (z 68) only covers the lane itself. The
+`upper_max_z` columns now give the highest point after the upper kicker and where it was, and the
+first 1.2 s after the upper kicker is sampled every 1 ms. `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
@@ -212,7 +220,10 @@ when the next ball started, if it did during the run. After the run, balls still
 next run starts from the next ball, or from a new game. `game_drain2` is Logan multiball's last two
 balls: the first to drain goes to the subway and the second ends the ball. `game_drain3` is three
 balls, two draining: the second goes to the subway, perhaps while the first is still in the drain.
-The report's `game_drain.tsv` sums these up by gap. Before an attract-mode scenario, and at the end,
+Balls that drain together are put side by side (`drop_spread`, 28 either side), never on top of
+each other. If a second ball reaches the subway kicker during a run, the run is `two_sent`, and the
+session stops there (`"stop_on_two_sent": false` to go on), since the clean-up can't sort out two
+balls on the way home. The report's `game_drain.tsv` sums these up by gap. Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
 relative to `Drain`.
