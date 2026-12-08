@@ -76,6 +76,7 @@ End Sub
 
 
 Sub Table1_Exit
+	ScoreLog_Flush()
 	Glf_Exit()
 	If B2SOn Then
 		Controller.Pause = False

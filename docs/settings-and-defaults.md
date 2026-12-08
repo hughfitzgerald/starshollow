@@ -47,8 +47,11 @@ two different ways.
 - **Release (CI):** `release_ini_overrides.txt` entries only. If there are
   none (the normal case), no ini ships and every option uses its script
   default.
-- **Dev (`npm run build-dev`):** the same, plus `Glf Debug Log = 1` and
-  `Glf Debug Log Level = 1` (set in `build-dev.js`).
+- **Dev (`npm run build-dev`):** the same, plus `Glf Debug Log = 1`,
+  `Glf Debug Log Level = 1` and `Score Log = 1` (set in `build-dev.js`). The
+  score log writes every award, bonus line and mystery pick to
+  `score_logs\<game>_<date>_scores.tsv`, separate from GLF's `glf_logs\`; see
+  `scripts/src/game/_score_log.vbs` for the columns.
 
 An ini only supplies defaults for a fresh install. A player who already
 has saved options for the table keeps them.

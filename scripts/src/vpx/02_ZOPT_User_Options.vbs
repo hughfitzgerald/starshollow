@@ -64,6 +64,11 @@ Sub Table1_OptionEvent(ByVal eventId)
 	' straight cut, for players who find the motion distracting. See ZDTX.
 	DmdTx_Enabled = (Table1.Option("DMD Transitions", 0, 1, 1, 1, 0, Array("Off", "On")) = 1)
 
+	' Score log: every award, bonus line and mystery pick to its own file in
+	' score_logs\, for balancing. Off for players; dev builds turn it on in
+	' their ini (build-dev.js). See _score_log.vbs.
+	ScoreLog_SetEnabled (Table1.Option("Score Log", 0, 1, 1, 0, 0, Array("Off", "On")) = 1)
+
 
 	' GLF's own options: Debug Log, Debug Log Level, Backbox Control
 	' Protocol, Virtual Segment DMD, production mode. You will use the
