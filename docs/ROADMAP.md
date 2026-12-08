@@ -15,7 +15,10 @@
 - **Commands:** "Idea: …", "Check T1, B2", "Correction: …", "Triage" (Inbox + the Google Doc), "Re-check verify items".
 
 ## Inbox
-*(empty)*
+- allow mystery in Logan multiball and Jess/Dean multiball, but figure out how it works wrt returning captive ball when you win the mode 
+- still some situations where we lose the captive ball (just onto the playfield?)
+- desynchronize the skillshots lights
+- 
 
 ---
 
