@@ -183,6 +183,39 @@ function stagePack(srcPack, stagedPack, script, timer) {
     }
 }
 
+// Things the table loads from next to its pack: FlexDMD reads ./StarsHollowDMD/ relative to
+// the pack's parent folder, and the table's init stops with "Object required" without it.
+// Same list as the VLM finish step (spec.yaml finish.companion_files), plus VPX's per-table
+// user folder (table options). Folders are linked, files copied so VPX can't change the originals.
+function stageCompanions(srcPack, stagedPack) {
+    let names = ['StarsHollowDMD', `${game}.directb2s`, `${game}.ini`];
+    try {
+        const yaml = require('js-yaml');
+        const spec = yaml.load(fs.readFileSync(path.join(__dirname, 'vlm', 'spec.yaml'), 'utf8'));
+        const list = spec && spec.finish && spec.finish.companion_files;
+        if (Array.isArray(list) && list.length) names = list;
+    } catch { /* keep the defaults */ }
+    const dest = path.dirname(stagedPack);
+    const log = [];
+    for (const name of [...names, 'user']) {
+        const src = [path.join(path.dirname(srcPack), name), path.join(projectRoot, name)].find(f => fs.existsSync(f));
+        if (!src) {
+            if (name !== 'user') log.push(`${name} not found`);
+            continue;
+        }
+        const dst = path.join(dest, name);
+        fs.rmSync(dst, { recursive: true, force: true });
+        if (fs.statSync(src).isDirectory()) {
+            if (name === 'user') fs.cpSync(src, dst, { recursive: true });
+            else fs.symlinkSync(src, dst, process.platform === 'win32' ? 'junction' : 'dir');
+        } else {
+            fs.copyFileSync(src, dst);
+        }
+        log.push(`${name} ok`);
+    }
+    return log;
+}
+
 function kickerNames(packDir) {
     const partsDir = path.join(packDir, 'parts');
     const names = [];
@@ -273,6 +306,7 @@ function main() {
     const full = script.replace(/\s*$/, '') + '\n\n' + testbed + '\n' + config;
     const stagedPack = path.join(out, 'pack', game);
     stagePack(srcPack, stagedPack, full.replace(/\r?\n/g, eol), a.timer);
+    console.log(`Next to the pack: ${stageCompanions(srcPack, stagedPack).join(', ')}`);
     fs.writeFileSync(path.join(out, 'scenarios.json'), JSON.stringify({ settings: cfg.settings, scenarios }, null, 2));
 
     const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
@@ -298,7 +332,21 @@ function main() {
     let seen = 0;
     let doneAt = 0;
     const candidates = [out, path.join(out, 'captive_testbed_out'), path.join(stagedPack, 'captive_testbed_out')];
+    const scriptLines = fs.readFileSync(path.join(stagedPack, 'script.vbs'), 'utf8').split(/\r?\n/);
+    let scriptError = '';
     const timer = setInterval(() => {
+        // a script error pauses VPX and the test bed never runs (or stops): say where, and stop
+        if (!scriptError) {
+            const vlog = fs.readFileSync(path.join(out, 'vpinball.log'), 'utf8');
+            const m = vlog.match(/OnScriptError[^\n]*?line (\d+), col (\d+): ([^\n]*)/);
+            if (m) {
+                const n = parseInt(m[1], 10);
+                scriptError = `Script error at line ${n}, col ${m[2]}: ${m[3]}\n` +
+                    scriptLines.slice(Math.max(0, n - 3), n + 2).map((l, i) => `${String(n - 2 + i).padStart(6)}${n - 2 + i === n ? '>' : ' '} ${l}`).join('\n');
+                console.error(scriptError);
+                console.error(`(line numbers are in ${path.join(stagedPack, 'script.vbs')})`);
+            }
+        }
         // the test bed falls back to a relative folder if it can't write to the absolute one
         if (!fs.existsSync(path.join(resultsDir, 'results.tsv'))) {
             const found = candidates.find(d => fs.existsSync(path.join(d, 'results.tsv')));
@@ -313,10 +361,11 @@ function main() {
         if (done && !doneAt) doneAt = Date.now();
         const timedOut = Date.now() - t0 > budgetMs;
         const silent = Date.now() - t0 > 180000 && !fs.existsSync(path.join(resultsDir, 'session.txt'));
-        if ((doneAt && Date.now() - doneAt > 1500) || timedOut || silent || exited) {
+        if ((doneAt && Date.now() - doneAt > 1500) || timedOut || silent || exited || scriptError) {
             clearInterval(timer);
             if (!done) {
-                if (silent) console.error('No session.txt after 3 minutes: the test bed never started (see vpinball.log).');
+                if (scriptError) console.error('Stopped: the table script failed (above).');
+                else if (silent) console.error('No session.txt after 3 minutes: the test bed never started (see vpinball.log).');
                 else if (timedOut) console.error('Timed out.');
                 else console.error('VPinball closed before the test bed finished.');
             } else {

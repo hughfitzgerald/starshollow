@@ -98,7 +98,11 @@ the good run to within ~12 units.
 `scripts/captive-testbed.js` plays the table in VPinball, sets up the captive return over and over,
 logs every run, and closes VPinball when it's done. Nothing is added to the real table: it stages a
 copy of the pack under `build/captive-testbed/<time>/pack/` with `scripts/testbed/captive_testbed.vbs`
-appended to the script, and a timer part, `CTB_Timer`, that drives it.
+appended to the script, and a timer part, `CTB_Timer`, that drives it. Next to the staged pack it
+puts what the table loads from there (`finish.companion_files` in `scripts/vlm/spec.yaml`: the
+StarsHollowDMD folder, backglass and ini) and a copy of `user/`. Without StarsHollowDMD the table's
+init stops with "Object required" in the FlexDMD attract scene. If the table script fails, the runner
+prints the failing line and stops.
 
 ```
 cd scripts
@@ -147,8 +151,8 @@ the centerline along the ramp, and home rate against swept values.
 
 Not covered: a real game (start, Logan multiball, drain to one ball). The attract-mode setup skips
 the game logic around the drain but runs the same kick code and devices. The test bed was written
-without a VPinball to run it in, so the first run may need fixes (if it never starts, look in
-`vpinball.log` in the output folder).
+without a VPinball to run it in, so it may still need fixes; VPinball's own log is `vpinball.log` in
+the output folder.
 
 Open questions: why the hairpin launches the ball (likely the ramp floor's tight turn); whether the
 lid's bounce changes how often the ball reaches the kicker; whether other playfield kickers sit over
