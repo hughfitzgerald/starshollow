@@ -43,7 +43,10 @@ Sub CreateMiniGameMode
 
             .Add "check_choose_new_minigame{modes.bonus.active == False and current_player.shot_logan_light == 0 and modes.jd_multiball.active == False}", Array("choose_new_minigame", "light_scoop_minigame")
 
-            .Add "check_minigame{current_player.shot_logan_light == 1}", Array("start_ll_multiball")
+            ' Logan stays lit through Jess/Dean MB (its qualify mode is stopped, not reset), so
+            ' don't stack Logan MB on top of it: the scoop just ejects, and Logan is still lit
+            ' for the scoop once Jess/Dean ends.
+            .Add "check_minigame{current_player.shot_logan_light == 1 and modes.jd_multiball.active == False}", Array("start_ll_multiball")
 
             .Add "check_minigame{" & minigame_conditions & " and current_player.shot_logan_light != 1}", Array("release_scoop_hold")
 
