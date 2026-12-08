@@ -17,6 +17,10 @@ Writes into the results folder:
   profile.png      height above the DrainSubway floor along the ramp, by outcome
   lateral.png      distance from the ramp's centerline along the ramp, by outcome
   sweep_*.png      home rate against the swept value, for sweep scenarios
+  sweep_summary.tsv  per sweep: the home rate at each value, and the lowest value
+                   from which every value up is home in every run
+  game_drain.tsv   game_drain runs: which ball (in drain order) went to the subway,
+                   by drain gap
 and prints a short summary.
 
 The ramp geometry comes from the pack's parts/DrainSubway.json (default: the source
@@ -50,11 +54,13 @@ OUTCOME_COLORS = {
     "home_left": "#ffb703",
     "out_of_bounds": "#d62828",
     "setup_failed": "#adb5bd",
+    "not_sent": "#6a4c93",
+    "loop": "#bc6c25",
 }
 
 
 def outcome_key(o):
-    return "switch" if o.startswith("switch:") else o
+    return o.split(":", 1)[0] if o.startswith(("switch:", "loop:")) else o
 
 
 def color(o):
@@ -265,25 +271,44 @@ def main():
 
     # sweeps: scenarios that share a base name and differ in one value
     sweep_cols = {"subway_kick_force": "subway kick force", "subway_kick_angle": "subway kick angle",
-                  "drain_kick_force": "drain kick force", "drain_kick_angle": "drain kick angle", "ball_mass": "ball mass"}
+                  "ramp_kick_force": "ramp kick force", "ramp_kick_angle": "ramp kick angle",
+                  "upper_kick_force": "upper kick force", "upper_kick_angle": "upper kick angle",
+                  "drain_kick_force": "drain kick force", "drain_kick_angle": "drain kick angle",
+                  "drain_gap_ms": "drain gap (ms)", "kick_force_jitter": "kick force jitter",
+                  "ball_mass": "ball mass"}
+    summary_rows = []
     for col, label in sweep_cols.items():
         groups = defaultdict(lambda: defaultdict(Counter))
         for r in runs:
             v = num(r.get(col))
             if v is None:
                 continue
-            base = r["scenario"].rsplit("_", 1)[0]
+            base = r.get("base") or r["scenario"].rsplit("_", 1)[0]
             groups[base][v][r["outcome"] == "home"] += 1
         for base, vals in groups.items():
             if len(vals) < 2:
                 continue
             xs = sorted(vals)
-            ys = [100 * vals[x][True] / (vals[x][True] + vals[x][False]) for x in xs]
+            ns = [vals[x][True] + vals[x][False] for x in xs]
+            ys = [100 * vals[x][True] / n for x, n in zip(xs, ns)]
+            # the lowest value from which every value up is home every time
+            lowest = None
+            for x, y in zip(reversed(xs), reversed(ys)):
+                if y < 100:
+                    break
+                lowest = x
+            for x, y, n in zip(xs, ys, ns):
+                summary_rows.append({"sweep": base, "column": col, "value": x, "runs": n, "home_pct": round(y),
+                                     "lowest_always_home": "" if lowest is None else lowest})
+            if col.endswith("_force"):
+                print(f"{base}: {label} always home from {format(lowest, 'g') if lowest is not None else '(never)'} up"
+                      f"  ({', '.join(f'{x:g}:{y:.0f}%' for x, y in zip(xs, ys))})")
             fig, ax = plt.subplots(figsize=(6, 3.5))
             ax.plot(xs, ys, marker="o", color=OUTCOME_COLORS["home"])
-            for x, y in zip(xs, ys):
-                n = vals[x][True] + vals[x][False]
+            for x, y, n in zip(xs, ys, ns):
                 ax.annotate(f"n={n}", (x, y), textcoords="offset points", xytext=(0, 6), ha="center", fontsize=7)
+            if lowest is not None:
+                ax.axvline(lowest, color="#888", linestyle="--", linewidth=1)
             ax.set_ylim(-5, 105)
             ax.set_xlabel(label)
             ax.set_ylabel("% home")
@@ -291,6 +316,34 @@ def main():
             fig.tight_layout()
             fig.savefig(res / f"sweep_{base}_{col}.png", dpi=150)
             plt.close(fig)
+    if summary_rows:
+        with open(res / "sweep_summary.tsv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(summary_rows[0]), delimiter="\t")
+            w.writeheader()
+            w.writerows(summary_rows)
+
+    # game_drain: which ball went home, and what became of the run, by drain gap
+    game = [r for r in runs if r.get("start") == "game_drain"]
+    if game:
+        rows = defaultdict(lambda: {"runs": 0, "outcomes": Counter(), "sent": Counter(), "ball_started": []})
+        for r in game:
+            k = (r.get("base") or r["scenario"], r.get("balls"), r.get("drains"), num(r.get("drain_gap_ms")))
+            g = rows[k]
+            g["runs"] += 1
+            g["outcomes"][outcome_key(r["outcome"])] += 1
+            g["sent"][r.get("sent_ball") or "-"] += 1
+            if num(r.get("t_ball_started")) is not None:
+                g["ball_started"].append(num(r["t_ball_started"]))
+        with open(res / "game_drain.tsv", "w", newline="") as f:
+            w = csv.writer(f, delimiter="\t")
+            w.writerow(["scenario", "balls", "drains", "drain_gap_ms", "runs", "outcomes", "sent_ball (drain order)", "t_next_ball_started_ms"])
+            print("\ngame_drain (sent ball = which drained ball went to the subway, in drain order):")
+            for (base, balls, drains, gap), g in sorted(rows.items(), key=lambda kv: (kv[0][0], kv[0][3] or 0)):
+                oc = ", ".join(f"{k} {v}" for k, v in g["outcomes"].most_common())
+                sent = ", ".join(f"#{k}: {v}" for k, v in sorted(g["sent"].items()))
+                bs = ", ".join(f"{t:g}" for t in g["ball_started"])
+                w.writerow([base, balls, drains, gap, g["runs"], oc, sent, bs])
+                print(f"  {base} gap {gap:g} ms: {oc}; sent {sent}")
 
     print(f"\nwrote analysis.tsv and plots to {res}")
 

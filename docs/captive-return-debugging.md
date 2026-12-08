@@ -124,6 +124,11 @@ knocks it down (`"dt2": "down"`, as Logan qualify leaves it) unless the scenario
 `"as_is"`; `drain_dt2_up` runs the route with it standing. A route switch hit more than
 `max_switch_repeats` (4) times ends the run as `loop:<switch>`.
 
+In the first real runs, `drain_real` and `subway_real` came home 25 out of 25 with the lid and outer
+wall in place, and every run took the same path to within a few ms. VPX physics is deterministic,
+so repeating an identical setup repeats one run. The kick jitter (below) is there to make repeats
+differ.
+
 Other options: `--pack <dir>` (any pack, with its own script.vbs), `--out <dir>`, `--timeout <min>`,
 `--no-timer`, `--dry-run` (stage only). `VPINBALL` picks the executable, as for `npm run play`.
 
@@ -152,9 +157,15 @@ running table, so a VLM build without them is obvious.
 **Scenarios** (`scripts/testbed/captive-scenarios.json`): `start` is `drain` (ball dropped in the
 drain, then `KickDrainToCaptivity`, or with `"trigger": "recovery"` the attract-mode
 `CaptiveRecoveryStart`), `subway_kicker` (ball dropped into `s_DrainSubwayKicker`), or `position`
-(ball placed at `x y z` with `vx vy vz`, e.g. just before the hairpin). `subway_kick_angle` /
-`subway_kick_force` replace the table's kick (8, 85) through the device's eject callback,
-`drain_kick_angle` / `drain_kick_force` the drain kick (93, 10), `disable_parts` turns collision off
+(ball placed at `x y z` with `vx vy vz`, e.g. just before the hairpin), or `game_drain` (below).
+`subway_kick_angle` / `subway_kick_force` replace the table's kick (8, 85) through the device's
+eject callback, `ramp_kick_*` the captive ramp kicker's kick home (-167, 30), `upper_kick_*` the
+upper kicker's (-160, 45), and `drain_kick_angle` / `drain_kick_force` the drain kick (93, 10).
+`kick_force_jitter` / `kick_angle_jitter` add a random ± change to each of the three route kicks on
+every run (the `kicks` column has the kicks actually made; `settings.seed` makes a session repeatable).
+The force sweeps `subway_force` (60–90), `ramp_force` (14–36) and `upper_force` (25–55) run with a
+jitter of ±1 force and ±0.5°. The report prints, for each, the lowest force from which every
+value up came home every time: that, with some margin, is the weakest kick to use. `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
@@ -164,8 +175,27 @@ as above) and, for each run, where the ball left the ramp and how high above the
 plots outcome counts, top view of the hairpin and left leg, height above the floor and distance from
 the centerline along the ramp, and home rate against swept values.
 
-Not covered: a real game (start, Logan multiball, drain to one ball). The attract-mode setup skips
-the game logic around the drain but runs the same kick code and devices. The test bed was written
+**Real game, several balls draining** (`"start": "game_drain"`). Every other start runs in attract
+mode. This one runs a real game. With free play on it starts a game, then launches the ball in the
+plunger lane with `auto_launch_plunger` and holds it still above the upper-left playfield once it is up the
+shooter lane. It clears `ball_just_started` first, so the new-ball ball save never starts. With
+`"balls": 3` it adds a ball as a multiball does (BIP + 1, `Glf_ReleaseBall`), launches it and holds
+it too. Then it frees the captive ball as `SetCaptiveBallFreeListener` does (BIP + 1) and drops
+`drains` of the balls into the drain, `drain_gap_ms` apart. From there it is the game:
+`Drain_Hit`, `Glf_Drain`, the basement mode's `return_captive_from_drain`, `ReturnCaptiveFromDrain`
+(kicks only at BIP 1), and `UpdateTroughDebounced` (100 ms after a drain hit, kicks the drain's ball
+to the trough when the trough has room). The run follows whichever ball reaches the subway kicker.
+`sent_ball` says which in drain order. A run where none does ends as `not_sent`. `t_ball_started` is
+when the next ball started, if it did during the run. After the run, balls still held drain, and the
+next run starts from the next ball, or from a new game. `game_drain2` is Logan multiball's last two
+balls: the first to drain goes to the subway and the second ends the ball. `game_drain3` is three
+balls, two draining: the second goes to the subway, perhaps while the first is still in the drain.
+The report's `game_drain.tsv` sums these up by gap. Before an attract-mode scenario, and at the end,
+a running game is played out (each ball launched and drained) and the table's own recovery brings
+a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
+relative to `Drain`.
+
+Not covered: the rest of Logan multiball (its modes, shows and ball saves). The test bed was written
 without a VPinball to run it in, so it may still need fixes; VPinball's own log is `vpinball.log` in
 the output folder.
 

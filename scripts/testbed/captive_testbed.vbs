@@ -5,7 +5,8 @@
 ' generated CTB_LoadConfig sub) to a staged copy of the table script, then
 ' plays that staged pack. See docs/captive-return-debugging.md, "Test bed".
 '
-' The table runs as usual, in attract mode (no game). For each run of each
+' The table runs as usual, in attract mode (no game), except for game_drain
+' scenarios, which play a real game (see CTB_TickGame). For each run of each
 ' scenario the test bed only sets the scene up, using GLF machine vars and
 ' events and moving LoganBall. Everything after that is the table's own code
 ' and VPX physics: KickDrainToCaptivity, the drain_subway_kicker device and
@@ -23,6 +24,7 @@
 '   stalled         ball barely moving for StallMs, not at home
 '   timeout         run longer than the scenario's timeout
 '   setup_failed    the scene could not be set up (e.g. the drain never caught the ball)
+'   not_sent        game_drain: no drained ball reached the subway kicker
 ' Then the ball is put back at the captive spot, GLF state is reset, and the
 ' next run starts.
 '
@@ -56,12 +58,14 @@ Dim CTB_Switches, CTB_TrajN
 Dim CTB_Traj()
 Dim CTB_SlowSince, CTB_ReturnDone
 Dim CTB_SwCount : Set CTB_SwCount = CreateObject("Scripting.Dictionary")
+Dim CTB_Kicks, CTB_TBallStarted, CTB_SentIdx
 
 '----- config helpers, called from the generated CTB_LoadConfig -----
 Function CTB_NewScenario(name)
 	Dim s : Set s = CreateObject("Scripting.Dictionary")
 	s("name") = name
-	s("start") = "drain"          ' drain | subway_kicker | position
+	s("base") = name
+	s("start") = "drain"          ' drain | subway_kicker | position | game_drain
 	s("trigger") = "kick"         ' drain start only: kick | recovery
 	s("repeat") = 10
 	s("timeout_ms") = 15000
@@ -69,6 +73,15 @@ Function CTB_NewScenario(name)
 	s("subway_kick_force") = Empty
 	s("drain_kick_angle") = Empty  ' Empty = the table's own KickDrainToCaptivity
 	s("drain_kick_force") = Empty
+	s("ramp_kick_angle") = Empty   ' Empty = CaptiveRampKickerEjectCallback's -167, 30
+	s("ramp_kick_force") = Empty
+	s("upper_kick_angle") = Empty  ' Empty = CaptiveRampUpperKickerEjectCallback's -160, 45
+	s("upper_kick_force") = Empty
+	s("kick_force_jitter") = Empty ' +/- random change to every route kick (Empty = settings, default 0)
+	s("kick_angle_jitter") = Empty
+	s("balls") = 2                 ' game_drain: balls in play when they start draining (2 or 3)
+	s("drains") = Empty            ' game_drain: how many of them drain in the run (Empty = 2)
+	s("drain_gap_ms") = 300        ' game_drain: time between two drains
 	s("ball_mass") = Empty
 	s("ball_radius") = Empty
 	s("disable_parts") = Array()    ' parts whose Collidable is off for the run (e.g. DrainSubwayLid)
@@ -226,12 +239,17 @@ Sub CTB_SetTickMs(ms)
 End Sub
 
 Sub CTB_Tick()
+	If CTB_Booted Then CTB_HoldParked
 	Select Case CTB_State
 		Case "boot" : CTB_TickBoot
 		Case "next" : CTB_TickNext
 		Case "wait_drain" : CTB_TickWaitDrain
 		Case "run" : CTB_TickRun
 		Case "recover" : CTB_TickRecover
+		Case "game" : CTB_TickGame
+		Case "game_cleanup" : CTB_TickGameCleanup
+		Case "endgame" : CTB_TickEndgame
+		Case "await_home" : CTB_TickAwaitHome
 		Case "settle" : If gametime - CTB_StateT > CTB_C("settle_ms", 1500) Then CTB_SetState "next"
 		Case "finished"
 	End Select
@@ -281,9 +299,19 @@ Sub CTB_Boot()
 	Next
 	AddPinEventListener "captive_ball_is_home", "ctb_home", "CTB_OnHome", 1, Null
 	AddPinEventListener "captive_return_done", "ctb_done", "CTB_OnReturnDone", 1, Null
+	AddPinEventListener "ball_started", "ctb_ball_started", "CTB_OnBallStarted", 1, Null
+
+	If IsEmpty(CTB_C("seed", Empty)) Then
+		Randomize
+	Else
+		Rnd -1
+		Randomize CTB_C("seed", 1)
+	End If
 
 	CTB_Append "results.tsv", Join(Array("scenario", "run", "outcome", "detail", "t_end", _
 		"start", "trigger", "drain_kick_angle", "drain_kick_force", "subway_kick_angle", "subway_kick_force", "ball_mass", "ball_radius", _
+		"ramp_kick_angle", "ramp_kick_force", "upper_kick_angle", "upper_kick_force", "kick_force_jitter", "kick_angle_jitter", _
+		"base", "balls", "drains", "drain_gap_ms", "sent_ball", "t_ball_started", "kicks", _
 		"t_subway_hit", "t_subway_eject", "t_ramp_kicker", "t_upper_kicker", "t_home", "t_return_done", _
 		"subway_max_z", "subway_max_z_x", "subway_max_z_y", "subway_max_z_t", "min_z", _
 		"end_x", "end_y", "end_z", "switches", "traj"), vbTab) & vbLf
@@ -300,23 +328,39 @@ Function CTB_IIf(c, a, b)
 End Function
 
 '----- between runs -----
-Function CTB_CleanState()
+' A game_drain run may start with a game already running (the ball before ended and
+' the next one is in the plunger lane); every other run needs attract mode.
+Function CTB_CleanState(inGame)
 	Dim m : m = ""
 	If CTB_Dist2(CTB_Ball.X, CTB_Ball.Y, CTB_HomeX, CTB_HomeY) > 40 Then m = m & " ball not home"
 	If Abs(CTB_Ball.VelX) + Abs(CTB_Ball.VelY) + Abs(CTB_Ball.VelZ) > 1 Then m = m & " ball moving"
 	If Drain.BallCntOver <> 0 Then m = m & " drain not empty"
-	If Not TroughIsFull() Then m = m & " trough not full"
 	If s_DrainSubwayKicker.BallCntOver <> 0 Then m = m & " subway kicker not empty"
 	If s_CaptiveRampKicker.BallCntOver <> 0 Then m = m & " ramp kicker not empty"
 	If s_CaptiveRampUpperKicker.BallCntOver <> 0 Then m = m & " upper kicker not empty"
-	If glf_gameStarted Then m = m & " a game is running"
+	If CTB_ParkedCount() > 0 Then m = m & " balls still parked"
+	If glf_gameStarted Then
+		If Not inGame Then m = m & " a game is running"
+		If inGame And Not PlungerHasBall Then m = m & " no ball in the plunger lane"
+	Else
+		If Not TroughIsFull() Then m = m & " trough not full"
+	End If
 	CTB_CleanState = Trim(m)
+End Function
+
+Function CTB_IsGame(s)
+	CTB_IsGame = (s("start") = "game_drain")
 End Function
 
 Sub CTB_TickNext()
 	Dim dirty
 	CTB_SetTickMs CTB_C("tick_ms", 10)
 	If CTB_ScnIdx > UBound(CTB_ScnKeys) Then
+		If glf_gameStarted Then
+			CTB_Log "all scenarios done; draining the game that is still running"
+			CTB_StartEndgame
+			Exit Sub
+		End If
 		CTB_Finish "all scenarios done"
 		Exit Sub
 	End If
@@ -326,7 +370,13 @@ Sub CTB_TickNext()
 		CTB_RunIdx = 0
 		Exit Sub
 	End If
-	dirty = CTB_CleanState()
+	' Leaving the game scenarios: play the game out first.
+	If glf_gameStarted And Not CTB_IsGame(CTB_Scn) Then
+		CTB_Log "a game is still running: draining it before " & CTB_Scn("name")
+		CTB_StartEndgame
+		Exit Sub
+	End If
+	dirty = CTB_CleanState(CTB_IsGame(CTB_Scn))
 	If dirty <> "" Then
 		CTB_DirtyTries = CTB_DirtyTries + 1
 		CTB_Log "not ready for the next run (" & dirty & "), try " & CTB_DirtyTries
@@ -365,6 +415,7 @@ Sub CTB_StartRun()
 	CTB_SlowSince = Empty
 	CTB_ReturnDone = False
 	CTB_SwCount.RemoveAll
+	CTB_Kicks = "" : CTB_TBallStarted = Empty : CTB_SentIdx = Empty
 	CTB_T0 = gametime
 
 	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat") & " (start " & s("start") & ")" & _
@@ -378,23 +429,22 @@ Sub CTB_StartRun()
 
 	CTB_SetCollidable s("disable_parts"), False
 
-	If Not IsEmpty(s("subway_kick_force")) Then
-		glf_ball_devices("drain_subway_kicker").EjectCallback = "CTB_DrainSubwayKickerEject"
+	If CTB_Overrides("subway") Then glf_ball_devices("drain_subway_kicker").EjectCallback = "CTB_DrainSubwayKickerEject"
+	If CTB_Overrides("ramp") Then glf_ball_devices("captive_ramp_kicker").EjectCallback = "CTB_CaptiveRampKickerEject"
+	If CTB_Overrides("upper") Then glf_ball_devices("captive_ramp_upper_kicker").EjectCallback = "CTB_CaptiveRampUpperKickerEject"
+
+	If CTB_IsGame(s) Then
+		' A real game: the game sets the scene up itself (see CTB_TickGame).
+		CTB_Phase = "game"
+		CTB_GStep = "start"
+		CTB_GThird = False
+		CTB_GBallN = 0
+		CTB_SetState "game"
+		Exit Sub
 	End If
 
-	' What the game has done by the time the last ball of a Logan multiball drains:
-	' the captive ball is out of captivity, and the captive ramp kicker hold is off.
-	CTB_SetMachineVar "captive_ball_captive", 0
-	CTB_SetMachineVar "captive_returning", 0
-	CTB_SetMachineVar "captive_capture_pending", 0
-	DispatchPinEvent "disable_captive_ramp_kicker_hold", Null
-	' Drop target 2 stands between the upper kicker and the captive spot. Attract mode
-	' raises it (reset_complete); Logan qualify knocks it down and it stays down until
-	' the next ball starts or another mode resets it.
-	Dim dt2 : dt2 = s("dt2")
-	If IsEmpty(dt2) Then dt2 = CTB_C("dt2", "down")
-	If dt2 = "down" Then DispatchPinEvent "dt2_knockdown", Null
-	If dt2 = "up" Then DispatchPinEvent "dt2_reset", Null
+	CTB_FreeCaptive
+	CTB_ApplyDt2
 
 	Select Case s("start")
 		Case "drain"
@@ -415,6 +465,25 @@ Sub CTB_StartRun()
 		Case Else
 			CTB_EndRun "setup_failed", "unknown start '" & s("start") & "'"
 	End Select
+End Sub
+
+' What the game has done by the time the last ball of a Logan multiball drains:
+' the captive ball is out of captivity, and the captive ramp kicker hold is off.
+Sub CTB_FreeCaptive()
+	CTB_SetMachineVar "captive_ball_captive", 0
+	CTB_SetMachineVar "captive_returning", 0
+	CTB_SetMachineVar "captive_capture_pending", 0
+	DispatchPinEvent "disable_captive_ramp_kicker_hold", Null
+End Sub
+
+' Drop target 2 stands between the upper kicker and the captive spot. Attract mode
+' raises it (reset_complete); Logan qualify knocks it down and it stays down until
+' the next ball starts or another mode resets it.
+Sub CTB_ApplyDt2()
+	Dim dt2 : dt2 = CTB_Scn("dt2")
+	If IsEmpty(dt2) Then dt2 = CTB_C("dt2", "down")
+	If dt2 = "down" Then DispatchPinEvent "dt2_knockdown", Null
+	If dt2 = "up" Then DispatchPinEvent "dt2_reset", Null
 End Sub
 
 Sub CTB_TickWaitDrain()
@@ -438,13 +507,67 @@ Sub CTB_TickWaitDrain()
 	End If
 End Sub
 
+' ----- kick overrides -----
+' The three kicks on the route home. A scenario changes one by giving its angle or
+' force, or all of them by giving a jitter (a random change on every kick, so that
+' repeated runs are not all the same run). The table's own values are the defaults.
+Function CTB_Jitter(key)
+	CTB_Jitter = CTB_Scn(key)
+	If IsEmpty(CTB_Jitter) Then CTB_Jitter = CTB_C(key, 0)
+End Function
+
+Function CTB_Overrides(which)
+	CTB_Overrides = Not IsEmpty(CTB_Scn(which & "_kick_force")) Or Not IsEmpty(CTB_Scn(which & "_kick_angle")) Or _
+		CTB_Jitter("kick_force_jitter") > 0 Or CTB_Jitter("kick_angle_jitter") > 0
+End Function
+
+' Array(angle, force) for this kick, and a note of it in the run's "kicks" column.
+Function CTB_KickFor(which, defAngle, defForce)
+	Dim a, f
+	a = CTB_Scn(which & "_kick_angle") : If IsEmpty(a) Then a = defAngle
+	f = CTB_Scn(which & "_kick_force") : If IsEmpty(f) Then f = defForce
+	a = a + (Rnd * 2 - 1) * CTB_Jitter("kick_angle_jitter")
+	f = f + (Rnd * 2 - 1) * CTB_Jitter("kick_force_jitter")
+	If f < 0 Then f = 0
+	CTB_Kicks = CTB_Kicks & which & ":" & Round(a, 2) & "/" & Round(f, 2) & ";"
+	CTB_KickFor = Array(a, f)
+End Function
+
 ' Same as DrainSubwayKickerEject (14_ZKIC), with the scenario's kick.
 Sub CTB_DrainSubwayKickerEject(ball)
+	Dim k
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_DrainSubwayKicker
-	s_DrainSubwayKicker.Kick CTB_Scn("subway_kick_angle"), CTB_Scn("subway_kick_force")
+	k = CTB_KickFor("subway", 8, 85)
+	s_DrainSubwayKicker.Kick k(0), k(1)
 	s_CaptiveRampUpperKicker.Enabled = True
+End Sub
+
+' Same as CaptiveRampKickerEjectCallback, with the scenario's kick home. A kick out to
+' the left scoop (freeing the captive ball) is left to the table.
+Sub CTB_CaptiveRampKickerEject(ball)
+	Dim k
+	If IsNull(ball) Then Exit Sub
+	If Not IsObject(ball) Then Exit Sub
+	If captiveFreePending Then
+		CaptiveRampKickerEjectCallback ball
+		Exit Sub
+	End If
+	SoundSaucerKick 1, s_CaptiveRampKicker
+	k = CTB_KickFor("ramp", -167, 30)
+	s_CaptiveRampKicker.Kick k(0), k(1)
+	s_CaptiveRampUpperKicker.Enabled = True
+End Sub
+
+' Same as CaptiveRampUpperKickerEjectCallback, with the scenario's kick.
+Sub CTB_CaptiveRampUpperKickerEject(ball)
+	Dim k
+	If IsNull(ball) Then Exit Sub
+	If Not IsObject(ball) Then Exit Sub
+	SoundSaucerKick 1, s_CaptiveRampUpperKicker
+	k = CTB_KickFor("upper", -160, 45)
+	s_CaptiveRampUpperKicker.Kick k(0), k(1)
 End Sub
 
 Sub CTB_Sample()
@@ -492,6 +615,19 @@ Sub CTB_TickRun()
 
 	If CTB_Outcome <> "" Then CTB_EndRun CTB_Outcome, CTB_Detail : Exit Sub
 
+	' game_drain: the balls drain one after the other; until one of them reaches the
+	' subway kicker there is nothing to check but the time.
+	If CTB_IsGame(CTB_Scn) Then
+		CTB_GameDrops t
+		If IsEmpty(CTB_TSubwayHit) Then
+			If t > CTB_GDropsEndT() + CTB_C("game_send_wait_ms", 5000) Then
+				CTB_EndRun "not_sent", "no ball reached the subway kicker; BIP " & glf_BIP & ", drain " & Drain.BallCntOver & _
+					", captive " & CTB_MachineVar("captive_ball_captive")
+			End If
+			Exit Sub
+		End If
+	End If
+
 	If CTB_ReturnDone Then
 		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) <= CTB_C("home_radius", 40) Then
 			CTB_EndRun "home", ""
@@ -528,6 +664,21 @@ Sub CTB_OnSwitch(args)
 	sw = args(0)
 	If CTB_State <> "run" And CTB_State <> "wait_drain" Then Exit Sub
 	t = gametime - CTB_T0
+	If CTB_IsGame(CTB_Scn) Then
+		' The ball that goes home is the one GLF sends to the subway: follow it.
+		If sw = "s_DrainSubwayKicker" And IsEmpty(CTB_TSubwayHit) Then
+			If IsObject(args(1)) Then
+				Set CTB_Ball = args(1)
+				CTB_SentIdx = CTB_GIndexOf(CTB_Ball)
+				CTB_Log "  ball " & CTB_IIf(IsEmpty(CTB_SentIdx), "?", CTB_SentIdx) & " (in drain order) went to the subway"
+			End If
+		End If
+		' Trough and plunger lane switches are the game going on as usual.
+		If CTB_StartsWithAny(sw, CTB_C("game_ignore_switches", Array("swTrough", "s_Trigger1"))) Then
+			CTB_Switches = CTB_Switches & sw & "@" & t & ";"
+			Exit Sub
+		End If
+	End If
 	CTB_Switches = CTB_Switches & sw & "@" & t & ";"
 	CTB_SwCount(sw) = CTB_SwCount(sw) + 1
 	CTB_Log "  " & t & " ms: " & sw & CTB_IIf(CTB_SwCount(sw) > 1, " (x" & CTB_SwCount(sw) & ")", "") & _
@@ -558,6 +709,18 @@ Sub CTB_OnSwitch(args)
 	End Select
 End Sub
 
+Function CTB_StartsWithAny(v, prefixes)
+	Dim p
+	CTB_StartsWithAny = False
+	For Each p In prefixes
+		If Left(v, Len(p)) = p Then CTB_StartsWithAny = True : Exit Function
+	Next
+End Function
+
+Sub CTB_OnBallStarted(args)
+	If CTB_State = "run" And IsEmpty(CTB_TBallStarted) Then CTB_TBallStarted = gametime - CTB_T0
+End Sub
+
 Sub CTB_OnHome(args)
 	If CTB_State = "run" And IsEmpty(CTB_THome) Then CTB_THome = gametime - CTB_T0
 End Sub
@@ -586,6 +749,10 @@ Sub CTB_EndRun(outcome, detail)
 	line = Join(Array(s("name"), CTB_RunIdx + 1, outcome, detail, gametime - CTB_T0, _
 		s("start"), s("trigger"), CTB_Num(s("drain_kick_angle")), CTB_Num(s("drain_kick_force")), _
 		CTB_Num(s("subway_kick_angle")), CTB_Num(s("subway_kick_force")), CTB_Num(s("ball_mass")), CTB_Num(s("ball_radius")), _
+		CTB_Num(s("ramp_kick_angle")), CTB_Num(s("ramp_kick_force")), CTB_Num(s("upper_kick_angle")), CTB_Num(s("upper_kick_force")), _
+		CTB_Num(CTB_Jitter("kick_force_jitter")), CTB_Num(CTB_Jitter("kick_angle_jitter")), _
+		s("base"), CTB_IIf(CTB_IsGame(s), s("balls"), ""), CTB_IIf(CTB_IsGame(s), CTB_GDrains(), ""), CTB_IIf(CTB_IsGame(s), s("drain_gap_ms"), ""), _
+		CTB_Num(CTB_SentIdx), CTB_Num(CTB_TBallStarted), CTB_Kicks, _
 		CTB_Num(CTB_TSubwayHit), CTB_Num(CTB_TSubwayEject), CTB_Num(CTB_TRampKicker), CTB_Num(CTB_TUpperKicker), CTB_Num(CTB_THome), CTB_Num(CTB_TDone), _
 		CTB_IIf(CTB_MaxZ > -1E+29, Round(CTB_MaxZ, 2), ""), CTB_Num(CTB_MaxZX), CTB_Num(CTB_MaxZY), CTB_Num(CTB_MaxZT), Round(CTB_MinZ, 2), _
 		Round(CTB_Ball.X, 1), Round(CTB_Ball.Y, 1), Round(CTB_Ball.Z, 1), CTB_Switches, tf), vbTab)
@@ -593,8 +760,16 @@ Sub CTB_EndRun(outcome, detail)
 	CTB_Log "  -> " & outcome & CTB_IIf(detail <> "", " (" & detail & ")", "")
 
 	CTB_RunIdx = CTB_RunIdx + 1
-	If outcome <> "home" Then
+	If CTB_IsGame(s) And (outcome = "not_sent" Or outcome = "setup_failed") Then
+		' No ball (or not the right one) is on the route home: let the game finish,
+		' then the table's own attract-mode recovery brings a ball home.
+		CTB_RestoreRunSettings
+		CTB_StartEndgame
+	ElseIf outcome <> "home" Then
 		CTB_Recover
+	ElseIf CTB_IsGame(s) Then
+		CTB_RestoreRunSettings
+		CTB_SetState "game_cleanup"
 	Else
 		CTB_RestoreRunSettings
 		CTB_SetState "settle"
@@ -616,11 +791,288 @@ Sub CTB_RestoreRunSettings()
 	CTB_SetCollidable CTB_Scn("disable_parts"), True
 	On Error Resume Next
 	glf_ball_devices("drain_subway_kicker").EjectCallback = "DrainSubwayKickerEject"
+	glf_ball_devices("captive_ramp_kicker").EjectCallback = "CaptiveRampKickerEjectCallback"
+	glf_ball_devices("captive_ramp_upper_kicker").EjectCallback = "CaptiveRampUpperKickerEjectCallback"
 	CTB_Ball.Mass = CTB_OrigMass
 	CTB_Ball.Radius = CTB_OrigRadius
 	Err.Clear
 	On Error GoTo 0
 	CTB_SetTickMs CTB_C("tick_ms", 10)
+End Sub
+
+'----- game_drain: a real game, several balls draining -----
+' The scene is set up through the game itself:
+'   1. free play on, start a game (s_start), wait for the ball in the plunger lane
+'   2. launch it (auto_launch_plunger, as the table's own launch does), and once it
+'      is up the shooter lane, park it: hold it still above the playfield
+'   3. for balls = 3, add a ball as a multiball does (BIP + 1, Glf_ReleaseBall),
+'      launch and park it too
+'   4. free the captive ball as SetCaptiveBallFreeListener does (BIP + 1) and park it
+'   5. drop the balls into the drain, drain_gap_ms apart: GLF counts each drain, and
+'      the basement mode sends the one that leaves one ball in play to the subway
+' The run follows whichever ball reaches s_DrainSubwayKicker. A ball still parked at
+' the end of the run is dropped into the drain afterwards, which ends the ball in
+' play; the next run starts from the next ball (or from a new game).
+' current_player.ball_just_started is cleared before each launch, so the new-ball
+' ball save never starts and a drain is a drain.
+Dim CTB_GStep, CTB_GStepT, CTB_GThird, CTB_FreePlayOn : CTB_FreePlayOn = False
+Dim CTB_GBalls(9), CTB_GParked(9), CTB_GBallN : CTB_GBallN = 0
+Dim CTB_GLaunched, CTB_GDropT0, CTB_GNextDrop
+Dim CTB_EGBall, CTB_EGT, CTB_EGStartT
+
+Sub CTB_GSetStep(st)
+	CTB_GStep = st
+	CTB_GStepT = gametime
+End Sub
+
+Function CTB_GDrains()
+	CTB_GDrains = CTB_Scn("drains")
+	If IsEmpty(CTB_GDrains) Then CTB_GDrains = 2
+	If CTB_GDrains > CTB_Scn("balls") Then CTB_GDrains = CTB_Scn("balls")
+End Function
+
+Function CTB_GDropsEndT()
+	CTB_GDropsEndT = (CTB_GDrains() - 1) * CTB_Scn("drain_gap_ms")
+End Function
+
+Function CTB_GIndexOf(b)
+	Dim i
+	CTB_GIndexOf = Empty
+	For i = 0 To CTB_GBallN - 1
+		If CTB_GBalls(i) Is b Then CTB_GIndexOf = i + 1 : Exit Function
+	Next
+End Function
+
+Function CTB_ParkedCount()
+	Dim i : CTB_ParkedCount = 0
+	For i = 0 To CTB_GBallN - 1
+		If CTB_GParked(i) Then CTB_ParkedCount = CTB_ParkedCount + 1
+	Next
+End Function
+
+' Parked balls hang still above the upper left playfield, out of every route.
+Sub CTB_HoldParked()
+	Dim i
+	For i = 0 To CTB_GBallN - 1
+		If CTB_GParked(i) Then
+			CTB_Place CTB_GBalls(i), CTB_C("park_x", 150) + 60 * i, CTB_C("park_y", 600), CTB_C("park_z", 150), 0, 0, 0
+		End If
+	Next
+End Sub
+
+Sub CTB_Park(b)
+	CTB_GBallN = CTB_GBallN + 1
+	Set CTB_GBalls(CTB_GBallN - 1) = b
+	CTB_GParked(CTB_GBallN - 1) = True
+	CTB_HoldParked
+End Sub
+
+' Into the drain, the way a ball comes down between the flippers.
+Sub CTB_DropIntoDrain(b)
+	CTB_Place b, Drain.X + CTB_C("drop_dx", 0), Drain.Y + CTB_C("drop_dy", -40), CTB_C("drop_z", 25), _
+		0, CTB_C("drop_vy", 3), 0
+End Sub
+
+Function CTB_NearestBall(x, y, maxd)
+	Dim b, d, best
+	Set CTB_NearestBall = Nothing
+	best = maxd
+	For Each b In GetBalls
+		d = CTB_Dist2(b.X, b.Y, x, y)
+		If d <= best Then best = d : Set CTB_NearestBall = b
+	Next
+End Function
+
+Function CTB_PlungerBall()
+	Set CTB_PlungerBall = CTB_NearestBall(s_Trigger1.X, s_Trigger1.Y, CTB_C("plunger_ball_radius", 60))
+End Function
+
+Function CTB_LaneDone(b)
+	CTB_LaneDone = (b.Y < s_Trigger1.Y - CTB_C("lane_park_dy", 200))
+End Function
+
+Sub CTB_Launch()
+	SetPlayerState "ball_just_started", 0
+	DispatchPinEvent "auto_launch_plunger", Null
+End Sub
+
+Sub CTB_GameFail(why)
+	CTB_Log "  game setup: " & why
+	CTB_TrajN = 0
+	CTB_T0 = gametime
+	CTB_EndRun "setup_failed", why
+End Sub
+
+Sub CTB_TickGame()
+	Dim b, i, tmp
+	Select Case CTB_GStep
+		Case "start"
+			If Not glf_gameStarted Then
+				If Not CTB_FreePlayOn Then
+					DispatchPinEvent "enable_free_play", Null
+					CTB_FreePlayOn = True
+				End If
+				CTB_Log "  starting a game"
+				DispatchPinEvent "s_start_active", True
+			End If
+			CTB_GSetStep "wait_plunger"
+		Case "wait_plunger"
+			If glf_gameStarted And PlungerHasBall Then
+				If gametime - CTB_GStepT > 300 Then
+					Set CTB_GLaunched = CTB_PlungerBall()
+					If CTB_GLaunched Is Nothing Then CTB_GameFail "PlungerHasBall but no ball at s_Trigger1" : Exit Sub
+					CTB_Launch
+					CTB_GSetStep "launching"
+				End If
+			ElseIf gametime - CTB_GStepT > CTB_C("game_start_wait_ms", 20000) Then
+				CTB_GameFail CTB_IIf(glf_gameStarted, "no ball came to the plunger lane", "the game did not start")
+			End If
+		Case "launching"
+			If CTB_LaneDone(CTB_GLaunched) Then
+				CTB_Park CTB_GLaunched
+				If CTB_Scn("balls") >= 3 And Not CTB_GThird Then
+					CTB_GThird = True
+					glf_BIP = glf_BIP + 1
+					Glf_ReleaseBall Null
+					CTB_GSetStep "wait_plunger"
+				Else
+					CTB_GSetStep "free"
+				End If
+			ElseIf gametime - CTB_GStepT > 5000 Then
+				CTB_GameFail "the launched ball did not go up the shooter lane"
+			End If
+		Case "free"
+			' As SetCaptiveBallFreeListener: the captive ball is now a ball in play.
+			Set b = CTB_NearestBall(CTB_HomeX, CTB_HomeY, CTB_C("home_radius", 40))
+			If b Is Nothing Then CTB_GameFail "no captive ball at the captive spot" : Exit Sub
+			glf_BIP = glf_BIP + 1
+			glf_ball_audit_extra_balls = 1
+			CTB_FreeCaptive
+			CTB_Park b
+			CTB_ApplyDt2
+			CTB_GSetStep "settle"
+		Case "settle"
+			If gametime - CTB_GStepT > CTB_C("game_settle_ms", 1000) Then
+				CTB_Log "  " & CTB_GBallN & " balls in play (BIP " & glf_BIP & "), " & CTB_GDrains() & " draining " & CTB_Scn("drain_gap_ms") & " ms apart"
+				' The captive ball drains first; it does not matter which, they are all alike.
+				Set tmp = CTB_GBalls(CTB_GBallN - 1)
+				For i = CTB_GBallN - 1 To 1 Step -1
+					Set CTB_GBalls(i) = CTB_GBalls(i - 1)
+				Next
+				Set CTB_GBalls(0) = tmp
+				Set CTB_Ball = CTB_GBalls(0)
+				CTB_Phase = "drain"
+				CTB_T0 = gametime
+				CTB_TrajN = 0
+				CTB_GNextDrop = 0
+				CTB_SetState "run"
+				CTB_GameDrops 0
+			End If
+	End Select
+End Sub
+
+Sub CTB_GameDrops(t)
+	Do While CTB_GNextDrop < CTB_GDrains()
+		If t < CTB_GNextDrop * CTB_Scn("drain_gap_ms") Then Exit Sub
+		CTB_GParked(CTB_GNextDrop) = False
+		CTB_DropIntoDrain CTB_GBalls(CTB_GNextDrop)
+		CTB_Log "  " & t & " ms: ball " & (CTB_GNextDrop + 1) & " into the drain (BIP " & glf_BIP & ")"
+		CTB_GNextDrop = CTB_GNextDrop + 1
+	Loop
+End Sub
+
+' Release the next parked ball into the drain, one per second. True when none is left.
+Function CTB_DropParkedStep()
+	Dim i
+	CTB_DropParkedStep = True
+	For i = 0 To CTB_GBallN - 1
+		If CTB_GParked(i) Then
+			CTB_DropParkedStep = False
+			If gametime - CTB_EGT > 1000 Then
+				CTB_GParked(i) = False
+				CTB_DropIntoDrain CTB_GBalls(i)
+				CTB_EGT = gametime
+				CTB_Log "  draining parked ball " & (i + 1)
+			End If
+			Exit Function
+		End If
+	Next
+End Function
+
+' After a game_drain run: the balls left in play drain; the run after starts from
+' the next ball in the plunger lane, or from a new game.
+Sub CTB_TickGameCleanup()
+	If Not CTB_DropParkedStep() Then Exit Sub
+	If gametime - CTB_EGT < 1000 Then Exit Sub
+	If Not glf_gameStarted Then
+		CTB_GBallN = 0
+		CTB_StartAwaitHome
+	ElseIf PlungerHasBall And glf_BIP <= 1 And Drain.BallCntOver = 0 Then
+		CTB_GBallN = 0
+		CTB_SetState "settle"
+	ElseIf glf_BIP >= 1 And gametime - CTB_StateT > 3000 And Not PlungerHasBall Then
+		' A ball still in play that is not parked (e.g. it came out of the subway onto
+		' the playfield and was put home by the recovery, or one GLF still counts).
+		CTB_Log "  cleanup: BIP " & glf_BIP & " with nothing parked; ending the game"
+		CTB_GBallN = 0
+		CTB_StartEndgame
+	ElseIf gametime - CTB_StateT > 30000 Then
+		CTB_Finish "aborted: the game did not get to the next ball (BIP " & glf_BIP & ")"
+	End If
+End Sub
+
+' Play the running game out: launch every ball and drop it straight into the drain.
+Sub CTB_StartEndgame()
+	Set CTB_EGBall = Nothing
+	CTB_EGT = gametime
+	CTB_EGStartT = gametime
+	CTB_SetState "endgame"
+End Sub
+
+Sub CTB_TickEndgame()
+	If gametime - CTB_EGStartT > CTB_C("endgame_ms", 180000) Then CTB_Finish "aborted: could not end the game" : Exit Sub
+	If Not CTB_DropParkedStep() Then Exit Sub
+	CTB_GBallN = 0
+	If Not glf_gameStarted Then CTB_StartAwaitHome : Exit Sub
+	If Not CTB_EGBall Is Nothing Then
+		If CTB_LaneDone(CTB_EGBall) Then
+			CTB_DropIntoDrain CTB_EGBall
+			Set CTB_EGBall = Nothing
+			CTB_EGT = gametime
+		ElseIf gametime - CTB_EGT > 5000 Then
+			Set CTB_EGBall = Nothing
+		End If
+		Exit Sub
+	End If
+	If PlungerHasBall And gametime - CTB_EGT > 1500 Then
+		Set CTB_EGBall = CTB_PlungerBall()
+		If Not CTB_EGBall Is Nothing Then
+			CTB_Launch
+			CTB_EGT = gametime
+		End If
+	End If
+End Sub
+
+' No game: wait for a ball at the captive spot, with the table's own recovery running
+' (it sends the ball left in the drain home once the trough is full).
+Sub CTB_StartAwaitHome()
+	If CTB_MachineVar("captive_ball_captive") = 0 Then CaptiveRecoveryStart Null
+	CTB_SetState "await_home"
+End Sub
+
+Sub CTB_TickAwaitHome()
+	Dim b
+	Set b = CTB_NearestBall(CTB_HomeX, CTB_HomeY, CTB_C("home_radius", 40))
+	If Not b Is Nothing Then
+		If Abs(b.VelX) + Abs(b.VelY) + Abs(b.VelZ) < 0.3 And Drain.BallCntOver = 0 And TroughIsFull() Then
+			Set CTB_Ball = b
+			CTB_SetState "settle"
+			Exit Sub
+		End If
+	End If
+	If gametime - CTB_StateT > 30000 Then
+		CTB_Finish "aborted: no ball came back to the captive spot after the game"
+	End If
 End Sub
 
 ' Put LoganBall back at the captive spot and GLF's captive state back to "home".
@@ -699,6 +1151,10 @@ Sub CTB_RecoverHome()
 	CTB_SetMachineVar "captive_ball_captive", 1
 	CTB_SetMachineVar "captive_returning", 0
 	CTB_SetMachineVar "captive_capture_pending", 0
-	CTB_SetState "settle"
+	If CTB_IsGame(CTB_Scn) Then
+		CTB_SetState "game_cleanup"
+	Else
+		CTB_SetState "settle"
+	End If
 End Sub
 '***** end of captive test bed *****

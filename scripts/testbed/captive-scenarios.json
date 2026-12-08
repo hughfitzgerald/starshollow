@@ -1,5 +1,5 @@
 {
-  "_comment": "Scenarios for npm run captive-testbed. See docs/captive-return-debugging.md, 'Test bed'. A list value in subway_kick_force / subway_kick_angle / drain_kick_force / drain_kick_angle / ball_mass makes one scenario per value.",
+  "_comment": "Scenarios for npm run captive-testbed. See docs/captive-return-debugging.md, 'Test bed'. A list value in a sweep key (the kick angles and forces, the jitters, drain_gap_ms, balls, ball_mass, ball_radius) makes one scenario per value.",
   "settings": {
     "boot_delay_ms": 5000,
     "settle_ms": 1500,
@@ -14,7 +14,12 @@
     "stall_speed": 0.3,
     "allowed_switches": [],
     "dt2": "down",
-    "max_switch_repeats": 4
+    "max_switch_repeats": 4,
+    "kick_force_jitter": 0,
+    "kick_angle_jitter": 0,
+    "_comment_game": "game_drain: drop_dx/drop_dy/drop_z/drop_vy place a draining ball relative to Drain; park_x/park_y/park_z hold the balls waiting to drain; game_send_wait_ms is how long after the last drain a ball must reach the subway kicker.",
+    "drop_dy": -40,
+    "drop_vy": 3
   },
   "scenarios": [
     {
@@ -61,10 +66,16 @@
     },
     {
       "name": "subway_force",
-      "_comment": "Kick strength sweep, same angle as the table (8).",
+      "_comment": "Subway kick strength, from far too weak to the table's 85 and above. Every kick on the route is jittered a little so the repeats differ: the lowest force that is home 10 out of 10 is the answer, with some margin above it.",
       "start": "subway_kicker",
       "subway_kick_angle": 8,
       "subway_kick_force": [
+        60,
+        64,
+        68,
+        71,
+        74,
+        76,
         78,
         80,
         82,
@@ -72,6 +83,44 @@
         88,
         90
       ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "ramp_force",
+      "_comment": "Captive ramp kicker (s_CaptiveRampKicker) strength; the table kicks -167, 30. Only matters when the subway kick drops the ball into this kicker.",
+      "start": "subway_kicker",
+      "ramp_kick_force": [
+        14,
+        18,
+        21,
+        24,
+        27,
+        30,
+        33,
+        36
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "upper_force",
+      "_comment": "Upper kicker (s_CaptiveRampUpperKicker) strength; the table kicks -160, 45. Too weak and the ball rolls back into the kicker (loop:), too strong and it may bounce off the captive spot.",
+      "start": "subway_kicker",
+      "upper_kick_force": [
+        25,
+        30,
+        34,
+        38,
+        41,
+        45,
+        50,
+        55
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
       "repeat": 10
     },
     {
@@ -90,6 +139,43 @@
       "_comment": "The attract-mode captive recovery path (CaptiveRecoveryStart) instead of the end-of-multiball drain.",
       "start": "drain",
       "trigger": "recovery",
+      "repeat": 5
+    },
+    {
+      "name": "game_drain2",
+      "_comment": "A real game, Logan multiball's two balls (the game ball and the freed captive ball) draining drain_gap_ms apart. GLF sends the FIRST drained ball (BIP 2 -> 1) to the subway; the second ends the ball while the first is on its way home.",
+      "start": "game_drain",
+      "balls": 2,
+      "drain_gap_ms": [
+        0,
+        50,
+        100,
+        200,
+        400,
+        800,
+        1500,
+        3000
+      ],
+      "timeout_ms": 20000,
+      "repeat": 5
+    },
+    {
+      "name": "game_drain3",
+      "_comment": "Three balls in play, two drain drain_gap_ms apart: the SECOND drained ball (BIP 2 -> 1) goes to the subway, perhaps while the first is still in the drain or on its way to the trough.",
+      "start": "game_drain",
+      "balls": 3,
+      "drains": 2,
+      "drain_gap_ms": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        300,
+        500,
+        1000
+      ],
+      "timeout_ms": 20000,
       "repeat": 5
     }
   ]

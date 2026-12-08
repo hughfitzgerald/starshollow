@@ -78,7 +78,17 @@ function stamp() {
 const SWEEP_KEYS = {
     subway_kick_force: 'sf', subway_kick_angle: 'sa',
     drain_kick_force: 'df', drain_kick_angle: 'da',
+    ramp_kick_force: 'rf', ramp_kick_angle: 'ra',
+    upper_kick_force: 'uf', upper_kick_angle: 'ua',
+    kick_force_jitter: 'jf', kick_angle_jitter: 'ja',
+    drain_gap_ms: 'gap', balls: 'b',
     ball_mass: 'm', ball_radius: 'r',
+};
+
+// The table's own kicks: a scenario that gives only one of a kick's angle and force
+// gets the table's value for the other.
+const KICK_DEFAULTS = {
+    subway: [8, 85], drain: [93, 10], ramp: [-167, 30], upper: [-160, 45],
 };
 
 function expandScenarios(list) {
@@ -98,10 +108,13 @@ function expandScenarios(list) {
         out.push(...variants);
     }
     for (const s of out) {
-        if (s.subway_kick_force != null && s.subway_kick_angle == null) s.subway_kick_angle = 8;
-        if (s.subway_kick_angle != null && s.subway_kick_force == null) s.subway_kick_force = 85;
-        if (s.drain_kick_force != null && s.drain_kick_angle == null) s.drain_kick_angle = 93;
-        if (s.drain_kick_angle != null && s.drain_kick_force == null) s.drain_kick_force = 10;
+        for (const [k, [angle, force]] of Object.entries(KICK_DEFAULTS)) {
+            if (s[`${k}_kick_force`] != null && s[`${k}_kick_angle`] == null) s[`${k}_kick_angle`] = angle;
+            if (s[`${k}_kick_angle`] != null && s[`${k}_kick_force`] == null) s[`${k}_kick_force`] = force;
+        }
+        if (s.start === 'game_drain' && (s.drain_kick_force != null || s.trigger === 'recovery')) {
+            die(`${s.name}: a game_drain run uses the game's own drain kick (no drain_kick_*, no trigger)`);
+        }
         if (!/^[A-Za-z0-9_]+$/.test(s.name)) die(`scenario name "${s.name}": letters, digits and _ only`);
     }
     const names = new Set();
@@ -120,8 +133,10 @@ function vbsValue(v) {
 }
 
 const LIST_KEYS = new Set(['disable_parts']);
-const SCENARIO_KEYS = ['start', 'trigger', 'dt2', 'disable_parts', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
-    'drain_kick_angle', 'drain_kick_force', 'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
+const SCENARIO_KEYS = ['base', 'start', 'trigger', 'dt2', 'disable_parts', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
+    'drain_kick_angle', 'drain_kick_force', 'ramp_kick_angle', 'ramp_kick_force', 'upper_kick_angle', 'upper_kick_force',
+    'kick_force_jitter', 'kick_angle_jitter', 'balls', 'drains', 'drain_gap_ms',
+    'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
 
 function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
     const L = [];
@@ -351,7 +366,7 @@ function main() {
     const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
     const settle = (cfg.settings && cfg.settings.settle_ms) || 1500;
     const budgetMs = a.timeoutMin ? a.timeoutMin * 60000
-        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000), 0);
+        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : 0)), 0);
     console.log(`Test bed: ${scenarios.length} scenario(s), ${totalRuns} run(s), build: ${buildLabel}`);
     console.log(`Output:   ${out}`);
     const args = ['-Play', stagedPack];
