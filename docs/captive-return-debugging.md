@@ -50,7 +50,8 @@ decides it:
 
 - Ramp floors and wall tops only collide **from above**; a rising ball passes through them.
 - A wall's underside only collides with **Is Bottom Solid** ticked (`is_bottom_solid` in the part JSON).
-  `InvisibleCaptiveBallCeiling` has it off, so it does nothing from below.
+  `InvisibleCaptiveBallCeiling` had it off, so it did nothing from below (a popped ball rode on its
+  top at z 95); it is on now.
 - Wall sides collide from both sides (VPX normalizes winding). A face is skipped if the ball gets
   more than one radius (25) into it in one step.
 - Part groups with `space_reference` 0 (Inherit) resolve to Playfield; that is not a problem.
@@ -205,7 +206,11 @@ it trips `s_captive_ball`. Within 10–20 ms it gets vz +18 and rises to z 95 (r
 once, and the Roth drop target code gives any ball over a rising target `velz = 20` (`DTAnimate`,
 the raise branch). A slow ball is still over the target when the switch fires, which is why weak
 upper kicks escape more often. Fix: `dt2_enable_keepup` now comes with `captive_return_done`, once
-the ball has settled at the captive spot, instead of on `captive_ball_is_home` (basement mode). `disable_parts` turns collision off
+the ball has settled at the captive spot, instead of on `captive_ball_is_home` (basement mode). And
+`InvisibleCaptiveBallCeiling`, which covers the lane from below the upper kicker to the captive spot
+at z 68–70, now has `is_bottom_solid` on, so it holds a ball down from below. It is in
+`finish.physics_only_parts`, so the VLM build gets it without a re-bake. `home_escape_old_dt2` runs
+the old drop target timing (`"raise_dt2_on_arrival": true`) to test the ceiling on its own. `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.

@@ -87,6 +87,7 @@ Function CTB_NewScenario(name)
 	s("ball_radius") = Empty
 	s("disable_parts") = Array()    ' parts whose Collidable is off for the run (e.g. DrainSubwayLid)
 	s("dt2") = Empty                ' down | up | as_is (Empty = settings "dt2", default down)
+	s("raise_dt2_on_arrival") = False ' post dt2_enable_keepup on captive_ball_is_home, as the table did before 899beee
 	s("x") = 0 : s("y") = 0 : s("z") = 0
 	s("vx") = 0 : s("vy") = 0 : s("vz") = 0
 	CTB_Scns.Add name, s
@@ -763,7 +764,10 @@ Sub CTB_OnBallStarted(args)
 End Sub
 
 Sub CTB_OnHome(args)
-	If CTB_State = "run" And IsEmpty(CTB_THome) Then CTB_THome = gametime - CTB_T0
+	If CTB_State = "run" And IsEmpty(CTB_THome) Then
+		CTB_THome = gametime - CTB_T0
+		If CTB_Scn("raise_dt2_on_arrival") Then DispatchPinEvent "dt2_enable_keepup", Null
+	End If
 End Sub
 
 Sub CTB_OnReturnDone(args)

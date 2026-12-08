@@ -1182,7 +1182,7 @@ finish:
   # Invisible physics-only parts (walls, lids) copied from the source pack into the baked pack
   # on every finish, so adding or changing one needs no new derive or bake. They must stay
   # invisible (nothing of them is baked); finish stops if one is visible.
-  physics_only_parts: [DrainSubwayLid, DrainSubwayOuterWall]
+  physics_only_parts: [DrainSubwayLid, DrainSubwayOuterWall, InvisibleCaptiveBallCeiling]
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.

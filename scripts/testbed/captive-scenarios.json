@@ -141,6 +141,16 @@
       "repeat": 20
     },
     {
+      "name": "home_escape_old_dt2",
+      "_comment": "As home_escape at 34, with drop target 2 raised the moment the ball arrives, as the table did before the fix (899beee). With InvisibleCaptiveBallCeiling's underside solid, the popped ball should stay in the lane.",
+      "start": "subway_kicker",
+      "upper_kick_force": 34,
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "raise_dt2_on_arrival": true,
+      "repeat": 20
+    },
+    {
       "name": "subway_angle",
       "start": "subway_kicker",
       "subway_kick_angle": [
