@@ -167,15 +167,27 @@ upper kicker's (-160, 45), and `drain_kick_angle` / `drain_kick_force` the drain
 every run (the `kicks` column has the kicks actually made; `settings.seed` makes a session repeatable).
 The force sweeps `subway_force` (30–90), `ramp_force` (6–40) and `upper_force` (25–55) run with a
 jitter of ±1 force and ±0.5°. The report prints, for each, the lowest force from which every
-value up came home every time: that, with some margin, is the weakest kick to use. First sweep
-(10 runs per value): the subway kick came home from 60 to 90, with two `home_left` at 74 and 76 (below).
-The ramp kick came home from 14 to 30, and once each at 33 and 36 it left the ball rocking in the
-dip short of the upper kicker until timeout. The upper kick at 25 fell back into its kicker (`loop:`).
+value up came home every time: that, with some margin, is the weakest kick to use. Two sweep
+sessions, 10 runs per value each:
 
-`home_left` means the ball reached the captive switch, `captive_return_done` posted, and 1.5 s later
-the ball was on the lower playfield (467,1744 and 450,1674, at playfield height), with no other switch
-hit on the way. In a game this would be a ball loose on the playfield while GLF counts the captive
-ball as home. Two runs in 200; the trajectory files show how it left. `disable_parts` turns collision off
+| kick | table | home every time | fails |
+|---|---|---|---|
+| subway | 8, 85 | 35 to 90 | 30: the ball rolls back into the subway kicker every 4.4 s |
+| captive ramp | -167, 30 | 14 to 30 | 6 and 10 fall short; 33 failed 1 run in 10 in both sessions and 36 in one; 40 failed 10 of 10. All of them stop in the dip at about (770, 710, -68), short of the upper kicker |
+| upper | -160, 45 | 38 to 55 | 25 and 30: falls back into its kicker (`loop:`); 34: reaches the captive spot, then leaves it in 5 of 10 |
+
+The subway kick has a wide margin. The ramp kick sits at the strong edge of its window, so the low
+20s would leave room on both sides. The upper kick has about 7 to spare.
+
+`home_left` means the ball reached the captive spot (`s_captive_ball`, then `captive_return_done`),
+and 1.5 s later it was on the lower playfield at playfield height, with no other switch hit on the
+way: (467,1744), (450,1674), (409,2022), (472,1742), and once in the drain. It happened in 4 of
+about 330 runs at the table's own upper kick, and in 5 of 10 at an upper kick of 34. In a game, that
+is a ball loose on the playfield while GLF counts the captive ball as home. The captive lane runs
+from the upper kicker down to the captive spot, between `InvisibleCaptiveBallWall` and `Wall017`,
+under `InvisibleCaptiveBallCeiling` (z 68), and two invisible posts (`Primitive014` at 698,950 and
+`Primitive021` at 638,930, 44 units apart) close its lower end. The `home_escape` scenario repeats
+upper kicks of 32 to 36. A run's detail now says where and how fast the ball left the spot. `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
@@ -186,7 +198,7 @@ plots outcome counts, top view of the hairpin and left leg, height above the flo
 the centerline along the ramp, and home rate against swept values.
 
 **Real game, several balls draining** (`"start": "game_drain"`). Every other start runs in attract
-mode. This one runs a real game. With free play on it starts a game, then launches the ball in the
+mode. This one runs a real game. With free play on it starts a game the way the start key does (`request_to_start_game`), then launches the ball in the
 plunger lane with `auto_launch_plunger` and holds it still above the upper-left playfield once it is up the
 shooter lane. It clears `ball_just_started` first, so the new-ball ball save never starts. With
 `"balls": 3` it adds a ball as a multiball does (BIP + 1, `Glf_ReleaseBall`), launches it and holds
