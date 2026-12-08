@@ -98,7 +98,7 @@ Sub CreateCharactersMode()
                     End With
                     Select Case characters(x).Name
                         Case "sookie"
-                            ' Bonus held for the rest of the game
+                            ' Bonus held for the next ball
                             With .Variable("sookie_bonus_held")
                                 .Action = "set"
                                 .Int = 1
