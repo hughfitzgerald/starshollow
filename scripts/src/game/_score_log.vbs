@@ -28,7 +28,8 @@
 '   score   the player's score after this line (blank where it isn't known)
 '
 ' Kinds:
-'   game_start  detail = wall-clock date and time
+'   game_start  detail = wall-clock date and time; source = the .vpx file name
+'               (Table1.FileName, no extension), blank on a VPX without it
 '   score       an award through the score mode (modes/score.vbs)
 '   deferred    timed-mode points held for the end-of-ball bonus (DeferModeScoring)
 '   mystery     the mystery award picked; detail = its short name and text
@@ -179,12 +180,23 @@ Function ScoreLog_OnBonus(args)
     ScoreLog_Write "bonus", "", ScoreLog_Kwarg(args(1), "entry"), ScoreLog_Kwarg(args(1), "hits"), "", ScoreLog_Kwarg(args(1), "score"), ""
 End Function
 
+' The .vpx file's name without its extension, which the builds name after the
+' build. Only newer VPX versions have Table1.FileName: "" where it's missing.
+' A renamed file says so here, while ScoreLog_Build keeps the real build.
+Function ScoreLog_TableFileName()
+    ScoreLog_TableFileName = ""
+    On Error Resume Next
+    ScoreLog_TableFileName = Table1.FileName
+    Err.Clear
+    On Error Goto 0
+End Function
+
 Function ScoreLog_OnGameStarted(args)
     If IsObject(args(1)) Then Set ScoreLog_OnGameStarted = args(1) Else ScoreLog_OnGameStarted = args(1)
     ScoreLog_GameNumber = ScoreLog_GameNumber + 1
     ScoreLog_Players = 0
     If Not ScoreLog_Enabled Then Exit Function
-    ScoreLog_WriteFor "", "", "game_start", "", FormatDateTime(Now(), vbGeneralDate), "", "", "", ""
+    ScoreLog_WriteFor "", "", "game_start", ScoreLog_TableFileName(), FormatDateTime(Now(), vbGeneralDate), "", "", "", ""
 End Function
 
 Function ScoreLog_OnBallStarted(args)
