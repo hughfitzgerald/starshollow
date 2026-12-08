@@ -55,6 +55,7 @@ Dim CTB_MaxZ, CTB_MaxZX, CTB_MaxZY, CTB_MaxZT, CTB_MinZ
 Dim CTB_Switches, CTB_TrajN
 Dim CTB_Traj()
 Dim CTB_SlowSince, CTB_ReturnDone
+Dim CTB_SwCount : Set CTB_SwCount = CreateObject("Scripting.Dictionary")
 
 '----- config helpers, called from the generated CTB_LoadConfig -----
 Function CTB_NewScenario(name)
@@ -70,6 +71,7 @@ Function CTB_NewScenario(name)
 	s("drain_kick_force") = Empty
 	s("ball_mass") = Empty
 	s("ball_radius") = Empty
+	s("dt2") = Empty                ' down | up | as_is (Empty = settings "dt2", default down)
 	s("x") = 0 : s("y") = 0 : s("z") = 0
 	s("vx") = 0 : s("vy") = 0 : s("vz") = 0
 	CTB_Scns.Add name, s
@@ -353,9 +355,10 @@ Sub CTB_StartRun()
 	ReDim CTB_Traj(2000) : CTB_TrajN = 0
 	CTB_SlowSince = Empty
 	CTB_ReturnDone = False
+	CTB_SwCount.RemoveAll
 	CTB_T0 = gametime
 
-	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat")
+	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat") & " (start " & s("start") & ")"
 
 	On Error Resume Next
 	If Not IsEmpty(s("ball_mass")) Then CTB_Ball.Mass = s("ball_mass")
@@ -373,6 +376,13 @@ Sub CTB_StartRun()
 	CTB_SetMachineVar "captive_returning", 0
 	CTB_SetMachineVar "captive_capture_pending", 0
 	DispatchPinEvent "disable_captive_ramp_kicker_hold", Null
+	' Drop target 2 stands between the upper kicker and the captive spot. Attract mode
+	' raises it (reset_complete); Logan qualify knocks it down and it stays down until
+	' the next ball starts or another mode resets it.
+	Dim dt2 : dt2 = s("dt2")
+	If IsEmpty(dt2) Then dt2 = CTB_C("dt2", "down")
+	If dt2 = "down" Then DispatchPinEvent "dt2_knockdown", Null
+	If dt2 = "up" Then DispatchPinEvent "dt2_reset", Null
 
 	Select Case s("start")
 		Case "drain"
@@ -507,6 +517,15 @@ Sub CTB_OnSwitch(args)
 	If CTB_State <> "run" And CTB_State <> "wait_drain" Then Exit Sub
 	t = gametime - CTB_T0
 	CTB_Switches = CTB_Switches & sw & "@" & t & ";"
+	CTB_SwCount(sw) = CTB_SwCount(sw) + 1
+	CTB_Log "  " & t & " ms: " & sw & CTB_IIf(CTB_SwCount(sw) > 1, " (x" & CTB_SwCount(sw) & ")", "") & _
+		" at " & Round(CTB_Ball.X) & "," & Round(CTB_Ball.Y) & "," & Round(CTB_Ball.Z)
+	' A kicker that keeps getting the ball back (e.g. the upper kicker's kick bouncing off
+	' a raised drop target) never stalls: end the run.
+	If CTB_SwCount(sw) > CTB_C("max_switch_repeats", 4) And CTB_Outcome = "" Then
+		CTB_Outcome = "loop:" & sw
+		CTB_Detail = CTB_SwCount(sw) & " hits, phase " & CTB_Phase
+	End If
 	Select Case sw
 		Case "s_DrainSubwayKicker"
 			If IsEmpty(CTB_TSubwayHit) Then CTB_TSubwayHit = t

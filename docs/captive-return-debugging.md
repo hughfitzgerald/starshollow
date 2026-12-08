@@ -112,6 +112,18 @@ npm run captive-testbed -- --vlm                          # the baked VLM pack, 
 npm run captive-report -- ../build/captive-testbed/<time> # plots and per-run analysis
 ```
 
+**What you see.** By default the staged table is in x-ray view: playfield, plastics, inserts and GI
+overlays hidden, and the subway's invisible ramps drawn (with low walls), so the ball can be watched
+from the drain to the captive spot. Only `visible` flags change; collisions are the same
+(`--no-xray` keeps the normal look). The lid and outer wall stay invisible. The terminal shows the
+test bed's log as it goes: each run, every switch the ball hits (time and position), each outcome.
+
+Drop target 2 sits between the upper kicker and the captive spot. Attract mode raises it, which in
+the first real run sent the upper kicker's kick back into the kicker over and over. Each run now
+knocks it down (`"dt2": "down"`, as Logan qualify leaves it) unless the scenario says `"up"` or
+`"as_is"`; `drain_dt2_up` runs the route with it standing. A route switch hit more than
+`max_switch_repeats` (4) times ends the run as `loop:<switch>`.
+
 Other options: `--pack <dir>` (any pack, with its own script.vbs), `--out <dir>`, `--timeout <min>`,
 `--no-timer`, `--dry-run` (stage only). `VPINBALL` picks the executable, as for `npm run play`.
 

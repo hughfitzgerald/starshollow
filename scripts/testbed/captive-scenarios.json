@@ -12,7 +12,9 @@
     "home_radius": 40,
     "stall_ms": 4000,
     "stall_speed": 0.3,
-    "allowed_switches": []
+    "allowed_switches": [],
+    "dt2": "down",
+    "max_switch_repeats": 4
   },
   "scenarios": [
     {
@@ -29,17 +31,36 @@
       "repeat": 25
     },
     {
+      "name": "drain_dt2_up",
+      "_comment": "As drain_real, but with drop target 2 standing (attract mode, or a mode that reset it during Logan multiball).",
+      "start": "drain",
+      "trigger": "kick",
+      "dt2": "up",
+      "repeat": 5
+    },
+    {
       "name": "subway_force",
       "_comment": "Kick strength sweep, same angle as the table (8).",
       "start": "subway_kicker",
       "subway_kick_angle": 8,
-      "subway_kick_force": [78, 80, 82, 85, 88, 90],
+      "subway_kick_force": [
+        78,
+        80,
+        82,
+        85,
+        88,
+        90
+      ],
       "repeat": 10
     },
     {
       "name": "subway_angle",
       "start": "subway_kicker",
-      "subway_kick_angle": [5, 8, 11],
+      "subway_kick_angle": [
+        5,
+        8,
+        11
+      ],
       "subway_kick_force": 85,
       "repeat": 10
     },

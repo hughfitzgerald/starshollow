@@ -17,6 +17,9 @@
 //   --out <dir>          output folder (default build/captive-testbed/<timestamp>)
 //   --timeout <min>      give up after this many minutes (default: worked out from the scenarios)
 //   --no-timer           don't add the CTB_Timer part (the test bed then ticks once per frame)
+//   --no-xray            keep the table's look (by default the playfield, plastics, inserts and GI
+//                        overlays are hidden and the invisible subway ramps shown, so the ball can be
+//                        watched all the way home; hiding a part doesn't change its collisions)
 //   --dry-run            stage everything, print the VPinball command, don't run it
 //
 // What it does: stages a copy of the pack (big asset folders are symlinked) with the
@@ -33,7 +36,7 @@ const projectRoot = path.join(__dirname, '..');
 const game = fs.readFileSync(path.join(projectRoot, 'gamename.txt'), 'utf8').split(/\r?\n/)[0].trim();
 
 function parseArgs(argv) {
-    const a = { scenarios: path.join(__dirname, 'testbed', 'captive-scenarios.json'), timer: true };
+    const a = { scenarios: path.join(__dirname, 'testbed', 'captive-scenarios.json'), timer: true, xray: true };
     for (let i = 0; i < argv.length; i++) {
         const k = argv[i];
         const next = () => {
@@ -49,6 +52,7 @@ function parseArgs(argv) {
             case '--out': a.out = path.resolve(next()); break;
             case '--timeout': a.timeoutMin = parseFloat(next()); break;
             case '--no-timer': a.timer = false; break;
+            case '--no-xray': a.xray = false; break;
             case '--dry-run': a.dryRun = true; break;
             case '-h': case '--help':
                 console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n'));
@@ -115,7 +119,7 @@ function vbsValue(v) {
     return `"${String(v).replace(/"/g, '""')}"`;
 }
 
-const SCENARIO_KEYS = ['start', 'trigger', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
+const SCENARIO_KEYS = ['start', 'trigger', 'dt2', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
     'drain_kick_angle', 'drain_kick_force', 'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
 
 function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
@@ -216,6 +220,39 @@ function stageCompanions(srcPack, stagedPack) {
     return log;
 }
 
+// X-ray view: hide what's between the camera and the subway, show the subway's invisible
+// ramps and floors. Only 'visible' flags change, so collisions are the same.
+const XRAY_HIDE_GROUPS = new Set(['Playfield_Mesh_Layer', 'Plastics', 'GI_Layer', 'Insert_Lights', 'Insert_Primitives', 'PF_Sized_Flashers', 'Shadows']);
+const XRAY_HIDE_NAME = /playfield|plastic/i;                        // also BM_/LM_ parts of a VLM bake
+const XRAY_SHOW = /^(DrainSubway|DrainSubwayFloor|CaptiveRampHigh|CaptiveRampLow|CaptiveRampFloor|CaptiveSubwayFloor)$/;
+
+function applyXray(stagedPack) {
+    const dir = path.join(stagedPack, 'parts');
+    let hidden = 0, shown = 0;
+    for (const f of fs.readdirSync(dir)) {
+        if (!f.endsWith('.json')) continue;
+        const name = f.slice(0, -5);
+        const file = path.join(dir, f);
+        let p;
+        try { p = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
+        if (!('visible' in p)) continue;
+        if (XRAY_SHOW.test(name)) {
+            p.visible = true;
+            // low walls, so they don't hide the ball from the camera
+            for (const k of ['left_wall_height_visible', 'right_wall_height_visible']) if (k in p) p[k] = Math.min(p[k], 10);
+            if ('side_visible' in p) p.side_visible = p.$type !== 'surface' || /Floor$/.test(name) ? p.side_visible : true;
+            shown++;
+        } else if (XRAY_HIDE_GROUPS.has(p.part_group) || XRAY_HIDE_NAME.test(name)) {
+            if (!p.visible) continue;
+            p.visible = false;
+            if ('side_visible' in p) p.side_visible = false;
+            hidden++;
+        } else continue;
+        fs.writeFileSync(file, JSON.stringify(p, null, 2));
+    }
+    return `x-ray: ${hidden} parts hidden, ${shown} subway parts shown`;
+}
+
 function kickerNames(packDir) {
     const partsDir = path.join(packDir, 'parts');
     const names = [];
@@ -307,6 +344,7 @@ function main() {
     const stagedPack = path.join(out, 'pack', game);
     stagePack(srcPack, stagedPack, full.replace(/\r?\n/g, eol), a.timer);
     console.log(`Next to the pack: ${stageCompanions(srcPack, stagedPack).join(', ')}`);
+    if (a.xray) console.log(applyXray(stagedPack));
     fs.writeFileSync(path.join(out, 'scenarios.json'), JSON.stringify({ settings: cfg.settings, scenarios }, null, 2));
 
     const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
@@ -330,6 +368,7 @@ function main() {
     const t0 = Date.now();
     let resultsDir = out;
     let seen = 0;
+    let sessionSeen = 0;
     let doneAt = 0;
     const candidates = [out, path.join(out, 'captive_testbed_out'), path.join(stagedPack, 'captive_testbed_out')];
     const scriptLines = fs.readFileSync(path.join(stagedPack, 'script.vbs'), 'utf8').split(/\r?\n/);
@@ -351,6 +390,13 @@ function main() {
         if (!fs.existsSync(path.join(resultsDir, 'results.tsv'))) {
             const found = candidates.find(d => fs.existsSync(path.join(d, 'results.tsv')));
             if (found) resultsDir = found;
+        }
+        // the test bed's own log, as it happens: each run, each switch the ball hits, each outcome
+        const sessionFile = path.join(resultsDir, 'session.txt');
+        if (fs.existsSync(sessionFile)) {
+            const lines = fs.readFileSync(sessionFile, 'utf8').split(/\r?\n/).filter(Boolean);
+            for (const l of lines.slice(sessionSeen)) console.log(l.split('\t').slice(1).join(' '));
+            sessionSeen = lines.length;
         }
         const rows = readResults(resultsDir);
         for (const r of rows.slice(seen)) {
