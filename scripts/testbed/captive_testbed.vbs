@@ -1082,27 +1082,33 @@ End Sub
 ' the kicker has let it go (VPX fires UnHit, GLF sees an ordinary eject).
 Dim CTB_RecoverTries, CTB_RecoverKickT
 
+Dim CTB_RecoverKicker
+
 Sub CTB_Recover()
 	CTB_RestoreRunSettings
 	CTB_RecoverTries = 0
 	CTB_RecoverKickT = -100000
+	CTB_RecoverKicker = ""
 	CTB_SetState "recover"
 End Sub
 
-' The direction each kicker normally ejects in, so the release kick has room to go.
-Function CTB_ReleaseAngle(name)
+' Each kicker's own eject (the table's angle and force), so the release kick is one
+' the kicker is known to get a ball out with.
+Function CTB_ReleaseKick(name)
 	Select Case name
-		Case "s_CaptiveRampUpperKicker" : CTB_ReleaseAngle = -160
-		Case "s_CaptiveRampKicker" : CTB_ReleaseAngle = -167
-		Case "s_DrainSubwayKicker" : CTB_ReleaseAngle = 8
-		Case "s_HiddenUpperRightKicker" : CTB_ReleaseAngle = 160
-		Case "s_DropTargetKicker" : CTB_ReleaseAngle = -110
-		Case "s_VUK1" : CTB_ReleaseAngle = -19
-		Case "Drain" : CTB_ReleaseAngle = 93
-		Case Else : CTB_ReleaseAngle = 0
+		Case "s_CaptiveRampUpperKicker" : CTB_ReleaseKick = Array(-160, 45)
+		Case "s_CaptiveRampKicker" : CTB_ReleaseKick = Array(-167, 30)
+		Case "s_DrainSubwayKicker" : CTB_ReleaseKick = Array(8, 85)
+		Case "s_HiddenUpperRightKicker" : CTB_ReleaseKick = Array(160, 20)
+		Case "s_DropTargetKicker" : CTB_ReleaseKick = Array(-110, 20)
+		Case "s_VUK1" : CTB_ReleaseKick = Array(-19, 20)
+		Case "Drain" : CTB_ReleaseKick = Array(93, 10)
+		Case Else : CTB_ReleaseKick = Array(0, 20)
 	End Select
 End Function
 
+' A kicker that counts a ball and has the ball (near) its center. VPX only lets go of
+' a ball once it is out past the kicker's radius plus the ball's, so "near" is generous.
 Function CTB_HoldingKicker()
 	Dim n, k
 	CTB_HoldingKicker = ""
@@ -1111,7 +1117,7 @@ Function CTB_HoldingKicker()
 		Set k = Eval(n)
 		If Err.Number = 0 Then
 			If k.BallCntOver > 0 Then
-				If CTB_Dist2(CTB_Ball.X, CTB_Ball.Y, k.X, k.Y) < k.Radius + 10 Then CTB_HoldingKicker = n
+				If CTB_Dist2(CTB_Ball.X, CTB_Ball.Y, k.X, k.Y) < k.Radius + 60 Then CTB_HoldingKicker = n
 			End If
 		End If
 		Err.Clear
@@ -1120,28 +1126,39 @@ Function CTB_HoldingKicker()
 	Next
 End Function
 
+' Kick the ball out of the kicker that holds it, and wait until that kicker no longer
+' counts it (VPX saw it leave, UnHit fired) before moving it home. A ball moved away
+' while still counted stays counted for good. If it falls back in, kick again, turning
+' a little each time.
 Sub CTB_TickRecover()
-	Dim n, k
-	n = CTB_HoldingKicker()
-	If n <> "" Then
-		If gametime - CTB_RecoverKickT < 400 Then Exit Sub   ' give the last kick time to clear the kicker
-		If CTB_RecoverTries >= 8 Then
-			CTB_Log "  recover: " & n & " won't let the ball go"
-			CTB_RecoverHome
-			Exit Sub
-		End If
-		Set k = Eval(n)
-		k.Enabled = True
-		k.Kick CTB_ReleaseAngle(n) + 90 * CTB_RecoverTries, 12
-		CTB_Log "  recover: kicking the ball out of " & n & CTB_IIf(CTB_RecoverTries > 0, " (try " & (CTB_RecoverTries + 1) & ")", "")
-		CTB_RecoverTries = CTB_RecoverTries + 1
-		CTB_RecoverKickT = gametime
+	Dim k, kk
+	If CTB_RecoverKicker = "" Then
+		CTB_RecoverKicker = CTB_HoldingKicker()
+		If CTB_RecoverKicker = "" Then CTB_RecoverHome : Exit Sub
+		CTB_RecoverKickT = -100000
+	End If
+	Set k = Eval(CTB_RecoverKicker)
+	If k.BallCntOver = 0 Then
+		' Released. Let it get clear, then look again (it may be in another kicker now).
+		If gametime - CTB_RecoverKickT < 150 Then Exit Sub
+		CTB_Log "  recover: " & CTB_RecoverKicker & " let the ball go"
+		CTB_RecoverKicker = ""
 		Exit Sub
 	End If
-	' Not in a kicker (any more): wait a moment after a release kick so the kicker's
-	' UnHit is through, then put the ball home.
-	If gametime - CTB_RecoverKickT < 100 Then Exit Sub
-	CTB_RecoverHome
+	If gametime - CTB_RecoverKickT < 800 Then Exit Sub
+	If CTB_RecoverTries >= 8 Then
+		CTB_Log "  recover: " & CTB_RecoverKicker & " still counts a ball after 8 kicks (ball at " & _
+			Round(CTB_Ball.X) & "," & Round(CTB_Ball.Y) & "," & Round(CTB_Ball.Z) & ")"
+		CTB_RecoverKicker = ""
+		CTB_RecoverHome
+		Exit Sub
+	End If
+	kk = CTB_ReleaseKick(CTB_RecoverKicker)
+	k.Enabled = True
+	k.Kick kk(0) + 30 * CTB_RecoverTries, kk(1)
+	CTB_Log "  recover: kicking the ball out of " & CTB_RecoverKicker & CTB_IIf(CTB_RecoverTries > 0, " (try " & (CTB_RecoverTries + 1) & ")", "")
+	CTB_RecoverTries = CTB_RecoverTries + 1
+	CTB_RecoverKickT = gametime
 End Sub
 
 Sub CTB_RecoverHome()

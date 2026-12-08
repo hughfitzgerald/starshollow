@@ -137,9 +137,11 @@ starting up, then for each run: sets the machine vars as they are when a Logan m
 ball (`captive_ball_captive` 0), posts `disable_captive_ramp_kicker_hold`, and moves `LoganBall` to the
 scenario's start. From there it is the table's own code: `KickDrainToCaptivity`, the
 `drain_subway_kicker` device and `DrainSubwayKickerEject`, the ramp kickers, and the basement mode's
-`captive_ball_is_home` / `captive_return_done`. Afterwards the ball is put back at the captive spot (if a kicker holds it, it is kicked out
-sideways first: a kicker only lets go of a ball it sees leave, so a ball moved straight out of one
-stays counted in it for good),
+`captive_ball_is_home` / `captive_return_done`. Afterwards the ball is put back at the captive spot.
+If a kicker holds the ball, the test bed first kicks it out with the kicker's own eject, and moves
+it only once the kicker's count has dropped to 0. A kicker only lets go of a ball it sees leave, and
+VPX sees that only once the ball is past the kicker's radius plus its own. A ball moved before then
+stays counted for good, which is what stopped the first sweep session.
 the captive machine vars are reset, and the next run starts once the table is clean (ball home, drain
 empty, trough full, subway kickers empty); three failed clean-ups stop the session.
 
@@ -163,9 +165,17 @@ eject callback, `ramp_kick_*` the captive ramp kicker's kick home (-167, 30), `u
 upper kicker's (-160, 45), and `drain_kick_angle` / `drain_kick_force` the drain kick (93, 10).
 `kick_force_jitter` / `kick_angle_jitter` add a random ± change to each of the three route kicks on
 every run (the `kicks` column has the kicks actually made; `settings.seed` makes a session repeatable).
-The force sweeps `subway_force` (60–90), `ramp_force` (14–36) and `upper_force` (25–55) run with a
+The force sweeps `subway_force` (30–90), `ramp_force` (6–40) and `upper_force` (25–55) run with a
 jitter of ±1 force and ±0.5°. The report prints, for each, the lowest force from which every
-value up came home every time: that, with some margin, is the weakest kick to use. `disable_parts` turns collision off
+value up came home every time: that, with some margin, is the weakest kick to use. First sweep
+(10 runs per value): the subway kick came home from 60 to 90, with two `home_left` at 74 and 76 (below).
+The ramp kick came home from 14 to 30, and once each at 33 and 36 it left the ball rocking in the
+dip short of the upper kicker until timeout. The upper kick at 25 fell back into its kicker (`loop:`).
+
+`home_left` means the ball reached the captive switch, `captive_return_done` posted, and 1.5 s later
+the ball was on the lower playfield (467,1744 and 450,1674, at playfield height), with no other switch
+hit on the way. In a game this would be a ball loose on the playfield while GLF counts the captive
+ball as home. Two runs in 200; the trajectory files show how it left. `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
