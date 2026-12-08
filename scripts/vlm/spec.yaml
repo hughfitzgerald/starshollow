@@ -1214,6 +1214,9 @@ finish:
       {
         reflection_probe: "Playfield Reflections",
         reflection_strength: 0.29411765933036804,
+        # "Hide parts behind" (depth mask): VLM exports it off, so parts under the playfield
+        # showed faintly through it (Dec 7). Bias left at 0: -500 broke the plastics and ramp refraction.
+        use_depth_mask: true,
       }
     # The baked flipper bats (live flippers are hidden) show in that probe, as the live ones did.
     '^(BM|LM)_.*MV_[LR]Flip\d*$': { reflection_enabled: true }
