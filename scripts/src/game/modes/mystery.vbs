@@ -13,7 +13,9 @@ Sub CreateMysteryMode()
 
             .Add "balldevice_scoop_ball_entered{modes.skillshots.active==False}", Array("check_mystery", "unlight_scoop_minigame")
 
-            .Add "check_mystery{current_player.shot_mystery_ready==0}", Array("check_minigame")
+            ' In a multiball the multiball mode ejects the scoop itself when mystery isn't lit,
+            ' so the minigame check (which would post a second release_scoop_hold) is skipped.
+            .Add "check_mystery{current_player.shot_mystery_ready==0 and modes.jd_multiball.active==False and modes.ll_multiball.active==False}", Array("check_minigame")
             ' Mystery is collected in Jess/Dean and Logan multiball too: the scoop holds the ball
             ' for the award, and those modes keep running (nothing in them pauses). The one
             ' exception is Logan's win light, when the scoop is the lock-away shot instead.
