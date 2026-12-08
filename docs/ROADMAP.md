@@ -15,7 +15,7 @@
 - **Commands:** "Idea: …", "Check T1, B2", "Correction: …", "Triage" (Inbox + the Google Doc), "Re-check verify items".
 
 ## Inbox
-- allow mystery in Logan multiball and Jess/Dean multiball, but figure out how it works wrt returning captive ball when you win the mode 
+- allow mystery in Logan multiball and Jess/Dean multiball, but figure out how it works wrt receiving ball in scoop to win the mode 
 - still some situations where we lose the captive ball (just onto the playfield?)
 - desynchronize the skillshots lights
 - build wall(s) that keep you from getting into the right bumper stuck area
