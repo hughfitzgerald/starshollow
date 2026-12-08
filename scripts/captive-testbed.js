@@ -119,7 +119,8 @@ function vbsValue(v) {
     return `"${String(v).replace(/"/g, '""')}"`;
 }
 
-const SCENARIO_KEYS = ['start', 'trigger', 'dt2', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
+const LIST_KEYS = new Set(['disable_parts']);
+const SCENARIO_KEYS = ['start', 'trigger', 'dt2', 'disable_parts', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
     'drain_kick_angle', 'drain_kick_force', 'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
 
 function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
@@ -138,7 +139,7 @@ function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
         L.push(`\tSet s = CTB_NewScenario(${vbsValue(s.name)})`);
         for (const k of SCENARIO_KEYS) {
             if (s[k] == null) continue;
-            if (Array.isArray(s[k])) die(`${s.name}.${k}: a list is only allowed for ${Object.keys(SWEEP_KEYS).join(', ')}`);
+            if (Array.isArray(s[k]) && !LIST_KEYS.has(k)) die(`${s.name}.${k}: a list is only allowed for ${Object.keys(SWEEP_KEYS).join(', ')}`);
             L.push(`\ts(${vbsValue(k)}) = ${vbsValue(s[k])}`);
         }
     }

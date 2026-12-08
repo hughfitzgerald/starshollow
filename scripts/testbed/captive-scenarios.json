@@ -39,6 +39,27 @@
       "repeat": 5
     },
     {
+      "name": "drain_no_lid",
+      "_comment": "As drain_real with DrainSubwayLid not colliding: does the hairpin launch come back?",
+      "start": "drain",
+      "trigger": "kick",
+      "disable_parts": [
+        "DrainSubwayLid"
+      ],
+      "repeat": 25
+    },
+    {
+      "name": "drain_no_lid_no_wall",
+      "_comment": "As drain_real with neither fix (the VLM build before vlm_finish copied them).",
+      "start": "drain",
+      "trigger": "kick",
+      "disable_parts": [
+        "DrainSubwayLid",
+        "DrainSubwayOuterWall"
+      ],
+      "repeat": 25
+    },
+    {
       "name": "subway_force",
       "_comment": "Kick strength sweep, same angle as the table (8).",
       "start": "subway_kicker",

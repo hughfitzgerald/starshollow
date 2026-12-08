@@ -132,7 +132,9 @@ starting up, then for each run: sets the machine vars as they are when a Logan m
 ball (`captive_ball_captive` 0), posts `disable_captive_ramp_kicker_hold`, and moves `LoganBall` to the
 scenario's start. From there it is the table's own code: `KickDrainToCaptivity`, the
 `drain_subway_kicker` device and `DrainSubwayKickerEject`, the ramp kickers, and the basement mode's
-`captive_ball_is_home` / `captive_return_done`. Afterwards the ball is put back at the captive spot,
+`captive_ball_is_home` / `captive_return_done`. Afterwards the ball is put back at the captive spot (if a kicker holds it, it is kicked out
+sideways first: a kicker only lets go of a ball it sees leave, so a ball moved straight out of one
+stays counted in it for good),
 the captive machine vars are reset, and the next run starts once the table is clean (ball home, drain
 empty, trough full, subway kickers empty); three failed clean-ups stop the session.
 
@@ -152,7 +154,8 @@ drain, then `KickDrainToCaptivity`, or with `"trigger": "recovery"` the attract-
 `CaptiveRecoveryStart`), `subway_kicker` (ball dropped into `s_DrainSubwayKicker`), or `position`
 (ball placed at `x y z` with `vx vy vz`, e.g. just before the hairpin). `subway_kick_angle` /
 `subway_kick_force` replace the table's kick (8, 85) through the device's eject callback,
-`drain_kick_angle` / `drain_kick_force` the drain kick (93, 10), and `ball_mass` / `ball_radius` change
+`drain_kick_angle` / `drain_kick_force` the drain kick (93, 10), `disable_parts` turns collision off
+on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
 

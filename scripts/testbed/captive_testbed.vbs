@@ -71,6 +71,7 @@ Function CTB_NewScenario(name)
 	s("drain_kick_force") = Empty
 	s("ball_mass") = Empty
 	s("ball_radius") = Empty
+	s("disable_parts") = Array()    ' parts whose Collidable is off for the run (e.g. DrainSubwayLid)
 	s("dt2") = Empty                ' down | up | as_is (Empty = settings "dt2", default down)
 	s("x") = 0 : s("y") = 0 : s("z") = 0
 	s("vx") = 0 : s("vy") = 0 : s("vz") = 0
@@ -140,9 +141,17 @@ End Function
 Function CTB_PartInfo(name)
 	Dim m
 	On Error Resume Next
-	m = name & ": collidable=" & Eval(name & ".Collidable") & " bottomSolid=" & Eval(name & ".IsBottomSolid") & _
-		" z=" & Eval(name & ".HeightBottom") & ".." & Eval(name & ".HeightTop")
-	If Err.Number <> 0 Then m = name & ": NOT IN TABLE (" & Err.Description & ")"
+	Dim v : v = Eval(name & ".Collidable")
+	If Err.Number <> 0 Then
+		m = name & ": NOT IN TABLE (" & Err.Description & ")"
+	Else
+		m = name & ": collidable=" & v
+		Err.Clear
+		v = Eval(name & ".IsBottomSolid")
+		If Err.Number = 0 Then m = m & " bottomSolid=" & v
+		Err.Clear
+		m = m & " z=" & Eval(name & ".HeightBottom") & ".." & Eval(name & ".HeightTop")
+	End If
 	Err.Clear
 	On Error GoTo 0
 	CTB_PartInfo = m
@@ -222,6 +231,7 @@ Sub CTB_Tick()
 		Case "next" : CTB_TickNext
 		Case "wait_drain" : CTB_TickWaitDrain
 		Case "run" : CTB_TickRun
+		Case "recover" : CTB_TickRecover
 		Case "settle" : If gametime - CTB_StateT > CTB_C("settle_ms", 1500) Then CTB_SetState "next"
 		Case "finished"
 	End Select
@@ -325,7 +335,6 @@ Sub CTB_TickNext()
 			Exit Sub
 		End If
 		CTB_Recover
-		CTB_SetState "settle"
 		Exit Sub
 	End If
 	CTB_DirtyTries = 0
@@ -358,13 +367,16 @@ Sub CTB_StartRun()
 	CTB_SwCount.RemoveAll
 	CTB_T0 = gametime
 
-	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat") & " (start " & s("start") & ")"
+	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat") & " (start " & s("start") & ")" & _
+		CTB_IIf(UBound(s("disable_parts")) >= 0, " without " & Join(s("disable_parts"), ", "), "")
 
 	On Error Resume Next
 	If Not IsEmpty(s("ball_mass")) Then CTB_Ball.Mass = s("ball_mass")
 	If Not IsEmpty(s("ball_radius")) Then CTB_Ball.Radius = s("ball_radius")
 	Err.Clear
 	On Error GoTo 0
+
+	CTB_SetCollidable s("disable_parts"), False
 
 	If Not IsEmpty(s("subway_kick_force")) Then
 		glf_ball_devices("drain_subway_kicker").EjectCallback = "CTB_DrainSubwayKickerEject"
@@ -581,11 +593,27 @@ Sub CTB_EndRun(outcome, detail)
 	CTB_Log "  -> " & outcome & CTB_IIf(detail <> "", " (" & detail & ")", "")
 
 	CTB_RunIdx = CTB_RunIdx + 1
-	If outcome <> "home" Then CTB_Recover Else CTB_RestoreRunSettings
-	CTB_SetState "settle"
+	If outcome <> "home" Then
+		CTB_Recover
+	Else
+		CTB_RestoreRunSettings
+		CTB_SetState "settle"
+	End If
+End Sub
+
+Sub CTB_SetCollidable(names, v)
+	Dim n
+	For Each n In names
+		On Error Resume Next
+		Eval(n).Collidable = v
+		If Err.Number <> 0 Then CTB_Log "  could not set " & n & ".Collidable: " & Err.Description
+		Err.Clear
+		On Error GoTo 0
+	Next
 End Sub
 
 Sub CTB_RestoreRunSettings()
+	CTB_SetCollidable CTB_Scn("disable_parts"), True
 	On Error Resume Next
 	glf_ball_devices("drain_subway_kicker").EjectCallback = "DrainSubwayKickerEject"
 	CTB_Ball.Mass = CTB_OrigMass
@@ -596,29 +624,81 @@ Sub CTB_RestoreRunSettings()
 End Sub
 
 ' Put LoganBall back at the captive spot and GLF's captive state back to "home".
+' A kicker only forgets a ball when physics sees the ball leave its circle: moving the
+' ball away (or switching the kicker off first) leaves BallCntOver at 1 for good. So a
+' held ball is kicked out sideways, with the kicker still on, and only moved home once
+' the kicker has let it go (VPX fires UnHit, GLF sees an ordinary eject).
+Dim CTB_RecoverTries, CTB_RecoverKickT
+
 Sub CTB_Recover()
-	Dim n, k
 	CTB_RestoreRunSettings
-	' A kicker holding the ball keeps it even when the ball is moved: kick it out first.
+	CTB_RecoverTries = 0
+	CTB_RecoverKickT = -100000
+	CTB_SetState "recover"
+End Sub
+
+' The direction each kicker normally ejects in, so the release kick has room to go.
+Function CTB_ReleaseAngle(name)
+	Select Case name
+		Case "s_CaptiveRampUpperKicker" : CTB_ReleaseAngle = -160
+		Case "s_CaptiveRampKicker" : CTB_ReleaseAngle = -167
+		Case "s_DrainSubwayKicker" : CTB_ReleaseAngle = 8
+		Case "s_HiddenUpperRightKicker" : CTB_ReleaseAngle = 160
+		Case "s_DropTargetKicker" : CTB_ReleaseAngle = -110
+		Case "s_VUK1" : CTB_ReleaseAngle = -19
+		Case "Drain" : CTB_ReleaseAngle = 93
+		Case Else : CTB_ReleaseAngle = 0
+	End Select
+End Function
+
+Function CTB_HoldingKicker()
+	Dim n, k
+	CTB_HoldingKicker = ""
 	For Each n In CTB_Kickers
 		On Error Resume Next
 		Set k = Eval(n)
 		If Err.Number = 0 Then
 			If k.BallCntOver > 0 Then
-				If CTB_Dist2(CTB_Ball.X, CTB_Ball.Y, k.X, k.Y) < k.Radius + 10 Then
-					CTB_Log "  recover: releasing the ball from " & n
-					k.Kick 0, 0
-				End If
+				If CTB_Dist2(CTB_Ball.X, CTB_Ball.Y, k.X, k.Y) < k.Radius + 10 Then CTB_HoldingKicker = n
 			End If
 		End If
 		Err.Clear
 		On Error GoTo 0
+		If CTB_HoldingKicker <> "" Then Exit Function
 	Next
+End Function
+
+Sub CTB_TickRecover()
+	Dim n, k
+	n = CTB_HoldingKicker()
+	If n <> "" Then
+		If gametime - CTB_RecoverKickT < 400 Then Exit Sub   ' give the last kick time to clear the kicker
+		If CTB_RecoverTries >= 8 Then
+			CTB_Log "  recover: " & n & " won't let the ball go"
+			CTB_RecoverHome
+			Exit Sub
+		End If
+		Set k = Eval(n)
+		k.Enabled = True
+		k.Kick CTB_ReleaseAngle(n) + 90 * CTB_RecoverTries, 12
+		CTB_Log "  recover: kicking the ball out of " & n & CTB_IIf(CTB_RecoverTries > 0, " (try " & (CTB_RecoverTries + 1) & ")", "")
+		CTB_RecoverTries = CTB_RecoverTries + 1
+		CTB_RecoverKickT = gametime
+		Exit Sub
+	End If
+	' Not in a kicker (any more): wait a moment after a release kick so the kicker's
+	' UnHit is through, then put the ball home.
+	If gametime - CTB_RecoverKickT < 100 Then Exit Sub
+	CTB_RecoverHome
+End Sub
+
+Sub CTB_RecoverHome()
 	CTB_Place CTB_Ball, CTB_HomeX, CTB_HomeY, CTB_HomeZ, 0, 0, 0
 	s_CaptiveRampUpperKicker.Enabled = False
 	RemoveDelay "captive_recovery"
 	CTB_SetMachineVar "captive_ball_captive", 1
 	CTB_SetMachineVar "captive_returning", 0
 	CTB_SetMachineVar "captive_capture_pending", 0
+	CTB_SetState "settle"
 End Sub
 '***** end of captive test bed *****
