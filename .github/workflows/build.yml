@@ -47,6 +47,7 @@ jobs:
       - name: Run Grunt to Concat VPX Files and Set Production Mode
         env:
           GAME: ${{ steps.gamename.outputs.game_name }}
+          BUILD: ${{ steps.version.outputs.build_number }}
         run: |
           # Production mode relies on the functions glf cached during a local dev-mode run
           if [ ! -f cached-functions.vbs ]; then
@@ -63,6 +64,7 @@ jobs:
           sed -e 's/\r$//' \
               -e 's/^Dim glf_production_mode : glf_production_mode = False$/Dim glf_production_mode : glf_production_mode = True/' \
               -e 's/^Dim glf_FuncCount : glf_FuncCount = 0$/Dim glf_FuncCount : glf_FuncCount = 9999/' \
+              -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD-${GITHUB_SHA::7}\"/" \
               -e 's/$/\r/' \
               "$GAME.vbs" > "$GAME/script.vbs"
           rm "$GAME.vbs"
@@ -70,6 +72,7 @@ jobs:
           # Fail rather than ship a dev-mode table if glf's lines ever change
           grep -q '^Dim glf_production_mode : glf_production_mode = True' "$GAME/script.vbs" || { echo "::error::Could not enable glf_production_mode"; exit 1; }
           grep -q '^Dim glf_FuncCount : glf_FuncCount = 9999' "$GAME/script.vbs" || { echo "::error::Could not set glf_FuncCount"; exit 1; }
+          grep -q "^Const ScoreLog_Build = \"$BUILD-" "$GAME/script.vbs" || { echo "::error::Could not stamp ScoreLog_Build"; exit 1; }
 
       - name: Download vpxtool
         run: |
