@@ -157,13 +157,8 @@ def movables_code(movables, script, src_parts_dir, parts):
             props = ["TransY"] if motion == "transy" else ["TransZ", "RotX", "RotY"]
             for prop in props:
                 i = len(polls)
-                # A dropped target sits below the playfield, which writes no depth where its art
-                # is transparent, so its additive lightmaps showed through as ghosts: hide it once
-                # it is (nearly) all the way down.
-                vis = (f"\t\tVLM_SetVis {arr}, (v > -{mv.get('drop_vpu', 54) - 2})\n"
-                       if motion == "droptarget" and prop == "TransZ" else "")
                 polls.append(f"\tv = {d}.{prop}\n\tIf v <> VLM_MvLast({i}) Then\n\t\tVLM_MvLast({i}) = v\n"
-                             f"\t\tFor Each x In {arr} : x.{prop} = v : Next\n{vis}\tEnd If")
+                             f"\t\tFor Each x In {arr} : x.{prop} = v : Next\n\tEnd If")
             log.append(f"movable {mv['name']}: {', '.join(props)} of {d}, every frame")
         elif motion == "visible":
             rx = re.compile(rf"\b{re.escape(d)}\.Visible\s*=\s*([^:\r\n']+?)\s*(?=$|:|')", re.M | re.I)
