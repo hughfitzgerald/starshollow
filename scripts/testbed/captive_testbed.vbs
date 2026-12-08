@@ -58,7 +58,7 @@ Dim CTB_Switches, CTB_TrajN
 Dim CTB_Traj()
 Dim CTB_SlowSince, CTB_ReturnDone
 Dim CTB_SwCount : Set CTB_SwCount = CreateObject("Scripting.Dictionary")
-Dim CTB_Kicks, CTB_TBallStarted, CTB_SentIdx
+Dim CTB_Kicks, CTB_TBallStarted, CTB_SentIdx, CTB_LeftHome, CTB_WasHome
 
 '----- config helpers, called from the generated CTB_LoadConfig -----
 Function CTB_NewScenario(name)
@@ -415,7 +415,7 @@ Sub CTB_StartRun()
 	CTB_SlowSince = Empty
 	CTB_ReturnDone = False
 	CTB_SwCount.RemoveAll
-	CTB_Kicks = "" : CTB_TBallStarted = Empty : CTB_SentIdx = Empty
+	CTB_Kicks = "" : CTB_TBallStarted = Empty : CTB_SentIdx = Empty : CTB_LeftHome = "" : CTB_WasHome = False
 	CTB_T0 = gametime
 
 	CTB_Log "run " & CTB_RunNo & ": " & s("name") & " #" & (CTB_RunIdx + 1) & " of " & s("repeat") & " (start " & s("start") & ")" & _
@@ -615,6 +615,18 @@ Sub CTB_TickRun()
 
 	If CTB_Outcome <> "" Then CTB_EndRun CTB_Outcome, CTB_Detail : Exit Sub
 
+	' Where and how fast the ball left the captive spot, if it does after reaching it.
+	If CTB_Phase = "home" And Not CTB_WasHome Then
+		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) <= CTB_C("home_radius", 40) Then CTB_WasHome = True
+	End If
+	If CTB_WasHome And CTB_LeftHome = "" Then
+		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) > CTB_C("left_home_radius", 70) Then
+			CTB_LeftHome = "left home at " & t & " ms, " & Round(x) & "," & Round(y) & "," & Round(z) & _
+				" v " & Round(b.VelX, 1) & "," & Round(b.VelY, 1) & "," & Round(b.VelZ, 1)
+			CTB_Log "  " & CTB_LeftHome
+		End If
+	End If
+
 	' game_drain: the balls drain one after the other; until one of them reaches the
 	' subway kicker there is nothing to check but the time.
 	If CTB_IsGame(CTB_Scn) Then
@@ -632,7 +644,7 @@ Sub CTB_TickRun()
 		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) <= CTB_C("home_radius", 40) Then
 			CTB_EndRun "home", ""
 		Else
-			CTB_EndRun "home_left", "ball at " & Round(x) & "," & Round(y) & "," & Round(z)
+			CTB_EndRun "home_left", "ball at " & Round(x) & "," & Round(y) & "," & Round(z) & CTB_IIf(CTB_LeftHome <> "", "; " & CTB_LeftHome, "")
 		End If
 		Exit Sub
 	End If
@@ -727,6 +739,13 @@ End Sub
 
 Sub CTB_OnReturnDone(args)
 	If CTB_State <> "run" Then Exit Sub
+	' A ball put home by the last run's clean-up starts the basement mode's 1.5 s settle,
+	' and its captive_return_done can land in this run: only count one that follows
+	' this run's ball reaching the captive spot.
+	If IsEmpty(CTB_THome) And CTB_Phase <> "home" Then
+		CTB_Log "  " & (gametime - CTB_T0) & " ms: captive_return_done from before this run, ignored"
+		Exit Sub
+	End If
 	CTB_TDone = gametime - CTB_T0
 	CTB_ReturnDone = True
 End Sub
@@ -907,13 +926,18 @@ Sub CTB_TickGame()
 	Dim b, i, tmp
 	Select Case CTB_GStep
 		Case "start"
+			If Not glf_gameStarted And Not CTB_FreePlayOn Then
+				DispatchPinEvent "enable_free_play", Null
+				CTB_FreePlayOn = True
+			End If
+			CTB_GSetStep "press_start"
+		Case "press_start"
+			If gametime - CTB_GStepT < 300 Then Exit Sub
 			If Not glf_gameStarted Then
-				If Not CTB_FreePlayOn Then
-					DispatchPinEvent "enable_free_play", Null
-					CTB_FreePlayOn = True
-				End If
+				' What Glf_KeyUp does for the start key.
 				CTB_Log "  starting a game"
-				DispatchPinEvent "s_start_active", True
+				DispatchRelayPinEvent "request_to_start_game", True
+				DispatchPinEvent "s_start_inactive", True
 			End If
 			CTB_GSetStep "wait_plunger"
 		Case "wait_plunger"

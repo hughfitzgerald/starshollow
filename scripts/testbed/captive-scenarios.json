@@ -128,6 +128,19 @@
       "repeat": 10
     },
     {
+      "name": "home_escape",
+      "_comment": "In the second sweep an upper kick of 34 reached the captive spot and then left it, onto the lower playfield, in 5 runs of 10 (38 and up: 0 of 50). Twenty runs each around that force; the outcome detail says where and how fast the ball left.",
+      "start": "subway_kicker",
+      "upper_kick_force": [
+        32,
+        34,
+        36
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 20
+    },
+    {
       "name": "subway_angle",
       "start": "subway_kicker",
       "subway_kick_angle": [
