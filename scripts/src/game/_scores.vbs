@@ -60,22 +60,36 @@ End Function
 Const WithMultiplier = True
 Const NoMultiplier = False
 
-' Returns the score mode event that awards the given points.
-Function ScoreEvent(points, applyMultiplier)
+' The name of the score mode event that awards the given points: what the
+' score mode listens for. To award points, post ScoreEvent() instead.
+Function ScoreEventName(points, applyMultiplier)
     If applyMultiplier Then
-        ScoreEvent = "score_" & points
+        ScoreEventName = "score_" & points
     Else
-        ScoreEvent = "score_" & points & "_flat"
+        ScoreEventName = "score_" & points & "_flat"
     End If
 End Function
 
+' The src kwarg every award carries for the score log (_score_log.vbs): the
+' event that triggered it. GLF evaluates kwargs when an event player posts.
+Const ScoreSourceKwarg = "src:glf_lastPinEvent"
+
+' Returns the score mode event that awards the given points, for an event
+' player. It carries kwargs, so it can't go in a list that takes conditions
+' instead (a shot profile's EventsWhenTransitioning): post a plain event there
+' and award the points from an event player.
+Function ScoreEvent(points, applyMultiplier)
+    ScoreEvent = ScoreEventName(points, applyMultiplier) & ":{" & ScoreSourceKwarg & "}"
+End Function
+
 ' Returns the score mode event that awards the result of a GLF expression,
-' evaluated when the event fires, e.g. "current_player.bonus_total".
+' evaluated when the event fires, e.g. "current_player.bonus_total". The
+' expression can't contain a comma (GLF splits kwargs on commas).
 Function ScoreEventExpr(expression, applyMultiplier)
     If applyMultiplier Then
-        ScoreEventExpr = "score_dynamic:{points:" & expression & "}"
+        ScoreEventExpr = "score_dynamic:{points:" & expression & "," & ScoreSourceKwarg & "}"
     Else
-        ScoreEventExpr = "score_dynamic_flat:{points:" & expression & "}"
+        ScoreEventExpr = "score_dynamic_flat:{points:" & expression & "," & ScoreSourceKwarg & "}"
     End If
 End Function
 
@@ -88,7 +102,8 @@ Const DeferModeScoring = True
 ' pays them. Use it in place of ScoreEvent(points, NoMultiplier) in the timed modes.
 Function ModeScoreEvent(points)
     If DeferModeScoring Then
-        ModeScoreEvent = "mode_score_deferred"   ' harmless no-op event
+        ' Only the score log listens; it records the points held for the bonus
+        ModeScoreEvent = "mode_score_deferred:{points:" & points & "," & ScoreSourceKwarg & "}"
     Else
         ModeScoreEvent = ScoreEvent(points, NoMultiplier)
     End If

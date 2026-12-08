@@ -81,8 +81,8 @@ function main() {
     fs.copyFileSync(b2s, path.join(releaseDir, `${name}.directb2s`));
 
     // Release overrides (release_ini_overrides.txt) plus glf debug logging at Debug
-    // level, which only dev builds turn on. See table-options.js.
-    const { text: iniText } = buildIniOrExit({ 'Glf Debug Log': 1, 'Glf Debug Log Level': 1 });
+    // level and the score log, which only dev builds turn on. See table-options.js.
+    const { text: iniText } = buildIniOrExit({ 'Glf Debug Log': 1, 'Glf Debug Log Level': 1, 'Score Log': 1 });
     if (iniText) fs.writeFileSync(path.join(releaseDir, `${name}.ini`), iniText);
 
     fs.cpSync(path.join(projectRoot, 'StarsHollowDMD'), path.join(releaseDir, 'StarsHollowDMD'), { recursive: true });

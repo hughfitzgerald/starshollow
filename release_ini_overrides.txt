@@ -12,7 +12,7 @@
 ; or the VPX ini key ("Mech_Volume") both work. The build fails if a name
 ; doesn't match a Table1.Option call or a value is outside its range.
 ;
-; Dev builds (npm run build-dev) also turn on Glf Debug Log at Debug level;
-; that lives in build-dev.js, not here.
+; Dev builds (npm run build-dev) also turn on Glf Debug Log at Debug level and
+; the Score Log; that lives in build-dev.js, not here.
 
 [TableOption]

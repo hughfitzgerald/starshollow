@@ -11,6 +11,9 @@
 '   score_dynamic_flat:{points:<expr>} expr
 '
 ' There are also playfield and bonus multiplier events defined below.
+'
+' Each award also carries a src kwarg naming the event that triggered it, for
+' the score log (_score_log.vbs). The VariablePlayer ignores it.
 
 
 
@@ -28,13 +31,13 @@ Sub CreateScoreMode()
 
             'One pair of events for every value defined with ScoreX()
             For each x in ScoreValues.Items
-                With .EventName(ScoreEvent(x, WithMultiplier))
+                With .EventName(ScoreEventName(x, WithMultiplier))
                     With .Variable("score")
                         .Action = "add"
                         .Int = x & " * current_player.scoring_multiplier"
                     End With
                 End With
-                With .EventName(ScoreEvent(x, NoMultiplier))
+                With .EventName(ScoreEventName(x, NoMultiplier))
                     With .Variable("score")
                         .Action = "add"
                         .Int = x
@@ -97,5 +100,8 @@ Sub CreateScoreMode()
         End With
 
     End With
+
+    ' Score log listeners (_score_log.vbs), for every value above
+    ScoreLog_Init()
 
 End Sub
