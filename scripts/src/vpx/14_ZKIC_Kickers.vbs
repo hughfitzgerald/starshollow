@@ -71,6 +71,7 @@ Sub KickDrainToCaptivity()
 	If Drain.BallCntOver = 1 Then glf_ball_audit_extra_balls = 0
 	CaptiveDbg "KickDrainToCaptivity: Drain.kick 93, 10"
 	CaptiveTrackStart CaptiveTrackNearest(Drain.x, Drain.y), "drain kick"
+	Glf_WriteDebugLog "captive_debug", "subway parts in this table: " & CaptiveDbgPart("DrainSubwayLid") & " | " & CaptiveDbgPart("DrainSubwayOuterWall")
 	Drain.kick 93, 10
 End Sub
 
@@ -356,6 +357,19 @@ Dim captiveTrackLabel : captiveTrackLabel = ""
 
 Function CaptiveDbgIIf(cond, a, b)
 	If cond Then CaptiveDbgIIf = a Else CaptiveDbgIIf = b
+End Function
+
+' Whether a wall is in the running table (a VLM build only has the parts of its last
+' bake), and its collision settings. Eval so a missing part is reported, not an error.
+Function CaptiveDbgPart(name)
+	Dim m
+	On Error Resume Next
+	m = name & ": collidable=" & Eval(name & ".Collidable") & " bottomSolid=" & Eval(name & ".IsBottomSolid") & _
+		" z=" & Eval(name & ".HeightBottom") & ".." & Eval(name & ".HeightTop")
+	If Err.Number <> 0 Then m = name & ": NOT IN TABLE (" & Err.Description & ")"
+	Err.Clear
+	On Error GoTo 0
+	CaptiveDbgPart = m
 End Function
 
 Function CaptiveDbgState()
