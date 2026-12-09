@@ -280,6 +280,12 @@ standard table's drain and trough, 32 from the drain's centre. (A first version 
 call `OpenDrainSubwayGate`, which makes it non-collidable; `DrainSubwayKickerEject` closes it again,
 or a 2 s delay does. It's in `finish.physics_only_parts`, so a VLM build picks it up without a bake.
 
+Result (6813b13a): `game_drain2` and `game_drain3`, every gap, 80 runs: all `home`, no `two_sent`.
+In `game_drain2` at gap 0 and 50, the first drained ball goes to the trough, the second is counted
+and ends the ball, and the recovery sends it home (subway at about 2.45 s). From gap 100 on, the
+first drained ball goes straight home (subway at about 0.32 s) while the second ends the ball.
+`game_drain3` sends the second drained ball home at every gap.
+
 Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
