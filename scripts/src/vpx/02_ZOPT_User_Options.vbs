@@ -60,6 +60,10 @@ Sub Table1_OptionEvent(ByVal eventId)
     StagedFlippers = Table1.Option("Staged Flippers", 0, 1, 1, 0, 0, Array("Disabled", "Enabled"))
 	glf_machine_vars("game_modes_enabled").Value = Table1.Option("Game Modes Enabled", 0, 1, 1, 1, 0, Array("Disabled", "Enabled"))
 
+	' Side rails. Hide them on a real cabinet, which has physical rails.
+	' PinCab_Rails is a plain primitive (not in the VLM bake), so this is all it takes.
+	PinCab_Rails.Visible = (Table1.Option("Side Rails", 0, 1, 1, 1, 0, Array("Hidden", "Shown")) = 0)
+
 	' DMD scene transitions (push, fade...). Off makes every change a
 	' straight cut, for players who find the motion distracting. See ZDTX.
 	DmdTx_Enabled = (Table1.Option("DMD Transitions", 0, 1, 1, 1, 0, Array("Off", "On")) = 1)
