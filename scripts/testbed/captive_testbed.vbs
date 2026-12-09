@@ -463,6 +463,9 @@ Sub CTB_StartRun()
 		Exit Sub
 	End If
 
+	' Stop the basement mode's settle, so a ball put home by the last run's clean-up
+	' doesn't end it in this run and put dt2 back up behind CTB_ApplyDt2.
+	DispatchPinEvent "captive_return_away", Null
 	CTB_FreeCaptive
 	CTB_ApplyDt2
 
@@ -693,6 +696,8 @@ Sub CTB_TickRun()
 
 	If CTB_ReturnDone And Not (Not IsEmpty(CTB_Scn("knockback_ms")) And Not CTB_KnockedBack) Then
 		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) <= CTB_C("home_radius", 40) Then
+			' dt2 goes up behind captive_return_done (dt2_enable_keepup): give it time.
+			If CTB_KnockedBack And t < CTB_TDone + CTB_C("dt2_up_wait_ms", 500) Then Exit Sub
 			If CTB_KnockedBack And DTDropped(2) Then
 				CTB_EndRun "dt2_down", "home again, but dt2 stayed down"
 			ElseIf CTB_KnockedBack Then

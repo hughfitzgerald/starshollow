@@ -329,3 +329,19 @@ Test bed: `knockback` puts the ball back into the captive ramp kicker `knockback
 reaches home (300, 800, 1300: within the settle; 3000: after it, dt2 already up), 5 runs each.
 Outcomes `early_done` and `dt2_down` mark the failures.
 
+
+First run of that fix (86eeaefe): 3 of 20 home.
+- `early_done` / settle: restarting the settle on the kicker hits didn't hold it. In one run
+  `captive_return_done` came 25 ms after the upper kicker hit, 1.25 s after the ramp kicker hit.
+  Now the kicker hits and `captive_return_resume` post `captive_return_away`, which *stops* the
+  settle; only `s_captive_ball` starts it again, so it can't end while the ball is away.
+- `loop`: the knockdown didn't clear the way. `dt2_knockdown` goes through GLF, which ignores it
+  while it counts the target as down, and keep-up (on since dt2 last went up) turns a ball hitting
+  the dropping target into a hit that keeps it up. The upper kicker now turns keep-up off and
+  drops dt2 straight through ZRDT (`DTDisableKeepup 2`, `DTDrop 2`), and holds the ball until
+  `DTDropped(2)` (polled every 50 ms, at most 1 s) before kicking. `dt2_enable_keepup` on
+  `captive_return_done` turns keep-up back on.
+- Test bed: most loop runs started with dt2 up: a `captive_return_done` from the last run's
+  clean-up raised it after `CTB_ApplyDt2`. A run now posts `captive_return_away` first to stop
+  that settle. `dt2_down` was checked the moment `captive_return_done` came, before dt2 had time
+  to rise; it now waits 500 ms (`dt2_up_wait_ms`).
