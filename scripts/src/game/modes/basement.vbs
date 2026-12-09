@@ -59,7 +59,11 @@ Sub CreateBasementMode()
             .Add "logan_ball_captured", Array("capture_captive_ball","disable_captive_ramp_kicker_hold")
 
             .Add "s_captive_ball_active{machine.captive_ball_captive == 0}", Array("captive_ball_is_home")
-            .Add "captive_ball_is_home", Array("dt2_enable_keepup", "disable_captive_ramp_upper_kicker", "captive_return_bounce")
+            ' dt2 goes back up once the ball has settled (captive_return_done, below), not on
+            ' arrival: s_captive_ball fires while the ball is still crossing dt2, and raising a
+            ' drop target pops any ball over it (velz 20, ZRDT), which throws the captive ball
+            ' over the lane's posts onto the playfield.
+            .Add "captive_ball_is_home", Array("disable_captive_ramp_upper_kicker", "captive_return_bounce")
 
             ' The next ball waits (QueueRelayPlayer below) while the captive ball is on its
             ' way home or still bouncing once there. Two ways it can be on its way when a
@@ -79,7 +83,7 @@ Sub CreateBasementMode()
             ' captivity, so captive_ball_is_home doesn't fire to switch the upper kicker
             ' off. Left on, it catches the next stage 2 shot short of the captive ramp
             ' kicker and sends the ball straight back home. Turn it off once it has settled.
-            .Add "captive_return_done", Array("disable_captive_ramp_upper_kicker")
+            .Add "captive_return_done", Array("disable_captive_ramp_upper_kicker", "dt2_enable_keepup")
 
             ' Logan qualify stage 2 keeps dt2 down so the captive ball can go up the ramp to
             ' the kicker. When another mode stops ll_multiball_qualify, put dt2 back up so
