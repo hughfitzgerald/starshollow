@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*(empty — triaged @ 77b04400, Dec 8)*
+- go through 10.8=>10.9 physics wizard and check that stuff like kicker strength, etc. are still in working order. Re-run Logan ball test-bed
 
 ---
 
