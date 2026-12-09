@@ -29,7 +29,9 @@ Sub CreateTownMeetingMode()
             .Add "mode_town_meeting_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_town_meeting_mode_slide", "TOWN MEETING", "HIT FLASHING SHOTS TO SCORE"))
             .Add "mode_town_meeting_stopping", Array("tm_shots_off")
             'Lasted the full timer without draining
-            .Add "timer_tm_mode_complete", Array("town_meeting_post_mode", ModeScoreEvent(ModeCompleteScore))
+            .Add "timer_tm_mode_complete", Array("town_meeting_post_mode")
+            '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
+            .Add "timer_tm_mode_complete" & ModeScoredCondition("mode_town_meeting_score"), Array(ModeScoreEvent(ModeCompleteScore))
 
             .Add "town_meeting_post_mode", Array("tm_shots_off", "stop_tm_music", "play_town_meeting_post_mode")
             .Add "timer_town_meeting_post_mode_complete", Array("base_music_start")
@@ -190,7 +192,7 @@ Sub CreateTownMeetingMode()
 
         With .VariablePlayer()
             'Mode complete: the post-mode outro follows
-            With .EventName("timer_tm_mode_complete")
+            With .EventName("timer_tm_mode_complete" & ModeScoredCondition("mode_town_meeting_score"))
                 With .Variable("mode_town_meeting_score")
                     .Action = "add"
                     .Int = ModeCompleteScore
@@ -206,6 +208,11 @@ Sub CreateTownMeetingMode()
                 With .Variable("mode_town_meeting_score")
                     .Action = "add"
                     .Int = ModeStartScore
+                End With
+                'What the mode has scored so far, so completion can tell if it scored a shot
+                With .Variable("timed_mode_score_at_start")
+                    .Action = "set"
+                    .Int = "{current_player.mode_town_meeting_score}"
                 End With
                 With .Variable("mode_display_score")
                     .Action = "set"
