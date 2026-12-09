@@ -24,6 +24,9 @@ Input:  build/vlm/<vpx_name> - VLM.vpx   (written by VLM's Export next to the .b
 Output: build/vlm/out/<pack>/            (baked pack; the source pack is untouched)
         build/vlm/finish-report.md       (checkpoint 4)
 
+Every run (script-only runs too): spec finish.physics_only_parts (invisible walls and
+lids) are copied from the source pack, so a new or changed one needs no new bake.
+
 Post-processing on the converted pack:
   - baked lights (spec finish.hide_after_bake_roles) and replaced hand lightmaps
     -> visible: false (the bake provides their glow)
@@ -314,6 +317,55 @@ def convert_steps(spec, resolved, out, parts, log):
         log.append(f"WARNING: {n} has no lightmap binding (never driven)")
 
 
+def copy_physics_only_parts(spec, out, parts):
+    """Copy spec finish.physics_only_parts from the source pack into the baked pack (every run).
+
+    A part added to the source pack after the last derive is not in VLM's export. Invisible
+    physics parts need nothing baked, so they are copied over as they are, and kept in sync.
+    table.json keeps its mtime: it marks when the pack was converted (see main).
+    """
+    names = (spec.get("finish") or {}).get("physics_only_parts") or []
+    if not names:
+        return []
+    src_parts = ROOT / spec["pack"] / "parts"
+    tp = out / "table.json"
+    td = load_json(tp)
+    added, updated = [], []
+    for name in names:
+        sp = src_parts / f"{name}.json"
+        if not sp.exists():
+            die(f"finish.physics_only_parts: {name} not in the source pack")
+        d = load_json(sp)
+        if d.get("visible", True) or d.get("side_visible", False):
+            die(f"finish.physics_only_parts: {name} is visible in the source pack (only invisible parts can skip the bake)")
+        group = d.get("part_group")
+        if group and not (out / "parts" / f"{group}.json").exists():
+            die(f"finish.physics_only_parts: {name}'s part group {group} is not in the baked pack")
+        dp = out / "parts" / f"{name}.json"
+        if not dp.exists():
+            added.append(name)
+        elif load_json(dp) != d:
+            updated.append(name)
+        else:
+            continue
+        shutil.copyfile(sp, dp)
+        parts[name] = (dp, d)
+    missing = [n for n in names if n not in td["parts"]]
+    if missing:
+        st = tp.stat()
+        td["parts"].extend(missing)
+        save_json(tp, td)
+        os.utime(tp, (st.st_atime, st.st_mtime))
+    log = []
+    if added or missing:
+        log.append("physics-only parts added from the source pack: " + ", ".join(sorted(set(added) | set(missing))))
+    if updated:
+        log.append("physics-only parts updated from the source pack: " + ", ".join(updated))
+    if not log:
+        log.append(f"physics-only parts: {len(names)} already current")
+    return log
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--play", action="store_true")
@@ -367,6 +419,7 @@ def main():
 
     if convert:
         convert_steps(spec, resolved, out, parts, log)
+    log += copy_physics_only_parts(spec, out, parts)
 
     fin = spec.get("finish", {})
 
