@@ -247,8 +247,8 @@ var and every ball's position), `return_captive_from_drain`, `ball_will_end`,
 `captive_ball_is_home`, and every change in the drain's count; the trajectory file's `game`
 column has the same for every sample.
 
-First `game_drain2` run with the balls side by side (gap 0): the second ball to reach the drain went
-to the subway first (366 ms), and the other followed at 1041 ms with BIP still 1, so `two_sent`.
+First `game_drain2` run with the balls side by side (gap 0): ball 2 (in drop order) went to the subway
+first (366 ms), and ball 1 followed at 1041 ms with BIP still 1, so `two_sent`.
 Not explained yet; the logging above is for that. Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
