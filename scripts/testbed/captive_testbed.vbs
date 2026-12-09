@@ -930,6 +930,12 @@ Sub CTB_EndRun(outcome, detail)
 		CTB_GBallN = 0
 		Set hb = CTB_NearestBall(CTB_HomeX, CTB_HomeY, CTB_C("home_radius", 40))
 		If Not hb Is Nothing Then Set CTB_Ball = hb
+		' Break a scoop loop (the scoop aims its kick from captive_capture_pending), so the
+		' ball goes back into play and the game can be played out.
+		If CTB_MachineVar("captive_capture_pending") = 1 And Not IsEmpty(CTB_THome) Then
+			CTB_Log "  clean-up: captive_capture_pending 1 with the captive ball home; setting it to 0 to break the scoop loop"
+			CTB_SetMachineVar "captive_capture_pending", 0
+		End If
 		' Every run starts from a new game: without the fix, captive_capture_pending can stay
 		' at 1 until the game ends (ResetBallHandlingState), and would carry into the next run.
 		CTB_StartEndgame
@@ -1402,6 +1408,7 @@ End Sub
 '      empty, no minigame running
 Dim CTB_SPhase, CTB_SEv, CTB_SEvT, CTB_SEvB, CTB_STB, CTB_STPlace, CTB_SProblems, CTB_SInfo
 Dim CTB_SBipB, CTB_SScoopHitsB, CTB_SDropped(9), CTB_SDropT, CTB_SEndT, CTB_STNext, CTB_SBallEnd
+Dim CTB_SLastScoopT, CTB_SBLooping, CTB_SScoopHitsEnd
 Set CTB_SEv = CreateObject("Scripting.Dictionary")
 Set CTB_SEvT = CreateObject("Scripting.Dictionary")
 Set CTB_SEvB = CreateObject("Scripting.Dictionary")
@@ -1462,7 +1469,8 @@ End Sub
 Sub CTB_ScoopSwitch(sw, t)
 	CTB_Switches = CTB_Switches & sw & "@" & t & ";"
 	CTB_SwCount(sw) = CTB_SwCount(sw) + 1
-	If sw = "s_VUK1" Or sw = "s_captive_ball" Or CTB_InList(sw, CTB_RouteSwitches) Then
+	If sw = "s_VUK1" Then CTB_SLastScoopT = t
+	If sw = "s_VUK1" Or sw = "s_lock3_trigger" Or sw = "s_captive_ball" Or CTB_InList(sw, CTB_RouteSwitches) Then
 		CTB_Log "  " & t & " ms: " & sw & CTB_IIf(CTB_SwCount(sw) > 1, " (x" & CTB_SwCount(sw) & ")", "") & " | " & CTB_ScoopState()
 	End If
 End Sub
@@ -1529,6 +1537,7 @@ Sub CTB_StartScoopRun()
 	CTB_SwCount.RemoveAll
 	CTB_STB = Empty : CTB_STPlace = Empty : CTB_SBallEnd = Empty
 	CTB_SProblems = "" : CTB_SInfo = ""
+	CTB_SLastScoopT = Empty : CTB_SBLooping = False : CTB_SScoopHitsEnd = Empty
 	CTB_THome = Empty : CTB_TBallStarted = Empty
 	For i = 0 To 9 : CTB_SDropped(i) = False : Next
 	Set CTB_Ball = CTB_GBalls(0)
@@ -1540,6 +1549,20 @@ Sub CTB_StartScoopRun()
 	CTB_Log "  " & CTB_GBallN & " balls in play; ball A into the scoop | " & CTB_ScoopState()
 	CTB_IntoScoop CTB_Ball
 	CTB_SetState "run"
+End Sub
+
+' GLF's ball audit (the "Ball Audit: MISMATCH" debug log lines): balls in play by the
+' trough's count against glf_BIP.
+Sub CTB_AuditCheck(label)
+	Dim exp
+	On Error Resume Next
+	Glf_BallAuditSnapshot
+	exp = glf_ball_audit_expected
+	If Err.Number <> 0 Then exp = Empty
+	Err.Clear
+	On Error GoTo 0
+	If IsEmpty(exp) Then Exit Sub
+	If exp <> glf_BIP Then CTB_SProblem "audit", label & ": ball audit expects " & exp & " in play, BIP " & glf_BIP
 End Sub
 
 Sub CTB_SProblem(key, msg)
@@ -1605,6 +1628,7 @@ Sub CTB_TickScoopRun()
 				If CTB_SEvB("capture_captive_ball") > 0 Then CTB_SProblem "b_captured", "B sent up to the captive spot (" & CTB_SEvB("capture_captive_ball") & "x capture_captive_ball)"
 			End If
 			If CTB_MachineVar("captive_capture_pending") <> 0 Then CTB_SProblem "pending_stuck", "captive_capture_pending still 1"
+			CTB_AuditCheck "after B"
 			If CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
 			CTB_SPhase = "drain_start"
 		Case "drain_start"
@@ -1616,6 +1640,14 @@ Sub CTB_TickScoopRun()
 		Case "drain"
 			' One ball a second into the drain; the ball at the captive spot stays.
 			If t < CTB_SDropT + 1000 Then Exit Sub
+			' Ball B still going round between the scoop and the closed captive diverter
+			' (scoop hit in the last 2 s): leave it, so the ball ends with it looping, as in a game.
+			If Not CTB_SDropped(1) And Not IsEmpty(CTB_Scn("second_after")) And Not IsEmpty(CTB_SLastScoopT) Then
+				If t - CTB_SLastScoopT < 2000 Then
+					CTB_SDropped(1) = True : CTB_SBLooping = True
+					CTB_Log "  " & t & " ms: ball B is looping in the scoop; leaving it | " & CTB_ScoopState()
+				End If
+			End If
 			Set hb = CTB_NearestBall(CTB_HomeX, CTB_HomeY, CTB_C("home_radius", 40))
 			For i = 0 To CTB_GBallN - 1
 				If Not CTB_SDropped(i) Then
@@ -1637,7 +1669,7 @@ Sub CTB_TickScoopRun()
 			CTB_SEndT = t : CTB_SPhase = "end_wait"
 		Case "end_wait"
 			If IsEmpty(CTB_SBallEnd) Then
-				If CTB_SEvT.Exists("ball_started") Then CTB_SBallEnd = t
+				If CTB_SEvT.Exists("ball_started") Then CTB_SBallEnd = t : CTB_SScoopHitsEnd = CTB_SwCount("s_VUK1")
 				If Not glf_gameStarted Then CTB_SBallEnd = t
 				If IsEmpty(CTB_SBallEnd) And t > CTB_SEndT + CTB_C("ball_end_wait_ms", 30000) Then
 					CTB_SProblem "ball_not_ended", "no next ball " & CTB_C("ball_end_wait_ms", 30000) & " ms after the balls drained | " & CTB_ScoopState()
@@ -1655,6 +1687,9 @@ Sub CTB_TickScoopRun()
 			For Each m In CTB_Minigames
 				If CTB_ModeActive(m) Then CTB_SProblem "mode_running", m & " running at the next ball"
 			Next
+			If CTB_SBLooping Then CTB_SProblem "ball_ended_with_b_looping", "the ball ended with B still looping in the scoop; " & _
+				(CTB_SwCount("s_VUK1") - CTB_SScoopHitsEnd) & " scoop hits in the " & CTB_C("after_ball_ms", 3000) & " ms after the next ball started"
+			If glf_gameStarted Then CTB_AuditCheck "next ball"
 			If glf_gameStarted And glf_BIP <> 1 Then CTB_SProblem "bip_next_ball", "BIP " & glf_BIP & " at the next ball"
 			CTB_ScoopEnd
 	End Select

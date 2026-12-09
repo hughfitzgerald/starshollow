@@ -373,7 +373,7 @@ them all, with the counts.
 | Scenario | Ball B | Without e87e4227 | With it |
 |---|---|---|---|
 | `scoop2_control` | none | ok | ok |
-| `scoop2_home` | 0-9 s after A is home (mode still stopping) | double_capture, bip, scoop_loop, pending_stuck | ok |
+| `scoop2_home` | 0-9 s after A is home (mode still stopping) | double_capture, scoop_loop, bip, audit, pending_stuck, ball_ended_with_b_looping | ok |
 | `scoop2_after_mode` | 14 s after (mode stopped) | same as with | same as without |
 | `scoop2_inflight` | 400 ms after the capture, A still on its way | b_captured (not what the fix is for) | same |
 | `scoop2_mystery` | 1 s after, mystery lit | double_capture | possibly stuck_in_scoop: nothing releases the ball |
@@ -381,6 +381,14 @@ them all, with the counts.
 The last row is a suspicion from reading the code: with the win light lit, mystery doesn't take the
 scoop (`check_mystery` needs `shot_win_logan_light != 1` in Logan multiball), and the fix's
 release line needs `shot_mystery_ready != 1`.
+
+From the game log behind the fix: every kick after the bogus capture went up at the closed captive
+diverter, over `s_lock3_trigger` and back into the scoop, 26 times; with the flippers off in bonus
+nothing could break it. So when the balls drain at the end of a run, a ball B still looping (a scoop
+hit in the last 2 s) is left alone and the ball ends with it looping, as in that game. Between runs
+the test bed sets `captive_capture_pending` back to 0 if it is stuck, so the game can be played out.
+`audit` is GLF's ball audit (the `Ball Audit: MISMATCH` log lines), checked 6 s after B and at the
+next ball.
 
 To run the same scenarios with and without the fix, `--revert <commit>` builds the table script
 with that commit's changes to `scripts/src` taken back out (only in the staged copy):
