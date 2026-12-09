@@ -294,6 +294,7 @@ Captive ramp kick lowered from 30 to 22 (`CaptiveRampKickerEjectCallback`), the 
 14–30 range that always came home; 33 had timed out once. The test bed's defaults follow it.
 Quick check: `npm run captive-testbed -- --only 'ramp22*'` (76 runs: the real route from the
 drain, all kicks jittered, ramp 18 and 26, and two-ball game drains).
+Result: 76/76 home.
 
 Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
