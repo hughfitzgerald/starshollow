@@ -286,6 +286,10 @@ and ends the ball, and the recovery sends it home (subway at about 2.45 s). From
 first drained ball goes straight home (subway at about 0.32 s) while the second ends the ball.
 `game_drain3` sends the second drained ball home at every gap.
 
+Full suite at 05d4fa77 (620 runs): `drain_real` and `subway_real` 50/50 home, `game_drain*` 80/80,
+no `home_left` or `two_sent` anywhere. Failures only at the weak or strong ends of the sweeps
+(subway 30; ramp 6, 10, 33, 40; upper 25–34) and in the controls (`drain_dt2_up`, `drain_no_lid*`).
+
 Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
