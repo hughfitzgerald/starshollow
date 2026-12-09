@@ -42,7 +42,13 @@ Sub CreateLLMultiballMode()
 
             ' With mystery lit the mystery mode holds the ball for the award and releases it after.
             .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==0 and current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
-            .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_capture_pending==0}", Array("logan_ball_captured")
+            ' Only the first ball counts: after the win the mode keeps its handlers until the
+            ' end callout finishes (up to 10 s), and shot_win_logan_light is still 1. Without
+            ' llmb_won==0 a second scoop ball scored the jackpot again and CaptureCaptiveBall
+            ' took it out of glf_BIP, so the ball ended with that ball still in play.
+            .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and current_player.llmb_won==0 and machine.captive_capture_pending==0}", Array("logan_ball_captured")
+            ' Logan is already locked away: give the ball back, as before the win.
+            .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and current_player.llmb_won==1 and machine.captive_capture_pending==0 and current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
             ' The kick to the captive spot failed and the ball is back in the scoop: kick again, no second award.
             .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_capture_pending==1}", Array("capture_captive_ball")
         End With
