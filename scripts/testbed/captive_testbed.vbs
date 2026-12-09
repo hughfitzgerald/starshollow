@@ -292,6 +292,7 @@ Sub CTB_Boot()
 	CTB_Log "parts: " & CTB_PartInfo("DrainSubwayLid")
 	CTB_Log "parts: " & CTB_PartInfo("DrainSubwayOuterWall")
 	CTB_Log "parts: " & CTB_PartInfo("DrainSubway")
+	CTB_Log "parts: " & CTB_PartInfo("InvisibleCaptiveBallCeiling")
 	CTB_Log "LoganBall home x=" & Round(CTB_HomeX, 1) & " y=" & Round(CTB_HomeY, 1) & " z=" & Round(CTB_HomeZ, 1) & _
 		" mass=" & CTB_OrigMass & " radius=" & CTB_OrigRadius
 	On Error Resume Next
