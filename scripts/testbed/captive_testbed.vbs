@@ -241,7 +241,10 @@ Sub CTB_SetTickMs(ms)
 End Sub
 
 Sub CTB_Tick()
-	If CTB_Booted Then CTB_HoldParked
+	If CTB_Booted Then
+		CTB_HoldParked
+		If CTB_State = "run" Or CTB_State = "game_cleanup" Then CTB_WatchDrain
+	End If
 	Select Case CTB_State
 		Case "boot" : CTB_TickBoot
 		Case "next" : CTB_TickNext
@@ -302,6 +305,12 @@ Sub CTB_Boot()
 	AddPinEventListener "captive_ball_is_home", "ctb_home", "CTB_OnHome", 1, Null
 	AddPinEventListener "captive_return_done", "ctb_done", "CTB_OnReturnDone", 1, Null
 	AddPinEventListener "ball_started", "ctb_ball_started", "CTB_OnBallStarted", 1, Null
+	' game_drain: what the game does with each drain, before and after GLF's own handlers
+	AddPinEventListener "ball_drain", "ctb_drain_pre", "CTB_OnBallDrainPre", 100000, Null
+	AddPinEventListener "ball_drain", "ctb_drain_post", "CTB_OnBallDrainPost", -100000, Null
+	AddPinEventListener "return_captive_from_drain", "ctb_return_from_drain", "CTB_OnGameEvent", 1, "return_captive_from_drain"
+	AddPinEventListener "ball_will_end", "ctb_ball_will_end", "CTB_OnGameEvent", 1, "ball_will_end"
+	AddPinEventListener "captive_ball_is_home", "ctb_is_home_log", "CTB_OnGameEvent", 1, "captive_ball_is_home"
 
 	If IsEmpty(CTB_C("seed", Empty)) Then
 		Randomize
@@ -580,7 +589,8 @@ Sub CTB_Sample()
 	t = gametime - CTB_T0
 	If CTB_TrajN > UBound(CTB_Traj) Then ReDim Preserve CTB_Traj(UBound(CTB_Traj) * 2)
 	CTB_Traj(CTB_TrajN) = t & vbTab & Round(b.X, 2) & vbTab & Round(b.Y, 2) & vbTab & Round(b.Z, 2) & vbTab & _
-		Round(b.VelX, 3) & vbTab & Round(b.VelY, 3) & vbTab & Round(b.VelZ, 3) & vbTab & CTB_Phase & vbTab & CTB_State
+		Round(b.VelX, 3) & vbTab & Round(b.VelY, 3) & vbTab & Round(b.VelZ, 3) & vbTab & CTB_Phase & vbTab & CTB_State & vbTab & _
+		CTB_IIf(CTB_IsGame(CTB_Scn), "BIP " & glf_BIP & " drain " & Drain.BallCntOver & CTB_GameBalls(), "")
 	CTB_TrajN = CTB_TrajN + 1
 End Sub
 
@@ -763,6 +773,48 @@ Sub CTB_OnBallStarted(args)
 	If CTB_State = "run" And IsEmpty(CTB_TBallStarted) Then CTB_TBallStarted = gametime - CTB_T0
 End Sub
 
+' ----- game_drain logging -----
+Dim CTB_LastDrainCnt : CTB_LastDrainCnt = 0
+
+Function CTB_GameBalls()
+	Dim i, m : m = ""
+	For i = 0 To CTB_GBallN - 1
+		m = m & " b" & (i + 1) & "=" & Round(CTB_GBalls(i).X) & "," & Round(CTB_GBalls(i).Y) & "," & Round(CTB_GBalls(i).Z) & _
+			CTB_IIf(CTB_GParked(i), "(parked)", "") & CTB_IIf(CTB_GBalls(i) Is CTB_Ball, "*", "")
+	Next
+	CTB_GameBalls = m
+End Function
+
+Sub CTB_GameLog(msg)
+	If Not IsObject(CTB_Scn) Then Exit Sub
+	If Not CTB_IsGame(CTB_Scn) Then Exit Sub
+	If CTB_State <> "run" And CTB_State <> "game_cleanup" Then Exit Sub
+	CTB_Log "  " & (gametime - CTB_T0) & " ms: " & msg & " | BIP " & glf_BIP & ", drain " & Drain.BallCntOver & _
+		", captive " & CTB_MachineVar("captive_ball_captive") & " |" & CTB_GameBalls()
+End Sub
+
+Function CTB_OnBallDrainPre(args)
+	CTB_GameLog "ball_drain (before GLF), unclaimed " & args(1)
+	If IsObject(args(1)) Then Set CTB_OnBallDrainPre = args(1) Else CTB_OnBallDrainPre = args(1)
+End Function
+
+Function CTB_OnBallDrainPost(args)
+	CTB_GameLog "ball_drain (after GLF), unclaimed " & args(1)
+	If IsObject(args(1)) Then Set CTB_OnBallDrainPost = args(1) Else CTB_OnBallDrainPost = args(1)
+End Function
+
+Sub CTB_OnGameEvent(args)
+	CTB_GameLog args(0)
+End Sub
+
+' Each tick in a game run: note the drain's count when it changes.
+Sub CTB_WatchDrain()
+	If Drain.BallCntOver <> CTB_LastDrainCnt Then
+		CTB_GameLog "drain count " & CTB_LastDrainCnt & " -> " & Drain.BallCntOver
+		CTB_LastDrainCnt = Drain.BallCntOver
+	End If
+End Sub
+
 Sub CTB_OnHome(args)
 	If CTB_State = "run" And IsEmpty(CTB_THome) Then
 		CTB_THome = gametime - CTB_T0
@@ -794,7 +846,7 @@ Sub CTB_EndRun(outcome, detail)
 	tf = "traj/" & s("name") & "_" & Right("000" & (CTB_RunIdx + 1), 3) & ".tsv"
 	On Error Resume Next
 	Set f = CTB_fso.OpenTextFile(CTB_Path(tf), 2, True)
-	f.WriteLine "t" & vbTab & "x" & vbTab & "y" & vbTab & "z" & vbTab & "vx" & vbTab & "vy" & vbTab & "vz" & vbTab & "phase" & vbTab & "state"
+	f.WriteLine "t" & vbTab & "x" & vbTab & "y" & vbTab & "z" & vbTab & "vx" & vbTab & "vy" & vbTab & "vz" & vbTab & "phase" & vbTab & "state" & vbTab & "game"
 	For i = 0 To CTB_TrajN - 1
 		f.WriteLine CTB_Traj(i)
 	Next
@@ -1035,6 +1087,7 @@ Sub CTB_TickGame()
 				CTB_T0 = gametime
 				CTB_TrajN = 0
 				CTB_GNextDrop = 0
+				CTB_LastDrainCnt = Drain.BallCntOver
 				CTB_SetState "run"
 				CTB_GameDrops 0
 			End If

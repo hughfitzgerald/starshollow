@@ -210,7 +210,10 @@ the ball has settled at the captive spot, instead of on `captive_ball_is_home` (
 `InvisibleCaptiveBallCeiling`, which covers the lane from below the upper kicker to the captive spot
 at z 68–70, now has `is_bottom_solid` on, so it holds a ball down from below. It is in
 `finish.physics_only_parts`, so the VLM build gets it without a re-bake. `home_escape_old_dt2` runs
-the old drop target timing (`"raise_dt2_on_arrival": true`) to test the ceiling on its own. `disable_parts` turns collision off
+the old drop target timing (`"raise_dt2_on_arrival": true`) to test the ceiling on its own. Result: `home_escape`
+came home in every run that got past the upper kicker (0 escapes in 60, against 16 of 20 at 34
+before). `home_escape_old_dt2` came home in 18 of 20, 2 looped in the upper kicker: the popped
+ball topped out at z 42.7, under the ceiling (68 less the ball's radius). `disable_parts` turns collision off
 on the listed parts for the run (`drain_no_lid`, `drain_no_lid_no_wall` run without the fixes), and `ball_mass` / `ball_radius` change
 the ball for the run. A list value makes one scenario per value (a sweep). `settings` holds the
 thresholds above.
@@ -238,7 +241,15 @@ balls, two draining: the second goes to the subway, perhaps while the first is s
 Balls that drain together are put side by side (`drop_spread`, 28 either side), never on top of
 each other. If a second ball reaches the subway kicker during a run, the run is `two_sent`, and the
 session stops there (`"stop_on_two_sent": false` to go on), since the clean-up can't sort out two
-balls on the way home. The report's `game_drain.tsv` sums these up by gap. Before an attract-mode scenario, and at the end,
+balls on the way home. The report's `game_drain.tsv` sums these up by gap. In a game run, `session.txt` logs
+each `ball_drain` before and after GLF's handlers (with BIP, the drain's count, the captive machine
+var and every ball's position), `return_captive_from_drain`, `ball_will_end`,
+`captive_ball_is_home`, and every change in the drain's count; the trajectory file's `game`
+column has the same for every sample.
+
+First `game_drain2` run with the balls side by side (gap 0): the second ball to reach the drain went
+to the subway first (366 ms), and the other followed at 1041 ms with BIP still 1, so `two_sent`.
+Not explained yet; the logging above is for that. Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
 relative to `Drain`.
