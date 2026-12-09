@@ -191,8 +191,8 @@ Sub CreateSkillshotsMode()
                 ' This allows the other toplane lights from kickback mode (priority 500) show up under the unlit skillshot shots, 
                 ' while putting the lit skillshot light on top of the toplane lights.
                 .Priority = 1000   
-                .Speed = 3
-                .SyncMs = 667
+                .Speed = 10
+                .SyncMs = 200
                 With .Tokens()
                     .Add "fade", 200
                     .Add "color", SkillshotColor
