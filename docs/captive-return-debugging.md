@@ -345,3 +345,7 @@ First run of that fix (86eeaefe): 3 of 20 home.
   clean-up raised it after `CTB_ApplyDt2`. A run now posts `captive_return_away` first to stop
   that settle. `dt2_down` was checked the moment `captive_return_done` came, before dt2 had time
   to rise; it now waits 500 ms (`dt2_up_wait_ms`).
+
+Second run (503e5461): 20 of 20 home, dt2 up after each. In the 3000 ms runs dt2 was already up
+when the ball was knocked back; the upper kicker dropped it and held the ball for about 150 ms
+(upper kicker to captive switch took about 770 ms, against 650 ms with dt2 already down).
