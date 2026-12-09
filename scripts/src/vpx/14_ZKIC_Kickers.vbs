@@ -239,6 +239,14 @@ Sub CaptiveRampUpperKickerEjectCallback(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_CaptiveRampUpperKicker
+	' This kick only ever sends the captive ball home, and dt2 stands across the way
+	' there: if it is up (the ball was knocked back up the lane after dt2 came back up),
+	' the ball bounces off it back into this kicker, round and round. Knock it down;
+	' captive_return_resume puts it back up once the ball has settled at home.
+	If Not DTDropped(2) Then
+		DispatchPinEvent "dt2_knockdown", Null
+		DispatchPinEvent "captive_return_resume", Null
+	End If
 	s_CaptiveRampUpperKicker.Kick -160, 45
 	' s_CaptiveRampUpperKicker.Enabled = False ' Probably we want to put a trigger to know when the ball is back in captivity to disable it
 End Sub
