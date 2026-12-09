@@ -62,7 +62,7 @@ Sub CreateBasementMode()
             ' dt2 goes back up once the ball has settled (captive_return_done, below), not on
             ' arrival: s_captive_ball fires while the ball is still crossing dt2, and raising a
             ' drop target pops any ball over it (velz 20, ZRDT), which throws the captive ball
-            ' over the lane's posts onto the playfield.
+            ' over the lane's posts onto the playfield. (Captive test bed, home_escape.)
             .Add "captive_ball_is_home", Array("disable_captive_ramp_upper_kicker", "captive_return_bounce")
 
             ' The next ball waits (QueueRelayPlayer below) while the captive ball is on its
@@ -76,6 +76,17 @@ Sub CreateBasementMode()
             ' Arriving home starts the settle as well, and captive_return_settle restarts on
             ' every captive switch hit after that. The failsafe ends a wait that runs too long.
             .Add "s_captive_ball_active{machine.captive_returning == 1}", Array("captive_return_bounce")
+            ' The live ball can knock the captive ball back up the lane before it settles.
+            ' It then goes round again (captive ramp kicker, upper kicker, home). While it is
+            ' away the settle is stopped, not restarted: only the captive switch starts it
+            ' again, so captive_return_done (and dt2 going up behind it) waits until the
+            ' ball is home again and still.
+            .Add "s_CaptiveRampKicker_active{machine.captive_returning == 1}", Array("captive_return_away")
+            .Add "s_CaptiveRampUpperKicker_active{machine.captive_returning == 1}", Array("captive_return_away")
+            ' CaptiveRampUpperKickerEjectCallback found dt2 up in the way home and knocked it
+            ' down: the return is on again (captive_returning, below), and dt2 goes back up
+            ' once the ball is home and has settled.
+            .Add "captive_return_resume", Array("captive_return_away")
             .Add "timer_captive_return_settle_complete", Array("captive_return_done")
             .Add "timer_captive_return_failsafe_complete", Array("captive_return_done")
             ' A ball released from the captive ramp kicker (Logan stage 3 at ball end) is
@@ -118,6 +129,10 @@ Sub CreateBasementMode()
                 .Action = "restart"
             End With
             With .ControlEvents()
+                .EventName = "captive_return_away"
+                .Action = "stop"
+            End With
+            With .ControlEvents()
                 .EventName = "captive_return_done"
                 .Action = "stop"
             End With
@@ -154,6 +169,12 @@ Sub CreateBasementMode()
                 End With
             End With
             With .EventName("release_captive_ramp_kicker_hold")
+                With .Variable("captive_returning")
+                    .Action = "set_machine"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("captive_return_resume")
                 With .Variable("captive_returning")
                     .Action = "set_machine"
                     .Int = 1

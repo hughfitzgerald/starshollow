@@ -238,6 +238,38 @@ End Sub
 Sub CaptiveRampUpperKickerEjectCallback(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
+	' This kick only ever sends the captive ball home, and dt2 stands across the way
+	' there: if it is up (the ball was knocked back up the lane after dt2 came back up),
+	' the ball bounces off it back into this kicker, round and round. Drop it and hold
+	' the ball until it is all the way down; captive_return_resume puts the return back
+	' on, so dt2 goes back up (dt2_enable_keepup) once the ball has settled at home.
+	' Straight to the ZRDT target, not dt2_knockdown: GLF ignores that while it counts
+	' the target as down, and keep-up (on since dt2 last went up) turns a ball hitting
+	' the dropping target back into a hit that keeps it up.
+	If Not DTDropped(2) Then
+		DTDisableKeepup 2
+		DTDrop 2
+		DispatchPinEvent "captive_return_resume", Null
+		CaptiveUpperKickWaits = 0
+		SetDelay "captive_upper_kick", "CaptiveRampUpperKickWhenClear", Null, 50
+		Exit Sub
+	End If
+	CaptiveRampUpperKick
+End Sub
+
+Dim CaptiveUpperKickWaits : CaptiveUpperKickWaits = 0
+
+' Kick once dt2 is down (or after a second, whatever it is doing).
+Sub CaptiveRampUpperKickWhenClear(args)
+	CaptiveUpperKickWaits = CaptiveUpperKickWaits + 1
+	If Not DTDropped(2) And CaptiveUpperKickWaits < 20 Then
+		SetDelay "captive_upper_kick", "CaptiveRampUpperKickWhenClear", Null, 50
+		Exit Sub
+	End If
+	CaptiveRampUpperKick
+End Sub
+
+Sub CaptiveRampUpperKick()
 	SoundSaucerKick 1, s_CaptiveRampUpperKicker
 	s_CaptiveRampUpperKicker.Kick -160, 45
 	' s_CaptiveRampUpperKicker.Enabled = False ' Probably we want to put a trigger to know when the ball is back in captivity to disable it
