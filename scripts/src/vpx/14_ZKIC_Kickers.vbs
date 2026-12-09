@@ -61,13 +61,37 @@ End Sub
 
 ' Runs after GLF has counted the drain. One ball left in play means the ball now in
 ' the drain is the one that goes back to the captive spot.
+'
+' The drain kicker holds one ball. A second ball that drains at the same moment rests
+' against it, and GLF has not counted it yet (Drain_Hit only fires once the drain is
+' empty again). Kicking towards the subway then sweeps that ball along too: two balls
+' head for the captive spot while GLF still counts one in play. So with another ball
+' at the drain, this ball goes to the trough as usual (UpdateTroughDebounced kicks it),
+' the other one drops into the drain and is counted, the ball ends, and the captive
+' recovery sends the ball left in the drain home once the trough is full.
 Sub ReturnCaptiveFromDrain(ball)
-	If glf_BIP = 1 Then KickDrainToCaptivity
-	' If Drain.BallCntOver = 1 Then Drain.kick 93, 10
+	If glf_BIP <> 1 Then Exit Sub
+	If DrainHasCompany() Then Exit Sub
+	KickDrainToCaptivity
 End Sub
+
+' True if a ball other than the one held in the drain is resting against it or about
+' to roll in: centre within 70 of the drain's (two ball radii plus a margin).
+Function DrainHasCompany()
+	Dim b, n
+	n = 0
+	On Error Resume Next
+	For Each b In GetBalls
+		If (b.x - Drain.x) ^ 2 + (b.y - Drain.y) ^ 2 < 70 ^ 2 And b.z < 60 Then n = n + 1
+	Next
+	Err.Clear
+	On Error GoTo 0
+	DrainHasCompany = (n >= 2)
+End Function
 
 Sub KickDrainToCaptivity()
 	If Drain.BallCntOver = 1 Then glf_ball_audit_extra_balls = 0
+	OpenDrainSubwayGate
 	Drain.kick 93, 10
 End Sub
 
@@ -110,6 +134,25 @@ Sub CaptiveRecoveryAfterTilt(args)
 	CaptiveRecoveryStart Null
 End Sub
 
+' --- Drain subway gate ---
+' The hole down into the drain subway sits just right of the drain, and the floor between
+' them runs downhill to it. A second ball resting beside a full drain crept into the hole
+' (or was knocked in by the drain's kick) and went to the captive spot without GLF ever
+' counting it as drained. DrainSubwayGate is an invisible wall that fills the notch cut
+' into Wall78 for the hole: the trough's lower wall runs on to the drain as it does on a
+' standard table (32 from the drain's centre), closing off the hole. It only stands aside
+' while the drain kicks a ball to the subway, and closes once that ball reaches the
+' subway kicker (or after 2 s).
+Sub OpenDrainSubwayGate()
+	DrainSubwayGate.Collidable = False
+	SetDelay "drain_subway_gate", "CloseDrainSubwayGate", Null, 2000
+End Sub
+
+Sub CloseDrainSubwayGate(args)
+	RemoveDelay "drain_subway_gate"
+	DrainSubwayGate.Collidable = True
+End Sub
+
 Function TroughIsFull()
 	TroughIsFull = (swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver + swTrough4.BallCntOver + swTrough5.BallCntOver = 5)
 End Function
@@ -118,6 +161,7 @@ Sub DrainSubwayKickerEject(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_DrainSubwayKicker
+	CloseDrainSubwayGate Null
 	' 100 and 90 were too hot: the ball flew over s_CaptiveRampKicker and could stall
 	' in the dip short of s_CaptiveRampUpperKicker. At 85 it drops into the kicker.
 	s_DrainSubwayKicker.Kick 8, 85
