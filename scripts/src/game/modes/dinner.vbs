@@ -18,16 +18,23 @@ Sub CreateDinnerMode()
             'Scoring
             .Add "dinner_shot_hit", Array(ModeScoreEvent(DinnerShotScore))
 
-            .add "s_HiddenUpperRightKicker_active", Array("dinner_jackpot_hit")
-            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore))
+            ' The Mansion is a jackpot while it's lit (the dinner_jackpot shot below).
+            ' Collecting it unlights it; an orbit (a dinner_shot_hit) relights it.
+            .Add "s_HiddenUpperRightKicker_active{current_player.shot_dinner_jackpot == 1}", Array("dinner_jackpot_hit")
+            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore), "dinner_jackpot_unlight")
 
             ' Luke's -> Mansion within 2 s (base's lukes_mansion sequence shot): a super
-            ' jackpot on top of the Mansion jackpot (T12). Base skips its own smaller award.
-            .Add "lukes_mansion_hit", Array("dinner_super_jackpot", ModeScoreEvent(DinnerSuperJackpotScore))
+            ' jackpot on top of the Mansion jackpot (T12), so only while it's lit. Base
+            ' pays its usual combo instead when it isn't. lukes_mansion_hit comes straight
+            ' from the Mansion switch, and dinner_jackpot_unlight a step later, so the
+            ' jackpot this combo collects is still lit when this is checked.
+            .Add "lukes_mansion_hit{current_player.shot_dinner_jackpot == 1}", Array("dinner_super_jackpot", ModeScoreEvent(DinnerSuperJackpotScore))
 
-            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "SHOOT ORBITS TO SCORE"))
+            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "ORBITS RELIGHT THE MANSION JACKPOT"))
             'Lasted the full timer without draining
-            .Add "timer_dinner_mode_complete", Array("dinner_post_mode", ModeScoreEvent(ModeCompleteScore))
+            .Add "timer_dinner_mode_complete", Array("dinner_post_mode")
+            '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
+            .Add "timer_dinner_mode_complete" & ModeScoredCondition("mode_dinner_score"), Array(ModeScoreEvent(ModeCompleteScore))
             .Add "dinner_post_mode", Array("dinner_shots_off", "stop_dinner_music", "play_dinner_post_mode")
             .Add "timer_dinner_post_mode_complete", Array("base_music_start")
 
@@ -151,7 +158,7 @@ Sub CreateDinnerMode()
 
         With .VariablePlayer()
             'Mode complete: this is also the event the mode stops on
-            With .EventName("timer_dinner_mode_complete")
+            With .EventName("timer_dinner_mode_complete" & ModeScoredCondition("mode_dinner_score"))
                 With .Variable("mode_dinner_score")
                     .Action = "add"
                     .Int = ModeCompleteScore
@@ -167,6 +174,11 @@ Sub CreateDinnerMode()
                 With .Variable("mode_dinner_score")
                     .Action = "add"
                     .Int = ModeStartScore
+                End With
+                'What the mode has scored so far, so completion can tell if it scored a shot
+                With .Variable("timed_mode_score_at_start")
+                    .Action = "set"
+                    .Int = "{current_player.mode_dinner_score}"
                 End With
                 With .Variable("mode_display_score")
                     .Action = "set"
@@ -272,8 +284,9 @@ Sub CreateDinnerMode()
             End With
         End With
 
-        ' The Mansion jackpot, lit in JackpotColor for the whole mode (T35). Scoring is in
-        ' the event player above, so this shot has no hit events: it only shows the light.
+        ' The Mansion jackpot, lit in JackpotColor (T35): lit at the start, out once
+        ' collected, relit by an orbit. Scoring is in the event player above, so this
+        ' shot has no hit events; its state (shot_dinner_jackpot) is the "lit" flag.
         With .Shots("dinner_jackpot")
             .Profile = "mode_shot_flash"
             With .Tokens()
@@ -281,18 +294,18 @@ Sub CreateDinnerMode()
                 .Add "color", JackpotColor
             End With
             With .ControlEvents()
-                .Events = Array("mode_dinner_started")
+                .Events = Array("mode_dinner_started", "dinner_shot_hit")
                 .State = 1
             End With
             With .ControlEvents()
-                .Events = Array("mode_dinner_stopping", "dinner_post_mode")
+                .Events = Array("mode_dinner_stopping", "dinner_post_mode", "dinner_jackpot_unlight")
                 .State = 0
             End With
         End With
 
-        ' After Luke's, the Mansion arrow flashes fast for the super jackpot
+        ' After Luke's, the Mansion arrow flashes fast for the super jackpot (when it's lit)
         With .ShowPlayer()
-            With .EventName("s_DropTargetKicker_active")
+            With .EventName("s_DropTargetKicker_active{current_player.shot_dinner_jackpot == 1}")
                 .Key = "key_dinner_super_jackpot"
                 .Show = "flash_color_with_fade"
                 .Speed = 20

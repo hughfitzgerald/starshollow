@@ -1,7 +1,23 @@
 
 
+' Flipper presses in the plunger lane change the lit minigame. Both flippers pressed in the
+' same frame used to post select_minigame twice; GLF queues events and their handlers, so the
+' second random pick ran before the first pick's shot was lit, and ForceDifferent then lit a
+' second minigame. A VBScript listener runs in order, so a gametime debounce here sees the
+' first press and drops the second.
+Dim Minigame_LastFlipperSelect : Minigame_LastFlipperSelect = -100000
+Const MINIGAME_FLIPPER_SELECT_DEBOUNCE_MS = 150
+
+Sub Minigame_OnFlipperSelect(args)
+    If gametime - Minigame_LastFlipperSelect < MINIGAME_FLIPPER_SELECT_DEBOUNCE_MS Then Exit Sub
+    Minigame_LastFlipperSelect = gametime
+    DispatchPinEvent "select_minigame", Null
+End Sub
+
 Sub CreateMiniGameMode
     Dim x, minigame
+
+    AddPinEventListener "flipper_select_minigame", "minigame_flipper_select_debounce", "Minigame_OnFlipperSelect", 500, Null
 
     ' build a string of the form: "current_player.shot_" & minigame.ModeName & "_minigame != 1 and"
     ' where you have a single string that includes all the conditions for checking if a minigame is not active.
@@ -27,7 +43,10 @@ Sub CreateMiniGameMode
 
             .Add "check_choose_new_minigame{modes.bonus.active == False and current_player.shot_logan_light == 0 and modes.jd_multiball.active == False}", Array("choose_new_minigame", "light_scoop_minigame")
 
-            .Add "check_minigame{current_player.shot_logan_light == 1}", Array("start_ll_multiball")
+            ' Logan stays lit through Jess/Dean MB (its qualify mode is stopped, not reset), so
+            ' don't stack Logan MB on top of it: the scoop just ejects, and Logan is still lit
+            ' for the scoop once Jess/Dean ends.
+            .Add "check_minigame{current_player.shot_logan_light == 1 and modes.jd_multiball.active == False}", Array("start_ll_multiball")
 
             .Add "check_minigame{" & minigame_conditions & " and current_player.shot_logan_light != 1}", Array("release_scoop_hold")
 
@@ -40,8 +59,13 @@ Sub CreateMiniGameMode
             .Add "mode_jd_multiball_started", Array("clear_selected_minigame", "unlight_scoop_minigame")
             .Add "mode_jd_multiball_stopped", Array("minigame_select_delay")
 
+            ' Each check_minigame handler also requires every earlier minigame to be unlit, so one
+            ' scoop can start at most one minigame even if two inserts somehow end up lit at once.
+            ' Every handler on one check_minigame sees the same shot state, so without this each lit one starts.
+            Dim earlier_not_lit : earlier_not_lit = ""
             For Each minigame In minigames
-                .Add "check_minigame{current_player.shot_" & minigame.ModeName & "_minigame == 1 and current_player.shot_logan_light == 0 and modes.ll_multiball.active == False and modes.jd_multiball.active == False}", Array("start_" & minigame.ModeName, "stop_rampshot")
+                .Add "check_minigame{" & earlier_not_lit & "current_player.shot_" & minigame.ModeName & "_minigame == 1 and current_player.shot_logan_light == 0 and modes.ll_multiball.active == False and modes.jd_multiball.active == False}", Array("start_" & minigame.ModeName, "stop_rampshot")
+                earlier_not_lit = earlier_not_lit & "current_player.shot_" & minigame.ModeName & "_minigame != 1 and "
                 .Add "mode_" & minigame.ModeName & "_stopped", Array("minigame_select_delay", "start_rampshot")
                 .Add "clear_selected_minigame{current_player.shot_" & minigame.ModeName & "_minigame == 1}", Array(minigame.ModeName & "_minigame_unlit")
             Next

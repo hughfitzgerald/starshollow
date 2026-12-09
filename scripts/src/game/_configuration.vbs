@@ -284,6 +284,7 @@ Sub ConfigureGlfDevices()
     '*********** PLAYER VARIABLES ***********
 
     Glf_SetInitialPlayerVar "ball_just_started", 1
+    Glf_SetInitialPlayerVar "timed_mode_score_at_start", 0   ' see ModeScoredCondition
     Glf_SetInitialPlayerVar "kims_warning_active", 0  ' Kim's Antiques: a shot is flashing before Miss Kim moves there
     Glf_SetInitialPlayerVar "replay_awarded", 0       ' set once this player has earned the replay this game
     Glf_SetInitialPlayerVar "scoring_multiplier", 1
@@ -1307,6 +1308,16 @@ End Function
 ' on the mode slide before the timer starts, so the two always agree.
 Function ModeTimeExpr(seconds)
     ModeTimeExpr = seconds & " + current_player.lane_extra_mode_time"
+End Function
+
+' A GLF condition, true once the running timed mode has scored something since
+' it started (its start award aside). Each timed mode records its score in
+' timed_mode_score_at_start right after the start award, and pays its completion
+' award only with this condition, so surviving the timer without shooting the
+' mode earns nothing extra. scoreVar is the mode's score variable, e.g.
+' "mode_dinner_score". Only one timed mode runs at a time, so one variable does.
+Function ModeScoredCondition(scoreVar)
+    ModeScoredCondition = "{current_player." & scoreVar & " > current_player.timed_mode_score_at_start}"
 End Function
 
 Class ShotDef

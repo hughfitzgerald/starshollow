@@ -16,3 +16,4 @@
 ; the Score Log; that lives in build-dev.js, not here.
 
 [TableOption]
+Score_Log = 1

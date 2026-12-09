@@ -42,8 +42,9 @@ Sub CreateBaseMode()
             .Add "s_RightOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
             .Add "s_LeftOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
 
-            .Add "s_right_flipper_active{machine.plunger_has_ball == 1}", Array("select_minigame")
-            .Add "s_left_flipper_active{machine.plunger_has_ball == 1}", Array("select_minigame")
+            ' Debounced in minigame.vbs (Minigame_OnFlipperSelect) before it becomes select_minigame
+            .Add "s_right_flipper_active{machine.plunger_has_ball == 1}", Array("flipper_select_minigame")
+            .Add "s_left_flipper_active{machine.plunger_has_ball == 1}", Array("flipper_select_minigame")
 
             'Inlanes and top (bonus) lanes
             .Add "s_LeftInlane_active", Array(ScoreEvent(InlaneScore, WithMultiplier))
@@ -135,8 +136,10 @@ Sub CreateBaseMode()
             .Add "timer_base_music_complete{modes.bonus.active == False and modes.dance_marathon.active == False and modes.town_meeting.active == False and modes.dinner.active == False and modes.fd_punch.active == False and modes.kims_antiques.active == False and modes.lbtb.active == False}", Array("base_music_stop","start_new_song")
             .Add "start_new_song", Array("base_music_start")
 
-            ' FD Punch and Dinner score their own, bigger Luke's -> Mansion super jackpot (T12)
-            .Add "lukes_mansion_hit{modes.fd_punch.active == False and modes.dinner.active == False}", Array(ScoreEvent(LukesMansionHitScore, WithMultiplier))
+            ' FD Punch and Dinner score their own, bigger Luke's -> Mansion super jackpot (T12);
+            ' Dinner only while its Mansion jackpot is lit, so otherwise this pays as usual.
+            ' Never multiplied, so it can't outpay a mode's own jackpot under Kim's 3x.
+            .Add "lukes_mansion_hit{modes.fd_punch.active == False and (modes.dinner.active == False or current_player.shot_dinner_jackpot == 0)}", Array(ScoreEvent(LukesMansionHitScore, NoMultiplier))
 
             For Each bm in baseMusicArray
                 .Add bm.Name & "_start", Array("base_music_start_at_new_duration")

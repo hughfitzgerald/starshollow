@@ -27,7 +27,9 @@
 '
 ' The current rule of thumb: playfield switches and shots, skill shots,
 ' mystery and lock awards use WithMultiplier; mode shots, multiball
-' jackpots, hurry-up and the end-of-ball bonus use NoMultiplier.
+' jackpots, hurry-up, the Luke's -> Mansion combo and the end-of-ball bonus
+' use NoMultiplier. (The combo isn't multiplied so that it can't outpay a
+' mode's own jackpot while a playfield multiplier is running.)
 '
 ' ScoreX() records every value it returns, and the score mode creates the
 ' score events for each one, so any value defined here can be used with
@@ -145,7 +147,7 @@ Dim LitRampScore        : LitRampScore        = ScoreX(3)
 Dim ExtraBallScore      : ExtraBallScore      = ScoreX(2)
 Dim BallLockScore       : BallLockScore       = ScoreX(5)      ' Jess/Dean ball locked
 Dim ComboStepScore      : ComboStepScore      = ScoreX(2)      ' NOT WIRED, times combo length (no combo system yet)
-Dim LukesMansionHitScore   : LukesMansionHitScore   = ScoreX(4)      ' every mode but FD Punch and Dinner, which score bigger versions
+Dim LukesMansionHitScore   : LukesMansionHitScore   = ScoreX(4)      ' every mode but FD Punch and Dinner, which score bigger versions; never multiplied
 
 '*********** SKILLSHOTS ***********
 Dim Skillshot1Score     : Skillshot1Score     = ScoreX(15)     ' hardest
@@ -167,11 +169,11 @@ Const ParisPlayfieldX = 2   ' playfield multiplier for the whole mode (a multipl
 
 '*********** MODES ***********
 Dim ModeStartScore              : ModeStartScore              = ScoreX(2)    ' each timed mode, when it starts
-Dim ModeCompleteScore           : ModeCompleteScore           = ScoreX(10)   ' last a timed mode's full timer without draining
+Dim ModeCompleteScore           : ModeCompleteScore           = ScoreX(10)   ' last a timed mode's full timer without draining, having scored a shot
 Dim KimsAntiquesCompleteScore   : KimsAntiquesCompleteScore   = ScoreX(20)   ' same, and without hitting Miss Kim (a second way to lose)
 Dim DinnerShotScore             : DinnerShotScore             = ScoreX(5)
-Dim DinnerJackpotScore          : DinnerJackpotScore          = ScoreX(20)
-Dim DinnerSuperJackpotScore     : DinnerSuperJackpotScore     = ScoreX(30)   ' Luke's -> Mansion combo in Dinner, on top of the Mansion jackpot
+Dim DinnerJackpotScore          : DinnerJackpotScore          = ScoreX(20)   ' the Mansion, while lit; an orbit relights it
+Dim DinnerSuperJackpotScore     : DinnerSuperJackpotScore     = ScoreX(30)   ' Luke's -> Mansion combo in Dinner, on top of the Mansion jackpot (needs it lit)
 Dim FdPunchShotScore            : FdPunchShotScore            = ScoreX(5)
 Dim FdPunchSuperJackpotScore    : FdPunchSuperJackpotScore    = ScoreX(30)   ' Luke's -> Mansion combo in FD Punch (the cross-table super jackpot)
 Dim FdPunchRoamingJackpotScore  : FdPunchRoamingJackpotScore  = ScoreX(15)   ' the shot the roaming jackpot is on
@@ -194,9 +196,9 @@ Dim LoganBumperScore        : LoganBumperScore        = ScoreX(1)
 Dim LoganSuperBumperScore   : LoganSuperBumperScore   = ScoreX(3)
 Dim LoganTotallyBashedScore : LoganTotallyBashedScore = ScoreX(150)
 Dim LoganLockedAwayScore    : LoganLockedAwayScore    = ScoreX(150)
-' Mode score needed to totally bash Logan (a target, not an award).
-' About 50 Logan bumper hits.
-Dim LoganScoreToWin         : LoganScoreToWin         = ScoreX(50)
+' Logan bumper hits needed to totally bash him, counted afresh each multiball
+' (a count, not a score: Kirk's super bumpers pay more per hit, not fewer hits).
+Const LoganHitsToWin = 25
 
 '*********** WIZARD MODE (not designed yet) ***********
 Dim WizardShotScore     : WizardShotScore     = ScoreX(100)    ' NOT WIRED
@@ -210,8 +212,6 @@ Dim BonusSpinnerFactor      : BonusSpinnerFactor      = ScoreX(0.02)
 Dim BonusBumperFactor       : BonusBumperFactor       = ScoreX(0.04)
 Dim BonusDinerFactor        : BonusDinerFactor        = ScoreX(0.1)
 Dim BonusGrandparentsFactor : BonusGrandparentsFactor = ScoreX(0.15)
-Dim BonusModePlayedFactor   : BonusModePlayedFactor   = ScoreX(20)    ' per mode played this ball
-Dim BonusMultiballWonFactor : BonusMultiballWonFactor = ScoreX(20)    ' per Jess/Dean or Logan win this ball
 
 '*********** REPLAY ***********
 ' Score that earns a replay (a threshold, not an award). Checked by
@@ -249,6 +249,6 @@ mysteryAwards = Array( _
     NewMysteryAward("ib", "Increase Bonus", "qualify_multiplier_group_on_complete", "current_player.bonus_x < 8", 1), _
     NewMysteryAward("jd", "Jess/Dean MB", "start_jd_multiball", "modes.jd_multiball.active==False and modes.ll_multiball.active==False and modes.dance_marathon.active==False and modes.town_meeting.active==False and modes.dinner.active==False and modes.kims_antiques.active==False and modes.lbtb.active==False and modes.fd_punch.active==False", .1), _
     NewMysteryAward("ss", "Small Score", ScoreEvent(MysterySmallScore, WithMultiplier), "", 1), _
-    NewMysteryAward("al", "Advance Logan", "advance_logan", "current_player.shot_logan_qualify <= 1", 1), _
+    NewMysteryAward("al", "Advance Logan", "advance_logan", "current_player.shot_logan_qualify <= 1 and modes.ll_multiball_qualify.active==True", 1), _
     NewMysteryAward("ms", "Medium Score", ScoreEvent(MysteryMediumScore, WithMultiplier), "", .5) _
 )
