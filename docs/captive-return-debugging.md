@@ -249,7 +249,22 @@ column has the same for every sample.
 
 First `game_drain2` run with the balls side by side (gap 0): ball 2 (in drop order) went to the subway
 first (366 ms), and ball 1 followed at 1041 ms with BIP still 1, so `two_sent`.
-Not explained yet; the logging above is for that. Before an attract-mode scenario, and at the end,
+
+Cause (from `vpinball.log`): `ball_drain` was posted once. The drain kicker holds one ball; the
+other ball rested against it, uncounted, because `Drain_Hit` only fires for a ball that drops into
+an empty drain. With BIP 1, `ReturnCaptiveFromDrain` kicked the drain towards the subway (93, 10),
+and the kick swept the waiting ball in too, then the kicked one followed. In a game this puts two
+balls on the way to the captive spot while GLF counts one in play, which can happen whenever two
+balls drain together.
+
+Fix (`vpx/14_ZKIC_Kickers.vbs`): `ReturnCaptiveFromDrain` now checks `DrainHasCompany()` (another
+ball within 70 of the drain's centre, below z 60). If there is one, it doesn't kick; the drained
+ball goes to the trough as usual, the other drops into the drain and is counted, the ball ends,
+and the captive recovery (`ball_ended`) sends the ball left in the drain home once the trough is
+full. `ball_starting` already waits for `captive_return_done`. A ball still rolling towards the
+drain, not yet beside it, isn't caught by this; the other gaps test that.
+
+Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball
 relative to `Drain`.

@@ -19,7 +19,8 @@
     "kick_angle_jitter": 0,
     "_comment_game": "game_drain: drop_dx/drop_dy/drop_z/drop_vy place a draining ball relative to Drain; park_x/park_y/park_z hold the balls waiting to drain; game_send_wait_ms is how long after the last drain a ball must reach the subway kicker.",
     "drop_dy": -40,
-    "drop_vy": 3
+    "drop_vy": 3,
+    "game_send_wait_ms": 20000
   },
   "scenarios": [
     {
@@ -170,7 +171,7 @@
     },
     {
       "name": "game_drain2",
-      "_comment": "A real game, Logan multiball's two balls (the game ball and the freed captive ball) draining drain_gap_ms apart. GLF sends the FIRST drained ball (BIP 2 -> 1) to the subway; the second ends the ball while the first is on its way home.",
+      "_comment": "A real game, Logan multiball's two balls (the game ball and the freed captive ball) draining drain_gap_ms apart. GLF sends the FIRST drained ball (BIP 2 -> 1) to the subway; the second ends the ball while the first is on its way home. If the second ball is already at the drain when the first is counted, the table sends the first to the trough instead and the captive recovery sends the second home after the ball ends.",
       "start": "game_drain",
       "balls": 2,
       "drain_gap_ms": [
@@ -183,7 +184,7 @@
         1500,
         3000
       ],
-      "timeout_ms": 20000,
+      "timeout_ms": 40000,
       "repeat": 5
     },
     {
@@ -202,7 +203,7 @@
         500,
         1000
       ],
-      "timeout_ms": 20000,
+      "timeout_ms": 40000,
       "repeat": 5
     }
   ]
