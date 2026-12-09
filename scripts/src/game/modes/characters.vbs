@@ -222,6 +222,29 @@ Sub CreateCharactersMode()
                 End With
             Next
         End With
+        With .ShowPlayer()
+            For x = 0 To UBound(characters)
+                With .EventName("character_reward_update{current_player." & characters(x).Name & "_reward_ready == 1}")
+                    .Key = "key_show_" & characters(x).Name & "_reward_ready"
+                    .Show = "flash_color_with_fade_triple"
+                    .Speed = 2
+                    .SyncMs = 1000
+                    .Priority = 100
+                    With .Tokens()
+                        .Add "color", characters(x).Color
+                        .Add "fade", 500
+                        .Add "lights", characters(x).Lights(0)
+                        .Add "lights2", characters(x).Lights(1)
+                        .Add "lights3", characters(x).Lights(2)
+                    End With
+                End With
+                With .EventName(characters(x).Name & "_reward_collected")
+                    .Key = "key_show_" & characters(x).Name & "_reward_ready"
+                    .Show = "flash_color_with_fade_triple"
+                    .Action = "stop"
+                End With
+            Next
+        End With
 
         For x = 0 To UBound(characters)
             For y = 0 To UBound(characters(x).Lights)
