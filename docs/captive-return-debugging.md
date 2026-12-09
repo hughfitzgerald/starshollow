@@ -264,6 +264,19 @@ and the captive recovery (`ball_ended`) sends the ball left in the drain home on
 full. `ball_starting` already waits for `captive_return_done`. A ball still rolling towards the
 drain, not yet beside it, isn't caught by this; the other gaps test that.
 
+That wasn't enough. With the fix in (run at 3c2b76f), `ReturnCaptiveFromDrain` held back, but the
+trough kick (57) hit the ball beside the drain, knocked it into the subway hole (516 ms), and
+bounced back short of the trough. The kicked ball then sat at x 502 and crept right along the
+pocket's lower wall (it runs downhill from x 472 to the hole at x 550–621) until it fell in too
+(3257 ms). Neither ball was counted. The hole is open to any ball that ends up right of the drain,
+in or out of a captive return.
+
+Second fix: `DrainSubwayGate`, an invisible wall (z 0–50) from (566, 2043) to (468, 2117) that
+carries the drain lane's lower wall on down to the drain cradle and closes off the hole. It stays
+46 units clear of a ball in the drain. `KickDrainToCaptivity` (and the test bed's own drain kicks)
+call `OpenDrainSubwayGate`, which makes it non-collidable; `DrainSubwayKickerEject` closes it again,
+or a 2 s delay does. It's in `finish.physics_only_parts`, so a VLM build picks it up without a bake.
+
 Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball

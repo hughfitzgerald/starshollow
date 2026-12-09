@@ -97,6 +97,7 @@ End Function
 Sub KickDrainToCaptivity()
 	If Drain.BallCntOver = 1 Then glf_ball_audit_extra_balls = 0
 	CaptiveDbg "KickDrainToCaptivity: Drain.kick 93, 10"
+	OpenDrainSubwayGate
 	CaptiveTrackStart CaptiveTrackNearest(Drain.x, Drain.y), "drain kick"
 	Glf_WriteDebugLog "captive_debug", "subway parts in this table: " & CaptiveDbgPart("DrainSubwayLid") & " | " & CaptiveDbgPart("DrainSubwayOuterWall")
 	Drain.kick 93, 10
@@ -143,6 +144,24 @@ Sub CaptiveRecoveryAfterTilt(args)
 	CaptiveRecoveryStart Null
 End Sub
 
+' --- Drain subway gate ---
+' The hole down into the drain subway sits just right of the drain, and the floor between
+' them runs downhill to it. A second ball resting beside a full drain crept into the hole
+' (or was knocked in by the drain's kick) and went to the captive spot without GLF ever
+' counting it as drained. DrainSubwayGate is an invisible wall that carries the drain
+' lane's lower wall on down to the drain, closing off the hole. It only stands aside
+' while the drain kicks a ball to the subway, and closes once that ball reaches the
+' subway kicker (or after 2 s).
+Sub OpenDrainSubwayGate()
+	DrainSubwayGate.Collidable = False
+	SetDelay "drain_subway_gate", "CloseDrainSubwayGate", Null, 2000
+End Sub
+
+Sub CloseDrainSubwayGate(args)
+	RemoveDelay "drain_subway_gate"
+	DrainSubwayGate.Collidable = True
+End Sub
+
 Function TroughIsFull()
 	TroughIsFull = (swTrough1.BallCntOver + swTrough2.BallCntOver + swTrough3.BallCntOver + swTrough4.BallCntOver + swTrough5.BallCntOver = 5)
 End Function
@@ -151,6 +170,7 @@ Sub DrainSubwayKickerEject(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_DrainSubwayKicker
+	CloseDrainSubwayGate Null
 	CaptiveDbg "DrainSubwayKickerEject: Kick 8, 85; enabling upper kicker"
 	CaptiveTrackStart ball, "drain subway kick"
 	' 100 and 90 were too hot: the ball flew over s_CaptiveRampKicker and could stall

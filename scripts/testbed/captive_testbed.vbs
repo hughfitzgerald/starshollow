@@ -293,6 +293,7 @@ Sub CTB_Boot()
 	CTB_Log "parts: " & CTB_PartInfo("DrainSubwayOuterWall")
 	CTB_Log "parts: " & CTB_PartInfo("DrainSubway")
 	CTB_Log "parts: " & CTB_PartInfo("InvisibleCaptiveBallCeiling")
+	CTB_Log "parts: " & CTB_PartInfo("DrainSubwayGate")
 	CTB_Log "LoganBall home x=" & Round(CTB_HomeX, 1) & " y=" & Round(CTB_HomeY, 1) & " z=" & Round(CTB_HomeZ, 1) & _
 		" mass=" & CTB_OrigMass & " radius=" & CTB_OrigRadius
 	On Error Resume Next
@@ -510,6 +511,7 @@ Sub CTB_TickWaitDrain()
 			If CTB_Scn("trigger") = "recovery" Then
 				CaptiveRecoveryStart Null      ' the table's own attract-mode recovery
 			ElseIf Not IsEmpty(CTB_Scn("drain_kick_force")) Then
+				OpenDrainSubwayGate            ' as KickDrainToCaptivity does
 				Drain.kick CTB_Scn("drain_kick_angle"), CTB_Scn("drain_kick_force")
 			Else
 				KickDrainToCaptivity           ' what ReturnCaptiveFromDrain calls
