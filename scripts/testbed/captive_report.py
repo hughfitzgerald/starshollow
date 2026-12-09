@@ -56,6 +56,8 @@ OUTCOME_COLORS = {
     "setup_failed": "#adb5bd",
     "not_sent": "#6a4c93",
     "two_sent": "#ff006e",
+    "early_done": "#8338ec",
+    "dt2_down": "#fb5607",
     "loop": "#bc6c25",
 }
 

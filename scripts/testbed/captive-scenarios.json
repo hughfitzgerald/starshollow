@@ -153,6 +153,19 @@
       "repeat": 3
     },
     {
+      "name": "knockback",
+      "_comment": "The captive ball reaches home and, before it has settled, the live ball knocks it back up the lane into the captive ramp kicker (the test bed puts it there knockback_ms after arrival). Before the fix the settle ran out while it was away, dt2 came up, and the ball looped in the upper kicker. 300-1300: before the settle ends. 3000: after it, with dt2 already up (the upper kicker's safety net). Outcomes: home (back, settled, dt2 up), early_done (captive_return_done before it was back), dt2_down, loop.",
+      "start": "subway_kicker",
+      "knockback_ms": [
+        300,
+        800,
+        1300,
+        3000
+      ],
+      "timeout_ms": 25000,
+      "repeat": 5
+    },
+    {
       "name": "upper_force",
       "_comment": "Upper kicker (s_CaptiveRampUpperKicker) strength; the table kicks -160, 45. Too weak and the ball rolls back into the kicker (loop:), too strong and it may bounce off the captive spot.",
       "start": "subway_kicker",

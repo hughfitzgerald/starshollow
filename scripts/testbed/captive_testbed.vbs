@@ -25,6 +25,8 @@
 '   timeout         run longer than the scenario's timeout
 '   setup_failed    the scene could not be set up (e.g. the drain never caught the ball)
 '   not_sent        game_drain: no drained ball reached the subway kicker
+'   early_done      knockback: captive_return_done before the ball was home again
+'   dt2_down        knockback: home again and settled, but dt2 stayed down
 ' Then the ball is put back at the captive spot, GLF state is reset, and the
 ' next run starts.
 '
@@ -36,6 +38,7 @@ Dim CTB_OutDir : CTB_OutDir = ""
 Dim CTB_Cfg : Set CTB_Cfg = CreateObject("Scripting.Dictionary")
 Dim CTB_Scns : Set CTB_Scns = CreateObject("Scripting.Dictionary")
 Dim CTB_Kickers : CTB_Kickers = Array()
+Dim CTB_KnockedBack, CTB_TKnock
 Dim CTB_RouteSwitches : CTB_RouteSwitches = Array("s_DrainSubwayKicker", "s_CaptiveRampKicker", "s_CaptiveRampUpperKicker", "s_captive_ball")
 
 Dim CTB_Booted : CTB_Booted = False
@@ -88,6 +91,7 @@ Function CTB_NewScenario(name)
 	s("disable_parts") = Array()    ' parts whose Collidable is off for the run (e.g. DrainSubwayLid)
 	s("dt2") = Empty                ' down | up | as_is (Empty = settings "dt2", default down)
 	s("raise_dt2_on_arrival") = False ' post dt2_enable_keepup on captive_ball_is_home, as the table did before 899beee
+	s("knockback_ms") = Empty     ' ms after the ball reaches the captive spot: put it back in the captive ramp kicker, as if the live ball knocked it up the lane before it settled
 	s("x") = 0 : s("y") = 0 : s("z") = 0
 	s("vx") = 0 : s("vy") = 0 : s("vz") = 0
 	CTB_Scns.Add name, s
@@ -428,6 +432,7 @@ Sub CTB_StartRun()
 	ReDim CTB_Traj(2000) : CTB_TrajN = 0
 	CTB_SlowSince = Empty
 	CTB_ReturnDone = False
+	CTB_KnockedBack = False : CTB_TKnock = Empty
 	CTB_SwCount.RemoveAll
 	CTB_Kicks = "" : CTB_TBallStarted = Empty : CTB_SentIdx = Empty : CTB_LeftHome = "" : CTB_WasHome = False : CTB_SecondSent = ""
 	CTB_UMaxZ = -1E+30 : CTB_UMaxZX = Empty : CTB_UMaxZY = Empty : CTB_UMaxZT = Empty
@@ -645,6 +650,22 @@ Sub CTB_TickRun()
 
 	If CTB_Outcome <> "" Then CTB_EndRun CTB_Outcome, CTB_Detail : Exit Sub
 
+	' knockback: once home, the ball goes back into the captive ramp kicker before it has
+	' settled. The run then ends home only when it is back and settled again.
+	If Not IsEmpty(CTB_Scn("knockback_ms")) And Not CTB_KnockedBack And Not IsEmpty(CTB_THome) Then
+		If t >= CTB_THome + CTB_Scn("knockback_ms") Then
+			CTB_KnockedBack = True
+			CTB_TKnock = t
+			CTB_ReturnDone = False
+			CTB_WasHome = False : CTB_LeftHome = ""
+			CTB_Phase = "ramp"
+			CTB_Log "  " & t & " ms: knocked back into s_CaptiveRampKicker (dt2 " & CTB_IIf(DTDropped(2), "down", "up") & _
+				", captive_returning " & CTB_MachineVar("captive_returning") & ")"
+			CTB_Place b, s_CaptiveRampKicker.X, s_CaptiveRampKicker.Y, CTB_C("ramp_kicker_z", -87), 0, 0, 0
+			Exit Sub
+		End If
+	End If
+
 	' Where and how fast the ball left the captive spot, if it does after reaching it.
 	If CTB_Phase = "home" And Not CTB_WasHome Then
 		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) <= CTB_C("home_radius", 40) Then CTB_WasHome = True
@@ -670,9 +691,15 @@ Sub CTB_TickRun()
 		End If
 	End If
 
-	If CTB_ReturnDone Then
+	If CTB_ReturnDone And Not (Not IsEmpty(CTB_Scn("knockback_ms")) And Not CTB_KnockedBack) Then
 		If CTB_Dist2(x, y, CTB_HomeX, CTB_HomeY) <= CTB_C("home_radius", 40) Then
-			CTB_EndRun "home", ""
+			If CTB_KnockedBack And DTDropped(2) Then
+				CTB_EndRun "dt2_down", "home again, but dt2 stayed down"
+			ElseIf CTB_KnockedBack Then
+				CTB_EndRun "home", "knocked back at " & CTB_TKnock & " ms; home again, dt2 up"
+			Else
+				CTB_EndRun "home", ""
+			End If
 		Else
 			CTB_EndRun "home_left", "ball at " & Round(x) & "," & Round(y) & "," & Round(z) & CTB_IIf(CTB_LeftHome <> "", "; " & CTB_LeftHome, "")
 		End If
@@ -835,6 +862,11 @@ Sub CTB_OnReturnDone(args)
 		Exit Sub
 	End If
 	CTB_TDone = gametime - CTB_T0
+	If CTB_KnockedBack And CTB_Phase <> "home" And CTB_Outcome = "" Then
+		CTB_Outcome = "early_done"
+		CTB_Detail = "captive_return_done at " & CTB_TDone & " ms, ball not home again (phase " & CTB_Phase & ")"
+		Exit Sub
+	End If
 	CTB_ReturnDone = True
 End Sub
 

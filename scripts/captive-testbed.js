@@ -82,7 +82,7 @@ const SWEEP_KEYS = {
     ramp_kick_force: 'rf', ramp_kick_angle: 'ra',
     upper_kick_force: 'uf', upper_kick_angle: 'ua',
     kick_force_jitter: 'jf', kick_angle_jitter: 'ja',
-    drain_gap_ms: 'gap', balls: 'b',
+    drain_gap_ms: 'gap', balls: 'b', knockback_ms: 'kb',
     ball_mass: 'm', ball_radius: 'r',
 };
 
@@ -136,7 +136,7 @@ function vbsValue(v) {
 const LIST_KEYS = new Set(['disable_parts']);
 const SCENARIO_KEYS = ['base', 'start', 'trigger', 'dt2', 'disable_parts', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
     'drain_kick_angle', 'drain_kick_force', 'ramp_kick_angle', 'ramp_kick_force', 'upper_kick_angle', 'upper_kick_force',
-    'kick_force_jitter', 'kick_angle_jitter', 'balls', 'drains', 'drain_gap_ms', 'raise_dt2_on_arrival',
+    'kick_force_jitter', 'kick_angle_jitter', 'balls', 'drains', 'drain_gap_ms', 'raise_dt2_on_arrival', 'knockback_ms',
     'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
 
 function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {

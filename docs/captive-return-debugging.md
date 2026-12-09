@@ -308,3 +308,24 @@ the output folder.
 Open questions: why the hairpin launches the ball (likely the ramp floor's tight turn); whether the
 lid's bounce changes how often the ball reaches the kicker; whether other playfield kickers sit over
 the subway's path.
+
+## Captive ball knocked back before it settled
+
+From a game log: the captive ball came home at the end of Logan multiball, and the live ball hit
+it back up the lane into the captive ramp kicker within the 1.5 s settle. The settle timer only
+restarts on `s_captive_ball`, so it ran out while the ball was away: `captive_return_done` raised
+dt2, and the ball, kicked on by the ramp and upper kickers, bounced off dt2 back into the upper
+kicker over and over.
+
+Fix:
+- `basement.vbs`: while `captive_returning` is 1, `s_CaptiveRampKicker` and
+  `s_CaptiveRampUpperKicker` also restart the settle, so it can't run out while the ball goes
+  round again.
+- `CaptiveRampUpperKickerEjectCallback`: that kick only ever sends the ball home, so if dt2 is up
+  it knocks it down first and posts `captive_return_resume` (sets `captive_returning` and restarts
+  the settle), and dt2 goes back up once the ball has settled.
+
+Test bed: `knockback` puts the ball back into the captive ramp kicker `knockback_ms` after it
+reaches home (300, 800, 1300: within the settle; 3000: after it, dt2 already up), 5 runs each.
+Outcomes `early_done` and `dt2_down` mark the failures.
+
