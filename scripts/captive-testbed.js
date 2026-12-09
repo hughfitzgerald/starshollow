@@ -6,6 +6,7 @@
 //   npm run captive-testbed -- --only subway_real --repeat 50
 //   npm run captive-testbed -- --vlm              the baked VLM pack (build/vlm/out/<game>) instead
 //   npm run captive-testbed -- --dry-run          stage the pack and stop (no VPinball)
+//   npm run captive-testbed -- --only 'scoop2*' --revert e87e4227   the same runs without that commit
 //
 // Options:
 //   --scenarios <file>   scenario file (default testbed/captive-scenarios.json)
@@ -21,6 +22,8 @@
 //   --no-xray            keep the table's look (by default the playfield, plastics, inserts and GI
 //                        overlays are hidden and the invisible subway ramps shown, so the ball can be
 //                        watched all the way home; hiding a part doesn't change its collisions)
+//   --revert <commit>    build the table script with that commit's changes to scripts/src taken
+//                        back out (the dev build only), to test the same thing with and without a fix
 //   --dry-run            stage everything, print the VPinball command, don't run it
 //
 // What it does: stages a copy of the pack (big asset folders are symlinked) with the
@@ -54,6 +57,7 @@ function parseArgs(argv) {
             case '--timeout': a.timeoutMin = parseFloat(next()); break;
             case '--no-timer': a.timer = false; break;
             case '--no-xray': a.xray = false; break;
+            case '--revert': a.revert = next(); break;
             case '--dry-run': a.dryRun = true; break;
             case '-h': case '--help':
                 console.log(fs.readFileSync(__filename, 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).join('\n'));
@@ -82,7 +86,7 @@ const SWEEP_KEYS = {
     ramp_kick_force: 'rf', ramp_kick_angle: 'ra',
     upper_kick_force: 'uf', upper_kick_angle: 'ua',
     kick_force_jitter: 'jf', kick_angle_jitter: 'ja',
-    drain_gap_ms: 'gap', balls: 'b', knockback_ms: 'kb',
+    drain_gap_ms: 'gap', balls: 'b', knockback_ms: 'kb', second_ms: 'b2',
     ball_mass: 'm', ball_radius: 'r',
 };
 
@@ -137,6 +141,7 @@ const LIST_KEYS = new Set(['disable_parts']);
 const SCENARIO_KEYS = ['base', 'start', 'trigger', 'dt2', 'disable_parts', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
     'drain_kick_angle', 'drain_kick_force', 'ramp_kick_angle', 'ramp_kick_force', 'upper_kick_angle', 'upper_kick_force',
     'kick_force_jitter', 'kick_angle_jitter', 'balls', 'drains', 'drain_gap_ms', 'raise_dt2_on_arrival', 'knockback_ms',
+    'second_after', 'second_ms', 'mystery',
     'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
 
 function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
@@ -292,6 +297,42 @@ function gitLabel() {
     return `${sha.stdout.trim()}${dirty}`;
 }
 
+// Take a commit's changes to scripts/src back out of the concatenated table script: for
+// each hunk of its diff, the new text must be in the script exactly once, and the old
+// text goes back in its place. Nothing in the working tree changes.
+function revertCommit(script, ref) {
+    const git = (...args) => spawnSync('git', args, { cwd: projectRoot, encoding: 'utf8', maxBuffer: 64 << 20 });
+    const sha = git('rev-parse', '--verify', `${ref}^{commit}`);
+    if (sha.status !== 0) die(`--revert: no commit ${ref}`);
+    const d = git('diff', '--no-color', '-U3', `${ref}^`, ref, '--', 'scripts/src');
+    if (d.status !== 0) die(`--revert: git diff failed: ${d.stderr}`);
+    const crlf = script.includes('\r\n');
+    let text = script.replace(/\r\n/g, '\n');
+    let hunks = 0;
+    let file = '';
+    const lines = d.stdout.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+        if (lines[i].startsWith('+++ ')) { file = lines[i].slice(4); continue; }
+        if (!lines[i].startsWith('@@')) continue;
+        const oldL = [], newL = [];
+        for (i++; i < lines.length && !lines[i].startsWith('@@') && !lines[i].startsWith('diff '); i++) {
+            const l = lines[i], c = l[0], body = l.slice(1).replace(/\r$/, '');
+            if (c === ' ') { oldL.push(body); newL.push(body); }
+            else if (c === '-') oldL.push(body);
+            else if (c === '+') newL.push(body);
+        }
+        i--;
+        const from = newL.join('\n'), to = oldL.join('\n');
+        const n = text.split(from).length - 1;
+        if (n !== 1) die(`--revert ${ref}: a hunk of ${file} is in the script ${n} times, not once`);
+        text = text.replace(from, () => to);
+        hunks++;
+    }
+    if (!hunks) die(`--revert ${ref}: the commit changes nothing in scripts/src`);
+    console.log(`--revert ${ref}: ${hunks} hunk(s) taken back out of the table script`);
+    return { script: crlf ? text.replace(/\n/g, '\r\n') : text, label: sha.stdout.trim().slice(0, 8) };
+}
+
 // --- results ---
 function readResults(dir) {
     const f = path.join(dir, 'results.tsv');
@@ -316,9 +357,9 @@ function summary(rows) {
     const out = [];
     for (const [scn, m] of by) {
         const total = [...m.values()].reduce((a, b) => a + b, 0);
-        const home = m.get('home') || 0;
+        const home = (m.get('home') || 0) + (m.get('ok') || 0);
         const parts = [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
-        out.push(`${scn.padEnd(28)} ${String(home).padStart(3)}/${String(total).padEnd(3)} home  (${parts})`);
+        out.push(`${scn.padEnd(28)} ${String(home).padStart(3)}/${String(total).padEnd(3)} ok    (${parts})`);
     }
     return out.join('\n');
 }
@@ -357,7 +398,13 @@ function main() {
         if (r.status !== 0) die('grunt concat:vpx failed');
         script = fs.readFileSync(path.join(srcPack, 'script.vbs'), 'utf8');
         buildLabel = `dev ${game} (git ${gitLabel()})`;
+        if (a.revert) {
+            const r = revertCommit(script, a.revert);
+            script = r.script;
+            buildLabel += ` WITHOUT ${r.label}`;
+        }
     }
+    if (a.pack && a.revert) die('--revert only works with the dev build (not --pack or --vlm)');
     const eol = script.includes('\r\n') ? '\r\n' : '\n';
     const testbed = fs.readFileSync(path.join(__dirname, 'testbed', 'captive_testbed.vbs'), 'utf8');
     const config = configVbs({ outDir: out, settings: cfg.settings, scenarios, kickers: kickerNames(srcPack), buildLabel });
@@ -371,7 +418,7 @@ function main() {
     const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
     const settle = (cfg.settings && cfg.settings.settle_ms) || 1500;
     const budgetMs = a.timeoutMin ? a.timeoutMin * 60000
-        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : 0)), 0);
+        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : s.start === 'llmb_scoop' ? 45000 : 0)), 0);
     console.log(`Test bed: ${scenarios.length} scenario(s), ${totalRuns} run(s), build: ${buildLabel}`);
     console.log(`Output:   ${out}`);
     const args = ['-Play', stagedPack];

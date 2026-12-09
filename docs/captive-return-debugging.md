@@ -349,3 +349,43 @@ First run of that fix (86eeaefe): 3 of 20 home.
 Second run (503e5461): 20 of 20 home, dt2 up after each. In the 3000 ms runs dt2 was already up
 when the ball was knocked back; the upper kicker dropped it and held the ball for about 150 ms
 (upper kicker to captive switch took about 770 ms, against 650 ms with dt2 already down).
+
+## Second ball in the scoop after Logan is locked away (e87e4227, ccr-4315f67b-txosg4)
+
+The fix: after the win, `ll_multiball` keeps its handlers while its end callout plays (up to 10 s)
+and `shot_win_logan_light` is still 1, so a second ball in the scoop scored the jackpot again
+(`logan_ball_captured`), and `CaptureCaptiveBall` took it out of `glf_BIP` and set
+`captive_capture_pending` with nothing to clear it: the scoop kicked it at the closed captive
+diverter and it dropped back in, over and over. Now `logan_ball_captured` needs `llmb_won == 0`,
+a second ball after the win is released (unless mystery is lit), and `CaptureCaptiveBall`
+releases the ball when the captive ball is already home.
+
+Test bed: `llmb_scoop` scenarios (`scoop2_*`) play a real game. Each run starts a new game,
+launches and parks the ball, frees the captive ball, starts Logan multiball (`start_ll_multiball`;
+its intro posts `initiate_ll_multiball`, and the ball it adds is launched and parked), waits out the
+multiball's ball save, lights the win (`logan_totally_bashed`), and puts ball A in the scoop. Ball B
+goes in `second_ms` after A reaches the captive spot (or after `logan_ball_captured`). 6 s later it
+checks the capture count, the scoop, BIP and `captive_capture_pending`; then the balls left in play
+drain, and 3 s into the next ball it checks the captive ball is home, nothing is pending, the scoop
+is empty and no minigame is running. A run ends `ok` or with the first problem; the detail lists
+them all, with the counts.
+
+| Scenario | Ball B | Without e87e4227 | With it |
+|---|---|---|---|
+| `scoop2_control` | none | ok | ok |
+| `scoop2_home` | 0-9 s after A is home (mode still stopping) | double_capture, bip, scoop_loop, pending_stuck | ok |
+| `scoop2_after_mode` | 14 s after (mode stopped) | same as with | same as without |
+| `scoop2_inflight` | 400 ms after the capture, A still on its way | b_captured (not what the fix is for) | same |
+| `scoop2_mystery` | 1 s after, mystery lit | double_capture | possibly stuck_in_scoop: nothing releases the ball |
+
+The last row is a suspicion from reading the code: with the win light lit, mystery doesn't take the
+scoop (`check_mystery` needs `shot_win_logan_light != 1` in Logan multiball), and the fix's
+release line needs `shot_mystery_ready != 1`.
+
+To run the same scenarios with and without the fix, `--revert <commit>` builds the table script
+with that commit's changes to `scripts/src` taken back out (only in the staged copy):
+```
+npm run captive-testbed -- --only 'scoop2*'
+npm run captive-testbed -- --only 'scoop2*' --revert e87e4227
+```
+The build line at the top of `session.txt` ends `WITHOUT e87e4227` for the second.
