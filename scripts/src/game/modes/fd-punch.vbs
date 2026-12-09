@@ -41,7 +41,9 @@ Sub CreateFdPunchMode()
             .Add "fd_punch_post_mode", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music", "play_fd_punch_post_mode", "fd_punch_jackpot_off")
             .Add "timer_fd_punch_post_mode_complete", Array("base_music_start")
             'Lasted the full timer without draining
-            .Add "timer_fd_punch_mode_complete", Array("fd_punch_post_mode", ModeScoreEvent(ModeCompleteScore))
+            .Add "timer_fd_punch_mode_complete", Array("fd_punch_post_mode")
+            '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
+            .Add "timer_fd_punch_mode_complete" & ModeScoredCondition("mode_fd_punch_score"), Array(ModeScoreEvent(ModeCompleteScore))
 
             .Add "s_complete_left_ramp_active", Array("fd_punch_right_redirect")
             
@@ -56,8 +58,11 @@ Sub CreateFdPunchMode()
             '     .Add shot.Name & "_hit", Array("fd_punch_shot_hit")
             ' Next
 
-            .Add "s_HiddenUpperRightKicker_active", Array("fd_punch_shot_hit")
-            .Add "s_DropTargetKicker_active", Array("fd_punch_shot_hit")
+            ' Luke's and the Mansion are the mode's shots, and also two of the roaming
+            ' jackpot's spots (3 and 4 in jackpot_spots below). With the jackpot on one,
+            ' a hit there pays the jackpot only, not the shot as well.
+            .Add "s_HiddenUpperRightKicker_active{current_player.fd_punch_jackpot_shot != 4}", Array("fd_punch_shot_hit")
+            .Add "s_DropTargetKicker_active{current_player.fd_punch_jackpot_shot != 3}", Array("fd_punch_shot_hit")
 
             ' Cross-table super jackpot (T12): Luke's then Mansion within 2 s (base's
             ' lukes_mansion sequence shot). Base skips its own smaller award in this mode.
@@ -294,7 +299,7 @@ Sub CreateFdPunchMode()
 
         With .VariablePlayer()
             'Mode complete: the post-mode outro follows
-            With .EventName("timer_fd_punch_mode_complete")
+            With .EventName("timer_fd_punch_mode_complete" & ModeScoredCondition("mode_fd_punch_score"))
                 With .Variable("mode_fd_punch_score")
                     .Action = "add"
                     .Int = ModeCompleteScore
@@ -328,6 +333,11 @@ Sub CreateFdPunchMode()
                 With .Variable("mode_fd_punch_score")
                     .Action = "add"
                     .Int = ModeStartScore
+                End With
+                'What the mode has scored so far, so completion can tell if it scored a shot
+                With .Variable("timed_mode_score_at_start")
+                    .Action = "set"
+                    .Int = "{current_player.mode_fd_punch_score}"
                 End With
                 With .Variable("mode_display_score")
                     .Action = "set"

@@ -38,7 +38,7 @@ Sub CreateLLMultiballMode()
             ' The top sling in the bumper area counts as a bumper (T39)
             .Add "auto_fire_coil_top_sling_activate{current_player.shot_win_logan_light==0}", Array("logan_bumper_hit")
 
-            .Add "logan_bumper_hit{current_player.mode_llmb_score>=" & LoganScoreToWin & "}", Array("logan_totally_bashed")
+            ' Totally bashed after LoganHitsToWin bumper hits: the logan_bash counter below
 
             ' With mystery lit the mystery mode holds the ball for the award and releases it after.
             .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==0 and current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
@@ -69,6 +69,16 @@ Sub CreateLLMultiballMode()
                 .EventName = "ll_multiball_end_callout"
                 .Action = "restart"
             End With
+        End With
+
+        ' Bumper hits toward totally bashing Logan, counted afresh each multiball. A count,
+        ' not his score: Kirk's super bumpers pay more per hit, but don't shorten this.
+        With .Counters("logan_bash")
+            .CountEvents = Array("logan_bumper_hit")
+            .CountCompleteValue = LoganHitsToWin
+            .EventsWhenComplete = Array("logan_totally_bashed")
+            .RestartEvents = Array("mode_ll_multiball_started")
+            .DisableOnComplete = True
         End With
 
         With .Counters("logan_bash_progress")

@@ -24,7 +24,9 @@ Sub CreateLbtbMode()
             .Add "choose_bell_three", Array("choose_bell")
 
             'Lasted the full timer without draining
-            .Add "timer_lbtb_mode_complete", Array("lbtb_post_mode", ModeScoreEvent(ModeCompleteScore))
+            .Add "timer_lbtb_mode_complete", Array("lbtb_post_mode")
+            '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
+            .Add "timer_lbtb_mode_complete" & ModeScoredCondition("mode_lbtb_score"), Array(ModeScoreEvent(ModeCompleteScore))
             .Add "lbtb_post_mode", Array("lbtb_shots_off", "bells_down", "stop_bells_loop", "stop_guitar_music", "play_lbtb_post_mode")
             
             .Add "timer_lbtb_intro_delay_complete", Array("release_scoop_hold", "start_bells_loop", "start_guitar_music", "stop_bells_intro")
@@ -226,7 +228,7 @@ Sub CreateLbtbMode()
 
         With .VariablePlayer()
             'Mode complete: the post-mode outro follows
-            With .EventName("timer_lbtb_mode_complete")
+            With .EventName("timer_lbtb_mode_complete" & ModeScoredCondition("mode_lbtb_score"))
                 With .Variable("mode_lbtb_score")
                     .Action = "add"
                     .Int = ModeCompleteScore
@@ -255,6 +257,11 @@ Sub CreateLbtbMode()
                 With .Variable("mode_lbtb_score")
                     .Action = "add"
                     .Int = ModeStartScore
+                End With
+                'What the mode has scored so far, so completion can tell if it scored a shot
+                With .Variable("timed_mode_score_at_start")
+                    .Action = "set"
+                    .Int = "{current_player.mode_lbtb_score}"
                 End With
                 With .Variable("mode_display_score")
                     .Action = "set"

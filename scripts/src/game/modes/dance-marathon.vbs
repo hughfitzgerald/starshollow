@@ -39,7 +39,9 @@ Sub CreateDanceMarathonMode()
             .Add "mode_dance_marathon_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", "gi_lights_off", "open_orbit_gate")
             .Add "mode_dance_marathon_stopping", Array("dm_shots_off", "close_orbit_gate")
             'Lasted the full timer without draining
-            .Add "timer_dm_mode_complete", Array("base_music_start", ModeScoreEvent(ModeCompleteScore))
+            .Add "timer_dm_mode_complete", Array("base_music_start")
+            '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
+            .Add "timer_dm_mode_complete" & ModeScoredCondition("mode_dance_marathon_score"), Array(ModeScoreEvent(ModeCompleteScore))
 
             .Add "timer_dm_intro_delay_tick{device.timers.dm_intro_delay.ticks == 27}", Array("dm_intro_show")
             .Add "timer_dm_intro_delay_complete", Array("release_scoop_hold", "dm_start_shots", "dm_show_off", "gi_lights_on")
@@ -154,7 +156,7 @@ Sub CreateDanceMarathonMode()
 
         With .VariablePlayer()
             'Mode complete: this is also the event the mode stops on
-            With .EventName("timer_dm_mode_complete")
+            With .EventName("timer_dm_mode_complete" & ModeScoredCondition("mode_dance_marathon_score"))
                 With .Variable("mode_dance_marathon_score")
                     .Action = "add"
                     .Int = ModeCompleteScore
@@ -170,6 +172,11 @@ Sub CreateDanceMarathonMode()
                 With .Variable("mode_dance_marathon_score")
                     .Action = "add"
                     .Int = ModeStartScore
+                End With
+                'What the mode has scored so far, so completion can tell if it scored a shot
+                With .Variable("timed_mode_score_at_start")
+                    .Action = "set"
+                    .Int = "{current_player.mode_dance_marathon_score}"
                 End With
                 With .Variable("mode_display_score")
                     .Action = "set"
