@@ -243,7 +243,7 @@ Sub CaptiveRampKickerEjectCallback(ball)
 	If captiveFreePending Then
 		s_CaptiveRampKicker.Kick -90, 70 ' Kick towards left scoop
 	Else
-		s_CaptiveRampKicker.Kick -167, 30 'Kick back up to captive ball area
+		s_CaptiveRampKicker.Kick -167, 22 'Kick back up to captive ball area
 		s_CaptiveRampUpperKicker.Enabled = True
 	End If
 End Sub

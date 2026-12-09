@@ -290,6 +290,11 @@ Full suite at 05d4fa77 (620 runs): `drain_real` and `subway_real` 50/50 home, `g
 no `home_left` or `two_sent` anywhere. Failures only at the weak or strong ends of the sweeps
 (subway 30; ramp 6, 10, 33, 40; upper 25–34) and in the controls (`drain_dt2_up`, `drain_no_lid*`).
 
+Captive ramp kick lowered from 30 to 22 (`CaptiveRampKickerEjectCallback`), the middle of the
+14–30 range that always came home; 33 had timed out once. The test bed's defaults follow it.
+Quick check: `npm run captive-testbed -- --only 'ramp22*'` (76 runs: the real route from the
+drain, all kicks jittered, ramp 18 and 26, and two-ball game drains).
+
 Before an attract-mode scenario, and at the end,
 a running game is played out (each ball launched and drained) and the table's own recovery brings
 a ball home. `drop_dx` / `drop_dy` / `drop_z` / `drop_vy` in `settings` place a draining ball

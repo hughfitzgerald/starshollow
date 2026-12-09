@@ -9,7 +9,8 @@
 //
 // Options:
 //   --scenarios <file>   scenario file (default testbed/captive-scenarios.json)
-//   --only a,b           only these scenarios (names before sweep expansion, or expanded names)
+//   --only a,b           only these scenarios (names before sweep expansion, or expanded names;
+//                        a trailing * matches a prefix, e.g. --only 'ramp22*')
 //   --repeat N           override every scenario's repeat count
 //   --pack <dir>         play this pack folder, with its own script.vbs (default: the source
 //                        pack with a freshly concatenated dev script)
@@ -88,7 +89,7 @@ const SWEEP_KEYS = {
 // The table's own kicks: a scenario that gives only one of a kick's angle and force
 // gets the table's value for the other.
 const KICK_DEFAULTS = {
-    subway: [8, 85], drain: [93, 10], ramp: [-167, 30], upper: [-160, 45],
+    subway: [8, 85], drain: [93, 10], ramp: [-167, 22], upper: [-160, 45],
 };
 
 function expandScenarios(list) {
@@ -326,7 +327,11 @@ function main() {
     const a = parseArgs(process.argv.slice(2));
     const cfg = JSON.parse(fs.readFileSync(a.scenarios, 'utf8'));
     let scenarios = expandScenarios(cfg.scenarios);
-    if (a.only) scenarios = scenarios.filter(s => a.only.includes(s.name) || a.only.includes(s.base));
+    if (a.only) {
+        // "name*" picks every scenario whose name starts with name
+        const hit = (n) => n != null && a.only.some(o => o.endsWith('*') ? n.startsWith(o.slice(0, -1)) : o === n);
+        scenarios = scenarios.filter(s => hit(s.name) || hit(s.base));
+    }
     if (!scenarios.length) die('no scenarios selected');
     if (a.repeat) for (const s of scenarios) s.repeat = a.repeat;
     for (const s of scenarios) {

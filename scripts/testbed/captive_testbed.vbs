@@ -74,7 +74,7 @@ Function CTB_NewScenario(name)
 	s("subway_kick_force") = Empty
 	s("drain_kick_angle") = Empty  ' Empty = the table's own KickDrainToCaptivity
 	s("drain_kick_force") = Empty
-	s("ramp_kick_angle") = Empty   ' Empty = CaptiveRampKickerEjectCallback's -167, 30
+	s("ramp_kick_angle") = Empty   ' Empty = CaptiveRampKickerEjectCallback's -167, 22
 	s("ramp_kick_force") = Empty
 	s("upper_kick_angle") = Empty  ' Empty = CaptiveRampUpperKickerEjectCallback's -160, 45
 	s("upper_kick_force") = Empty
@@ -571,7 +571,7 @@ Sub CTB_CaptiveRampKickerEject(ball)
 		Exit Sub
 	End If
 	SoundSaucerKick 1, s_CaptiveRampKicker
-	k = CTB_KickFor("ramp", -167, 30)
+	k = CTB_KickFor("ramp", -167, 22)
 	s_CaptiveRampKicker.Kick k(0), k(1)
 	s_CaptiveRampUpperKicker.Enabled = True
 End Sub
@@ -1241,7 +1241,7 @@ End Sub
 Function CTB_ReleaseKick(name)
 	Select Case name
 		Case "s_CaptiveRampUpperKicker" : CTB_ReleaseKick = Array(-160, 45)
-		Case "s_CaptiveRampKicker" : CTB_ReleaseKick = Array(-167, 30)
+		Case "s_CaptiveRampKicker" : CTB_ReleaseKick = Array(-167, 22)
 		Case "s_DrainSubwayKicker" : CTB_ReleaseKick = Array(8, 85)
 		Case "s_HiddenUpperRightKicker" : CTB_ReleaseKick = Array(160, 20)
 		Case "s_DropTargetKicker" : CTB_ReleaseKick = Array(-110, 20)

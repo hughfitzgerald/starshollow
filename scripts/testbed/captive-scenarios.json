@@ -94,7 +94,7 @@
     },
     {
       "name": "ramp_force",
-      "_comment": "Captive ramp kicker (s_CaptiveRampKicker) strength; the table kicks -167, 30. In the first sweep 14-30 all came home and 33 and 36 each left the ball short of the upper kicker once.",
+      "_comment": "Captive ramp kicker (s_CaptiveRampKicker) strength; the table kicked -167, 30 until the ramp22 change (now 22). In the first sweep 14-30 all came home and 33 and 36 each left the ball short of the upper kicker once.",
       "start": "subway_kicker",
       "ramp_kick_force": [
         6,
@@ -112,6 +112,45 @@
       "kick_force_jitter": 1,
       "kick_angle_jitter": 0.5,
       "repeat": 10
+    },
+    {
+      "name": "ramp22_real",
+      "_comment": "Quick check of the captive ramp kick at 22: the whole route from the drain with the table's own kicks, unchanged.",
+      "start": "drain",
+      "trigger": "kick",
+      "repeat": 20
+    },
+    {
+      "name": "ramp22_jitter",
+      "_comment": "Every kick on the route (subway, ramp, upper) varied around the table's values: force +-2, angle +-1.",
+      "start": "subway_kicker",
+      "kick_force_jitter": 2,
+      "kick_angle_jitter": 1,
+      "repeat": 30
+    },
+    {
+      "name": "ramp22_edges",
+      "_comment": "Ramp kick 4 either side of 22, to confirm the margin on both sides (14-30 all came home in the sweeps).",
+      "start": "subway_kicker",
+      "ramp_kick_force": [
+        18,
+        26
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "ramp22_game",
+      "_comment": "Two-ball multiball drains in a real game, through the ramp kicker at 22: drained together, and 400 ms apart.",
+      "start": "game_drain",
+      "balls": 2,
+      "drain_gap_ms": [
+        0,
+        400
+      ],
+      "timeout_ms": 40000,
+      "repeat": 3
     },
     {
       "name": "upper_force",
