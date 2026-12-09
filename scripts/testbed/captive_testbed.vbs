@@ -988,9 +988,27 @@ End Sub
 ' Into the drain, the way a ball comes down between the flippers.
 ' xoff spreads balls that drain together, so two balls are never put in the same place
 ' (overlapping balls are pushed apart violently).
-Sub CTB_DropIntoDrain(b, xoff)
-	CTB_Place b, Drain.X + CTB_C("drop_dx", 0) + xoff, Drain.Y + CTB_C("drop_dy", -40), CTB_C("drop_z", 25), _
-		0, CTB_C("drop_vy", 3), 0
+' Where the next ball drains: behind every ball already at the drain or queued in its lane.
+Function CTB_DropSlot()
+	Dim i, n
+	n = 0
+	For i = 0 To CTB_GNextDrop - 1
+		If CTB_Dist2(CTB_GBalls(i).X, CTB_GBalls(i).Y, Drain.X, Drain.Y) < CTB_C("drain_queue_radius", 150) And CTB_GBalls(i).Z > 0 Then n = n + 1
+	Next
+	CTB_DropSlot = n
+End Function
+
+' slot 0: just above the drain, rolling in. Slot k > 0: k ball-spacings back up the
+' funnel above the drain (between the left wall and the tip of Wall001, one ball wide),
+' the way a ball waits on top of a full drain on a real table.
+Sub CTB_DropIntoDrain(b, slot)
+	If slot = 0 Then
+		CTB_Place b, Drain.X + CTB_C("drop_dx", 0), Drain.Y + CTB_C("drop_dy", -40), CTB_C("drop_z", 25), _
+			0, CTB_C("drop_vy", 3), 0
+	Else
+		Dim k : k = slot * CTB_C("queue_spacing", 55)
+		CTB_Place b, Drain.X + k * CTB_C("queue_dx", -0.454), Drain.Y + k * CTB_C("queue_dy", -0.891), CTB_C("drop_z", 25), 0, 0, 0
+	End If
 End Sub
 
 Function CTB_NearestBall(x, y, maxd)
@@ -1101,8 +1119,7 @@ Sub CTB_GameDrops(t)
 	Do While CTB_GNextDrop < CTB_GDrains()
 		If t < CTB_GNextDrop * CTB_Scn("drain_gap_ms") Then Exit Sub
 		CTB_GParked(CTB_GNextDrop) = False
-		' side by side: -28, +28, -28, ...
-		CTB_DropIntoDrain CTB_GBalls(CTB_GNextDrop), CTB_C("drop_spread", 28) * (2 * (CTB_GNextDrop Mod 2) - 1)
+		CTB_DropIntoDrain CTB_GBalls(CTB_GNextDrop), CTB_DropSlot()
 		CTB_Log "  " & t & " ms: ball " & (CTB_GNextDrop + 1) & " into the drain (BIP " & glf_BIP & ")"
 		CTB_GNextDrop = CTB_GNextDrop + 1
 	Loop

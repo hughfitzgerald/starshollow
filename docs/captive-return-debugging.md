@@ -238,8 +238,10 @@ when the next ball started, if it did during the run. After the run, balls still
 next run starts from the next ball, or from a new game. `game_drain2` is Logan multiball's last two
 balls: the first to drain goes to the subway and the second ends the ball. `game_drain3` is three
 balls, two draining: the second goes to the subway, perhaps while the first is still in the drain.
-Balls that drain together are put side by side (`drop_spread`, 28 either side), never on top of
-each other. If a second ball reaches the subway kicker during a run, the run is `two_sent`, and the
+A ball that drains while another is at the drain waits behind it in the one-ball-wide funnel
+above the drain (`queue_dx` / `queue_dy` / `queue_spacing`), as on a real table. (Side by side
+across the drain, as earlier sessions did, is two balls where only one fits; with the gate in, they
+jammed and neither dropped into the drain.) If a second ball reaches the subway kicker during a run, the run is `two_sent`, and the
 session stops there (`"stop_on_two_sent": false` to go on), since the clean-up can't sort out two
 balls on the way home. The report's `game_drain.tsv` sums these up by gap. In a game run, `session.txt` logs
 each `ball_drain` before and after GLF's handlers (with BIP, the drain's count, the captive machine
@@ -271,9 +273,10 @@ pocket's lower wall (it runs downhill from x 472 to the hole at x 550–621) unt
 (3257 ms). Neither ball was counted. The hole is open to any ball that ends up right of the drain,
 in or out of a captive return.
 
-Second fix: `DrainSubwayGate`, an invisible wall (z 0–50) from (566, 2043) to (468, 2117) that
-carries the drain lane's lower wall on down to the drain cradle and closes off the hole. It stays
-46 units clear of a ball in the drain. `KickDrainToCaptivity` (and the test bed's own drain kicks)
+Second fix: `DrainSubwayGate`, an invisible wall (z 0–65) that fills the notch cut into `Wall78`
+for the hole. The trough's lower wall then runs from (555, 2051) to (471.3, 2098.65), as on a
+standard table's drain and trough, 32 from the drain's centre. (A first version ran to (468, 2117),
+46 from the drain's centre: that left a gap beside a ball in the drain.) `KickDrainToCaptivity` (and the test bed's own drain kicks)
 call `OpenDrainSubwayGate`, which makes it non-collidable; `DrainSubwayKickerEject` closes it again,
 or a 2 s delay does. It's in `finish.physics_only_parts`, so a VLM build picks it up without a bake.
 

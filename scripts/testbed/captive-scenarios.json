@@ -20,6 +20,9 @@
     "_comment_game": "game_drain: drop_dx/drop_dy/drop_z/drop_vy place a draining ball relative to Drain; park_x/park_y/park_z hold the balls waiting to drain; game_send_wait_ms is how long after the last drain a ball must reach the subway kicker.",
     "drop_dy": -40,
     "drop_vy": 3,
+    "queue_dx": -0.454,
+    "queue_dy": -0.891,
+    "queue_spacing": 55,
     "game_send_wait_ms": 20000
   },
   "scenarios": [

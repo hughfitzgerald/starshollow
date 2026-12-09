@@ -148,8 +148,9 @@ End Sub
 ' The hole down into the drain subway sits just right of the drain, and the floor between
 ' them runs downhill to it. A second ball resting beside a full drain crept into the hole
 ' (or was knocked in by the drain's kick) and went to the captive spot without GLF ever
-' counting it as drained. DrainSubwayGate is an invisible wall that carries the drain
-' lane's lower wall on down to the drain, closing off the hole. It only stands aside
+' counting it as drained. DrainSubwayGate is an invisible wall that fills the notch cut
+' into Wall78 for the hole: the trough's lower wall runs on to the drain as it does on a
+' standard table (32 from the drain's centre), closing off the hole. It only stands aside
 ' while the drain kicks a ball to the subway, and closes once that ball reaches the
 ' subway kicker (or after 2 s).
 Sub OpenDrainSubwayGate()
