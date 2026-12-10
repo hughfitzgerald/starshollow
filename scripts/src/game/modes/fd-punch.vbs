@@ -41,7 +41,7 @@ Sub CreateFdPunchMode()
             .Add "fd_punch_post_mode", Array("fd_punch_shots_off", "close_left_orbit_diverter", "close_right_orbit_diverter", "stop_fd_punch_music", "play_fd_punch_post_mode", "fd_punch_jackpot_off")
             .Add "timer_fd_punch_post_mode_complete", Array("base_music_start")
             'Lasted the full timer without draining
-            .Add "timer_fd_punch_mode_complete", Array("fd_punch_post_mode")
+            .Add "timer_fd_punch_mode_complete" & ModeOutroCondition(), Array("fd_punch_post_mode")
             '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
             .Add "timer_fd_punch_mode_complete" & ModeScoredCondition("mode_fd_punch_score"), Array(ModeScoreEvent(ModeCompleteScore))
 
@@ -60,13 +60,14 @@ Sub CreateFdPunchMode()
 
             ' Luke's and the Mansion are the mode's shots, and also two of the roaming
             ' jackpot's spots (3 and 4 in jackpot_spots below). With the jackpot on one,
-            ' a hit there pays the jackpot only, not the shot as well.
-            .Add "s_HiddenUpperRightKicker_active{current_player.fd_punch_jackpot_shot != 4}", Array("fd_punch_shot_hit")
-            .Add "s_DropTargetKicker_active{current_player.fd_punch_jackpot_shot != 3}", Array("fd_punch_shot_hit")
+            ' a hit there pays the jackpot only, not the shot as well. Neither scores in the
+            ' outro (see ModeOutroCondition); the roaming jackpot is off by then anyway.
+            .Add "s_HiddenUpperRightKicker_active{current_player.fd_punch_jackpot_shot != 4 and current_player.timed_mode_outro == 0}", Array("fd_punch_shot_hit")
+            .Add "s_DropTargetKicker_active{current_player.fd_punch_jackpot_shot != 3 and current_player.timed_mode_outro == 0}", Array("fd_punch_shot_hit")
 
             ' Cross-table super jackpot (T12): Luke's then Mansion within 2 s (base's
             ' lukes_mansion sequence shot). Base skips its own smaller award in this mode.
-            .Add "lukes_mansion_hit", Array("fd_punch_super_jackpot", ModeScoreEvent(FdPunchSuperJackpotScore))
+            .Add "lukes_mansion_hit" & ModeOutroCondition(), Array("fd_punch_super_jackpot", ModeScoreEvent(FdPunchSuperJackpotScore))
 
             ' Roaming jackpot (T12, reworked D80): one of six spots (both ramps, the
             ' scoop, Luke's, the Mansion, the captive ball) is lit in JackpotColor,
@@ -137,8 +138,8 @@ Sub CreateFdPunchMode()
                 .Action = "stop"
             End With
 
-            ' After Luke's, both Mansion arrows flash fast for the super jackpot
-            With .EventName("s_DropTargetKicker_active")
+            ' After Luke's, both Mansion arrows flash fast for the super jackpot (not in the outro)
+            With .EventName("s_DropTargetKicker_active" & ModeOutroCondition())
                 .Key = "key_fd_punch_super_jackpot"
                 .Show = "flash_color_with_fade_pair"
                 .Speed = 20
@@ -298,6 +299,20 @@ Sub CreateFdPunchMode()
         End With
 
         With .VariablePlayer()
+            'The outro: nothing scores and the mode's timers can't complete again (ModeOutroCondition)
+            With .EventName("fd_punch_post_mode")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("mode_fd_punch_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             'Mode complete: the post-mode outro follows
             With .EventName("timer_fd_punch_mode_complete" & ModeScoredCondition("mode_fd_punch_score"))
                 With .Variable("mode_fd_punch_score")
@@ -324,6 +339,11 @@ Sub CreateFdPunchMode()
             End With
 
             With .EventName("mode_fd_punch_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 'Roaming jackpot not lit until the intro is over
                 With .Variable("fd_punch_jackpot_shot")
                     .Action = "set"
@@ -476,7 +496,7 @@ Sub CreateFdPunchMode()
                     .State = 1
                 End With
                 With .ControlEvents()
-                    .Events = Array("mode_fd_punch_stopping")
+                    .Events = Array("mode_fd_punch_stopping", "fd_punch_post_mode")
                     .State = 0
                 End With
             End With

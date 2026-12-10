@@ -16,7 +16,9 @@ Sub CreateLbtbMode()
             .Add "mode_lbtb_stopping", Array("lbtb_shots_off", "bells_down", "stop_bells_loop", "stop_guitar_music", "stop_lbtb_luke_and_lorelei")
             .Add "timer_lbtb_post_mode_complete", Array("base_music_start")
 
-            .Add "timer_shuffle_bells_complete", Array("reset_bells")
+            ' Not in the outro: the scoop or the hurry-up can restart the stopped shuffle
+            ' timer, which would raise bells again (see ModeOutroCondition)
+            .Add "timer_shuffle_bells_complete" & ModeOutroCondition(), Array("reset_bells")
 
             .Add "reset_bells", Array("bells_down", "choose_bell_one")
             .Add "choose_bell_one", Array("choose_bell", "choose_bell_two")
@@ -24,7 +26,7 @@ Sub CreateLbtbMode()
             .Add "choose_bell_three", Array("choose_bell")
 
             'Lasted the full timer without draining
-            .Add "timer_lbtb_mode_complete", Array("lbtb_post_mode")
+            .Add "timer_lbtb_mode_complete" & ModeOutroCondition(), Array("lbtb_post_mode")
             '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
             .Add "timer_lbtb_mode_complete" & ModeScoredCondition("mode_lbtb_score"), Array(ModeScoreEvent(ModeCompleteScore))
             .Add "lbtb_post_mode", Array("lbtb_shots_off", "bells_down", "stop_bells_loop", "stop_guitar_music", "play_lbtb_post_mode")
@@ -35,7 +37,7 @@ Sub CreateLbtbMode()
             
 
             For x = 3 To 8
-                .Add "drop_target_drop" & x & "_down{current_player.bells_not_hit == 0}", Array("lbtb_shot_hit")
+                .Add "drop_target_drop" & x & "_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}", Array("lbtb_shot_hit")
             Next
         End With
 
@@ -227,6 +229,20 @@ Sub CreateLbtbMode()
         End With
 
         With .VariablePlayer()
+            'The outro: nothing scores and the mode's timers can't complete again (ModeOutroCondition)
+            With .EventName("lbtb_post_mode")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("mode_lbtb_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             'Mode complete: the post-mode outro follows
             With .EventName("timer_lbtb_mode_complete" & ModeScoredCondition("mode_lbtb_score"))
                 With .Variable("mode_lbtb_score")
@@ -253,6 +269,11 @@ Sub CreateLbtbMode()
             End With
 
             With .EventName("mode_lbtb_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 'Start award, before mode_display_score is copied from it below
                 With .Variable("mode_lbtb_score")
                     .Action = "add"

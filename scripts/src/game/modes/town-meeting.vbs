@@ -29,7 +29,7 @@ Sub CreateTownMeetingMode()
             .Add "mode_town_meeting_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_town_meeting_mode_slide", "TOWN MEETING", "HIT FLASHING SHOTS TO SCORE"))
             .Add "mode_town_meeting_stopping", Array("tm_shots_off")
             'Lasted the full timer without draining
-            .Add "timer_tm_mode_complete", Array("town_meeting_post_mode")
+            .Add "timer_tm_mode_complete" & ModeOutroCondition(), Array("town_meeting_post_mode")
             '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
             .Add "timer_tm_mode_complete" & ModeScoredCondition("mode_town_meeting_score"), Array(ModeScoreEvent(ModeCompleteScore))
 
@@ -38,15 +38,18 @@ Sub CreateTownMeetingMode()
             .Add "timer_town_meeting_intro_delay_complete", Array("start_tm_music")
             .Add "timer_onestepbeyond_complete", Array("release_scoop_hold", "tm_start_shots")
 
-            .Add "tm_lukes_lit_hit", Array("tm_start_shots", ModeScoreEvent(TownMeetingLukesShotScore))
+            .Add "tm_lukes_lit_hit" & ModeOutroCondition(), Array("tm_start_shots", ModeScoreEvent(TownMeetingLukesShotScore))
 
             ' .Add "tm_shot_group_unlit_complete", Array("light_lukes")
-            .Add "timer_tm_lukes_complete", Array("tm_shots_off", "light_lukes", "play_tm_coffee")
+            ' Not in the outro: the tm_lukes timer isn't stopped there, and the scoop or the
+            ' hurry-up can resume it, so this would relight Luke's (see ModeOutroCondition)
+            .Add "timer_tm_lukes_complete" & ModeOutroCondition(), Array("tm_shots_off", "light_lukes", "play_tm_coffee")
 
             .Add "skip_minigame_intro{device.timers.town_meeting_intro_delay.ticks > 0}", Array("skip_town_meeting_intro", "stop_town_meeting_intro1", "stop_town_meeting_intro2")
 
+            ' The shots are off in the outro already; this is belt and braces
             For Each shot In tm_shots
-                .Add shot.Name & "_lit_hit", Array("tm_shot_hit")
+                .Add shot.Name & "_lit_hit" & ModeOutroCondition(), Array("tm_shot_hit")
             Next
 
             .Add "tm_reset_shots", Array("tm_shots_off","tm_start_shots")
@@ -191,6 +194,20 @@ Sub CreateTownMeetingMode()
         End With
 
         With .VariablePlayer()
+            'The outro: nothing scores and the mode's timers can't complete again (ModeOutroCondition)
+            With .EventName("town_meeting_post_mode")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("mode_town_meeting_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             'Mode complete: the post-mode outro follows
             With .EventName("timer_tm_mode_complete" & ModeScoredCondition("mode_town_meeting_score"))
                 With .Variable("mode_town_meeting_score")
@@ -204,6 +221,11 @@ Sub CreateTownMeetingMode()
             End With
 
             With .EventName("mode_town_meeting_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 'Start award, before mode_display_score is copied from it below
                 With .Variable("mode_town_meeting_score")
                     .Action = "add"

@@ -297,6 +297,7 @@ Sub ConfigureGlfDevices()
 
     Glf_SetInitialPlayerVar "ball_just_started", 1
     Glf_SetInitialPlayerVar "timed_mode_score_at_start", 0   ' see ModeScoredCondition
+    Glf_SetInitialPlayerVar "timed_mode_outro", 0            ' see ModeOutroCondition
     Glf_SetInitialPlayerVar "kims_warning_active", 0  ' Kim's Antiques: a shot is flashing before Miss Kim moves there
     Glf_SetInitialPlayerVar "replay_awarded", 0       ' set once this player has earned the replay this game
     Glf_SetInitialPlayerVar "scoring_multiplier", 1
@@ -1332,7 +1333,18 @@ End Function
 ' mode earns nothing extra. scoreVar is the mode's score variable, e.g.
 ' "mode_dinner_score". Only one timed mode runs at a time, so one variable does.
 Function ModeScoredCondition(scoreVar)
-    ModeScoredCondition = "{current_player." & scoreVar & " > current_player.timed_mode_score_at_start}"
+    ModeScoredCondition = "{current_player." & scoreVar & " > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}"
+End Function
+
+' A GLF condition, true unless the running timed mode is in its outro: the few
+' seconds after its timer runs out (Dinner, FD Punch, Town Meeting, Luke Breaks
+' the Bells), while the mode is still running for its closing callout. Nothing
+' in a mode should score during it, and its timers must not fire again: a mode
+' timer resumed by the scoop or the hurry-up while it's already at zero
+' completes again straight away. Each timed mode clears timed_mode_outro when it
+' starts and stops, and the four with an outro set it when the outro starts.
+Function ModeOutroCondition()
+    ModeOutroCondition = "{current_player.timed_mode_outro == 0}"
 End Function
 
 Class ShotDef
