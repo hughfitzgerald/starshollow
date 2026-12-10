@@ -141,6 +141,9 @@ Sub ConfigureGlfDevices()
 
     AddPinEventListener "free_captive_ball", "set_captive_ball_free", "SetCaptiveBallFreeListener", 100, Null
     AddPinEventListener "capture_captive_ball", "capture_captive_ball_called", "CaptureCaptiveBall", 100, Null
+    AddPinEventListener "s_CaptiveRampKicker_active", "captive_capture_on_ramp", "CaptiveCaptureReachedRamp", 100, Null
+    AddPinEventListener "mode_ll_multiball_started", "llmb_running_on", "LlmbRunningOn", 100, Null
+    AddPinEventListener "mode_ll_multiball_stopped", "llmb_running_off", "LlmbRunningOff", 100, Null
     AddPinEventListener "return_captive_from_drain", "return_captive_from_drain_called", "ReturnCaptiveFromDrain", 100, Null
     AddPinEventListener "disable_captive_ramp_upper_kicker", "disable_captive_ramp_upper_kicker_called", "DisableCaptiveRampUpperKicker", 100, Null
 
@@ -264,6 +267,15 @@ Sub ConfigureGlfDevices()
     End With
 
     With CreateMachineVar("captive_returning")   '1 from a captive ramp kicker release until the captive ball has settled back home
+        .InitialValue = 0
+        .ValueType = "int"
+        .Persist = False
+    End With
+
+    ' 1 from mode_ll_multiball_started to mode_ll_multiball_stopped. GLF reports the mode
+    ' as inactive from the moment it starts stopping, but it keeps its handlers (and the
+    ' multiball's balls stay in play) through its end callout, up to 10 s.
+    With CreateMachineVar("llmb_running")
         .InitialValue = 0
         .ValueType = "int"
         .Persist = False
@@ -794,6 +806,9 @@ Function ResetBallHandlingState(args)
     glf_machine_vars("num_balls_locked").Value = glf_ball_devices("lock1").Balls + glf_ball_devices("lock2").Balls
     captiveFreePending = False
     glf_machine_vars("captive_capture_pending").Value = 0
+    glf_machine_vars("llmb_running").Value = 0
+    scoopKickToPlay = False
+    captiveCaptureOnRamp = False
     LockClearDone Null
 End Function
 

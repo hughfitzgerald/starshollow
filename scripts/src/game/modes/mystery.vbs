@@ -15,7 +15,9 @@ Sub CreateMysteryMode()
 
             ' In a multiball the multiball mode ejects the scoop itself when mystery isn't lit,
             ' so the minigame check (which would post a second release_scoop_hold) is skipped.
-            .Add "check_mystery{current_player.shot_mystery_ready==0 and modes.jd_multiball.active==False and modes.ll_multiball.active==False}", Array("check_minigame")
+            ' machine.llmb_running stays 1 while Logan multiball plays its end callout; GLF already
+            ' reports the mode inactive then, and a minigame started with its balls still in play.
+            .Add "check_mystery{current_player.shot_mystery_ready==0 and modes.jd_multiball.active==False and machine.llmb_running==0}", Array("check_minigame")
             ' Mystery is collected in Jess/Dean and Logan multiball too: the scoop holds the ball
             ' for the award, and those modes keep running (nothing in them pauses). The one
             ' exception is Logan's win light, when the scoop is the lock-away shot instead.
@@ -25,8 +27,8 @@ Sub CreateMysteryMode()
             .Add "timer_mystery_show_complete", Array("restart_qualify_mystery", "remove_mystery_show")
 
             ' In a multiball the scoop can't start a minigame or Logan multiball, so just kick the ball out.
-            .Add "restart_qualify_mystery{modes.jd_multiball.active==False and modes.ll_multiball.active==False}", Array("check_minigame")
-            .Add "restart_qualify_mystery{modes.jd_multiball.active==True or modes.ll_multiball.active==True}", Array("release_scoop_hold")
+            .Add "restart_qualify_mystery{modes.jd_multiball.active==False and machine.llmb_running==0}", Array("check_minigame")
+            .Add "restart_qualify_mystery{modes.jd_multiball.active==True or machine.llmb_running==1}", Array("release_scoop_hold")
 
             .Add "inlane_1_lit_hit", Array("mystery_is_ready")
             .Add "inlane_2_lit_hit", Array("mystery_is_ready")
