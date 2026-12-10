@@ -29,7 +29,7 @@
 ' the captured ball was on its way up (see CaptureCaptiveBall).
 Dim scoopKickToPlay : scoopKickToPlay = False
 ' When the scoop last kicked a ball up to the captive spot, and whether that ball has
-' since reached the captive ramp kicker (CaptiveCaptureOnRamp).
+' since reached the captive ramp kicker (CaptiveCaptureReachedRamp).
 Dim captiveKickUpTime : captiveKickUpTime = -100000
 Dim captiveCaptureOnRamp : captiveCaptureOnRamp = False
 ' A kick up that works reaches the captive ramp kicker about 0.14 s later, setting
@@ -52,7 +52,7 @@ End Sub
 
 ' The captured ball got past the captive diverter: from here it cannot fall back into
 ' the scoop, so any ball that reaches the scoop now is a different one.
-Sub CaptiveCaptureOnRamp(args)
+Sub CaptiveCaptureReachedRamp(args)
 	If glf_machine_vars("captive_capture_pending").GetValue() = 1 Then captiveCaptureOnRamp = True
 End Sub
 

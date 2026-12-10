@@ -141,7 +141,7 @@ Sub ConfigureGlfDevices()
 
     AddPinEventListener "free_captive_ball", "set_captive_ball_free", "SetCaptiveBallFreeListener", 100, Null
     AddPinEventListener "capture_captive_ball", "capture_captive_ball_called", "CaptureCaptiveBall", 100, Null
-    AddPinEventListener "s_CaptiveRampKicker_active", "captive_capture_on_ramp", "CaptiveCaptureOnRamp", 100, Null
+    AddPinEventListener "s_CaptiveRampKicker_active", "captive_capture_on_ramp", "CaptiveCaptureReachedRamp", 100, Null
     AddPinEventListener "mode_ll_multiball_started", "llmb_running_on", "LlmbRunningOn", 100, Null
     AddPinEventListener "mode_ll_multiball_stopped", "llmb_running_off", "LlmbRunningOff", 100, Null
     AddPinEventListener "return_captive_from_drain", "return_captive_from_drain_called", "ReturnCaptiveFromDrain", 100, Null
