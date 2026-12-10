@@ -15,6 +15,6 @@
   "is_opacity_active": false,
   "elasticity": 0.8999999761581421,
   "elasticity_falloff": 0.10000000149011612,
-  "friction": 0.4736841917037964,
+  "friction": 0.8999999761581421,
   "scatter_angle": 1.0
 }
