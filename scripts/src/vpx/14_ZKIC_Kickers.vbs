@@ -177,6 +177,14 @@ End Sub
 ' the scoop, the scoop device kicks it again by itself, in the same direction.
 Sub CaptureCaptiveBall(ball)
 	If Not glf_ball_devices("scoop").HasBall() Then Exit Sub
+	' The captive ball is already home. Capturing another ball would set
+	' captive_capture_pending with nothing to clear it (only captive_ball_is_home does),
+	' and the scoop would keep kicking up to the closed captive diverter, the ball
+	' dropping straight back in each time.
+	If glf_machine_vars("captive_ball_captive").GetValue() = 1 Then
+		glf_ball_holds("scoop_hold").ReleaseAll()
+		Exit Sub
+	End If
 	If glf_machine_vars("captive_capture_pending").GetValue() = 0 Then
 		glf_machine_vars("captive_capture_pending").Value = 1
 		glf_BIP = glf_BIP - 1
