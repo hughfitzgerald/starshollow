@@ -1659,8 +1659,20 @@ Sub CTB_TickScoopRun()
 			CTB_AuditCheck "after B"
 			' ll_multiball counts as inactive from the moment it starts stopping, so the base
 			' game's scoop handling (mystery, minigames) runs alongside its own handlers.
+			' Only a problem while ll_multiball is still running or stopping: once it has stopped,
+			' the base game starting a lit minigame is normal play.
 			For Each b In CTB_Minigames
-				If b <> "ll_multiball" And CTB_ModeActive(b) Then CTB_SProblem "minigame_started", b & " started by the second scoop ball, with " & glf_BIP & " balls in play"
+				If b <> "ll_multiball" And CTB_ModeActive(b) Then
+					If CTB_SEvT.Exists("mode_ll_multiball_stopped") And Not IsEmpty(CTB_STB) Then
+						If CTB_SEvT("mode_ll_multiball_stopped") < CTB_STB Then
+							CTB_SInfo = CTB_SInfo & "; " & b & " started after ll_multiball stopped"
+						Else
+							CTB_SProblem "minigame_started", b & " started by the second scoop ball, with " & glf_BIP & " balls in play"
+						End If
+					Else
+						CTB_SProblem "minigame_started", b & " started by the second scoop ball, with " & glf_BIP & " balls in play"
+					End If
+				End If
 			Next
 			If CTB_SEvB("select_random_mystery") > 0 Then CTB_SInfo = CTB_SInfo & "; mystery collected B"
 			If CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"

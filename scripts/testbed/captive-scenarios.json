@@ -192,7 +192,7 @@
     },
     {
       "name": "scoop2_after_mode",
-      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 14 s after A is home, once ll_multiball has stopped: the base game handles it. Expect the same with and without e87e4227.",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 14 s after A is home, once ll_multiball has stopped: the base game handles it, and starting a lit minigame then is normal play (noted, not a problem). Expect ok.",
       "start": "llmb_scoop",
       "second_after": "home",
       "second_ms": 14000,
@@ -200,10 +200,10 @@
     },
     {
       "name": "scoop2_inflight",
-      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 400 ms after logan_ball_captured, while A is still on its way up (captive_capture_pending 1). The fix doesn't touch this case: B is captured too (b_captured). Shows what happens; expect the same with and without e87e4227.",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 100 or 400 ms after logan_ball_captured, while A is still on its way up (captive_capture_pending 1). Before the in-flight guard in CaptureCaptiveBall, B was sent up too (b_captured). With it: ok, B kicked back into play and still counted.",
       "start": "llmb_scoop",
       "second_after": "capture",
-      "second_ms": 400,
+      "second_ms": [100, 400],
       "repeat": 3
     },
     {
@@ -217,7 +217,7 @@
     },
     {
       "name": "scoop2_minigame",
-      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with the Town Meeting minigame lit when B goes in. ll_multiball counts as inactive while it stops, so check_minigame can start Town Meeting with the multiball's balls still in play (as in the game log), and with e87e4227 its own release line kicks B straight out during the intro. Watch for minigame_started, both builds.",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with the Town Meeting minigame lit when B goes in. GLF reports ll_multiball inactive while it stops, so before machine.llmb_running check_minigame started Town Meeting with the multiball's balls still in play (minigame_started). With it: ok, B kicked back into play and Town Meeting stays lit.",
       "start": "llmb_scoop",
       "second_after": "home",
       "second_ms": 1000,
