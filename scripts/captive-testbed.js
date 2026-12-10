@@ -418,7 +418,7 @@ function main() {
     const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
     const settle = (cfg.settings && cfg.settings.settle_ms) || 1500;
     const budgetMs = a.timeoutMin ? a.timeoutMin * 60000
-        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : s.start === 'llmb_scoop' ? 60000 : 0)), 0);
+        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : s.start === 'llmb_scoop' ? 80000 : 0)), 0);
     console.log(`Test bed: ${scenarios.length} scenario(s), ${totalRuns} run(s), build: ${buildLabel}`);
     console.log(`Output:   ${out}`);
     const args = ['-Play', stagedPack];

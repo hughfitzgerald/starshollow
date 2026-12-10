@@ -1419,7 +1419,7 @@ End Sub
 '      seconds after the next ball starts: captive ball home, nothing pending, scoop
 '      empty, no minigame running
 Dim CTB_SPhase, CTB_SEv, CTB_SEvT, CTB_SEvB, CTB_STB, CTB_STPlace, CTB_SProblems, CTB_SInfo
-Dim CTB_SBipB, CTB_SScoopHitsB, CTB_SDropped(9), CTB_SDropT, CTB_SEndT, CTB_STNext, CTB_SBallEnd
+Dim CTB_SLostT, CTB_SLock3B, CTB_SBipB, CTB_SScoopHitsB, CTB_SDropped(9), CTB_SDropT, CTB_SEndT, CTB_STNext, CTB_SBallEnd
 Dim CTB_SLastScoopT, CTB_SBLooping, CTB_SScoopHitsEnd, CTB_SHoldWait
 Set CTB_SEv = CreateObject("Scripting.Dictionary")
 Set CTB_SEvT = CreateObject("Scripting.Dictionary")
@@ -1556,7 +1556,7 @@ Sub CTB_StartScoopRun()
 	CTB_SEv.RemoveAll : CTB_SEvT.RemoveAll : CTB_SEvB.RemoveAll
 	CTB_SwCount.RemoveAll
 	CTB_STB = Empty : CTB_STPlace = Empty : CTB_SBallEnd = Empty
-	CTB_SProblems = "" : CTB_SInfo = ""
+	CTB_SProblems = "" : CTB_SInfo = "" : CTB_SLostT = 0
 	CTB_SLastScoopT = Empty : CTB_SBLooping = False : CTB_SScoopHitsEnd = Empty : CTB_SHoldWait = False
 	CTB_THome = Empty : CTB_TBallStarted = Empty
 	For i = 0 To 9 : CTB_SDropped(i) = False : Next
@@ -1567,9 +1567,7 @@ Sub CTB_StartScoopRun()
 	CTB_Phase = "scoop"
 	CTB_SPhase = "a"
 	If CTB_Scn("lost") Then
-		CTB_Log "  " & CTB_GBallN & " balls in play; losing the multiball: ball 1 into the drain | " & CTB_ScoopState()
-		CTB_DropIntoDrain CTB_Ball, 0
-		CTB_SDropped(0) = True
+		CTB_Log "  " & CTB_GBallN & " balls in play; losing the multiball once its shoot-again is off | " & CTB_ScoopState()
 	Else
 		CTB_Log "  " & CTB_GBallN & " balls in play; ball A into the scoop | " & CTB_ScoopState()
 		CTB_IntoScoop CTB_Ball
@@ -1605,11 +1603,19 @@ Sub CTB_TickScoopRun()
 		Case "a"
 			' Losing the multiball: the second drain leaves one ball (B) in play, and the
 			' table sends that drained ball home through the subway.
-			If CTB_Scn("lost") And Not CTB_SDropped(2) And t >= 1500 Then
+			' A drain while the multiball's shoot-again is on is given back, so wait it out.
+			If CTB_Scn("lost") And Not CTB_SDropped(0) Then
+				If GetPlayerState("llmb_shoot_again_active") = 1 And t < 20000 Then Exit Sub
 				If CTB_GBallN < 3 Then
 					CTB_SProblem "setup", "lost needs 3 balls in play, " & CTB_GBallN & " here"
 					CTB_SPhase = "drain_start" : Exit Sub
 				End If
+				CTB_GParked(0) = False
+				CTB_DropIntoDrain CTB_Ball, 0
+				CTB_SDropped(0) = True : CTB_SLostT = t
+				CTB_Log "  " & t & " ms: ball 1 into the drain | " & CTB_ScoopState()
+			End If
+			If CTB_Scn("lost") And Not CTB_SDropped(2) And t >= CTB_SLostT + 1500 Then
 				CTB_GParked(2) = False
 				CTB_DropIntoDrain CTB_GBalls(2), 0
 				CTB_SDropped(2) = True
@@ -1627,7 +1633,7 @@ Sub CTB_TickScoopRun()
 			If CTB_Scn("second_after") = "capture" And CTB_SEvT.Exists("logan_ball_captured") And IsEmpty(CTB_STPlace) Then
 				CTB_STPlace = CTB_SEvT("logan_ball_captured") + CTB_Scn("second_ms") : CTB_SPhase = "b_wait"
 			End If
-			If t > CTB_C("capture_wait_ms", 15000) And CTB_SPhase = "a" Then
+			If t > CTB_C("capture_wait_ms", 15000) + CTB_IIf(CTB_Scn("lost"), 25000, 0) And CTB_SPhase = "a" Then
 				CTB_SProblem "a_not_home", "ball A never reached the captive spot (" & CTB_ScoopState() & ")"
 				CTB_SPhase = "drain_start"
 			End If
@@ -1639,6 +1645,7 @@ Sub CTB_TickScoopRun()
 				CTB_STB = t
 				CTB_SEvB.RemoveAll
 				CTB_SScoopHitsB = CTB_SwCount("s_VUK1")
+				CTB_SLock3B = CTB_SwCount("s_lock3_trigger")
 				CTB_GParked(1) = False
 				CTB_Log "  " & t & " ms: ball B into the scoop (" & CTB_Scn("second_after") & " + " & CTB_Scn("second_ms") & " ms; llmb " & _
 					CTB_IIf(CTB_ModeActive("ll_multiball"), "still running", "stopped") & ") | " & CTB_ScoopState()
@@ -1676,7 +1683,13 @@ Sub CTB_TickScoopRun()
 				If CTB_SwCount("s_VUK1") - CTB_SScoopHitsB >= 3 Then CTB_SProblem "scoop_loop", (CTB_SwCount("s_VUK1") - CTB_SScoopHitsB) & " scoop hits after B"
 				' A ball that drained by itself in the meantime is out of play, as it should be.
 				If glf_BIP <> CTB_SBipB - CTB_SEvB("ball_drain") Then CTB_SProblem "bip", "BIP " & CTB_SBipB & " before B, " & glf_BIP & " after, " & CTB_SEvB("ball_drain") & " drained"
-				If CTB_SEvB("capture_captive_ball") > 0 Then CTB_SProblem "b_captured", "B sent up to the captive spot (" & CTB_SEvB("capture_captive_ball") & "x capture_captive_ball)"
+				' capture_captive_ball is posted for B either way; the in-flight guard then kicks it
+				' into play. B was sent up only if a kick after it went past s_lock3_trigger.
+				If CTB_SwCount("s_lock3_trigger") - CTB_SLock3B > 0 Then
+					CTB_SProblem "b_captured", "B sent up to the captive spot (s_lock3_trigger x" & (CTB_SwCount("s_lock3_trigger") - CTB_SLock3B) & " after B)"
+				ElseIf CTB_SEvB("capture_captive_ball") > 0 Then
+					CTB_SInfo = CTB_SInfo & "; capture_captive_ball for B, kicked into play"
+				End If
 			End If
 			If CTB_MachineVar("captive_capture_pending") <> 0 Then CTB_SProblem "pending_stuck", "captive_capture_pending still 1"
 			CTB_AuditCheck "after B"
@@ -1698,7 +1711,9 @@ Sub CTB_TickScoopRun()
 				End If
 			Next
 			If CTB_SEvB("select_random_mystery") > 0 Then CTB_SInfo = CTB_SInfo & "; mystery collected B"
-			If CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
+			If CTB_SEvT.Exists("ball_will_end") And CTB_Scn("lost") And CTB_SEvB("release_scoop_hold") > 0 And CTB_SEvB("ball_drain") > 0 Then
+				CTB_SInfo = CTB_SInfo & "; B (the last ball) released and drained by itself"
+			ElseIf CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
 			If CTB_SHoldWait Then
 				CTB_Log "  " & t & " ms: scoop held by mystery or a minigame; waiting for it to let B go"
 				CTB_SPhase = "hold_wait"
