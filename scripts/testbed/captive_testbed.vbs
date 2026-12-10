@@ -97,6 +97,7 @@ Function CTB_NewScenario(name)
 	s("second_ms") = 0             ' llmb_scoop: ms after captive_ball_is_home (home) or logan_ball_captured (capture)
 	s("minigame") = Empty          ' llmb_scoop: light this minigame (e.g. town_meeting) when the second ball goes in
 	s("mystery") = False           ' llmb_scoop: mystery lit (shot_mystery_ready 1) when the second ball goes in
+	s("lost") = False              ' llmb_scoop: lose the multiball instead: balls 1 and 3 drain, so the last drain goes home through the subway; B is the ball left
 	s("knockback_ms") = Empty     ' ms after the ball reaches the captive spot: put it back in the captive ramp kicker, as if the live ball knocked it up the lane before it settled
 	s("x") = 0 : s("y") = 0 : s("z") = 0
 	s("vx") = 0 : s("vy") = 0 : s("vz") = 0
@@ -1565,8 +1566,14 @@ Sub CTB_StartScoopRun()
 	CTB_TrajN = 0
 	CTB_Phase = "scoop"
 	CTB_SPhase = "a"
-	CTB_Log "  " & CTB_GBallN & " balls in play; ball A into the scoop | " & CTB_ScoopState()
-	CTB_IntoScoop CTB_Ball
+	If CTB_Scn("lost") Then
+		CTB_Log "  " & CTB_GBallN & " balls in play; losing the multiball: ball 1 into the drain | " & CTB_ScoopState()
+		CTB_DropIntoDrain CTB_Ball, 0
+		CTB_SDropped(0) = True
+	Else
+		CTB_Log "  " & CTB_GBallN & " balls in play; ball A into the scoop | " & CTB_ScoopState()
+		CTB_IntoScoop CTB_Ball
+	End If
 	CTB_SetState "run"
 End Sub
 
@@ -1596,6 +1603,18 @@ Sub CTB_TickScoopRun()
 	CTB_Sample
 	Select Case CTB_SPhase
 		Case "a"
+			' Losing the multiball: the second drain leaves one ball (B) in play, and the
+			' table sends that drained ball home through the subway.
+			If CTB_Scn("lost") And Not CTB_SDropped(2) And t >= 1500 Then
+				If CTB_GBallN < 3 Then
+					CTB_SProblem "setup", "lost needs 3 balls in play, " & CTB_GBallN & " here"
+					CTB_SPhase = "drain_start" : Exit Sub
+				End If
+				CTB_GParked(2) = False
+				CTB_DropIntoDrain CTB_GBalls(2), 0
+				CTB_SDropped(2) = True
+				CTB_Log "  " & t & " ms: ball 3 into the drain | " & CTB_ScoopState()
+			End If
 			' Ball A captured and home; when does B go in?
 			If Not IsEmpty(CTB_THome) Then
 				CTB_SInfo = "A home at " & CTB_THome & " ms"
@@ -1638,8 +1657,12 @@ Sub CTB_TickScoopRun()
 					", BIP " & CTB_SBipB & " -> " & glf_BIP & ", drained " & CTB_SEvB("ball_drain")
 			End If
 			CTB_SInfo = CTB_SInfo & "; " & m & " | " & CTB_ScoopState()
-			If CTB_SEv("logan_ball_captured") > 1 Then CTB_SProblem "double_capture", "logan_ball_captured " & CTB_SEv("logan_ball_captured") & " times"
-			If CTB_SEv("logan_ball_captured") = 0 Then CTB_SProblem "no_capture", "logan_ball_captured never posted"
+			If CTB_Scn("lost") Then
+				If CTB_SEv("logan_ball_captured") > 0 Then CTB_SProblem "bogus_jackpot", "logan_ball_captured " & CTB_SEv("logan_ball_captured") & " times after the multiball was lost"
+			Else
+				If CTB_SEv("logan_ball_captured") > 1 Then CTB_SProblem "double_capture", "logan_ball_captured " & CTB_SEv("logan_ball_captured") & " times"
+				If CTB_SEv("logan_ball_captured") = 0 Then CTB_SProblem "no_capture", "logan_ball_captured never posted"
+			End If
 			If Not IsEmpty(CTB_Scn("second_after")) Then
 				' Mystery's award show and a minigame's intro both hold the scoop ball on purpose:
 				' give those up to hold_ms to let it go before calling it stuck.

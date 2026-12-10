@@ -203,7 +203,10 @@
       "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 100 or 400 ms after logan_ball_captured, while A is still on its way up (captive_capture_pending 1). Before the in-flight guard in CaptureCaptiveBall, B was sent up too (b_captured). With it: ok, B kicked back into play and still counted.",
       "start": "llmb_scoop",
       "second_after": "capture",
-      "second_ms": [100, 400],
+      "second_ms": [
+        100,
+        400
+      ],
       "repeat": 3
     },
     {
@@ -223,6 +226,20 @@
       "second_ms": 1000,
       "minigame": "town_meeting",
       "repeat": 3
+    },
+    {
+      "name": "scoop2_lost",
+      "_comment": "A real game: Logan multiball started and its win lit (logan_totally_bashed), then lost instead: two balls drain, and the table sends the second one home through the drain subway. Ball B, the one left, into the scoop second_ms after that ball is home, while ll_multiball plays its 'lost' end callout. Before the captive_ball_captive conditions in ll-multiball.vbs: bogus_jackpot (logan_ball_captured with the captive ball already home), and with machine.llmb_running alone B stayed in the scoop. With both: ok, B kicked back into play.",
+      "start": "llmb_scoop",
+      "lost": true,
+      "second_after": "home",
+      "second_ms": [
+        1000,
+        4000
+      ],
+      "repeat": 3,
+      "base": "scoop2_lost",
+      "timeout_ms": 15000
     },
     {
       "name": "upper_force",
