@@ -25,15 +25,33 @@
 ' variable is 1 from the moment a ball in the scoop is chosen to become the captive
 ' ball until a ball arrives at the captive spot (captive_ball_is_home), so a kick
 ' that has to be repeated still goes the right way.
+' scoopKickToPlay overrides that for one kick: a different ball reached the scoop while
+' the captured ball was on its way up (see CaptureCaptiveBall).
+Dim scoopKickToPlay : scoopKickToPlay = False
+' When the scoop last kicked a ball up to the captive spot, and whether that ball has
+' since reached the captive ramp kicker (CaptiveCaptureOnRamp).
+Dim captiveKickUpTime : captiveKickUpTime = -100000
+Dim captiveCaptureOnRamp : captiveCaptureOnRamp = False
+' A kick up that fails comes back round to the scoop no sooner than about 1.8 s later.
+Const CaptiveKickReturnMinMs = 1200
+
 Sub ScoopEjectCallback(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_VUK1
-	If glf_machine_vars("captive_capture_pending").GetValue() = 1 Then
+	If glf_machine_vars("captive_capture_pending").GetValue() = 1 And Not scoopKickToPlay Then
+		captiveKickUpTime = GameTime
 		s_VUK1.Kick 85, 100		' up to the captive ball spot
 	Else
+		scoopKickToPlay = False
 		s_VUK1.Kick -19, 50		' back into play
 	End If
+End Sub
+
+' The captured ball got past the captive diverter: from here it cannot fall back into
+' the scoop, so any ball that reaches the scoop now is a different one.
+Sub CaptiveCaptureOnRamp(args)
+	If glf_machine_vars("captive_capture_pending").GetValue() = 1 Then captiveCaptureOnRamp = True
 End Sub
 
 Sub DropTargetKickerEjectCallback(ball)
@@ -175,6 +193,17 @@ End Sub
 ' is chosen, not when it arrives, so the ball can still end normally if the other
 ' balls drain while it is on its way. If the kick fails and the ball drops back into
 ' the scoop, the scoop device kicks it again by itself, in the same direction.
+' machine.llmb_running: see _configuration. Conditions that keep the scoop from
+' starting minigames or multiball awards during Logan multiball read this, not
+' modes.ll_multiball.active, which GLF clears as soon as the mode starts stopping.
+Sub LlmbRunningOn(args)
+	glf_machine_vars("llmb_running").Value = 1
+End Sub
+
+Sub LlmbRunningOff(args)
+	glf_machine_vars("llmb_running").Value = 0
+End Sub
+
 Sub CaptureCaptiveBall(ball)
 	If Not glf_ball_devices("scoop").HasBall() Then Exit Sub
 	' The captive ball is already home. Capturing another ball would set
@@ -187,8 +216,15 @@ Sub CaptureCaptiveBall(ball)
 	End If
 	If glf_machine_vars("captive_capture_pending").GetValue() = 0 Then
 		glf_machine_vars("captive_capture_pending").Value = 1
+		captiveCaptureOnRamp = False
 		glf_BIP = glf_BIP - 1
 		glf_ball_audit_extra_balls = 0
+	ElseIf captiveCaptureOnRamp Or GameTime - captiveKickUpTime < CaptiveKickReturnMinMs Then
+		' A capture is already on its way: the captured ball is past the diverter, or was
+		' kicked up too recently to have come back. This is another ball in play, so it
+		' goes back into play and stays counted. Without this it was sent up as well, and
+		' two balls ended up at the captive spot.
+		scoopKickToPlay = True
 	End If
 	glf_ball_holds("scoop_hold").ReleaseAll()
 End Sub
