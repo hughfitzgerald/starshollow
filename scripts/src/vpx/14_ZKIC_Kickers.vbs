@@ -32,8 +32,10 @@ Dim scoopKickToPlay : scoopKickToPlay = False
 ' since reached the captive ramp kicker (CaptiveCaptureOnRamp).
 Dim captiveKickUpTime : captiveKickUpTime = -100000
 Dim captiveCaptureOnRamp : captiveCaptureOnRamp = False
-' A kick up that fails comes back round to the scoop no sooner than about 1.8 s later.
-Const CaptiveKickReturnMinMs = 1200
+' A kick up that works reaches the captive ramp kicker about 0.14 s later, setting
+' captiveCaptureOnRamp; one that fails has come back to the scoop in as little as
+' about 1.07 s. This only has to cover the first gap, with room to spare from the second.
+Const CaptiveKickReturnMinMs = 500
 
 Sub ScoopEjectCallback(ball)
 	If IsNull(ball) Then Exit Sub
@@ -221,7 +223,7 @@ Sub CaptureCaptiveBall(ball)
 		glf_ball_audit_extra_balls = 0
 	ElseIf captiveCaptureOnRamp Or GameTime - captiveKickUpTime < CaptiveKickReturnMinMs Then
 		' A capture is already on its way: the captured ball is past the diverter, or was
-		' kicked up too recently to have come back. This is another ball in play, so it
+		' kicked up too recently (CaptiveKickReturnMinMs) to have come back. This is another ball in play, so it
 		' goes back into play and stays counted. Without this it was sent up as well, and
 		' two balls ended up at the captive spot.
 		scoopKickToPlay = True
