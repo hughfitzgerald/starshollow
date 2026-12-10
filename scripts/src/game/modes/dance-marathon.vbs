@@ -155,6 +155,13 @@ Sub CreateDanceMarathonMode()
         End With
 
         With .VariablePlayer()
+            With .EventName("mode_dance_marathon_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             'Mode complete: this is also the event the mode stops on
             With .EventName("timer_dm_mode_complete" & ModeScoredCondition("mode_dance_marathon_score"))
                 With .Variable("mode_dance_marathon_score")
@@ -168,6 +175,11 @@ Sub CreateDanceMarathonMode()
             End With
 
             With .EventName("mode_dance_marathon_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 'Start award, before mode_display_score is copied from it below
                 With .Variable("mode_dance_marathon_score")
                     .Action = "add"

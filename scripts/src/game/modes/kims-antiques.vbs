@@ -178,7 +178,19 @@ Sub CreateKimsAntiquesMode()
         End With
 
         With .VariablePlayer()
+            With .EventName("mode_kims_antiques_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             With .EventName("mode_kims_antiques_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 With .Variable("kims_warning_active")
                     .Action = "set"
                     .Int = 0
