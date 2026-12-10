@@ -401,3 +401,18 @@ npm run captive-testbed -- --only 'scoop2*'
 npm run captive-testbed -- --only 'scoop2*' --revert e87e4227
 ```
 The build line at the top of `session.txt` ends `WITHOUT e87e4227` for the second.
+
+### Results with the fix (build c3b5cd5b, 30 runs)
+
+- No run captured twice, looped in the scoop, left `captive_capture_pending` at 1 or showed an
+  audit mismatch. BIP only dropped when a ball drained by itself.
+- `minigame_started` in every `scoop2_home` run up to 6 s and in `scoop2_after_mode`: the second
+  scoop ball started whichever minigame was lit (Kim's Antiques at game start), with the
+  multiball's balls still in play, and the fix's release kicked it out during the intro.
+  Pre-existing; a design call.
+- `scoop2_inflight`: B entering while A is still on its way is sent to the captive spot too
+  (both reach `s_captive_ball`). Pre-existing race, not covered by the fix.
+- `stuck_in_scoop` in `scoop2_mystery`, `scoop2_after_mode` and late `scoop2_home` runs was the
+  test's 6 s window, not the table: mystery's award show (`restart_qualify_mystery` came 600 ms
+  after the test's own safety release) and minigame intros hold the ball longer. The test now
+  waits up to `hold_ms` (20 s) for such a hold to let the ball go before calling it stuck.

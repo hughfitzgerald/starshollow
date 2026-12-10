@@ -27,7 +27,8 @@
     "_comment_llmb_scoop": "llmb_scoop scenarios: scoop_z is where a ball is put to drop into the scoop (ScoopFloor top -85 + 28); llmb_wait_ms waits out the Logan multiball's ball save before the win is lit; observe_ms is how long after ball B the scoop, BIP and captures are checked.",
     "scoop_z": -57,
     "llmb_wait_ms": 17000,
-    "observe_ms": 6000
+    "observe_ms": 6000,
+    "hold_ms": 20000
   },
   "scenarios": [
     {

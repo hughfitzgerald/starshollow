@@ -1419,7 +1419,7 @@ End Sub
 '      empty, no minigame running
 Dim CTB_SPhase, CTB_SEv, CTB_SEvT, CTB_SEvB, CTB_STB, CTB_STPlace, CTB_SProblems, CTB_SInfo
 Dim CTB_SBipB, CTB_SScoopHitsB, CTB_SDropped(9), CTB_SDropT, CTB_SEndT, CTB_STNext, CTB_SBallEnd
-Dim CTB_SLastScoopT, CTB_SBLooping, CTB_SScoopHitsEnd
+Dim CTB_SLastScoopT, CTB_SBLooping, CTB_SScoopHitsEnd, CTB_SHoldWait
 Set CTB_SEv = CreateObject("Scripting.Dictionary")
 Set CTB_SEvT = CreateObject("Scripting.Dictionary")
 Set CTB_SEvB = CreateObject("Scripting.Dictionary")
@@ -1445,6 +1445,14 @@ Function CTB_ModeActive(name)
 	CTB_ModeActive = (glf_modes(name).GetValue("active") = True)
 	Err.Clear
 	On Error GoTo 0
+End Function
+
+Function CTB_AnyMinigameActive()
+	Dim b
+	CTB_AnyMinigameActive = False
+	For Each b In CTB_Minigames
+		If b <> "ll_multiball" And CTB_ModeActive(b) Then CTB_AnyMinigameActive = True
+	Next
 End Function
 
 ' Events the scoop and Logan multiball post. A Function, for relay events.
@@ -1548,7 +1556,7 @@ Sub CTB_StartScoopRun()
 	CTB_SwCount.RemoveAll
 	CTB_STB = Empty : CTB_STPlace = Empty : CTB_SBallEnd = Empty
 	CTB_SProblems = "" : CTB_SInfo = ""
-	CTB_SLastScoopT = Empty : CTB_SBLooping = False : CTB_SScoopHitsEnd = Empty
+	CTB_SLastScoopT = Empty : CTB_SBLooping = False : CTB_SScoopHitsEnd = Empty : CTB_SHoldWait = False
 	CTB_THome = Empty : CTB_TBallStarted = Empty
 	For i = 0 To 9 : CTB_SDropped(i) = False : Next
 	Set CTB_Ball = CTB_GBalls(0)
@@ -1633,7 +1641,15 @@ Sub CTB_TickScoopRun()
 			If CTB_SEv("logan_ball_captured") > 1 Then CTB_SProblem "double_capture", "logan_ball_captured " & CTB_SEv("logan_ball_captured") & " times"
 			If CTB_SEv("logan_ball_captured") = 0 Then CTB_SProblem "no_capture", "logan_ball_captured never posted"
 			If Not IsEmpty(CTB_Scn("second_after")) Then
-				If s_VUK1.BallCntOver > 0 Then CTB_SProblem "stuck_in_scoop", "ball B still in the scoop " & CTB_C("observe_ms", 6000) & " ms later"
+				' Mystery's award show and a minigame's intro both hold the scoop ball on purpose:
+				' give those up to hold_ms to let it go before calling it stuck.
+				If s_VUK1.BallCntOver > 0 Then
+					If CTB_SEvB("select_random_mystery") > 0 Or CTB_AnyMinigameActive() Then
+						CTB_SHoldWait = True
+					Else
+						CTB_SProblem "stuck_in_scoop", "ball B still in the scoop " & CTB_C("observe_ms", 6000) & " ms later"
+					End If
+				End If
 				If CTB_SwCount("s_VUK1") - CTB_SScoopHitsB >= 3 Then CTB_SProblem "scoop_loop", (CTB_SwCount("s_VUK1") - CTB_SScoopHitsB) & " scoop hits after B"
 				' A ball that drained by itself in the meantime is out of play, as it should be.
 				If glf_BIP <> CTB_SBipB - CTB_SEvB("ball_drain") Then CTB_SProblem "bip", "BIP " & CTB_SBipB & " before B, " & glf_BIP & " after, " & CTB_SEvB("ball_drain") & " drained"
@@ -1648,7 +1664,21 @@ Sub CTB_TickScoopRun()
 			Next
 			If CTB_SEvB("select_random_mystery") > 0 Then CTB_SInfo = CTB_SInfo & "; mystery collected B"
 			If CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
-			CTB_SPhase = "drain_start"
+			If CTB_SHoldWait Then
+				CTB_Log "  " & t & " ms: scoop held by mystery or a minigame; waiting for it to let B go"
+				CTB_SPhase = "hold_wait"
+			Else
+				CTB_SPhase = "drain_start"
+			End If
+		Case "hold_wait"
+			If s_VUK1.BallCntOver = 0 Then
+				CTB_SInfo = CTB_SInfo & "; scoop let B go " & (t - CTB_STB) & " ms after it went in"
+				CTB_Log "  " & t & " ms: scoop let B go by itself"
+				CTB_SPhase = "drain_start"
+			ElseIf t > CTB_STB + CTB_C("hold_ms", 20000) Then
+				CTB_SProblem "stuck_in_scoop", "ball B still in the scoop " & CTB_C("hold_ms", 20000) & " ms later, with mystery or a minigame holding it"
+				CTB_SPhase = "drain_start"
+			End If
 		Case "drain_start"
 			If s_VUK1.BallCntOver > 0 Then
 				CTB_Log "  " & t & " ms: releasing the scoop (scoop_safety_release)"
