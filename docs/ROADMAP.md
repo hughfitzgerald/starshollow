@@ -17,7 +17,10 @@
 ## Inbox
 
 - on ball images: from UnclePaulie: Redbone and I made a bunch of equirectangular ball images.  They are all embedded in laser cue and barracora.  They are all included in the recent updates that were recently posted on VPU.  All working with the new format / unchecking spherical map.  We found that exr format worked best. They are bright and a slew of new matching scratches.  Also all the code is embedded in the script and F12 options to change balls and scratches on the fly.         Or you can choose custom and use your own.
-- instead of making the letter flash, just put a flashing blank underneath the letter... saw this in some 90s game I was playing lately? not sure which one?
+- for initials, instead of making the letter flash, just put a flashing blank underneath the letter... saw this in some 90s game I was playing lately? not sure which one?
+- Lane light at Luke's looks too purple 
+- Quick little light blast bottom to top, fast sweep when you make skillshots or make Mansion shot or other things, like a jackpot?
+- Ball gets stuck between bonus lane guide and skillshots cup
 
 ---
 
