@@ -376,11 +376,15 @@ them all, with the counts.
 | `scoop2_home` | 0-9 s after A is home (mode still stopping) | double_capture, scoop_loop, bip, audit, pending_stuck, ball_ended_with_b_looping | ok |
 | `scoop2_after_mode` | 14 s after (mode stopped) | same as with | same as without |
 | `scoop2_inflight` | 400 ms after the capture, A still on its way | b_captured (not what the fix is for) | same |
-| `scoop2_mystery` | 1 s after, mystery lit | double_capture | possibly stuck_in_scoop: nothing releases the ball |
+| `scoop2_mystery` | 1 s after, mystery lit | double_capture | ok: mystery collects B and releases it after the award |
+| `scoop2_minigame` | 1 s after, Town Meeting lit | double_capture | minigame_started, and the fix's release kicks B out during the intro |
 
-The last row is a suspicion from reading the code: with the win light lit, mystery doesn't take the
-scoop (`check_mystery` needs `shot_win_logan_light != 1` in Logan multiball), and the fix's
-release line needs `shot_mystery_ready != 1`.
+GLF's `StopMode` sets the mode's `active` to False before it posts `_stopping`, so while
+`ll_multiball` waits for its end callout the base game already treats it as over: `check_mystery`
+lets mystery collect the scoop ball (the fix's release line rightly needs mystery unlit), and
+`check_minigame` can start a lit minigame with the multiball's balls still in play (Town Meeting in
+the game log behind the fix). Every `scoop2` run checks for a minigame started by ball B
+(`minigame_started`); a fresh game may have one lit already.
 
 From the game log behind the fix: every kick after the bogus capture went up at the closed captive
 diverter, over `s_lock3_trigger` and back into the scoop, 26 times; with the flippers off in bonus

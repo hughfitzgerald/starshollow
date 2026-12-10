@@ -95,6 +95,7 @@ Function CTB_NewScenario(name)
 	s("raise_dt2_on_arrival") = False ' post dt2_enable_keepup on captive_ball_is_home, as the table did before 899beee
 	s("second_after") = Empty      ' llmb_scoop: when the second ball goes into the scoop: home | capture (Empty = no second ball)
 	s("second_ms") = 0             ' llmb_scoop: ms after captive_ball_is_home (home) or logan_ball_captured (capture)
+	s("minigame") = Empty          ' llmb_scoop: light this minigame (e.g. town_meeting) when the second ball goes in
 	s("mystery") = False           ' llmb_scoop: mystery lit (shot_mystery_ready 1) when the second ball goes in
 	s("knockback_ms") = Empty     ' ms after the ball reaches the captive spot: put it back in the captive ramp kicker, as if the live ball knocked it up the lane before it settled
 	s("x") = 0 : s("y") = 0 : s("z") = 0
@@ -1461,7 +1462,7 @@ Sub CTB_ScoopListen()
 	For Each e In Array("logan_ball_captured", "capture_captive_ball", "release_scoop_hold", "balldevice_scoop_ball_entered", _
 			"initiate_ll_multiball", "llmb_ready", "logan_totally_bashed", "mode_ll_multiball_stopping", "mode_ll_multiball_stopped", _
 			"ll_multiball_end_callout_done", "select_random_mystery", "scoop_safety_release", "ball_will_end", "ball_ending", "ball_started", _
-			"check_minigame", "captive_ball_is_home", "ball_drain")
+			"check_minigame", "captive_ball_is_home", "ball_drain", "restart_qualify_mystery")
 		AddPinEventListener e, "ctb_scoop_" & e, "CTB_OnScoopEvt", -1000, e
 	Next
 End Sub
@@ -1596,6 +1597,7 @@ Sub CTB_TickScoopRun()
 		Case "b_wait"
 			If t >= CTB_STPlace And s_VUK1.BallCntOver = 0 Then
 				If CTB_Scn("mystery") Then SetPlayerState "shot_mystery_ready", 1
+				If Not IsEmpty(CTB_Scn("minigame")) Then SetPlayerState "shot_" & CTB_Scn("minigame") & "_minigame", 1
 				CTB_SBipB = glf_BIP
 				CTB_STB = t
 				CTB_SEvB.RemoveAll
@@ -1629,6 +1631,12 @@ Sub CTB_TickScoopRun()
 			End If
 			If CTB_MachineVar("captive_capture_pending") <> 0 Then CTB_SProblem "pending_stuck", "captive_capture_pending still 1"
 			CTB_AuditCheck "after B"
+			' ll_multiball counts as inactive from the moment it starts stopping, so the base
+			' game's scoop handling (mystery, minigames) runs alongside its own handlers.
+			For Each b In CTB_Minigames
+				If b <> "ll_multiball" And CTB_ModeActive(b) Then CTB_SProblem "minigame_started", b & " started by the second scoop ball, with " & glf_BIP & " balls in play"
+			Next
+			If CTB_SEvB("select_random_mystery") > 0 Then CTB_SInfo = CTB_SInfo & "; mystery collected B"
 			If CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
 			CTB_SPhase = "drain_start"
 		Case "drain_start"

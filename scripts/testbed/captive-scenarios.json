@@ -207,11 +207,20 @@
     },
     {
       "name": "scoop2_mystery",
-      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with mystery lit when B goes in. Mystery doesn't take the scoop while the win light is lit, and e87e4227's release line needs mystery unlit: watch for stuck_in_scoop.",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with mystery lit when B goes in. ll_multiball counts as inactive while it stops, so mystery collects B (select_random_mystery) and releases it after the award; e87e4227's release line stays out of the way. Expect ok with it; double_capture without.",
       "start": "llmb_scoop",
       "second_after": "home",
       "second_ms": 1000,
       "mystery": true,
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_minigame",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with the Town Meeting minigame lit when B goes in. ll_multiball counts as inactive while it stops, so check_minigame can start Town Meeting with the multiball's balls still in play (as in the game log), and with e87e4227 its own release line kicks B straight out during the intro. Watch for minigame_started, both builds.",
+      "start": "llmb_scoop",
+      "second_after": "home",
+      "second_ms": 1000,
+      "minigame": "town_meeting",
       "repeat": 3
     },
     {
