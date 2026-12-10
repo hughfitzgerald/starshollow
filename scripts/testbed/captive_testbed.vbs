@@ -324,6 +324,16 @@ Sub CTB_Boot()
 	AddPinEventListener "ball_will_end", "ctb_ball_will_end", "CTB_OnGameEvent", 1, "ball_will_end"
 	AddPinEventListener "captive_ball_is_home", "ctb_is_home_log", "CTB_OnGameEvent", 1, "captive_ball_is_home"
 	CTB_ScoopListen
+	' No high score entry at game end: every game_drain / llmb_scoop game beats the high
+	' score table (the Logan jackpot alone is 7.5M), and initials entry waits 45 s for its
+	' timeout. GLF's high_scores mode starts on game_ending, the table's high_score mode
+	' on game_end_pause_done; without both start listeners the game ends straight away
+	' and nothing is written to the high score table.
+	If CTB_C("disable_high_scores", True) Then
+		RemovePinEventListener "game_ending", "mode_high_scores_start"
+		RemovePinEventListener "game_end_pause_done", "mode_high_score_start"
+		CTB_Log "high score entry disabled (settings: disable_high_scores)"
+	End If
 
 	If IsEmpty(CTB_C("seed", Empty)) Then
 		Randomize
