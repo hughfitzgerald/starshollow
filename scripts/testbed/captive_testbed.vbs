@@ -1713,7 +1713,9 @@ Sub CTB_TickScoopRun()
 			If CTB_SEvB("select_random_mystery") > 0 Then CTB_SInfo = CTB_SInfo & "; mystery collected B"
 			If CTB_SEvT.Exists("ball_will_end") And CTB_Scn("lost") And CTB_SEvB("release_scoop_hold") > 0 And CTB_SEvB("ball_drain") > 0 Then
 				CTB_SInfo = CTB_SInfo & "; B (the last ball) released and drained by itself"
-			ElseIf CTB_SEvT.Exists("ball_will_end") Then CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
+			ElseIf CTB_SEvT.Exists("ball_will_end") Then
+				CTB_SProblem "ball_ended_early", "ball_will_end at " & CTB_SEvT("ball_will_end") & " ms, before the test drained the balls"
+			End If
 			If CTB_SHoldWait Then
 				CTB_Log "  " & t & " ms: scoop held by mystery or a minigame; waiting for it to let B go"
 				CTB_SPhase = "hold_wait"
