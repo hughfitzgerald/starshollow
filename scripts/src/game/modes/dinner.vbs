@@ -21,7 +21,7 @@ Sub CreateDinnerMode()
             ' The Mansion is a jackpot while it's lit (the dinner_jackpot shot below).
             ' Collecting it unlights it; an orbit (a dinner_shot_hit) relights it.
             .Add "s_HiddenUpperRightKicker_active{current_player.shot_dinner_jackpot == 1}", Array("dinner_jackpot_hit")
-            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore), "dinner_jackpot_unlight")
+            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore), "dinner_jackpot_unlight", "jackpot_sweep")
 
             ' Luke's -> Mansion within 2 s (base's lukes_mansion sequence shot): a super
             ' jackpot on top of the Mansion jackpot (T12), so only while it's lit. Base

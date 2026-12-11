@@ -31,7 +31,7 @@ Sub CreateHurryupMode()
             .Add "s_DropTargetKicker_active{device.timers.hurryup.ticks != 0}", Array(ScoreEventExpr(hurryUpValue, NoMultiplier), "hurryup_achieved:{points:" & hurryUpValue & "}")
 
             .Add "timer_hurryup_complete", Array("hurryup_is_over")
-            .Add "hurryup_achieved", Array("hurryup_is_over")
+            .Add "hurryup_achieved", Array("hurryup_is_over", "jackpot_sweep")
         End With
 
         With .Timers("hurryup")

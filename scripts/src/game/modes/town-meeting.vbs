@@ -43,7 +43,7 @@ Sub CreateTownMeetingMode()
             ' .Add "tm_shot_group_unlit_complete", Array("light_lukes")
             ' Not in the outro: the tm_lukes timer isn't stopped there, and the scoop or the
             ' hurry-up can resume it, so this would relight Luke's (see ModeOutroCondition)
-            .Add "timer_tm_lukes_complete" & ModeOutroCondition(), Array("tm_shots_off", "light_lukes", "play_tm_coffee")
+            .Add "timer_tm_lukes_complete" & ModeOutroCondition(), Array("tm_shots_off", "light_lukes", "play_tm_coffee", "jackpot_sweep")
 
             .Add "skip_minigame_intro{device.timers.town_meeting_intro_delay.ticks > 0}", Array("skip_town_meeting_intro", "stop_town_meeting_intro1", "stop_town_meeting_intro2")
 

@@ -73,7 +73,7 @@ Sub CreateFdPunchMode()
             ' scoop, Luke's, the Mansion, the captive ball) is lit in JackpotColor,
             ' and it moves to another every FdPunchRoamSeconds, or when it's collected
             .Add "timer_fd_punch_roaming_jackpot_complete", Array("fd_punch_jackpot_move")
-            .Add "fd_punch_roaming_jackpot_hit", Array(ModeScoreEvent(FdPunchRoamingJackpotScore), "fd_punch_jackpot_move")
+            .Add "fd_punch_roaming_jackpot_hit", Array(ModeScoreEvent(FdPunchRoamingJackpotScore), "fd_punch_jackpot_move", "jackpot_sweep")
             For x = 0 To UBound(jackpot_spots)
                 .Add jackpot_spots(x).HitEvent & "{current_player.fd_punch_jackpot_shot == " & x & "}", Array("fd_punch_roaming_jackpot_hit")
             Next

@@ -23,9 +23,9 @@ Sub CreateLLMultiballMode()
             'Scoring
             .Add "logan_bumper_hit{current_player.kirk_super_bumpers == 0}", Array(ScoreEvent(LoganBumperScore, NoMultiplier))
             .Add "logan_bumper_hit{current_player.kirk_super_bumpers == 1}", Array(ScoreEvent(LoganSuperBumperScore, NoMultiplier))
-            .Add "logan_totally_bashed", Array(ScoreEvent(LoganTotallyBashedScore, NoMultiplier), ModeSlideEvent("play_llmb_mode_slide", "LOCK-AWAY LOGAN", "LOCK-AWAY LOGAN IN THE SCOOP"), "logan_totally_bashed_callouts")
+            .Add "logan_totally_bashed", Array(ScoreEvent(LoganTotallyBashedScore, NoMultiplier), ModeSlideEvent("play_llmb_mode_slide", "LOCK-AWAY LOGAN", "LOCK-AWAY LOGAN IN THE SCOOP"), "logan_totally_bashed_callouts", "jackpot_sweep")
             'The win callout plays at the end of the mode, once the ball is home.
-            .Add "logan_ball_captured", Array(ScoreEvent(LoganLockedAwayScore, NoMultiplier))
+            .Add "logan_ball_captured", Array(ScoreEvent(LoganLockedAwayScore, NoMultiplier), "jackpot_sweep")
 
             
             .Add "captive_ball_is_home", Array("close_captive_diverter")

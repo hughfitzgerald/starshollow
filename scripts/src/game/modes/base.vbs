@@ -66,7 +66,7 @@ Sub CreateBaseMode()
 
             'Kickers
             .Add "s_DropTargetKicker_active", Array("diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier))
-            .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier))
+            .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier), "jackpot_sweep")
 
             'Bumpers
             .Add "s_Bumper1_active", Array("bumper_score", "play_bumper1_show", "bumper_count_increment", "total_switches_hit_increment", "backglass_flash1", "any_bumper_hit")
@@ -119,8 +119,8 @@ Sub CreateBaseMode()
             Next
             .Add "jess_target_unlit_hit", Array(ScoreEvent(JessDeanTargetScore, WithMultiplier))
             .Add "dean_target_unlit_hit", Array(ScoreEvent(JessDeanTargetScore, WithMultiplier))
-            .Add "jess_targets_lit_complete", Array(ScoreEvent(JessDeanBankScore, WithMultiplier))
-            .Add "dean_targets_lit_complete", Array(ScoreEvent(JessDeanBankScore, WithMultiplier))
+            .Add "jess_targets_lit_complete", Array(ScoreEvent(JessDeanBankScore, WithMultiplier), "jackpot_sweep")
+            .Add "dean_targets_lit_complete", Array(ScoreEvent(JessDeanBankScore, WithMultiplier), "jackpot_sweep")
 
             ' .Add "s_ST11_active", Array("lock_qualified") ' TEMP: when you hit the J in "JESS" we get lock lit
             .Add "jess_and_dean_targets_lit_complete", Array("lock_qualified")
@@ -627,6 +627,12 @@ Sub CreateBaseMode()
         End With
 
         With .ShowPlayer()
+            With .EventName("jackpot_sweep")
+                .Key = "key_show_jackpot_sweep"
+                .Show = "psc_jackpot_sweep"
+                .Loops = 0
+                .Priority = 2000
+            End With
             With .EventName("s_DropTargetKicker_active")
                 .Key = "key_show_lukes_mansion"
                 .Show = "flash_color_with_fade"

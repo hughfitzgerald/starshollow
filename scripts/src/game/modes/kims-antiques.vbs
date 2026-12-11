@@ -32,7 +32,7 @@ Sub CreateKimsAntiquesMode()
         With .EventPlayer()
             'Scoring
             .Add "kims_antiques_shot_hit", Array(ModeScoreEvent(KimsAntiquesShotScore), "kims_jackpot_shows_start")
-            .Add "kims_jackpot_hit", Array(ModeScoreEvent(KimsAntiquesJackpotScore), "kims_jackpot_shows_stop")
+            .Add "kims_jackpot_hit", Array(ModeScoreEvent(KimsAntiquesJackpotScore), "kims_jackpot_shows_stop", "jackpot_sweep")
 
             .Add "mode_kims_antiques_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_kims_antiques_mode_slide", "AVOID MS. KIM", KimsAntiquesPlayfieldX & "X SCORING - RIGHT RAMP JACKPOT"), "kims_jackpot_shows_stop")
             .Add "mode_kims_antiques_stopping", Array("kims_antiques_shots_off", "kims_jackpot_shows_stop")

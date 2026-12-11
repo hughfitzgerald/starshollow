@@ -53,7 +53,7 @@ Sub CreateDanceMarathonMode()
 
             For Each shot In dm_shots
                 .Add shot.Name & "_lit_hit", Array("dm_shot_hit")
-                .Add shot.Name & "_jackpot_hit", Array("dm_shot_hit")
+                .Add shot.Name & "_jackpot_hit", Array("dm_shot_hit", "jackpot_sweep")
             Next
         End With
 

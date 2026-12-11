@@ -46,7 +46,7 @@ Sub CreateSkillshotsMode()
             
             .Add "timer_skillshots_complete", Array("stop_skillshots")
             .Add "balldevice_scoop_ball_exiting", Array("stop_skillshots")
-            .Add "ss_achieved", Array("stop_skillshots")
+            .Add "ss_achieved", Array("stop_skillshots", "jackpot_sweep")
             .Add "s_right_orbit_active", Array("stop_skillshots")
         End With
 
