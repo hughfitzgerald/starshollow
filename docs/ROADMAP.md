@@ -1,6 +1,6 @@
 # Stars Hollow Showdown — Roadmap
 
-*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `5a6f6b4` (Dec 6, 2026). Bugs re-checked @ `dcd3524`; the B3, B14, B15 and B22 fixes are committed @ `1b31ff9`. Inbox triaged @ `ce00909` (Dec 6). P0 code items worked @ `614c04b` (Dec 7). Inbox and Google Doc triaged @ `92c0aec` (Dec 7). Inbox triaged @ `a8e8041` (Dec 7; Google Doc not re-read), D82 re-checked @ `74ffab3`; D80 is committed @ `9777165`. T46 → D86 @ `ea4f695` (Dec 8). Inbox triaged and commits `775e4071..77b04400` logged @ `77b04400` (Dec 8; Google Doc not re-read). Inbox triaged @ `0f5ee480` (Dec 9; Google Doc not re-read). "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
+*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `5a6f6b4` (Dec 6, 2026). Bugs re-checked @ `dcd3524`; the B3, B14, B15 and B22 fixes are committed @ `1b31ff9`. Inbox triaged @ `ce00909` (Dec 6). P0 code items worked @ `614c04b` (Dec 7). Inbox and Google Doc triaged @ `92c0aec` (Dec 7). Inbox triaged @ `a8e8041` (Dec 7; Google Doc not re-read), D82 re-checked @ `74ffab3`; D80 is committed @ `9777165`. T46 → D86 @ `ea4f695` (Dec 8). Inbox triaged and commits `775e4071..77b04400` logged @ `77b04400` (Dec 8; Google Doc not re-read). Inbox triaged @ `0f5ee480` (Dec 9; Google Doc not re-read). Inbox triaged @ `54b5f02c` (Dec 10; Google Doc unchanged since Dec 5, nothing new). "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
 
 **Priority key:** **P0** = next up: Stephen's hand-picked list, ahead of everything else (per Stephen, Dec 6) · **P1** = fix it or make it true: bugs a player will hit, and anything the apron or rules card already promises · **P2** = finish the core rules: rewards, jackpots, mystery and mode features that round out a game · **P3** = content and polish: callouts, shows, attract and someday ideas
 
@@ -16,11 +16,7 @@
 
 ## Inbox
 
-- on ball images: from UnclePaulie: Redbone and I made a bunch of equirectangular ball images.  They are all embedded in laser cue and barracora.  They are all included in the recent updates that were recently posted on VPU.  All working with the new format / unchecking spherical map.  We found that exr format worked best. They are bright and a slew of new matching scratches.  Also all the code is embedded in the script and F12 options to change balls and scratches on the fly.         Or you can choose custom and use your own.
-- for initials, instead of making the letter flash, just put a flashing blank underneath the letter... saw this in some 90s game I was playing lately? not sure which one?
-- Lane light at Luke's looks too purple 
-- Quick little light blast bottom to top, fast sweep when you make skillshots or make Mansion shot or other things, like a jackpot?
-- Ball gets stuck between bonus lane guide and skillshots cup
+*Empty (triaged Dec 10 @ `54b5f02c`).*
 
 ---
 
@@ -55,7 +51,7 @@
 - **T14** **Kim's Antiques**: callouts for Lane, plus Mrs. Kim lines when you run into her (per Stephen); the doc also wants Rory and Lane calling for each other, and Mrs. Kim's "half-boy" and "devil boy" lines (Dec 7 triage).
 - **T15** **Arrow insert in front of the captive ball** so it's clearer when it's lit.
 - **T17** **Sookie "math" line during the EOB tally**. The tally itself is done.
-- **T24** **Blink the pending initial and its selection rectangle** (Nov 27). Both still static @ 5a6f6b4 (`display_scenes.vbs` `Letter Border` frame and `DmdTick_Initials`).
+- **T24** **Blink the pending initial and its selection rectangle** (Nov 27). Both still static @ 5a6f6b4 (`display_scenes.vbs` `Letter Border` frame and `DmdTick_Initials`). Alternative (Inbox, Dec 10): leave the letter steady and blink a blank/underline bar beneath it instead, as some 90s game did.
 - **T19** (was R1) **Attract extras** (per Stephen): a champion for each mode, "SAY NO TO DRUGS", maybe a second title slide or animation.
 - **T6** **Unused sounds: find a place for them or remove them** (per Stephen, most may never be used). List in section 7.
 
@@ -120,6 +116,8 @@
 - **I30** **Mystery award tiers by how the game is going** (Inbox, Nov 27), e.g. on ball 3 below X points or with no modes started, weight the good awards up. Today weights are fixed (`_scores.vbs` lines 227–234 @ 5a6f6b4). Since conditions are already applied on the random pick (`mystery.vbs` line 99), a tier can be a second entry for the same award with a game-state condition and a higher weight @ cbbea75.
 - **I31** → moved to D59 (done another way @ 45ae1fd)
 - **I33** **Diverters that rise out of the playfield** (Inbox, Dec 7): to look more realistic, the diverter walls could pop up from and drop into the floor instead of swinging. Not sure about the ramp diverter (per Stephen). Today the five diverters are swinging blades, baked as movables in D81 (@ 9fff6b4, c2d65bc), so this would mean new parts, animation and a rebake.
+- **I34** **UnclePaulie/Redbone equirectangular ball images** (Inbox, Dec 10): EXR ball images with matching scratches, embedded in Laser Cue and Barracora (recent VPU updates), with script code and F12 options to switch ball and scratches on the fly. P3. Today the table uses one `ball_HDR` with no in-game switch (O18) @ 54b5f02c; this would add a ball/scratch table option in `02_ZOPT_User_Options.vbs`.
+- **I35** **Quick bottom-to-top light sweep on big moments** (Inbox, Dec 10): skill shots, the Mansion shot, jackpots. P3. `psc_eob_sweep` (~1.3 s) and `psc_flasher_sweep_up` already exist (`shows/psc_shows.vbs`) @ 54b5f02c; a faster copy played from those events would do it. Overlaps I25 (Mansion show) and T20 (list of shows).
 - **I23** Work the weird old TV Guide ads into the table somehow (Instagram post: https://www.instagram.com/p/DeEsFYYAcWr/?img_index=5).
 
 **Callouts and DMD**
@@ -229,6 +227,8 @@
 - **D91** Scoring balance from the December score logs @ bfd84916: timed-mode completion awards (Dinner, FD Punch, Town Meeting, Dance Marathon, LBTB) need the mode to have scored a shot (`ModeScoredCondition()`); Luke's → Mansion is never multiplied; `BonusModePlayedFactor`/`BonusMultiballWonFactor` removed; Dinner's Mansion jackpot starts lit, goes out when collected and an orbit relights it (the super needs it lit); FD Punch's roaming jackpot pays only the jackpot; Logan is totally bashed after `LoganHitsToWin` (25) bumper hits per MB, and Kirk's super bumpers no longer shorten it. **Regenerate `cached-functions.vbs`.** **Verify** in play.
 - **D92** Character reward ready also flashes that character's three backwall lights (`flash_color_with_fade_triple`, Speed 2, SyncMs 1000), stopped on `<name>_reward_collected` (`characters.vbs` line 225) @ 77b04400. Extends D75. **Verify.**
 - **D93** "Side Rails" table option (Hidden/Shown) for real cabinets (`02_ZOPT_User_Options.vbs` line 65) @ 77bbbd83. **B25** (setting was inverted) fixed after 77b04400 (not yet committed): "Shown" now shows the rails, and the default is Hidden (per Stephen, Dec 8).
+- **D94** (Inbox, Dec 10) Lane's light at Luke's was too purple: Lane's backwall colour `Light007`–`009` changed `d938c7` → `f502da` (with Sookie `49c1c4` and Paris `d40231`) in `psc/hardware.yaml`, which also drives `LaneColor` on Luke's arrow (D75) @ 774483a1 (per Stephen).
+- **D95** (Inbox, Dec 10) Ball stuck between the bonus lane guide and the skill shot cup, really at (575.8, 212.5, 25.0): the Ramp002 subway wall poked up through the playfield; lowered @ 54b5f02c, which fixed it (per Stephen). The skill shot cup (`Wall005`/`Wall018`) was also adjusted @ 102c0216.
 
 **Callouts and music (one line per mode)**
 - **D21** **Jess/Dean MB:** every clip in your bold lists exists and is wired (start, lock, lose, target, complete, ramp, win), plus `voc_tall`/`voc_exboyfriend`
