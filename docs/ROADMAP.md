@@ -17,6 +17,8 @@
 ## Inbox
 
 - we added the jackpot sweep to a bunch of stuff but let's also add it to each character advancement
+- allow pressing start to start a new game on match
+- look at other animations like Luke & Lorelai and logo attract slide — these should get the same treatment as the mystery animations
 
 ---
 
