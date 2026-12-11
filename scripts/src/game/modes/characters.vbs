@@ -70,14 +70,14 @@ Sub CreateCharactersMode()
                 For y = 0 To UBound(characters(x).Lights)
                     .Add characters(x).Name & "_" & (y+1) & "_lit", Array(characters(x).Name & "_lit:{light:" & (y+1) & "}")
                 Next
-                .Add characters(x).Name & "_lit{kwargs.light == 1}", Array(ScoreEvent(CharacterLevel1Score, NoMultiplier))
-                .Add characters(x).Name & "_lit{kwargs.light == 2}", Array(ScoreEvent(CharacterLevel2Score, NoMultiplier))
-                .Add characters(x).Name & "_lit{kwargs.light == 3}", Array(characters(x).Name & "_complete", ScoreEvent(CharacterLevel3Score, NoMultiplier))
+                .Add characters(x).Name & "_lit{kwargs.light == 1}", Array(ScoreEvent(CharacterLevel1Score, NoMultiplier), "jackpot_sweep")
+                .Add characters(x).Name & "_lit{kwargs.light == 2}", Array(ScoreEvent(CharacterLevel2Score, NoMultiplier), "jackpot_sweep")
+                .Add characters(x).Name & "_lit{kwargs.light == 3}", Array(characters(x).Name & "_complete", ScoreEvent(CharacterLevel3Score, NoMultiplier), "jackpot_sweep")
 
                 ' Rewards: complete -> ready (variable player below) -> collect at Luke's
                 .Add characters(x).Name & "_complete", Array("character_reward_update")
                 .Add "s_DropTargetKicker_active{" & CharacterRewardIsNext(x) & "}", Array(characters(x).Name & "_reward_collected")
-                .Add characters(x).Name & "_reward_collected", Array("character_reward_update", "character_reward_collected")
+                .Add characters(x).Name & "_reward_collected", Array("character_reward_update", "character_reward_collected", "jackpot_sweep")
             Next
             .Add "mode_characters_started", Array("character_reward_update")
             ' Add a cool sound effect when you earn each one
