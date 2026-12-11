@@ -16,7 +16,7 @@
 
 ## Inbox
 
-*Empty (triaged Dec 10 @ `54b5f02c`).*
+- we added the jackpot sweep to a bunch of stuff but let's also add it to each character advancement
 
 ---
 
