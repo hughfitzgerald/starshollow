@@ -229,6 +229,9 @@ layers:                  # later layers sit on top of earlier ones
     speed: 1500          # table units per second
     width: 120           # band at full brightness, in table units
     tail: 200ms          # fade-out after the band passes
+    from: 100            # optional; skip the first 100 units of travel
+    distance: 600        # optional; stop after 600 units of travel
+    falloff: 150         # optional; dim the band over its last 150 units before `distance`
     color: ff00ff        # optional; overrides resolved colors
 
   - target: [FL1, bg_logo]
@@ -278,8 +281,8 @@ layers:
 |---|---|---|
 | `solid` | `duration` | On at `start` for `duration`. |
 | `flash` | `count`, `on`, `off`, `fade?` | Blink the whole target. |
-| `chase` | `order`, `interval`, `width`, `tail?`, `count?` | Step through lights one at a time. `order` is `listed`, `x`, `y`, `-x`, `-y`, or `angle:<anchor>`. `width` is how many lights are lit at once, so it must be less than the number of lights when `count` is more than 1. |
-| `sweep` | `direction`, `anchor?`, `speed`, `width`, `tail` | Spatial band. Each light's on-time is its distance along the direction divided by `speed`. |
+| `chase` | `order`, `interval`, `width`, `tail?`, `count?` | Step through lights one at a time. `order` is `listed`, `x`, `y`, `-x`, `-y`, `angle:<anchor>` (clockwise from 12 o'clock) or `distance:<anchor>` (nearest first). `width` is how many lights are lit at once, so it must be less than the number of lights when `count` is more than 1. |
+| `sweep` | `direction`, `anchor?`, `speed`, `width`, `tail`, `from?`, `distance?`, `falloff?` | Spatial band. Each light's on-time is its distance along the direction divided by `speed`. `from` and `distance` limit the sweep to a stretch of its travel, in table units measured from the anchor for `out` and from the first light the band reaches for every other direction (for `in`, the farthest light). Lights outside the stretch are skipped, and timing starts at the first light left. `falloff` (needs `distance`) dims each light by how close it is to `distance`, so the band fades out instead of stopping hard. |
 | `breathe` | `period`, `min`, `max`, `cycles?` | Two keyframes per cycle, using GLF's fade field. No dense sampling. |
 
 **Anchors.** Wherever a show names an anchor (`anchor:` on a sweep, or `angle:<anchor>` and `distance:<anchor>` in a
@@ -407,6 +410,7 @@ End Sub
 - `count: fill` in a show with no `length`
 - color conflicts between groups
 - missing `anchor` for out/in sweeps
+- a sweep `distance` not greater than `from`, a `falloff` without a `distance`, or a `from`/`distance` range with no lights in it
 - a show `length` shorter than its content
 - a `dof_pulses` light that isn't a GLF light, or an event that's used twice or is also a backglass bulb's `b2s_id`
 - duplicate show names, across PSC shows and a scan of existing `CreateGlfShow("...")` names in `scripts/src`

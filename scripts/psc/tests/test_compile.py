@@ -171,6 +171,67 @@ layers:
     assert first_on(lights["l10"]) == 200
 
 
+def lit(lights, name):
+    return any(not s.endswith("|stop") for _, s in lights.get(name, []))
+
+
+def test_sweep_from_and_distance(env):
+    project, cfg, hw = env
+    # distances from l1: l1 0, l2 141, l10 283
+    lights, c = timeline(project, hw, "fr", """
+layers:
+  - { target: [l1, l2, l10], pattern: sweep, direction: out, anchor: l1, speed: 1000, width: 50, from: 100 }
+""")
+    assert not lit(lights, "l1")
+    assert [first_on(lights[n]) for n in ("l2", "l10")] == [0, 140]  # timing starts at the first light left
+    lights, c = timeline(project, hw, "di", """
+layers:
+  - { target: [l1, l2, l10], pattern: sweep, direction: out, anchor: l1, speed: 1000, width: 50, distance: 200, gap: 0 }
+""")
+    assert not lit(lights, "l10")
+    assert c.length == 190  # the pass covers l1..l2 (141) plus the band, not the whole set
+    # up: l1 y=1000, l2 y=900, l10 y=800 -> travel 0, 100, 200
+    lights, c = timeline(project, hw, "up", """
+layers:
+  - { target: [l1, l2, l10], pattern: sweep, direction: up, speed: 1000, width: 50, from: 50, distance: 150 }
+""")
+    assert [lit(lights, n) for n in ("l1", "l2", "l10")] == [False, True, False]
+    assert first_on(lights["l2"]) == 0
+    # in: travel is measured from the farthest light (l10) toward the anchor
+    lights, c = timeline(project, hw, "in", """
+layers:
+  - { target: [l1, l2, l10], pattern: sweep, direction: in, anchor: l1, speed: 1000, width: 50, distance: 200 }
+""")
+    assert [lit(lights, n) for n in ("l1", "l2", "l10")] == [False, True, True]
+
+
+def test_sweep_falloff(env):
+    project, cfg, hw = env
+    lights, c = timeline(project, hw, "fo", """
+layers:
+  - { target: [l1, l2, l10], pattern: sweep, direction: out, anchor: l1, speed: 1000, width: 50, distance: 300, falloff: 200 }
+""")
+    # l1 is 300 short of the edge (full); l2 is 159 short -> 79%; l10 is 17.2 short -> 9%
+    assert lights["l1"][0][1] == "l1|100|ff0000"
+    assert next(s for _, s in lights["l2"] if not s.endswith("stop")) == "l2|79|ffffff"
+    assert next(s for _, s in lights["l10"] if not s.endswith("stop")) == "l10|9|ffffff"
+
+
+@pytest.mark.parametrize("extra, message", [
+    ("from: 200, distance: 100", "distance must be greater than from"),
+    ("falloff: 50", "falloff needs a distance"),
+    ("from: 500", "no lights are between"),
+    ("from: -1", "from must be at least 0"),
+])
+def test_sweep_range_errors(env, extra, message):
+    project, cfg, hw = env
+    with pytest.raises(PscError, match=message):
+        timeline(project, hw, "e", f"""
+layers:
+  - {{ target: [l1, l2, l10], pattern: sweep, direction: out, anchor: l1, speed: 1000, {extra} }}
+""")
+
+
 def test_anchor_name_clash(project):
     cfg = write_config(project, BASE.replace("drain:", "pair:"))
     apply_changes(plan_sync(cfg, Table(cfg.table_dir)))

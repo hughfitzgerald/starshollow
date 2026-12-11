@@ -225,16 +225,35 @@ def _expand_into(b: _Builder, layer: Layer, hw: HardwareMap):
             progress = {n: sign * math.hypot(hw.light(n).x - ax, hw.light(n).y - ay) for n in layer.targets}
         else:
             raise PscError(f"{layer.where}: direction must be up, down, left, right, out or in, got {direction!r}")
-        low = min(progress.values())
-        span = max(progress.values()) - low
+        # how far along the sweep each light sits: from the anchor for `out`,
+        # otherwise from the first light the band reaches
+        origin = 0 if direction == "out" else min(progress.values())
+        travel = {n: progress[n] - origin for n in layer.targets}
+        lo, hi, falloff = p["from"], p["distance"], p["falloff"]
+        if lo < 0:
+            raise PscError(f"{layer.where}: from must be at least 0")
+        if hi is not None and hi <= lo:
+            raise PscError(f"{layer.where}: distance must be greater than from ({lo})")
+        if falloff < 0:
+            raise PscError(f"{layer.where}: falloff must be at least 0")
+        if falloff and hi is None:
+            raise PscError(f"{layer.where}: falloff needs a distance")
+        names = [n for n in layer.targets if travel[n] >= lo and (hi is None or travel[n] <= hi)]
+        # falloff dims the band over its last `falloff` units before `distance`
+        level = {n: min(1.0, (hi - travel[n]) / falloff) if falloff else 1.0 for n in names}
+        names = [n for n in names if level[n] > 0]
+        if not names:
+            raise PscError(f"{layer.where}: no lights are between from ({lo}) and distance ({hi})")
+        low = min(progress[n] for n in names)
+        span = max(progress[n] for n in names) - low
         on_ms = p["width"] / speed * 1000
         pass_ms = (span + p["width"]) / speed * 1000 + p["gap"]
         if p["count"] < 1:
             raise PscError(f"{layer.where}: count must be at least 1")
         for i in range(p["count"]):
-            for n in layer.targets:
+            for n in names:
                 t_on = start + i * pass_ms + (progress[n] - low) / speed * 1000
-                b.add(n, t_on, light_value(layer, hw, n), p["fade"])
+                b.add(n, t_on, light_value(layer, hw, n, layer.brightness * level[n]), p["fade"])
                 b.add(n, t_on + on_ms, None, p["tail"])
         b.until(start + p["count"] * pass_ms)
 
