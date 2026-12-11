@@ -166,9 +166,9 @@ Dim HurryUpEndScore     : HurryUpEndScore     = ScoreX(40)
 
 '*********** CHARACTERS ***********
 Const ParisPlayfieldX = 2   ' playfield multiplier for the whole mode (a multiplier, not a score)
-Dim CharacterLevel1     : CharacterLevel1     = ScoreX(1)
-Dim CharacterLevel2     : CharacterLevel2     = ScoreX(2)
-Dim CharacterLevel3     : CharacterLevel3     = ScoreX(5)
+Dim CharacterLevel1Score     : CharacterLevel1Score     = ScoreX(1)
+Dim CharacterLevel2Score     : CharacterLevel2Score     = ScoreX(2)
+Dim CharacterLevel3Score     : CharacterLevel3Score     = ScoreX(5)
 
 '*********** MODES ***********
 Dim ModeStartScore              : ModeStartScore              = ScoreX(2)    ' each timed mode, when it starts
