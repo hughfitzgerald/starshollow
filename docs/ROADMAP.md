@@ -19,6 +19,7 @@
 - we added the jackpot sweep to a bunch of stuff but let's also add it to each character advancement
 - allow pressing start to start a new game on match
 - look at other animations like Luke & Lorelai and logo attract slide — these should get the same treatment as the mystery animations
+- coin on game over screen should should insert coins/press start slide? what happens on other games? I'm imagining it shows the insert coins/press start slide but the amount of time before changing to attract mode doesn't change (the music transition is always the same amount of time)
 
 ---
 
