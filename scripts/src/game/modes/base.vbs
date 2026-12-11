@@ -833,11 +833,11 @@ Sub CreateBaseMode()
                 .Action = "DOF_PULSE"
                 .DOFEvent = 124
             End With
-            With .EventName("s_RightOutlane_active")
+            With .EventName("s_LeftOutlane_active")
                 .Action = "DOF_PULSE"
                 .DOFEvent = 130
             End With
-            With .EventName("s_LeftOutlane_active")
+            With .EventName("s_RightOutlane_active")
                 .Action = "DOF_PULSE"
                 .DOFEvent = 131
             End With
