@@ -72,7 +72,7 @@ Sub CreateCharactersMode()
                 Next
                 .Add characters(x).Name & "_lit{kwargs.light == 1}", Array(ScoreEvent(CharacterLevel1Score, NoMultiplier))
                 .Add characters(x).Name & "_lit{kwargs.light == 2}", Array(ScoreEvent(CharacterLevel2Score, NoMultiplier))
-                .Add characters(x).Name & "_lit{kwargs.light == " & UBound(characters(x).Lights) + 1 & "}", Array(characters(x).Name & "_complete", ScoreEvent(CharacterLevel3Score, NoMultiplier))
+                .Add characters(x).Name & "_lit{kwargs.light == 3}", Array(characters(x).Name & "_complete", ScoreEvent(CharacterLevel3Score, NoMultiplier))
 
                 ' Rewards: complete -> ready (variable player below) -> collect at Luke's
                 .Add characters(x).Name & "_complete", Array("character_reward_update")
