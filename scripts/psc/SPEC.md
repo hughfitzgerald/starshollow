@@ -203,8 +203,8 @@ are meant for one flasher firing on its own.
 | FL1 | E125 | red | 5 Flasher Outside Left |
 | FL4 | E127 | orange | 5 Flasher Left |
 | FL5 | E129 | yellow | 5 Flasher Center |
-| FL2 | E126 | green | 5 Flasher Right |
-| FL3 | E128 | blue | 5 Flasher Outside Right |
+| FL3 | E128 | blue | 5 Flasher Right |
+| FL2 | E126 | green | 5 Flasher Outside Right |
 
 ---
 
