@@ -40647,29 +40647,15 @@ Sub CreatePscShows()
         End With
     End With
     With CreateGlfShow("psc_mystery")
-        With .AddStep(Null, Null, 0.03)  ' t=0.00s
+        With .AddStep(Null, Null, 0.06)  ' t=0.00s
             .Lights = Array( _
-                "gi006|100|stop", _
-                "gi007|100|stop", _
-                "gi008|100|stop", _
-                "gi009|100|stop", _
                 "gi010|100|stop", _
-                "gi011|100|stop", _
                 "gi012|100|stop", _
                 "gi013|100|stop", _
                 "gi014|100|stop", _
-                "gi015|100|stop", _
-                "gi016|100|stop", _
-                "gi017|100|stop", _
-                "gi018|100|stop", _
-                "gi019|100|stop", _
-                "gi020|100|stop", _
-                "gi021|100|stop", _
                 "gi022|100|stop", _
                 "gi023|100|stop", _
                 "gi024|100|stop", _
-                "gi050|100|stop", _
-                "l1|100|stop", _
                 "l11|100|stop", _
                 "l12|100|stop", _
                 "l13|100|stop", _
@@ -40678,8 +40664,6 @@ Sub CreatePscShows()
                 "l16|100|stop", _
                 "l17|100|stop", _
                 "l18|100|stop", _
-                "l8|100|stop", _
-                "l9|100|stop", _
                 "l51|100|stop", _
                 "l52|100|stop", _
                 "l53|100|stop", _
@@ -40697,17 +40681,13 @@ Sub CreatePscShows()
                 "l33|100|stop", _
                 "l34|100|stop", _
                 "l26|100|stop", _
-                "l7|100|stop", _
                 "l57|100|stop", _
                 "gi026|100|stop", _
                 "l58|100|b4ff00", _
                 "l60|100|stop", _
                 "l59|100|stop", _
                 "l61|100|stop", _
-                "l62|100|stop", _
                 "l63|100|stop", _
-                "l64|100|stop", _
-                "l65|100|stop", _
                 "l66|100|stop", _
                 "l67|100|stop", _
                 "l68|100|stop", _
@@ -40716,10 +40696,7 @@ Sub CreatePscShows()
                 "l71|100|stop", _
                 "FL1|100|stop", _
                 "FL2|100|stop", _
-                "FL3|100|stop", _
-                "FL4|100|stop", _
                 "FL5|100|stop", _
-                "SkillshotLight|100|stop", _
                 "DeanLight1|100|stop", _
                 "DeanLight2|100|stop", _
                 "DeanLight3|100|stop", _
@@ -40730,849 +40707,4048 @@ Sub CreatePscShows()
                 "JessLight4|100|stop", _
                 "l72|100|stop", _
                 "l28|100|stop", _
-                "bg_logo|100|stop", _
-                "bg_flash_lower_left|100|stop", _
-                "bg_flash_upper_left|100|stop", _
-                "bg_flash_upper_right|100|stop", _
-                "bg_flash_lower_right|100|stop", _
                 "gi025|100|stop", _
                 "gi027|100|stop", _
-                "Light001|100|stop", _
-                "Light002|100|stop", _
-                "Light003|100|stop", _
-                "Light004|100|stop", _
-                "Light005|100|stop", _
-                "Light006|100|stop", _
-                "Light007|100|stop", _
-                "Light008|100|stop", _
-                "Light009|100|stop", _
-                "Light010|100|stop", _
-                "Light011|100|stop", _
-                "Light012|100|stop", _
-                "gi053|100|stop", _
-                "gi054|100|stop", _
-                "gi055|100|stop", _
-                "gi056|100|stop", _
                 "gi057|100|stop", _
                 "gi058|100|stop")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.03s
-            .Lights = Array("l54|100|38ff06", "l59|100|ffc000", "l72|100|ff1493")
-        End With
         With .AddStep(Null, Null, 0.03)  ' t=0.06s
-            .Lights = Array( _
-                "l51|100|ff1602", _
-                "l53|100|ffc000", _
-                "l55|100|ffc000", _
-                "l56|100|1a8cff", _
-                "l66|100|dde6ff", _
-                "l67|100|dde6ff", _
-                "l68|100|dde6ff")
+            .Lights = Array("l72|100|ff1493")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.09s
+            .Lights = Array("l59|100|ffc000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.12s
+            .Lights = Array("l54|100|38ff06", "l58|80|b4ff00")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.15s
+            .Lights = Array("l53|100|ffc000", "l58|60|b4ff00", "l66|100|dde6ff")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.18s
             .Lights = Array( _
-                "gi024|100|ffa957", _
-                "l11|100|ff0000", _
-                "l12|100|ff0000", _
-                "l21|100|ff6a1a", _
-                "l22|100|ff6a1a", _
-                "l57|100|ff1493", _
-                "l58|80|b4ff00", _
-                "l69|100|dde6ff", _
-                "FL1|100|ff0000", _
-                "FL5|100|ffea00", _
+                "l58|40|b4ff00", _
+                "l59|80|ffc000", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.21s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l55|100|ffc000", _
+                "l58|20|b4ff00", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.24s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|40|ffc000", _
                 "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.27s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|20|ffc000", _
+                "l66|80|dde6ff", _
+                "l67|80|dde6ff", _
+                "l69|100|dde6ff", _
                 "DeanLight2|100|00ff00", _
-                "DeanLight3|100|00ff00", _
-                "DeanLight4|100|00ff00", _
-                "JessLight1|100|ff0000", _
-                "JessLight2|100|ff0000", _
                 "JessLight3|100|ff0000", _
                 "JessLight4|100|ff0000", _
-                "l72|80|ff1493")
-            With .DOFEvent(125)
-                .Action = "DOF_PULSE"
-            End With
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.30s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l21|100|ff6a1a", _
+                "l22|100|ff6a1a", _
+                "l59|100|000000", _
+                "l66|60|dde6ff", _
+                "l67|60|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
             With .DOFEvent(129)
                 .Action = "DOF_PULSE"
             End With
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.12s
-            .Lights = Array( _
-                "l13|100|ff0000", _
-                "l52|100|ff1602", _
-                "l53|80|ffc000", _
-                "l54|80|38ff06", _
-                "l23|100|ff6a1a", _
-                "l25|100|ff6a1a", _
-                "l26|100|ff6a1a", _
-                "gi026|100|ffa957", _
-                "l58|60|b4ff00", _
-                "l59|80|ffc000", _
-                "l66|80|dde6ff", _
-                "l72|60|ff1493", _
-                "gi025|100|ffa957", _
-                "gi058|100|ffa957")
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.15s
-            .Lights = Array( _
-                "gi012|100|ffa957", _
-                "gi013|100|ffa957", _
-                "gi023|100|ffa957", _
-                "l14|100|ff0000", _
-                "l15|100|00ff00", _
-                "l16|100|00ff00", _
-                "l51|80|ff1602", _
-                "l53|60|ffc000", _
-                "l54|60|38ff06", _
-                "l55|80|ffc000", _
-                "l56|80|1a8cff", _
-                "l24|100|ff6a1a", _
-                "l32|100|a020f0", _
-                "l58|40|b4ff00", _
-                "l60|100|ffc000", _
-                "l59|60|ffc000", _
-                "l61|100|ffc000", _
-                "l66|60|dde6ff", _
-                "l67|80|dde6ff", _
-                "l68|80|dde6ff", _
-                "l69|80|dde6ff", _
-                "l70|100|dde6ff", _
-                "DeanLight1|80|00ff00", _
-                "l72|40|ff1493", _
-                "l28|100|ff6a1a", _
-                "gi057|100|ffa957")
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.18s
-            .Lights = Array( _
-                "gi010|100|ffa957", _
-                "gi014|100|ffa957", _
-                "gi022|100|ffa957", _
-                "gi024|80|ffa957", _
-                "l11|80|ff0000", _
-                "l12|80|ff0000", _
-                "l17|100|00ff00", _
-                "l18|100|00ff00", _
-                "l51|60|ff1602", _
-                "l53|40|ffc000", _
-                "l54|40|38ff06", _
-                "l55|60|ffc000", _
-                "l56|60|1a8cff", _
-                "l21|80|ff6a1a", _
-                "l22|80|ff6a1a", _
-                "l27|100|ff6a1a", _
-                "l31|100|a020f0", _
-                "l33|100|a020f0", _
-                "l57|80|ff1493", _
-                "l58|20|b4ff00", _
-                "l59|40|ffc000", _
-                "l63|100|b4ff00", _
-                "l66|40|dde6ff", _
-                "l67|60|dde6ff", _
-                "l68|60|dde6ff", _
-                "l69|60|dde6ff", _
-                "l71|100|dde6ff", _
-                "FL1|80|ff0000", _
-                "FL2|100|00ff00", _
-                "FL5|80|ffea00", _
-                "DeanLight1|60|00ff00", _
-                "DeanLight2|80|00ff00", _
-                "DeanLight3|80|00ff00", _
-                "DeanLight4|80|00ff00", _
-                "JessLight1|80|ff0000", _
-                "JessLight2|80|ff0000", _
-                "JessLight3|80|ff0000", _
-                "JessLight4|80|ff0000", _
-                "l72|20|ff1493", _
-                "gi025|80|ffa957", _
-                "gi027|100|ffa957")
-            With .DOFEvent(126)
-                .Action = "DOF_PULSE"
-            End With
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.21s
-            .Lights = Array( _
-                "gi011|100|ffa957", _
-                "gi012|80|ffa957", _
-                "gi015|100|ffa957", _
-                "gi021|100|ffa957", _
-                "gi023|80|ffa957", _
-                "gi024|60|ffa957", _
-                "l11|60|ff0000", _
-                "l12|60|ff0000", _
-                "l13|80|ff0000", _
-                "l14|80|ff0000", _
-                "l15|80|00ff00", _
-                "l51|40|ff1602", _
-                "l52|80|ff1602", _
-                "l53|20|ffc000", _
-                "l54|20|38ff06", _
-                "l55|40|ffc000", _
-                "l56|40|1a8cff", _
-                "l21|60|ff6a1a", _
-                "l22|60|ff6a1a", _
-                "l23|80|ff6a1a", _
-                "l25|80|ff6a1a", _
-                "l34|100|a020f0", _
-                "l26|80|ff6a1a", _
-                "l57|60|ff1493", _
-                "gi026|80|ffa957", _
-                "l58|100|000000", _
-                "l59|20|ffc000", _
-                "l62|100|ff0040", _
-                "l64|100|b4ff00", _
-                "l66|20|dde6ff", _
-                "l67|40|dde6ff", _
-                "l68|40|dde6ff", _
-                "l69|40|dde6ff", _
-                "FL1|60|ff0000", _
-                "FL5|60|ffea00", _
-                "DeanLight1|40|00ff00", _
-                "DeanLight2|60|00ff00", _
-                "DeanLight3|60|00ff00", _
-                "DeanLight4|60|00ff00", _
-                "JessLight1|60|ff0000", _
-                "JessLight2|60|ff0000", _
-                "JessLight3|60|ff0000", _
-                "JessLight4|60|ff0000", _
-                "l72|100|000000", _
-                "gi025|60|ffa957", _
-                "gi056|100|ffa957", _
-                "gi058|80|ffa957")
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.24s
-            .Lights = Array( _
-                "gi006|100|ffa957", _
-                "gi007|100|ffa957", _
-                "gi008|100|ffa957", _
-                "gi009|100|ffa957", _
-                "gi012|60|ffa957", _
-                "gi013|80|ffa957", _
-                "gi016|100|ffa957", _
-                "gi020|100|ffa957", _
-                "gi023|60|ffa957", _
-                "gi024|40|ffa957", _
-                "l11|40|ff0000", _
-                "l12|40|ff0000", _
-                "l13|60|ff0000", _
-                "l14|60|ff0000", _
-                "l15|60|00ff00", _
-                "l16|80|00ff00", _
-                "l51|20|ff1602", _
-                "l52|60|ff1602", _
-                "l53|100|000000", _
-                "l54|100|000000", _
-                "l55|20|ffc000", _
-                "l56|20|1a8cff", _
-                "l21|40|ff6a1a", _
-                "l22|40|ff6a1a", _
-                "l23|60|ff6a1a", _
-                "l24|80|ff6a1a", _
-                "l25|60|ff6a1a", _
-                "l27|80|ff6a1a", _
-                "l32|80|a020f0", _
-                "l26|60|ff6a1a", _
-                "l57|40|ff1493", _
-                "gi026|60|ffa957", _
-                "l58|100|stop", _
-                "l60|80|ffc000", _
-                "l59|100|000000", _
-                "l61|80|ffc000", _
-                "l65|100|ff0040", _
-                "l66|100|000000", _
-                "l67|20|dde6ff", _
-                "l68|20|dde6ff", _
-                "l69|20|dde6ff", _
-                "l70|80|dde6ff", _
-                "FL1|40|ff0000", _
-                "FL5|40|ffea00", _
-                "DeanLight1|20|00ff00", _
-                "DeanLight2|40|00ff00", _
-                "DeanLight3|40|00ff00", _
-                "DeanLight4|40|00ff00", _
-                "JessLight1|40|ff0000", _
-                "JessLight2|40|ff0000", _
-                "JessLight3|40|ff0000", _
-                "JessLight4|40|ff0000", _
-                "l72|100|stop", _
-                "l28|80|ff6a1a", _
-                "gi025|40|ffa957", _
-                "gi027|80|ffa957", _
-                "gi053|100|ffa957", _
-                "gi055|100|ffa957", _
-                "gi057|80|ffa957", _
-                "gi058|60|ffa957")
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.27s
-            .Lights = Array( _
-                "gi010|80|ffa957", _
-                "gi012|40|ffa957", _
-                "gi013|60|ffa957", _
-                "gi014|80|ffa957", _
-                "gi017|100|ffa957", _
-                "gi018|100|ffa957", _
-                "gi019|100|ffa957", _
-                "gi022|80|ffa957", _
-                "gi023|40|ffa957", _
-                "gi024|20|ffa957", _
-                "gi050|100|ffa957", _
-                "l11|20|ff0000", _
-                "l12|20|ff0000", _
-                "l13|40|ff0000", _
-                "l14|40|ff0000", _
-                "l15|40|00ff00", _
-                "l16|60|00ff00", _
-                "l17|80|00ff00", _
-                "l18|80|00ff00", _
-                "l8|100|a020f0", _
-                "l9|100|a020f0", _
-                "l51|100|000000", _
-                "l52|40|ff1602", _
-                "l53|100|stop", _
-                "l54|100|stop", _
-                "l55|100|000000", _
-                "l56|100|000000", _
-                "l21|20|ff6a1a", _
-                "l22|20|ff6a1a", _
-                "l23|40|ff6a1a", _
-                "l24|60|ff6a1a", _
-                "l25|40|ff6a1a", _
-                "l27|60|ff6a1a", _
-                "l31|80|a020f0", _
-                "l32|60|a020f0", _
-                "l33|80|a020f0", _
-                "l34|80|a020f0", _
-                "l26|40|ff6a1a", _
-                "l7|100|a020f0", _
-                "l57|20|ff1493", _
-                "gi026|40|ffa957", _
-                "l60|60|ffc000", _
-                "l59|100|stop", _
-                "l61|60|ffc000", _
-                "l63|80|b4ff00", _
-                "l66|100|stop", _
-                "l67|100|000000", _
-                "l68|100|000000", _
-                "l69|100|000000", _
-                "l70|60|dde6ff", _
-                "l71|80|dde6ff", _
-                "FL1|20|ff0000", _
-                "FL2|80|00ff00", _
-                "FL5|20|ffea00", _
-                "DeanLight1|100|000000", _
-                "DeanLight2|20|00ff00", _
-                "DeanLight3|20|00ff00", _
-                "DeanLight4|20|00ff00", _
-                "JessLight1|20|ff0000", _
-                "JessLight2|20|ff0000", _
-                "JessLight3|20|ff0000", _
-                "JessLight4|20|ff0000", _
-                "l28|60|ff6a1a", _
-                "gi025|20|ffa957", _
-                "gi027|60|ffa957", _
-                "gi057|60|ffa957", _
-                "gi058|40|ffa957")
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.30s
-            .Lights = Array( _
-                "gi010|60|ffa957", _
-                "gi011|80|ffa957", _
-                "gi012|20|ffa957", _
-                "gi013|40|ffa957", _
-                "gi014|60|ffa957", _
-                "gi015|80|ffa957", _
-                "gi021|80|ffa957", _
-                "gi022|60|ffa957", _
-                "gi023|20|ffa957", _
-                "gi024|100|000000", _
-                "l1|100|1a8cff", _
-                "l11|100|000000", _
-                "l12|100|000000", _
-                "l13|20|ff0000", _
-                "l14|20|ff0000", _
-                "l15|20|00ff00", _
-                "l16|40|00ff00", _
-                "l17|60|00ff00", _
-                "l18|60|00ff00", _
-                "l51|100|stop", _
-                "l52|20|ff1602", _
-                "l55|100|stop", _
-                "l56|100|stop", _
-                "l21|100|000000", _
-                "l22|100|000000", _
-                "l23|20|ff6a1a", _
-                "l24|40|ff6a1a", _
-                "l25|20|ff6a1a", _
-                "l27|40|ff6a1a", _
-                "l31|60|a020f0", _
-                "l32|40|a020f0", _
-                "l33|60|a020f0", _
-                "l34|60|a020f0", _
-                "l26|20|ff6a1a", _
-                "l57|100|000000", _
-                "gi026|20|ffa957", _
-                "l60|40|ffc000", _
-                "l61|40|ffc000", _
-                "l62|80|ff0040", _
-                "l63|60|b4ff00", _
-                "l64|80|b4ff00", _
-                "l67|100|stop", _
-                "l68|100|stop", _
-                "l69|100|stop", _
-                "l70|40|dde6ff", _
-                "l71|60|dde6ff", _
-                "FL1|100|000000", _
-                "FL2|60|00ff00", _
-                "FL5|100|000000", _
-                "SkillshotLight|100|fc7703", _
-                "DeanLight1|100|stop", _
-                "DeanLight2|100|000000", _
-                "DeanLight3|100|000000", _
-                "DeanLight4|100|000000", _
-                "JessLight1|100|000000", _
-                "JessLight2|100|000000", _
-                "JessLight3|100|000000", _
-                "JessLight4|100|000000", _
-                "l28|40|ff6a1a", _
-                "gi025|100|000000", _
-                "gi027|40|ffa957", _
-                "gi054|100|ffa957", _
-                "gi056|80|ffa957", _
-                "gi057|40|ffa957", _
-                "gi058|20|ffa957")
-        End With
         With .AddStep(Null, Null, 0.03)  ' t=0.33s
             .Lights = Array( _
-                "gi006|80|ffa957", _
-                "gi007|80|ffa957", _
-                "gi008|80|ffa957", _
-                "gi009|80|ffa957", _
-                "gi010|40|ffa957", _
-                "gi011|60|ffa957", _
-                "gi012|100|000000", _
-                "gi013|20|ffa957", _
-                "gi014|40|ffa957", _
-                "gi015|60|ffa957", _
-                "gi016|80|ffa957", _
-                "gi020|80|ffa957", _
-                "gi021|60|ffa957", _
-                "gi022|40|ffa957", _
-                "gi023|100|000000", _
-                "gi024|100|stop", _
-                "l11|100|stop", _
-                "l12|100|stop", _
-                "l13|100|000000", _
-                "l14|100|000000", _
-                "l15|100|000000", _
-                "l16|20|00ff00", _
-                "l17|40|00ff00", _
-                "l18|40|00ff00", _
-                "l8|80|a020f0", _
-                "l9|80|a020f0", _
-                "l52|100|000000", _
-                "l21|100|stop", _
-                "l22|100|stop", _
-                "l23|100|000000", _
-                "l24|20|ff6a1a", _
-                "l25|100|000000", _
-                "l27|20|ff6a1a", _
-                "l31|40|a020f0", _
-                "l32|20|a020f0", _
-                "l33|40|a020f0", _
-                "l34|40|a020f0", _
-                "l26|100|000000", _
-                "l57|100|stop", _
-                "gi026|100|000000", _
-                "l60|20|ffc000", _
-                "l61|20|ffc000", _
-                "l62|60|ff0040", _
-                "l63|40|b4ff00", _
-                "l64|60|b4ff00", _
-                "l65|80|ff0040", _
-                "l70|20|dde6ff", _
-                "l71|40|dde6ff", _
-                "FL1|100|stop", _
-                "FL2|40|00ff00", _
-                "FL4|100|ffa500", _
-                "FL5|100|stop", _
-                "DeanLight2|100|stop", _
-                "DeanLight3|100|stop", _
-                "DeanLight4|100|stop", _
-                "JessLight1|100|stop", _
-                "JessLight2|100|stop", _
-                "JessLight3|100|stop", _
-                "JessLight4|100|stop", _
-                "l28|20|ff6a1a", _
-                "gi025|100|stop", _
-                "gi027|20|ffa957", _
-                "Light001|100|49c1c4", _
-                "Light002|100|49c1c4", _
-                "Light003|100|49c1c4", _
-                "Light004|100|bae046", _
-                "Light005|100|bae046", _
-                "Light006|100|bae046", _
-                "Light007|100|f502da", _
-                "Light008|100|f502da", _
-                "Light009|100|f502da", _
-                "Light010|100|d40231", _
-                "gi053|80|ffa957", _
-                "gi055|80|ffa957", _
-                "gi056|60|ffa957", _
-                "gi057|20|ffa957", _
-                "gi058|100|000000")
-            With .DOFEvent(127)
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l57|100|ff1493", _
+                "l59|100|stop", _
+                "l66|40|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
                 .Action = "DOF_PULSE"
             End With
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.36s
             .Lights = Array( _
-                "gi006|60|ffa957", _
-                "gi007|60|ffa957", _
-                "gi008|60|ffa957", _
-                "gi009|60|ffa957", _
-                "gi010|20|ffa957", _
-                "gi011|40|ffa957", _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l66|20|dde6ff", _
+                "l67|20|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "JessLight4|80|ff0000", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.39s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l22|80|ff6a1a", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|100|000000", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|60|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.42s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|stop", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|60|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|40|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.45s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|80|ff1493", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|20|ff0000", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.48s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|100|000000", _
+                "l28|100|ff6a1a", _
+                "gi025|60|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.51s
+            .Lights = Array( _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|stop", _
+                "gi025|40|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.54s
+            .Lights = Array( _
+                "gi023|80|ffa957", _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "gi025|20|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|40|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.57s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi014|38|ffa957", _
+                "gi023|60|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l23|20|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "l63|40|b4ff00", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|000000", _
+                "gi058|20|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.60s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l16|70|00ff00", _
+                "l52|40|ff1602", _
+                "l23|100|000000", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l60|71|ffc000", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|60|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.63s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|53|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|stop", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l34|1|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|40|ff6a1a", _
+                "gi057|57|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.66s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|100|000000", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|000000", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|000000", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|43|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.69s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|30|a020f0", _
+                "l26|100|stop", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|100|000000", _
+                "gi027|39|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.72s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
                 "gi012|100|stop", _
                 "gi013|100|000000", _
-                "gi014|20|ffa957", _
-                "gi015|40|ffa957", _
-                "gi016|60|ffa957", _
-                "gi017|80|ffa957", _
-                "gi018|80|ffa957", _
-                "gi019|80|ffa957", _
-                "gi020|60|ffa957", _
-                "gi021|40|ffa957", _
-                "gi022|20|ffa957", _
-                "gi023|100|stop", _
-                "gi050|80|ffa957", _
-                "l13|100|stop", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
                 "l14|100|stop", _
                 "l15|100|stop", _
                 "l16|100|000000", _
                 "l17|20|00ff00", _
-                "l18|20|00ff00", _
-                "l8|60|a020f0", _
-                "l9|60|a020f0", _
-                "l52|100|stop", _
-                "l23|100|stop", _
-                "l24|100|000000", _
-                "l25|100|stop", _
-                "l27|100|000000", _
-                "l31|20|a020f0", _
-                "l32|100|000000", _
-                "l33|20|a020f0", _
-                "l34|20|a020f0", _
-                "l26|100|stop", _
-                "l7|80|a020f0", _
-                "gi026|100|stop", _
-                "l60|100|000000", _
-                "l61|100|000000", _
-                "l62|40|ff0040", _
-                "l63|20|b4ff00", _
-                "l64|40|b4ff00", _
-                "l65|60|ff0040", _
-                "l70|100|000000", _
-                "l71|20|dde6ff", _
-                "FL2|20|00ff00", _
-                "FL3|100|0000ff", _
-                "SkillshotLight|80|fc7703", _
-                "l28|100|000000", _
-                "gi027|100|000000", _
-                "Light011|100|d40231", _
-                "Light012|100|d40231", _
-                "gi053|60|ffa957", _
-                "gi054|80|ffa957", _
-                "gi055|60|ffa957", _
-                "gi056|40|ffa957", _
-                "gi057|100|000000", _
-                "gi058|100|stop")
-            With .DOFEvent(128)
-                .Action = "DOF_PULSE"
-            End With
-        End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.39s
-            .Lights = Array( _
-                "gi006|40|ffa957", _
-                "gi007|40|ffa957", _
-                "gi008|40|ffa957", _
-                "gi009|40|ffa957", _
-                "gi010|100|000000", _
-                "gi011|20|ffa957", _
-                "gi013|100|stop", _
-                "gi014|100|000000", _
-                "gi015|20|ffa957", _
-                "gi016|40|ffa957", _
-                "gi017|60|ffa957", _
-                "gi018|60|ffa957", _
-                "gi019|60|ffa957", _
-                "gi020|40|ffa957", _
-                "gi021|20|ffa957", _
-                "gi022|100|000000", _
-                "gi050|60|ffa957", _
-                "l1|80|1a8cff", _
-                "l16|100|stop", _
-                "l17|100|000000", _
-                "l18|100|000000", _
-                "l8|40|a020f0", _
-                "l9|40|a020f0", _
+                "l18|12|00ff00", _
                 "l24|100|stop", _
-                "l27|100|stop", _
-                "l31|100|000000", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|20|a020f0", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|stop", _
+                "gi027|26|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.75s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|9|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|10|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "gi027|13|ffa957", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.78s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l17|100|000000", _
+                "l18|6|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
                 "l32|100|stop", _
                 "l33|100|000000", _
                 "l34|100|000000", _
-                "l7|60|a020f0", _
-                "l60|100|stop", _
                 "l61|100|stop", _
-                "l62|20|ff0040", _
-                "l63|100|000000", _
-                "l64|20|b4ff00", _
-                "l65|40|ff0040", _
+                "l63|8|b4ff00", _
                 "l70|100|stop", _
-                "l71|100|000000", _
+                "l71|11|dde6ff", _
                 "FL2|100|000000", _
-                "SkillshotLight|60|fc7703", _
-                "l28|100|stop", _
-                "bg_flash_lower_left|100|ffffff", _
-                "gi027|100|stop", _
-                "Light002|80|49c1c4", _
-                "Light003|80|49c1c4", _
-                "Light004|80|bae046", _
-                "Light005|80|bae046", _
-                "Light006|80|bae046", _
-                "gi053|40|ffa957", _
-                "gi054|60|ffa957", _
-                "gi055|40|ffa957", _
-                "gi056|20|ffa957", _
+                "gi027|100|000000", _
                 "gi057|100|stop")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.42s
+        With .AddStep(Null, Null, 0.03)  ' t=0.81s
             .Lights = Array( _
-                "gi006|20|ffa957", _
-                "gi007|20|ffa957", _
-                "gi008|20|ffa957", _
-                "gi009|20|ffa957", _
-                "gi010|100|stop", _
-                "gi011|100|000000", _
-                "gi014|100|stop", _
-                "gi015|100|000000", _
-                "gi016|20|ffa957", _
-                "gi017|40|ffa957", _
-                "gi018|40|ffa957", _
-                "gi019|40|ffa957", _
-                "gi020|20|ffa957", _
-                "gi021|100|000000", _
-                "gi022|100|stop", _
-                "gi050|40|ffa957", _
-                "l1|60|1a8cff", _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
                 "l17|100|stop", _
-                "l18|100|stop", _
-                "l8|20|a020f0", _
-                "l9|20|a020f0", _
-                "l31|100|stop", _
+                "l18|3|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
                 "l33|100|stop", _
-                "l34|100|stop", _
-                "l7|40|a020f0", _
-                "l62|100|000000", _
-                "l63|100|stop", _
-                "l64|100|000000", _
-                "l65|20|ff0040", _
-                "l71|100|stop", _
+                "l34|100|000000", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
                 "FL2|100|stop", _
-                "FL4|80|ffa500", _
-                "SkillshotLight|40|fc7703", _
-                "bg_logo|100|ffffff", _
-                "bg_flash_lower_right|100|ffffff", _
-                "Light001|80|49c1c4", _
-                "Light002|60|49c1c4", _
-                "Light003|60|49c1c4", _
-                "Light004|60|bae046", _
-                "Light005|60|bae046", _
-                "Light006|60|bae046", _
-                "Light007|80|f502da", _
-                "Light008|80|f502da", _
-                "Light009|80|f502da", _
-                "Light010|80|d40231", _
-                "Light011|80|d40231", _
-                "Light012|80|d40231", _
-                "gi053|20|ffa957", _
-                "gi054|40|ffa957", _
-                "gi055|20|ffa957", _
-                "gi056|100|000000")
+                "l72|100|ff1493", _
+                "gi027|100|stop")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.45s
+        With .AddStep(Null, Null, 0.03)  ' t=0.84s
             .Lights = Array( _
-                "gi006|100|000000", _
-                "gi007|100|000000", _
-                "gi008|100|000000", _
-                "gi009|100|000000", _
-                "gi011|100|stop", _
-                "gi015|100|stop", _
-                "gi016|100|000000", _
-                "gi017|20|ffa957", _
-                "gi018|20|ffa957", _
-                "gi019|20|ffa957", _
-                "gi020|100|000000", _
-                "gi021|100|stop", _
-                "gi050|20|ffa957", _
-                "l1|40|1a8cff", _
-                "l8|100|000000", _
-                "l9|100|000000", _
-                "l7|20|a020f0", _
-                "l62|100|stop", _
-                "l64|100|stop", _
-                "l65|100|000000", _
-                "FL3|80|0000ff", _
-                "FL4|60|ffa500", _
-                "SkillshotLight|20|fc7703", _
-                "Light001|60|49c1c4", _
-                "Light002|40|49c1c4", _
-                "Light003|40|49c1c4", _
-                "Light004|40|bae046", _
-                "Light005|40|bae046", _
-                "Light006|40|bae046", _
-                "Light007|60|f502da", _
-                "Light008|60|f502da", _
-                "Light009|60|f502da", _
-                "Light010|60|d40231", _
-                "Light011|60|d40231", _
-                "Light012|60|d40231", _
-                "gi053|100|000000", _
-                "gi054|20|ffa957", _
-                "gi055|100|000000", _
-                "gi056|100|stop")
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l18|100|000000", _
+                "l31|100|000000", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.48s
+        With .AddStep(Null, Null, 0.03)  ' t=0.87s
             .Lights = Array( _
-                "gi006|100|stop", _
-                "gi007|100|stop", _
-                "gi008|100|stop", _
-                "gi009|100|stop", _
-                "gi016|100|stop", _
-                "gi017|100|000000", _
-                "gi018|100|000000", _
-                "gi019|100|000000", _
-                "gi020|100|stop", _
-                "gi050|100|000000", _
-                "l1|20|1a8cff", _
-                "l8|100|stop", _
-                "l9|100|stop", _
-                "l7|100|000000", _
-                "l65|100|stop", _
-                "FL3|60|0000ff", _
-                "FL4|40|ffa500", _
-                "SkillshotLight|100|000000", _
-                "bg_flash_lower_left|80|ffffff", _
-                "bg_flash_upper_left|100|ffffff", _
-                "bg_flash_upper_right|100|ffffff", _
-                "bg_flash_lower_right|80|ffffff", _
-                "Light001|40|49c1c4", _
-                "Light002|20|49c1c4", _
-                "Light003|20|49c1c4", _
-                "Light004|20|bae046", _
-                "Light005|20|bae046", _
-                "Light006|20|bae046", _
-                "Light007|40|f502da", _
-                "Light008|40|f502da", _
-                "Light009|40|f502da", _
-                "Light010|40|d40231", _
-                "Light011|40|d40231", _
-                "Light012|40|d40231", _
-                "gi053|100|stop", _
-                "gi054|100|000000", _
-                "gi055|100|stop")
+                "gi022|100|stop", _
+                "l18|100|stop", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.51s
+        With .AddStep(Null, Null, 0.03)  ' t=0.90s
+            .Lights = Array("l34|100|stop", "l58|60|b4ff00", "l66|100|dde6ff")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=0.93s
             .Lights = Array( _
-                "gi017|100|stop", _
-                "gi018|100|stop", _
-                "gi019|100|stop", _
-                "gi050|100|stop", _
-                "l1|100|000000", _
-                "l7|100|stop", _
-                "FL3|40|0000ff", _
-                "FL4|20|ffa500", _
-                "SkillshotLight|100|stop", _
-                "bg_logo|80|ffffff", _
-                "bg_flash_lower_left|60|ffffff", _
-                "bg_flash_lower_right|60|ffffff", _
-                "Light001|20|49c1c4", _
-                "Light002|100|000000", _
-                "Light003|100|000000", _
-                "Light004|100|000000", _
-                "Light005|100|000000", _
-                "Light006|100|000000", _
-                "Light007|20|f502da", _
-                "Light008|20|f502da", _
-                "Light009|20|f502da", _
-                "Light010|20|d40231", _
-                "Light011|20|d40231", _
-                "Light012|20|d40231", _
-                "gi054|100|stop")
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l59|80|ffc000", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.54s
+        With .AddStep(Null, Null, 0.03)  ' t=0.96s
             .Lights = Array( _
-                "l1|100|stop", _
-                "FL3|20|0000ff", _
-                "FL4|100|000000", _
-                "bg_logo|60|ffffff", _
-                "bg_flash_lower_left|40|ffffff", _
-                "bg_flash_upper_left|80|ffffff", _
-                "bg_flash_lower_right|40|ffffff", _
-                "Light001|100|000000", _
-                "Light002|100|stop", _
-                "Light003|100|stop", _
-                "Light004|100|stop", _
-                "Light005|100|stop", _
-                "Light006|100|stop", _
-                "Light007|100|000000", _
-                "Light008|100|000000", _
-                "Light009|100|000000", _
-                "Light010|100|000000", _
-                "Light011|100|000000", _
-                "Light012|100|000000")
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.57s
+        With .AddStep(Null, Null, 0.03)  ' t=0.99s
             .Lights = Array( _
-                "FL3|100|000000", _
-                "FL4|100|stop", _
-                "bg_logo|40|ffffff", _
-                "bg_flash_lower_left|20|ffffff", _
-                "bg_flash_upper_left|60|ffffff", _
-                "bg_flash_upper_right|80|ffffff", _
-                "bg_flash_lower_right|20|ffffff", _
-                "Light001|100|stop", _
-                "Light007|100|stop", _
-                "Light008|100|stop", _
-                "Light009|100|stop", _
-                "Light010|100|stop", _
-                "Light011|100|stop", _
-                "Light012|100|stop")
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|40|ffc000", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.60s
+        With .AddStep(Null, Null, 0.03)  ' t=1.02s
             .Lights = Array( _
-                "FL3|100|stop", _
-                "bg_logo|20|ffffff", _
-                "bg_flash_lower_left|100|000000", _
-                "bg_flash_upper_left|40|ffffff", _
-                "bg_flash_upper_right|60|ffffff", _
-                "bg_flash_lower_right|100|000000")
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|20|ffc000", _
+                "l66|80|dde6ff", _
+                "l67|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.63s
+        With .AddStep(Null, Null, 0.03)  ' t=1.05s
             .Lights = Array( _
-                "bg_logo|100|000000", _
-                "bg_flash_lower_left|100|stop", _
-                "bg_flash_upper_left|20|ffffff", _
-                "bg_flash_upper_right|40|ffffff", _
-                "bg_flash_lower_right|100|stop")
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l21|100|ff6a1a", _
+                "l22|100|ff6a1a", _
+                "l59|100|000000", _
+                "l66|60|dde6ff", _
+                "l67|60|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
         End With
-        With .AddStep(Null, Null, 0.03)  ' t=0.66s
-            .Lights = Array("bg_logo|100|stop", "bg_flash_upper_left|100|000000", "bg_flash_upper_right|20|ffffff")
+        With .AddStep(Null, Null, 0.03)  ' t=1.08s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l57|100|ff1493", _
+                "l59|100|stop", _
+                "l66|40|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
         End With
-        With .AddStep(Null, Null, 0.02)  ' t=0.69s
-            .Lights = Array("bg_flash_upper_left|100|stop", "bg_flash_upper_right|100|000000")
+        With .AddStep(Null, Null, 0.03)  ' t=1.11s
+            .Lights = Array( _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l66|20|dde6ff", _
+                "l67|20|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "gi025|100|ffa957")
         End With
-        With .AddStep(Null, Null, 0.01)  ' t=0.71s
+        With .AddStep(Null, Null, 0.03)  ' t=1.14s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l22|80|ff6a1a", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|100|000000", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.17s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|stop", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|60|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.20s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|80|ff1493", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.23s
+            .Lights = Array( _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|60|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.26s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|100|000000", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|40|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.29s
+            .Lights = Array( _
+                "gi023|80|ffa957", _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|stop", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|20|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|40|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.32s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|60|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "l63|40|b4ff00", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|000000", _
+                "gi058|20|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.35s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l16|70|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l60|71|ffc000", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|60|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.38s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|53|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|40|ff6a1a", _
+                "gi057|57|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.41s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|100|000000", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l33|39|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|43|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.44s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|30|a020f0", _
+                "l26|100|stop", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|100|000000", _
+                "gi027|39|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.47s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|100|000000", _
+                "l17|20|00ff00", _
+                "l18|12|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|20|a020f0", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|stop", _
+                "gi027|26|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.50s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|9|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|10|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "gi027|13|ffa957", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.53s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l17|100|000000", _
+                "l18|6|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
+                "l32|100|stop", _
+                "l33|100|000000", _
+                "l34|100|000000", _
+                "l61|100|stop", _
+                "l63|8|b4ff00", _
+                "l70|100|stop", _
+                "l71|11|dde6ff", _
+                "FL2|100|000000", _
+                "gi027|100|000000", _
+                "gi057|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.56s
+            .Lights = Array( _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
+                "l17|100|stop", _
+                "l18|3|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
+                "l33|100|stop", _
+                "l34|100|000000", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
+                "FL2|100|stop", _
+                "l72|100|ff1493", _
+                "gi027|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.59s
+            .Lights = Array( _
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l18|100|000000", _
+                "l31|100|000000", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.62s
+            .Lights = Array( _
+                "gi022|100|stop", _
+                "l18|100|stop", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.65s
+            .Lights = Array("l34|100|stop", "l58|60|b4ff00", "l66|100|dde6ff")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.68s
+            .Lights = Array( _
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l59|80|ffc000", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.71s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.74s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|40|ffc000", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.77s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|20|ffc000", _
+                "l66|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.80s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l21|100|ff6a1a", _
+                "l22|100|ff6a1a", _
+                "l59|100|000000", _
+                "l66|60|dde6ff", _
+                "l67|80|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.83s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l57|100|ff1493", _
+                "l59|100|stop", _
+                "l66|40|dde6ff", _
+                "l67|60|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.86s
+            .Lights = Array( _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l66|20|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.89s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|20|dde6ff", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.92s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|80|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|000000", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|60|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.95s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|80|ff1493", _
+                "l67|100|stop", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=1.98s
+            .Lights = Array( _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|60|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.01s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|40|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.04s
+            .Lights = Array( _
+                "gi023|80|ffa957", _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|stop", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|20|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|40|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.07s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|60|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "l63|40|b4ff00", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|000000", _
+                "gi058|20|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.10s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l16|70|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l60|71|ffc000", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|60|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.13s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|53|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|40|ff6a1a", _
+                "gi057|57|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.16s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|100|000000", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|43|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.19s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|stop", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|100|000000", _
+                "gi027|39|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.22s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|100|000000", _
+                "l17|20|00ff00", _
+                "l18|12|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|30|a020f0", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|stop", _
+                "gi027|26|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.25s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|9|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|20|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "gi027|13|ffa957", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.28s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l17|100|000000", _
+                "l18|6|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
+                "l32|100|stop", _
+                "l33|10|a020f0", _
+                "l34|100|000000", _
+                "l61|100|stop", _
+                "l63|8|b4ff00", _
+                "l70|100|stop", _
+                "l71|11|dde6ff", _
+                "FL2|100|000000", _
+                "gi027|100|000000", _
+                "gi057|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.31s
+            .Lights = Array( _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
+                "l17|100|stop", _
+                "l18|3|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
+                "l33|100|000000", _
+                "l34|100|000000", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
+                "FL2|100|stop", _
+                "l72|100|ff1493", _
+                "gi027|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.34s
+            .Lights = Array( _
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l18|100|000000", _
+                "l31|100|000000", _
+                "l33|100|stop", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.37s
+            .Lights = Array( _
+                "gi022|100|stop", _
+                "l18|100|stop", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.40s
+            .Lights = Array("l34|100|stop", "l58|60|b4ff00", "l66|100|dde6ff")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.43s
+            .Lights = Array( _
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l59|80|ffc000", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.46s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.49s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|40|ffc000", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.52s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|20|ffc000", _
+                "l66|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.55s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l21|100|ff6a1a", _
+                "l22|100|ff6a1a", _
+                "l59|100|000000", _
+                "l66|60|dde6ff", _
+                "l67|80|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.58s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l57|100|ff1493", _
+                "l59|100|stop", _
+                "l66|40|dde6ff", _
+                "l67|60|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.61s
+            .Lights = Array( _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l66|20|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.64s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|20|dde6ff", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.67s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|80|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|000000", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.70s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l57|80|ff1493", _
+                "l67|100|stop", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|60|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.73s
+            .Lights = Array( _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.76s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|40|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.79s
+            .Lights = Array( _
+                "gi023|80|ffa957", _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|20|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.82s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|60|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "l63|40|b4ff00", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "FL5|100|stop", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "gi025|100|000000", _
+                "gi058|40|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.85s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi023|40|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l60|71|ffc000", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|20|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.88s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|70|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|60|ff6a1a", _
+                "gi057|57|ffa957", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.91s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|100|000000", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|53|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|40|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|43|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.94s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|stop", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|39|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=2.97s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l18|12|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|30|a020f0", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|000000", _
+                "gi027|26|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.00s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|000000", _
+                "l17|20|00ff00", _
+                "l18|9|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|20|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "l28|100|stop", _
+                "gi027|13|ffa957", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.03s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|6|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
+                "l32|100|stop", _
+                "l33|10|a020f0", _
+                "l34|100|000000", _
+                "l61|100|stop", _
+                "l63|8|b4ff00", _
+                "l70|100|stop", _
+                "l71|11|dde6ff", _
+                "FL2|100|000000", _
+                "gi027|100|000000", _
+                "gi057|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.06s
+            .Lights = Array( _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
+                "l17|100|000000", _
+                "l18|3|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
+                "l33|100|000000", _
+                "l34|100|000000", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
+                "FL2|100|stop", _
+                "l72|100|ff1493", _
+                "gi027|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.09s
+            .Lights = Array( _
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l17|100|stop", _
+                "l18|100|000000", _
+                "l31|100|000000", _
+                "l33|100|stop", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.12s
+            .Lights = Array( _
+                "gi022|100|stop", _
+                "l18|100|stop", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.15s
+            .Lights = Array("l34|100|stop", "l58|60|b4ff00", "l66|100|dde6ff")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.18s
+            .Lights = Array( _
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l59|80|ffc000", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.21s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.24s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|40|ffc000", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.27s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|20|ffc000", _
+                "l66|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.30s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l21|100|ff6a1a", _
+                "l22|100|ff6a1a", _
+                "l59|100|000000", _
+                "l66|60|dde6ff", _
+                "l67|80|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.33s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l57|100|ff1493", _
+                "l59|100|stop", _
+                "l66|40|dde6ff", _
+                "l67|60|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.36s
+            .Lights = Array( _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l66|20|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.39s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|20|dde6ff", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.42s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|80|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|000000", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.45s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l57|80|ff1493", _
+                "l67|100|stop", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|60|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.48s
+            .Lights = Array( _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.51s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|40|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.54s
+            .Lights = Array( _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|20|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.57s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|80|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "FL5|100|stop", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "gi025|100|000000", _
+                "gi058|40|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.60s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi023|60|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l63|40|b4ff00", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|20|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.63s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|70|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|71|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|60|ff6a1a", _
+                "gi057|57|ffa957", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.66s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|53|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|40|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|43|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.69s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|000000", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|stop", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|39|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.72s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l18|12|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|30|a020f0", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|000000", _
+                "gi027|26|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.75s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|000000", _
+                "l17|20|00ff00", _
+                "l18|9|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|20|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "l28|100|stop", _
+                "gi027|13|ffa957", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.78s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|6|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
+                "l32|100|stop", _
+                "l33|10|a020f0", _
+                "l34|100|000000", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|8|b4ff00", _
+                "l70|100|stop", _
+                "l71|11|dde6ff", _
+                "FL2|100|000000", _
+                "gi027|100|000000", _
+                "gi057|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.81s
+            .Lights = Array( _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
+                "l17|100|000000", _
+                "l18|3|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
+                "l33|100|000000", _
+                "l34|100|000000", _
+                "l61|100|stop", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
+                "FL2|100|stop", _
+                "l72|100|ff1493", _
+                "gi027|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.84s
+            .Lights = Array( _
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l17|100|stop", _
+                "l18|100|000000", _
+                "l31|100|000000", _
+                "l33|100|stop", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.87s
+            .Lights = Array( _
+                "gi022|100|stop", _
+                "l18|100|stop", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.90s
+            .Lights = Array("l34|100|stop", "l58|60|b4ff00", "l66|100|dde6ff")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.93s
+            .Lights = Array( _
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l59|80|ffc000", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.96s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=3.99s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|40|ffc000", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.02s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|20|ffc000", _
+                "l66|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.05s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l21|100|ff6a1a", _
+                "l22|100|ff6a1a", _
+                "l59|100|000000", _
+                "l66|60|dde6ff", _
+                "l67|80|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.08s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l57|100|ff1493", _
+                "l59|100|stop", _
+                "l66|40|dde6ff", _
+                "l67|60|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.11s
+            .Lights = Array( _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l66|20|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.14s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|20|dde6ff", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.17s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|80|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|000000", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.20s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l57|80|ff1493", _
+                "l67|100|stop", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|60|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.23s
+            .Lights = Array( _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.26s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|40|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.29s
+            .Lights = Array( _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|20|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.32s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|80|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "FL5|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "gi025|100|000000", _
+                "gi058|40|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.35s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi023|60|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l63|40|b4ff00", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|20|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.38s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|70|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|71|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|60|ff6a1a", _
+                "gi057|57|ffa957", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.41s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|53|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|40|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|43|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.44s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|000000", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|stop", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|39|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.47s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|30|a020f0", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|000000", _
+                "gi027|26|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.50s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|000000", _
+                "l17|20|00ff00", _
+                "l18|12|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|20|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "l28|100|stop", _
+                "gi027|13|ffa957", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.53s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|9|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
+                "l32|100|stop", _
+                "l33|10|a020f0", _
+                "l34|100|000000", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|8|b4ff00", _
+                "l70|100|stop", _
+                "l71|11|dde6ff", _
+                "FL2|100|000000", _
+                "gi027|100|000000", _
+                "gi057|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.56s
+            .Lights = Array( _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
+                "l17|100|000000", _
+                "l18|6|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
+                "l33|100|000000", _
+                "l34|100|000000", _
+                "l61|100|stop", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
+                "FL2|100|stop", _
+                "l72|100|ff1493", _
+                "gi027|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.59s
+            .Lights = Array( _
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l17|100|stop", _
+                "l18|3|00ff00", _
+                "l31|100|000000", _
+                "l33|100|stop", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.62s
+            .Lights = Array( _
+                "gi022|100|stop", _
+                "l18|100|000000", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.65s
+            .Lights = Array("l18|100|stop", "l34|100|stop", "l58|60|b4ff00")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.68s
+            .Lights = Array( _
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l66|100|dde6ff", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.71s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|80|ffc000", _
+                "l68|100|dde6ff", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.74s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|60|ffc000", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.77s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|40|ffc000", _
+                "l66|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.80s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l22|100|ff6a1a", _
+                "l59|20|ffc000", _
+                "l66|60|dde6ff", _
+                "l67|80|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.83s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l12|100|ff0000", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l21|100|ff6a1a", _
+                "l57|100|ff1493", _
+                "l59|100|000000", _
+                "l66|40|dde6ff", _
+                "l67|60|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.86s
+            .Lights = Array( _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l59|100|stop", _
+                "l66|20|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.89s
+            .Lights = Array( _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|20|dde6ff", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.92s
+            .Lights = Array( _
+                "gi024|80|ffa957", _
+                "l11|80|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|80|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|000000", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.95s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|60|ffa957", _
+                "l11|60|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l15|100|00ff00", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l57|80|ff1493", _
+                "l67|100|stop", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|60|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=4.98s
+            .Lights = Array( _
+                "gi024|40|ffa957", _
+                "l11|40|ff0000", _
+                "l12|60|ff0000", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.01s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|20|ffa957", _
+                "l11|20|ff0000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|60|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.04s
+            .Lights = Array( _
+                "gi024|100|000000", _
+                "l11|100|000000", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|40|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.07s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|80|ffa957", _
+                "gi024|100|stop", _
+                "l11|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "FL5|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "gi025|20|ffa957", _
+                "gi058|40|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.10s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi023|60|ffa957", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l63|40|b4ff00", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|000000", _
+                "gi058|20|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.13s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|70|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|71|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|60|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.16s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|53|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|51|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|40|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|57|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.19s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|000000", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|stop", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|33|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|39|ffa957", _
+                "gi057|43|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.22s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|17|ffa957", _
+                "gi023|100|stop", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|22|a020f0", _
+                "l32|15|a020f0", _
+                "l33|30|a020f0", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|22|dde6ff", _
+                "FL2|22|00ff00", _
+                "l28|100|000000", _
+                "gi027|26|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.25s
+            .Lights = Array( _
+                "gi010|19|ffa957", _
+                "gi013|100|stop", _
+                "gi014|15|ffa957", _
+                "gi022|13|ffa957", _
+                "l16|100|000000", _
+                "l17|20|00ff00", _
+                "l18|12|00ff00", _
+                "l27|13|ff6a1a", _
+                "l31|17|a020f0", _
+                "l32|100|000000", _
+                "l33|20|a020f0", _
+                "l34|1|a020f0", _
+                "l58|100|b4ff00", _
+                "l60|100|000000", _
+                "l61|14|ffc000", _
+                "l63|16|b4ff00", _
+                "l70|100|000000", _
+                "l71|17|dde6ff", _
+                "FL2|11|00ff00", _
+                "l28|100|stop", _
+                "gi027|13|ffa957", _
+                "gi057|14|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.28s
+            .Lights = Array( _
+                "gi010|9|ffa957", _
+                "gi014|8|ffa957", _
+                "gi022|8|ffa957", _
+                "l16|100|stop", _
+                "l17|10|00ff00", _
+                "l18|9|00ff00", _
+                "l27|100|000000", _
+                "l31|11|a020f0", _
+                "l32|100|stop", _
+                "l33|10|a020f0", _
+                "l34|100|000000", _
+                "l60|100|stop", _
+                "l61|100|000000", _
+                "l63|8|b4ff00", _
+                "l70|100|stop", _
+                "l71|11|dde6ff", _
+                "FL2|100|000000", _
+                "gi027|100|000000", _
+                "gi057|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.31s
+            .Lights = Array( _
+                "gi010|100|000000", _
+                "gi014|100|000000", _
+                "gi022|4|ffa957", _
+                "l17|100|000000", _
+                "l18|6|00ff00", _
+                "l27|100|stop", _
+                "l31|6|a020f0", _
+                "l33|100|000000", _
+                "l34|100|000000", _
+                "l61|100|stop", _
+                "l63|100|000000", _
+                "l71|6|dde6ff", _
+                "FL2|100|stop", _
+                "l72|100|ff1493", _
+                "gi027|100|stop", _
+                "gi057|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.34s
+            .Lights = Array( _
+                "gi010|100|stop", _
+                "gi014|100|stop", _
+                "gi022|100|000000", _
+                "l17|100|stop", _
+                "l18|3|00ff00", _
+                "l31|100|000000", _
+                "l33|100|stop", _
+                "l34|100|000000", _
+                "l59|100|ffc000", _
+                "l63|100|stop", _
+                "l71|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.37s
+            .Lights = Array( _
+                "gi022|100|stop", _
+                "l18|100|000000", _
+                "l54|100|38ff06", _
+                "l31|100|stop", _
+                "l34|100|000000", _
+                "l58|80|b4ff00", _
+                "l71|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.40s
+            .Lights = Array("l18|100|stop", "l34|100|stop", "l58|60|b4ff00")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.43s
+            .Lights = Array( _
+                "l53|100|ffc000", _
+                "l58|40|b4ff00", _
+                "l66|100|dde6ff", _
+                "l67|100|dde6ff", _
+                "l72|80|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.46s
+            .Lights = Array( _
+                "l54|80|38ff06", _
+                "l58|20|b4ff00", _
+                "l59|80|ffc000", _
+                "l72|60|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.49s
+            .Lights = Array( _
+                "l51|100|ff1602", _
+                "l54|60|38ff06", _
+                "l55|100|ffc000", _
+                "l56|100|1a8cff", _
+                "l58|100|000000", _
+                "l59|60|ffc000", _
+                "l68|100|dde6ff", _
+                "DeanLight1|100|00ff00", _
+                "l72|40|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.52s
+            .Lights = Array( _
+                "l53|80|ffc000", _
+                "l54|40|38ff06", _
+                "l58|100|stop", _
+                "l59|40|ffc000", _
+                "l66|80|dde6ff", _
+                "l69|100|dde6ff", _
+                "DeanLight2|100|00ff00", _
+                "JessLight3|100|ff0000", _
+                "JessLight4|100|ff0000", _
+                "l72|20|ff1493")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.55s
+            .Lights = Array( _
+                "l11|100|ff0000", _
+                "l53|60|ffc000", _
+                "l54|20|38ff06", _
+                "l22|100|ff6a1a", _
+                "l59|20|ffc000", _
+                "l66|60|dde6ff", _
+                "l67|80|dde6ff", _
+                "FL5|100|ffea00", _
+                "DeanLight3|100|00ff00", _
+                "JessLight1|100|ff0000", _
+                "JessLight2|100|ff0000", _
+                "l72|100|000000")
+            With .DOFEvent(129)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.58s
+            .Lights = Array( _
+                "gi024|100|ffa957", _
+                "l53|40|ffc000", _
+                "l54|100|000000", _
+                "l55|80|ffc000", _
+                "l56|80|1a8cff", _
+                "l21|100|ff6a1a", _
+                "l57|100|ff1493", _
+                "l59|100|000000", _
+                "l66|40|dde6ff", _
+                "l67|60|dde6ff", _
+                "l68|80|dde6ff", _
+                "FL1|100|ff0000", _
+                "DeanLight4|100|00ff00", _
+                "l72|100|stop")
+            With .DOFEvent(125)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.61s
+            .Lights = Array( _
+                "l12|100|ff0000", _
+                "l51|80|ff1602", _
+                "l53|20|ffc000", _
+                "l54|100|stop", _
+                "l55|60|ffc000", _
+                "l56|60|1a8cff", _
+                "gi026|100|ffa957", _
+                "l59|100|stop", _
+                "l66|20|dde6ff", _
+                "l67|40|dde6ff", _
+                "l68|60|dde6ff", _
+                "l69|80|dde6ff", _
+                "DeanLight1|80|00ff00", _
+                "gi025|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.64s
+            .Lights = Array( _
+                "l13|100|ff0000", _
+                "l51|60|ff1602", _
+                "l53|100|000000", _
+                "l55|40|ffc000", _
+                "l56|40|1a8cff", _
+                "l23|100|ff6a1a", _
+                "l25|100|ff6a1a", _
+                "l66|100|000000", _
+                "l67|20|dde6ff", _
+                "l68|40|dde6ff", _
+                "l69|60|dde6ff", _
+                "DeanLight1|60|00ff00", _
+                "DeanLight2|80|00ff00", _
+                "JessLight2|80|ff0000", _
+                "JessLight3|80|ff0000", _
+                "JessLight4|80|ff0000", _
+                "gi058|100|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.67s
+            .Lights = Array( _
+                "l11|80|ff0000", _
+                "l51|40|ff1602", _
+                "l52|100|ff1602", _
+                "l53|100|stop", _
+                "l55|20|ffc000", _
+                "l56|20|1a8cff", _
+                "l21|80|ff6a1a", _
+                "l22|80|ff6a1a", _
+                "l66|100|stop", _
+                "l67|100|000000", _
+                "l68|20|dde6ff", _
+                "l69|40|dde6ff", _
+                "FL5|80|ffea00", _
+                "DeanLight1|40|00ff00", _
+                "DeanLight2|60|00ff00", _
+                "DeanLight3|80|00ff00", _
+                "DeanLight4|80|00ff00", _
+                "JessLight1|80|ff0000", _
+                "JessLight2|60|ff0000", _
+                "JessLight3|60|ff0000", _
+                "JessLight4|60|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.70s
+            .Lights = Array( _
+                "gi012|100|ffa957", _
+                "gi023|100|ffa957", _
+                "gi024|80|ffa957", _
+                "l11|60|ff0000", _
+                "l12|80|ff0000", _
+                "l14|100|ff0000", _
+                "l51|20|ff1602", _
+                "l55|100|000000", _
+                "l56|100|000000", _
+                "l21|60|ff6a1a", _
+                "l22|60|ff6a1a", _
+                "l26|100|ff6a1a", _
+                "l57|80|ff1493", _
+                "l67|100|stop", _
+                "l68|100|000000", _
+                "l69|20|dde6ff", _
+                "FL1|80|ff0000", _
+                "FL5|60|ffea00", _
+                "DeanLight1|20|00ff00", _
+                "DeanLight2|40|00ff00", _
+                "DeanLight3|60|00ff00", _
+                "DeanLight4|60|00ff00", _
+                "JessLight1|60|ff0000", _
+                "JessLight2|40|ff0000", _
+                "JessLight3|40|ff0000", _
+                "JessLight4|40|ff0000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.73s
+            .Lights = Array( _
+                "gi024|60|ffa957", _
+                "l11|40|ff0000", _
+                "l12|60|ff0000", _
+                "l15|100|00ff00", _
+                "l51|100|000000", _
+                "l55|100|stop", _
+                "l56|100|stop", _
+                "l21|40|ff6a1a", _
+                "l22|40|ff6a1a", _
+                "l24|100|ff6a1a", _
+                "l57|60|ff1493", _
+                "gi026|80|ffa957", _
+                "l68|100|stop", _
+                "l69|100|000000", _
+                "FL1|60|ff0000", _
+                "FL5|40|ffea00", _
+                "DeanLight1|100|000000", _
+                "DeanLight2|20|00ff00", _
+                "DeanLight3|40|00ff00", _
+                "DeanLight4|40|00ff00", _
+                "JessLight1|40|ff0000", _
+                "JessLight2|20|ff0000", _
+                "JessLight3|20|ff0000", _
+                "JessLight4|20|ff0000", _
+                "l28|100|ff6a1a", _
+                "gi025|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.76s
+            .Lights = Array( _
+                "gi013|93|ffa957", _
+                "gi024|40|ffa957", _
+                "l11|20|ff0000", _
+                "l12|40|ff0000", _
+                "l13|80|ff0000", _
+                "l16|88|00ff00", _
+                "l51|100|stop", _
+                "l21|20|ff6a1a", _
+                "l22|20|ff6a1a", _
+                "l23|80|ff6a1a", _
+                "l25|80|ff6a1a", _
+                "l57|40|ff1493", _
+                "gi026|60|ffa957", _
+                "l60|88|ffc000", _
+                "l69|100|stop", _
+                "l70|85|dde6ff", _
+                "FL1|40|ff0000", _
+                "FL5|20|ffea00", _
+                "DeanLight1|100|stop", _
+                "DeanLight2|100|000000", _
+                "DeanLight3|20|00ff00", _
+                "DeanLight4|20|00ff00", _
+                "JessLight1|20|ff0000", _
+                "JessLight2|100|000000", _
+                "JessLight3|100|000000", _
+                "JessLight4|100|000000", _
+                "gi025|60|ffa957", _
+                "gi058|80|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.79s
+            .Lights = Array( _
+                "gi024|20|ffa957", _
+                "l11|100|000000", _
+                "l12|20|ff0000", _
+                "l13|60|ff0000", _
+                "l52|80|ff1602", _
+                "l21|100|000000", _
+                "l22|100|000000", _
+                "l23|60|ff6a1a", _
+                "l25|60|ff6a1a", _
+                "l27|65|ff6a1a", _
+                "l32|74|a020f0", _
+                "l26|80|ff6a1a", _
+                "l57|20|ff1493", _
+                "gi026|40|ffa957", _
+                "l61|70|ffc000", _
+                "FL1|20|ff0000", _
+                "FL5|100|000000", _
+                "DeanLight2|100|stop", _
+                "DeanLight3|100|000000", _
+                "DeanLight4|100|000000", _
+                "JessLight1|100|000000", _
+                "JessLight2|100|stop", _
+                "JessLight3|100|stop", _
+                "JessLight4|100|stop", _
+                "gi025|40|ffa957", _
+                "gi027|64|ffa957", _
+                "gi057|72|ffa957", _
+                "gi058|60|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.82s
+            .Lights = Array( _
+                "gi010|47|ffa957", _
+                "gi012|80|ffa957", _
+                "gi023|80|ffa957", _
+                "gi024|100|000000", _
+                "l11|100|stop", _
+                "l12|100|000000", _
+                "l13|40|ff0000", _
+                "l14|80|ff0000", _
+                "l15|80|00ff00", _
+                "l17|50|00ff00", _
+                "l52|60|ff1602", _
+                "l21|100|stop", _
+                "l22|100|stop", _
+                "l23|40|ff6a1a", _
+                "l24|80|ff6a1a", _
+                "l25|40|ff6a1a", _
+                "l33|49|a020f0", _
+                "l26|60|ff6a1a", _
+                "l57|100|000000", _
+                "gi026|20|ffa957", _
+                "FL1|100|000000", _
+                "FL2|55|00ff00", _
+                "FL5|100|stop", _
+                "DeanLight3|100|stop", _
+                "DeanLight4|100|stop", _
+                "JessLight1|100|stop", _
+                "gi025|20|ffa957", _
+                "gi058|40|ffa957")
+            With .DOFEvent(126)
+                .Action = "DOF_PULSE"
+            End With
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.85s
+            .Lights = Array( _
+                "gi012|60|ffa957", _
+                "gi013|75|ffa957", _
+                "gi014|38|ffa957", _
+                "gi023|60|ffa957", _
+                "gi024|100|stop", _
+                "l12|100|stop", _
+                "l13|20|ff0000", _
+                "l14|60|ff0000", _
+                "l15|60|00ff00", _
+                "l52|40|ff1602", _
+                "l23|20|ff6a1a", _
+                "l24|60|ff6a1a", _
+                "l25|20|ff6a1a", _
+                "l31|28|a020f0", _
+                "l26|40|ff6a1a", _
+                "l57|100|stop", _
+                "gi026|100|000000", _
+                "l63|40|b4ff00", _
+                "l71|28|dde6ff", _
+                "FL1|100|stop", _
+                "l28|80|ff6a1a", _
+                "gi025|100|000000", _
+                "gi058|20|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.88s
+            .Lights = Array( _
+                "gi012|40|ffa957", _
+                "gi013|56|ffa957", _
+                "gi022|21|ffa957", _
+                "gi023|40|ffa957", _
+                "l13|100|000000", _
+                "l14|40|ff0000", _
+                "l15|40|00ff00", _
+                "l16|70|00ff00", _
+                "l18|15|00ff00", _
+                "l52|20|ff1602", _
+                "l23|100|000000", _
+                "l24|40|ff6a1a", _
+                "l25|100|000000", _
+                "l32|59|a020f0", _
+                "l26|20|ff6a1a", _
+                "gi026|100|stop", _
+                "l60|71|ffc000", _
+                "l70|68|dde6ff", _
+                "l28|60|ff6a1a", _
+                "gi025|100|stop", _
+                "gi058|100|000000")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.91s
+            .Lights = Array( _
+                "gi012|20|ffa957", _
+                "gi013|37|ffa957", _
+                "gi023|20|ffa957", _
+                "l13|100|stop", _
+                "l14|20|ff0000", _
+                "l15|20|00ff00", _
+                "l16|53|00ff00", _
+                "l52|100|000000", _
+                "l23|100|stop", _
+                "l24|20|ff6a1a", _
+                "l25|100|stop", _
+                "l27|52|ff6a1a", _
+                "l32|44|a020f0", _
+                "l34|1|a020f0", _
+                "l26|100|000000", _
+                "l60|53|ffc000", _
+                "l61|56|ffc000", _
+                "l70|51|dde6ff", _
+                "l28|40|ff6a1a", _
+                "gi027|52|ffa957", _
+                "gi057|57|ffa957", _
+                "gi058|100|stop")
+        End With
+        With .AddStep(Null, Null, 0.03)  ' t=5.94s
+            .Lights = Array( _
+                "gi010|37|ffa957", _
+                "gi012|100|000000", _
+                "gi013|19|ffa957", _
+                "gi014|30|ffa957", _
+                "gi023|100|000000", _
+                "l14|100|000000", _
+                "l15|100|000000", _
+                "l16|35|00ff00", _
+                "l17|40|00ff00", _
+                "l52|100|stop", _
+                "l24|100|000000", _
+                "l27|39|ff6a1a", _
+                "l32|30|a020f0", _
+                "l33|39|a020f0", _
+                "l26|100|stop", _
+                "l60|35|ffc000", _
+                "l61|42|ffc000", _
+                "l63|32|b4ff00", _
+                "l70|34|dde6ff", _
+                "FL2|44|00ff00", _
+                "l28|20|ff6a1a", _
+                "gi027|39|ffa957", _
+                "gi057|43|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.02)  ' t=5.97s
+            .Lights = Array( _
+                "gi010|28|ffa957", _
+                "gi012|100|stop", _
+                "gi013|100|000000", _
+                "gi014|23|ffa957", _
+                "gi022|100|000000|150", _
+                "gi023|100|stop", _
+                "l14|100|stop", _
+                "l15|100|stop", _
+                "l16|18|00ff00", _
+                "l17|30|00ff00", _
+                "l24|100|stop", _
+                "l27|26|ff6a1a", _
+                "l31|100|000000|150", _
+                "l32|15|a020f0", _
+                "l33|30|a020f0", _
+                "l60|18|ffc000", _
+                "l61|28|ffc000", _
+                "l63|24|b4ff00", _
+                "l70|17|dde6ff", _
+                "l71|100|000000|150", _
+                "FL2|33|00ff00", _
+                "l28|100|000000", _
+                "gi027|26|ffa957", _
+                "gi057|29|ffa957")
+        End With
+        With .AddStep(Null, Null, 0.01)  ' t=5.99s
             ' end of show
         End With
     End With
