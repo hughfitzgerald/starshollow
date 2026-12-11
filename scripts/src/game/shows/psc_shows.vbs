@@ -104,18 +104,18 @@ Function PscColor(name)
         Case LCase("bg_flash_lower_right"): PscColor = "ffffff"
         Case LCase("gi025"): PscColor = "ffa957"
         Case LCase("gi027"): PscColor = "ffa957"
-        Case LCase("Light001"): PscColor = "78bec0"
-        Case LCase("Light002"): PscColor = "78bec0"
-        Case LCase("Light003"): PscColor = "78bec0"
+        Case LCase("Light001"): PscColor = "49c1c4"
+        Case LCase("Light002"): PscColor = "49c1c4"
+        Case LCase("Light003"): PscColor = "49c1c4"
         Case LCase("Light004"): PscColor = "bae046"
         Case LCase("Light005"): PscColor = "bae046"
         Case LCase("Light006"): PscColor = "bae046"
-        Case LCase("Light007"): PscColor = "d938c7"
-        Case LCase("Light008"): PscColor = "d938c7"
-        Case LCase("Light009"): PscColor = "d938c7"
-        Case LCase("Light010"): PscColor = "bf3957"
-        Case LCase("Light011"): PscColor = "bf3957"
-        Case LCase("Light012"): PscColor = "bf3957"
+        Case LCase("Light007"): PscColor = "f502da"
+        Case LCase("Light008"): PscColor = "f502da"
+        Case LCase("Light009"): PscColor = "f502da"
+        Case LCase("Light010"): PscColor = "d40231"
+        Case LCase("Light011"): PscColor = "d40231"
+        Case LCase("Light012"): PscColor = "d40231"
         Case LCase("gi053"): PscColor = "ffa957"
         Case LCase("gi054"): PscColor = "ffa957"
         Case LCase("gi055"): PscColor = "ffa957"
@@ -829,18 +829,18 @@ Sub CreatePscShows()
                 "FL3|100|0000ff", _
                 "FL4|100|ffa500", _
                 "FL5|100|stop", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|60|ffa957", _
                 "gi055|80|ffa957", _
                 "gi056|60|ffa957", _
@@ -915,18 +915,18 @@ Sub CreatePscShows()
                 "FL4|80|ffa500", _
                 "SkillshotLight|40|fc7703", _
                 "bg_logo|100|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi053|100|000000", _
                 "gi054|40|ffa957", _
                 "gi055|20|ffa957", _
@@ -945,18 +945,18 @@ Sub CreatePscShows()
                 "FL3|40|0000ff", _
                 "FL4|60|ffa500", _
                 "SkillshotLight|20|fc7703", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|stop", _
                 "gi054|20|ffa957", _
                 "gi055|100|000000", _
@@ -979,18 +979,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi054|100|000000", _
                 "gi055|100|stop")
         End With
@@ -1002,18 +1002,18 @@ Sub CreatePscShows()
                 "bg_logo|80|ffffff", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi054|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.84s
@@ -1087,18 +1087,18 @@ Sub CreatePscShows()
                 "bg_logo|60|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
                 "bg_flash_upper_right|40|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957")
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231")
             With .DOFEvent(128)
                 .Action = "DOF_PULSE"
             End With
@@ -1142,18 +1142,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|stop", _
                 "bg_flash_upper_right|100|stop", _
                 "bg_flash_lower_right|40|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi056|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.17s
@@ -1164,18 +1164,18 @@ Sub CreatePscShows()
                 "bg_logo|100|stop", _
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|80|ffa957")
         End With
@@ -1196,18 +1196,18 @@ Sub CreatePscShows()
                 "SkillshotLight|60|fc7703", _
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_lower_right|100|000000", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi054|60|ffa957", _
                 "gi055|80|ffa957")
         End With
@@ -1227,18 +1227,18 @@ Sub CreatePscShows()
                 "SkillshotLight|40|fc7703", _
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|40|ffa957", _
                 "gi055|60|ffa957", _
@@ -1929,7 +1929,7 @@ Sub CreatePscShows()
                 "FL3|80|0000ff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light012|100|bf3957")
+                "Light012|100|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.92s
             .Lights = Array( _
@@ -1938,7 +1938,7 @@ Sub CreatePscShows()
                 "l17|100|00ff00", _
                 "l64|100|b4ff00", _
                 "FL3|60|0000ff", _
-                "Light011|100|bf3957")
+                "Light011|100|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.95s
             .Lights = Array( _
@@ -1953,7 +1953,7 @@ Sub CreatePscShows()
                 "FL2|80|00ff00", _
                 "FL3|40|0000ff", _
                 "gi027|80|ffa957", _
-                "Light010|100|bf3957", _
+                "Light010|100|d40231", _
                 "gi053|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.98s
@@ -1972,7 +1972,7 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|80|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
                 "gi027|60|ffa957", _
-                "Light012|80|bf3957")
+                "Light012|80|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=2.01s
             .Lights = Array( _
@@ -1988,8 +1988,8 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
                 "gi027|40|ffa957", _
-                "Light011|80|bf3957", _
-                "Light012|60|bf3957")
+                "Light011|80|d40231", _
+                "Light012|60|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=2.04s
             .Lights = Array( _
@@ -2013,10 +2013,10 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|40|ffffff", _
                 "bg_flash_lower_right|40|ffffff", _
                 "gi027|20|ffa957", _
-                "Light009|100|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|40|bf3957", _
+                "Light009|100|f502da", _
+                "Light010|80|d40231", _
+                "Light011|60|d40231", _
+                "Light012|40|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|100|ffa957", _
                 "gi058|100|ffa957")
@@ -2048,10 +2048,10 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
                 "gi027|100|000000", _
-                "Light008|100|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|20|bf3957", _
+                "Light008|100|f502da", _
+                "Light010|60|d40231", _
+                "Light011|40|d40231", _
+                "Light012|20|d40231", _
                 "gi053|60|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=2.10s
@@ -2085,9 +2085,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|000000", _
                 "bg_flash_lower_right|100|000000", _
                 "gi027|100|stop", _
-                "Light007|100|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|20|bf3957", _
+                "Light007|100|f502da", _
+                "Light010|40|d40231", _
+                "Light011|20|d40231", _
                 "Light012|100|000000", _
                 "gi053|40|ffa957")
         End With
@@ -2122,7 +2122,7 @@ Sub CreatePscShows()
                 "DeanLight4|80|00ff00", _
                 "bg_flash_upper_right|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light010|20|bf3957", _
+                "Light010|20|d40231", _
                 "Light011|100|000000", _
                 "Light012|100|stop", _
                 "gi053|20|ffa957", _
@@ -2158,8 +2158,8 @@ Sub CreatePscShows()
                 "DeanLight3|80|00ff00", _
                 "DeanLight4|60|00ff00", _
                 "bg_logo|100|ffffff", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
                 "Light010|100|000000", _
                 "Light011|100|stop", _
                 "gi053|100|000000", _
@@ -2201,9 +2201,9 @@ Sub CreatePscShows()
                 "DeanLight4|40|00ff00", _
                 "l28|100|ff6a1a", _
                 "Light006|100|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
+                "Light007|80|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
                 "Light010|100|stop", _
                 "gi053|100|stop", _
                 "gi054|40|ffa957", _
@@ -2238,9 +2238,9 @@ Sub CreatePscShows()
                 "DeanLight3|40|00ff00", _
                 "DeanLight4|20|00ff00", _
                 "Light005|100|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
+                "Light007|60|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
                 "gi054|20|ffa957", _
                 "gi058|20|ffa957")
         End With
@@ -2274,9 +2274,9 @@ Sub CreatePscShows()
                 "l72|100|ff1493", _
                 "bg_logo|80|ffffff", _
                 "Light004|100|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
+                "Light007|40|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
                 "gi054|100|000000", _
                 "gi058|100|000000")
         End With
@@ -2312,7 +2312,7 @@ Sub CreatePscShows()
                 "DeanLight4|100|stop", _
                 "l28|80|ff6a1a", _
                 "bg_logo|60|ffffff", _
-                "Light007|20|d938c7", _
+                "Light007|20|f502da", _
                 "Light008|100|000000", _
                 "Light009|100|000000", _
                 "gi054|100|stop", _
@@ -2372,7 +2372,7 @@ Sub CreatePscShows()
                 "l72|80|ff1493", _
                 "l28|40|ff6a1a", _
                 "bg_logo|20|ffffff", _
-                "Light003|100|78bec0", _
+                "Light003|100|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
@@ -2409,7 +2409,7 @@ Sub CreatePscShows()
                 "l72|60|ff1493", _
                 "l28|20|ff6a1a", _
                 "bg_logo|100|000000", _
-                "Light002|100|78bec0", _
+                "Light002|100|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046")
@@ -2470,7 +2470,7 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
+                "Light001|100|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|100|000000", _
                 "Light006|100|000000", _
@@ -2498,7 +2498,7 @@ Sub CreatePscShows()
                 "FL5|60|ffea00", _
                 "JessLight4|80|ff0000", _
                 "l72|100|000000", _
-                "Light003|80|78bec0", _
+                "Light003|80|49c1c4", _
                 "Light004|100|000000", _
                 "Light005|100|stop", _
                 "Light006|100|stop", _
@@ -2530,8 +2530,8 @@ Sub CreatePscShows()
                 "JessLight3|80|ff0000", _
                 "JessLight4|60|ff0000", _
                 "l72|100|stop", _
-                "Light002|80|78bec0", _
-                "Light003|60|78bec0", _
+                "Light002|80|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|100|stop", _
                 "gi055|40|ffa957", _
                 "gi056|80|ffa957")
@@ -2570,9 +2570,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|80|ffffff", _
                 "bg_flash_upper_left|80|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|80|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|40|49c1c4", _
                 "gi055|20|ffa957", _
                 "gi056|60|ffa957", _
                 "gi057|80|ffa957")
@@ -2604,9 +2604,9 @@ Sub CreatePscShows()
                 "JessLight4|20|ff0000", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_upper_left|60|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|20|49c1c4", _
                 "gi055|100|000000", _
                 "gi056|40|ffa957", _
                 "gi057|60|ffa957")
@@ -2636,8 +2636,8 @@ Sub CreatePscShows()
                 "JessLight4|100|000000", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|20|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|20|49c1c4", _
                 "Light003|100|000000", _
                 "gi055|100|stop", _
                 "gi056|20|ffa957", _
@@ -2670,7 +2670,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|20|78bec0", _
+                "Light001|20|49c1c4", _
                 "Light002|100|000000", _
                 "Light003|100|stop", _
                 "gi056|100|000000", _
@@ -2726,7 +2726,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
                 "gi025|80|ffa957", _
-                "Light001|100|78bec0", _
+                "Light001|100|49c1c4", _
                 "gi057|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=2.73s
@@ -2741,7 +2741,7 @@ Sub CreatePscShows()
                 "FL4|80|ffa500", _
                 "JessLight3|100|ff0000", _
                 "gi025|60|ffa957", _
-                "Light002|100|78bec0", _
+                "Light002|100|49c1c4", _
                 "gi056|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=2.76s
@@ -2777,8 +2777,8 @@ Sub CreatePscShows()
                 "FL5|100|ffea00", _
                 "JessLight1|80|ff0000", _
                 "gi025|20|ffa957", _
-                "Light001|80|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light003|100|49c1c4", _
                 "gi055|100|ffa957", _
                 "gi057|80|ffa957")
             With .DOFEvent(129)
@@ -2809,7 +2809,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|80|ffffff", _
                 "bg_flash_upper_left|80|ffffff", _
                 "gi025|100|000000", _
-                "Light001|60|78bec0", _
+                "Light001|60|49c1c4", _
                 "gi056|80|ffa957", _
                 "gi057|60|ffa957")
         End With
@@ -2844,8 +2844,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_upper_left|60|ffffff", _
                 "gi025|100|stop", _
-                "Light001|40|78bec0", _
-                "Light002|80|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|80|49c1c4", _
                 "gi056|60|ffa957", _
                 "gi057|40|ffa957")
         End With
@@ -2879,9 +2879,9 @@ Sub CreatePscShows()
                 "l72|100|ff1493", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|100|bae046", _
                 "gi055|80|ffa957", _
                 "gi056|40|ffa957", _
@@ -2914,8 +2914,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "Light001|100|000000", _
-                "Light002|40|78bec0", _
-                "Light003|60|78bec0", _
+                "Light002|40|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light005|100|bae046", _
                 "gi055|60|ffa957", _
                 "gi056|20|ffa957", _
@@ -2954,8 +2954,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_upper_left|100|000000", _
                 "Light001|100|stop", _
-                "Light002|20|78bec0", _
-                "Light003|40|78bec0", _
+                "Light002|20|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light006|100|bae046", _
                 "gi055|40|ffa957", _
                 "gi056|100|000000", _
@@ -2992,7 +2992,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_upper_left|100|stop", _
                 "Light002|100|000000", _
-                "Light003|20|78bec0", _
+                "Light003|20|49c1c4", _
                 "Light004|80|bae046", _
                 "gi055|20|ffa957", _
                 "gi056|100|stop")
@@ -3054,7 +3054,7 @@ Sub CreatePscShows()
                 "Light004|40|bae046", _
                 "Light005|60|bae046", _
                 "Light006|80|bae046", _
-                "Light007|100|d938c7", _
+                "Light007|100|f502da", _
                 "gi055|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.06s
@@ -3083,7 +3083,7 @@ Sub CreatePscShows()
                 "Light004|20|bae046", _
                 "Light005|40|bae046", _
                 "Light006|60|bae046", _
-                "Light008|100|d938c7")
+                "Light008|100|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.09s
             .Lights = Array( _
@@ -3113,7 +3113,7 @@ Sub CreatePscShows()
                 "Light004|100|000000", _
                 "Light005|20|bae046", _
                 "Light006|40|bae046", _
-                "Light009|100|d938c7", _
+                "Light009|100|f502da", _
                 "gi054|100|ffa957", _
                 "gi058|100|ffa957")
         End With
@@ -3146,7 +3146,7 @@ Sub CreatePscShows()
                 "Light004|100|stop", _
                 "Light005|100|000000", _
                 "Light006|20|bae046", _
-                "Light007|80|d938c7")
+                "Light007|80|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.15s
             .Lights = Array( _
@@ -3178,8 +3178,8 @@ Sub CreatePscShows()
                 "bg_logo|20|ffffff", _
                 "Light005|100|stop", _
                 "Light006|100|000000", _
-                "Light007|60|d938c7", _
-                "Light008|80|d938c7")
+                "Light007|60|f502da", _
+                "Light008|80|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.18s
             .Lights = Array( _
@@ -3213,10 +3213,10 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_logo|100|000000", _
                 "Light006|100|stop", _
-                "Light007|40|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|100|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|60|f502da", _
+                "Light009|80|f502da", _
+                "Light010|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|80|ffa957", _
                 "gi058|80|ffa957")
@@ -3246,10 +3246,10 @@ Sub CreatePscShows()
                 "DeanLight3|60|00ff00", _
                 "DeanLight4|80|00ff00", _
                 "bg_logo|100|stop", _
-                "Light007|20|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|60|d938c7", _
-                "Light011|100|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|40|f502da", _
+                "Light009|60|f502da", _
+                "Light011|100|d40231", _
                 "gi054|60|ffa957", _
                 "gi058|60|ffa957")
         End With
@@ -3284,9 +3284,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
                 "Light007|100|000000", _
-                "Light008|20|d938c7", _
-                "Light009|40|d938c7", _
-                "Light012|100|bf3957", _
+                "Light008|20|f502da", _
+                "Light009|40|f502da", _
+                "Light012|100|d40231", _
                 "gi054|40|ffa957", _
                 "gi058|40|ffa957")
         End With
@@ -3323,8 +3323,8 @@ Sub CreatePscShows()
                 "gi027|100|ffa957", _
                 "Light007|100|stop", _
                 "Light008|100|000000", _
-                "Light009|20|d938c7", _
-                "Light010|80|bf3957", _
+                "Light009|20|f502da", _
+                "Light010|80|d40231", _
                 "gi054|20|ffa957", _
                 "gi058|20|ffa957")
             With .DOFEvent(126)
@@ -3360,8 +3360,8 @@ Sub CreatePscShows()
                 "DeanLight4|20|00ff00", _
                 "Light008|100|stop", _
                 "Light009|100|000000", _
-                "Light010|60|bf3957", _
-                "Light011|80|bf3957", _
+                "Light010|60|d40231", _
+                "Light011|80|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|100|000000", _
                 "gi058|100|000000")
@@ -3395,9 +3395,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|80|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
                 "Light009|100|stop", _
-                "Light010|40|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|80|bf3957", _
+                "Light010|40|d40231", _
+                "Light011|60|d40231", _
+                "Light012|80|d40231", _
                 "gi053|60|ffa957", _
                 "gi054|100|stop", _
                 "gi058|100|stop")
@@ -3433,9 +3433,9 @@ Sub CreatePscShows()
                 "DeanLight4|100|stop", _
                 "bg_flash_upper_right|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light010|20|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|60|bf3957", _
+                "Light010|20|d40231", _
+                "Light011|40|d40231", _
+                "Light012|60|d40231", _
                 "gi053|40|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.39s
@@ -3464,8 +3464,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|40|ffffff", _
                 "gi027|80|ffa957", _
                 "Light010|100|000000", _
-                "Light011|20|bf3957", _
-                "Light012|40|bf3957", _
+                "Light011|20|d40231", _
+                "Light012|40|d40231", _
                 "gi053|20|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.42s
@@ -3492,7 +3492,7 @@ Sub CreatePscShows()
                 "gi027|60|ffa957", _
                 "Light010|100|stop", _
                 "Light011|100|000000", _
-                "Light012|20|bf3957", _
+                "Light012|20|d40231", _
                 "gi053|100|000000")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=3.45s
@@ -3635,18 +3635,18 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|43|ffffff", _
                 "gi025|100|ffa957", _
                 "gi027|43|ffa957", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|43|d938c7", _
-                "Light008|43|d938c7", _
-                "Light009|43|d938c7", _
-                "Light010|43|bf3957", _
-                "Light011|43|bf3957", _
-                "Light012|43|bf3957", _
+                "Light007|43|f502da", _
+                "Light008|43|f502da", _
+                "Light009|43|f502da", _
+                "Light010|43|d40231", _
+                "Light011|43|d40231", _
+                "Light012|43|d40231", _
                 "gi053|43|ffa957", _
                 "gi054|43|ffa957", _
                 "gi055|100|ffa957", _
@@ -3708,9 +3708,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -3741,9 +3741,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -3779,9 +3779,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -3833,9 +3833,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|57|ffffff", _
                 "bg_flash_upper_left|57|ffffff", _
                 "gi025|64|ffa957", _
-                "Light001|57|78bec0", _
-                "Light002|57|78bec0", _
-                "Light003|57|78bec0", _
+                "Light001|57|49c1c4", _
+                "Light002|57|49c1c4", _
+                "Light003|57|49c1c4", _
                 "Light004|57|bae046", _
                 "Light005|57|bae046", _
                 "Light006|57|bae046", _
@@ -3895,9 +3895,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|86|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -4011,18 +4011,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|64|ffffff", _
                 "bg_flash_lower_right|64|ffffff", _
                 "gi025|57|ffa957", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
-                "Light007|64|d938c7", _
-                "Light008|64|d938c7", _
-                "Light009|64|d938c7", _
-                "Light010|64|bf3957", _
-                "Light011|64|bf3957", _
-                "Light012|64|bf3957", _
+                "Light007|64|f502da", _
+                "Light008|64|f502da", _
+                "Light009|64|f502da", _
+                "Light010|64|d40231", _
+                "Light011|64|d40231", _
+                "Light012|64|d40231", _
                 "gi053|64|ffa957", _
                 "gi054|64|ffa957", _
                 "gi055|64|ffa957", _
@@ -4095,18 +4095,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|86|ffffff", _
                 "bg_flash_lower_right|86|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|86|78bec0", _
-                "Light002|86|78bec0", _
-                "Light003|86|78bec0", _
+                "Light001|86|49c1c4", _
+                "Light002|86|49c1c4", _
+                "Light003|86|49c1c4", _
                 "Light004|86|bae046", _
                 "Light005|86|bae046", _
                 "Light006|86|bae046", _
-                "Light007|86|d938c7", _
-                "Light008|86|d938c7", _
-                "Light009|86|d938c7", _
-                "Light010|86|bf3957", _
-                "Light011|86|bf3957", _
-                "Light012|86|bf3957", _
+                "Light007|86|f502da", _
+                "Light008|86|f502da", _
+                "Light009|86|f502da", _
+                "Light010|86|d40231", _
+                "Light011|86|d40231", _
+                "Light012|86|d40231", _
                 "gi053|86|ffa957", _
                 "gi054|86|ffa957", _
                 "gi055|86|ffa957", _
@@ -4150,18 +4150,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|100|ffa957", _
                 "gi055|100|ffa957", _
@@ -4205,18 +4205,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "bg_flash_upper_right|43|ffffff|80", _
                 "bg_flash_lower_right|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
-                "Light007|43|d938c7|80", _
-                "Light008|43|d938c7|80", _
-                "Light009|43|d938c7|80", _
-                "Light010|43|bf3957|80", _
-                "Light011|43|bf3957|80", _
-                "Light012|43|bf3957|80", _
+                "Light007|43|f502da|80", _
+                "Light008|43|f502da|80", _
+                "Light009|43|f502da|80", _
+                "Light010|43|d40231|80", _
+                "Light011|43|d40231|80", _
+                "Light012|43|d40231|80", _
                 "gi053|43|ffa957|80", _
                 "gi054|43|ffa957|80", _
                 "gi055|43|ffa957|80", _
@@ -4286,9 +4286,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -4374,9 +4374,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -4409,9 +4409,9 @@ Sub CreatePscShows()
                 "l28|100|ff6a1a|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -4448,9 +4448,9 @@ Sub CreatePscShows()
                 "l28|79|ff6a1a", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -4482,9 +4482,9 @@ Sub CreatePscShows()
                 "l28|72|ff6a1a", _
                 "bg_flash_lower_left|72|ffffff", _
                 "bg_flash_upper_left|72|ffffff", _
-                "Light001|72|78bec0", _
-                "Light002|72|78bec0", _
-                "Light003|72|78bec0", _
+                "Light001|72|49c1c4", _
+                "Light002|72|49c1c4", _
+                "Light003|72|49c1c4", _
                 "Light004|72|bae046", _
                 "Light005|72|bae046", _
                 "Light006|72|bae046", _
@@ -4569,9 +4569,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|50|ffffff", _
                 "bg_flash_upper_left|50|ffffff", _
                 "gi025|79|ffa957", _
-                "Light001|50|78bec0", _
-                "Light002|50|78bec0", _
-                "Light003|50|78bec0", _
+                "Light001|50|49c1c4", _
+                "Light002|50|49c1c4", _
+                "Light003|50|49c1c4", _
                 "Light004|50|bae046", _
                 "Light005|50|bae046", _
                 "Light006|50|bae046", _
@@ -4624,9 +4624,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -4705,9 +4705,9 @@ Sub CreatePscShows()
                 "FL4|64|ffa500", _
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -4764,9 +4764,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -4797,9 +4797,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
@@ -4830,9 +4830,9 @@ Sub CreatePscShows()
                 "FL4|43|ffa500|80", _
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -4904,9 +4904,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -4993,9 +4993,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -5027,9 +5027,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -5065,9 +5065,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -5119,9 +5119,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|57|ffffff", _
                 "bg_flash_upper_left|57|ffffff", _
                 "gi025|64|ffa957", _
-                "Light001|57|78bec0", _
-                "Light002|57|78bec0", _
-                "Light003|57|78bec0", _
+                "Light001|57|49c1c4", _
+                "Light002|57|49c1c4", _
+                "Light003|57|49c1c4", _
                 "Light004|57|bae046", _
                 "Light005|57|bae046", _
                 "Light006|57|bae046", _
@@ -5181,9 +5181,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|86|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -5284,9 +5284,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -5389,18 +5389,18 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|43|ffffff", _
                 "gi025|100|ffa957", _
                 "gi027|43|ffa957", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|43|d938c7", _
-                "Light008|43|d938c7", _
-                "Light009|43|d938c7", _
-                "Light010|43|bf3957", _
-                "Light011|43|bf3957", _
-                "Light012|43|bf3957", _
+                "Light007|43|f502da", _
+                "Light008|43|f502da", _
+                "Light009|43|f502da", _
+                "Light010|43|d40231", _
+                "Light011|43|d40231", _
+                "Light012|43|d40231", _
                 "gi053|43|ffa957", _
                 "gi054|43|ffa957", _
                 "gi055|100|ffa957", _
@@ -5453,9 +5453,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -5486,9 +5486,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -5524,9 +5524,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -5557,9 +5557,9 @@ Sub CreatePscShows()
                 "FL4|72|ffa500", _
                 "bg_flash_lower_left|72|ffffff", _
                 "bg_flash_upper_left|72|ffffff", _
-                "Light001|72|78bec0", _
-                "Light002|72|78bec0", _
-                "Light003|72|78bec0", _
+                "Light001|72|49c1c4", _
+                "Light002|72|49c1c4", _
+                "Light003|72|49c1c4", _
                 "Light004|72|bae046", _
                 "Light005|72|bae046", _
                 "Light006|72|bae046", _
@@ -5635,9 +5635,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|50|ffffff", _
                 "bg_flash_upper_left|50|ffffff", _
                 "gi025|72|ffa957", _
-                "Light001|50|78bec0", _
-                "Light002|50|78bec0", _
-                "Light003|50|78bec0", _
+                "Light001|50|49c1c4", _
+                "Light002|50|49c1c4", _
+                "Light003|50|49c1c4", _
                 "Light004|50|bae046", _
                 "Light005|50|bae046", _
                 "Light006|50|bae046", _
@@ -5695,9 +5695,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|93|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -5814,18 +5814,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|64|ffffff", _
                 "bg_flash_upper_right|64|ffffff", _
                 "bg_flash_lower_right|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
-                "Light007|64|d938c7", _
-                "Light008|64|d938c7", _
-                "Light009|64|d938c7", _
-                "Light010|64|bf3957", _
-                "Light011|64|bf3957", _
-                "Light012|64|bf3957", _
+                "Light007|64|f502da", _
+                "Light008|64|f502da", _
+                "Light009|64|f502da", _
+                "Light010|64|d40231", _
+                "Light011|64|d40231", _
+                "Light012|64|d40231", _
                 "gi053|64|ffa957", _
                 "gi054|64|ffa957", _
                 "gi055|64|ffa957", _
@@ -5890,18 +5890,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|72|ffffff", _
                 "bg_flash_lower_right|72|ffffff", _
                 "gi025|50|ffa957", _
-                "Light001|72|78bec0", _
-                "Light002|72|78bec0", _
-                "Light003|72|78bec0", _
+                "Light001|72|49c1c4", _
+                "Light002|72|49c1c4", _
+                "Light003|72|49c1c4", _
                 "Light004|72|bae046", _
                 "Light005|72|bae046", _
                 "Light006|72|bae046", _
-                "Light007|72|d938c7", _
-                "Light008|72|d938c7", _
-                "Light009|72|d938c7", _
-                "Light010|72|bf3957", _
-                "Light011|72|bf3957", _
-                "Light012|72|bf3957", _
+                "Light007|72|f502da", _
+                "Light008|72|f502da", _
+                "Light009|72|f502da", _
+                "Light010|72|d40231", _
+                "Light011|72|d40231", _
+                "Light012|72|d40231", _
                 "gi053|72|ffa957", _
                 "gi054|72|ffa957", _
                 "gi055|72|ffa957", _
@@ -5972,18 +5972,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|93|ffffff", _
                 "bg_flash_lower_right|93|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|93|78bec0", _
-                "Light002|93|78bec0", _
-                "Light003|93|78bec0", _
+                "Light001|93|49c1c4", _
+                "Light002|93|49c1c4", _
+                "Light003|93|49c1c4", _
                 "Light004|93|bae046", _
                 "Light005|93|bae046", _
                 "Light006|93|bae046", _
-                "Light007|93|d938c7", _
-                "Light008|93|d938c7", _
-                "Light009|93|d938c7", _
-                "Light010|93|bf3957", _
-                "Light011|93|bf3957", _
-                "Light012|93|bf3957", _
+                "Light007|93|f502da", _
+                "Light008|93|f502da", _
+                "Light009|93|f502da", _
+                "Light010|93|d40231", _
+                "Light011|93|d40231", _
+                "Light012|93|d40231", _
                 "gi053|93|ffa957", _
                 "gi054|93|ffa957", _
                 "gi055|93|ffa957", _
@@ -6027,18 +6027,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|100|ffa957", _
                 "gi055|100|ffa957", _
@@ -6082,18 +6082,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "bg_flash_upper_right|43|ffffff|80", _
                 "bg_flash_lower_right|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
-                "Light007|43|d938c7|80", _
-                "Light008|43|d938c7|80", _
-                "Light009|43|d938c7|80", _
-                "Light010|43|bf3957|80", _
-                "Light011|43|bf3957|80", _
-                "Light012|43|bf3957|80", _
+                "Light007|43|f502da|80", _
+                "Light008|43|f502da|80", _
+                "Light009|43|f502da|80", _
+                "Light010|43|d40231|80", _
+                "Light011|43|d40231|80", _
+                "Light012|43|d40231|80", _
                 "gi053|43|ffa957|80", _
                 "gi054|43|ffa957|80", _
                 "gi055|43|ffa957|80", _
@@ -6163,9 +6163,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -6251,9 +6251,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -6286,9 +6286,9 @@ Sub CreatePscShows()
                 "l28|100|ff6a1a|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -6325,9 +6325,9 @@ Sub CreatePscShows()
                 "l28|79|ff6a1a", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -6380,9 +6380,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
                 "gi025|64|ffa957", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -6443,9 +6443,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|86|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -6545,9 +6545,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
                 "gi025|57|ffa957", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -6604,9 +6604,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|86|ffffff", _
                 "bg_flash_upper_left|86|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|86|78bec0", _
-                "Light002|86|78bec0", _
-                "Light003|86|78bec0", _
+                "Light001|86|49c1c4", _
+                "Light002|86|49c1c4", _
+                "Light003|86|49c1c4", _
                 "Light004|86|bae046", _
                 "Light005|86|bae046", _
                 "Light006|86|bae046", _
@@ -6637,9 +6637,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
@@ -6670,9 +6670,9 @@ Sub CreatePscShows()
                 "FL4|43|ffa500|80", _
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -6744,9 +6744,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -6833,9 +6833,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -6867,9 +6867,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -6905,9 +6905,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -6938,9 +6938,9 @@ Sub CreatePscShows()
                 "FL4|72|ffa500", _
                 "bg_flash_lower_left|72|ffffff", _
                 "bg_flash_upper_left|72|ffffff", _
-                "Light001|72|78bec0", _
-                "Light002|72|78bec0", _
-                "Light003|72|78bec0", _
+                "Light001|72|49c1c4", _
+                "Light002|72|49c1c4", _
+                "Light003|72|49c1c4", _
                 "Light004|72|bae046", _
                 "Light005|72|bae046", _
                 "Light006|72|bae046", _
@@ -7016,9 +7016,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|50|ffffff", _
                 "bg_flash_upper_left|50|ffffff", _
                 "gi025|72|ffa957", _
-                "Light001|50|78bec0", _
-                "Light002|50|78bec0", _
-                "Light003|50|78bec0", _
+                "Light001|50|49c1c4", _
+                "Light002|50|49c1c4", _
+                "Light003|50|49c1c4", _
                 "Light004|50|bae046", _
                 "Light005|50|bae046", _
                 "Light006|50|bae046", _
@@ -7076,9 +7076,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|93|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -7203,9 +7203,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -7308,18 +7308,18 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|43|ffffff", _
                 "gi025|100|ffa957", _
                 "gi027|43|ffa957", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|43|d938c7", _
-                "Light008|43|d938c7", _
-                "Light009|43|d938c7", _
-                "Light010|43|bf3957", _
-                "Light011|43|bf3957", _
-                "Light012|43|bf3957", _
+                "Light007|43|f502da", _
+                "Light008|43|f502da", _
+                "Light009|43|f502da", _
+                "Light010|43|d40231", _
+                "Light011|43|d40231", _
+                "Light012|43|d40231", _
                 "gi053|43|ffa957", _
                 "gi054|43|ffa957", _
                 "gi055|100|ffa957", _
@@ -7372,9 +7372,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -7405,9 +7405,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -7443,9 +7443,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -7476,9 +7476,9 @@ Sub CreatePscShows()
                 "FL4|64|ffa500", _
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -7562,9 +7562,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|79|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -7681,18 +7681,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|64|ffffff", _
                 "bg_flash_upper_right|64|ffffff", _
                 "bg_flash_lower_right|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
-                "Light007|64|d938c7", _
-                "Light008|64|d938c7", _
-                "Light009|64|d938c7", _
-                "Light010|64|bf3957", _
-                "Light011|64|bf3957", _
-                "Light012|64|bf3957", _
+                "Light007|64|f502da", _
+                "Light008|64|f502da", _
+                "Light009|64|f502da", _
+                "Light010|64|d40231", _
+                "Light011|64|d40231", _
+                "Light012|64|d40231", _
                 "gi053|64|ffa957", _
                 "gi054|64|ffa957", _
                 "gi055|64|ffa957", _
@@ -7765,18 +7765,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|79|ffffff", _
                 "bg_flash_lower_right|79|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
-                "Light007|79|d938c7", _
-                "Light008|79|d938c7", _
-                "Light009|79|d938c7", _
-                "Light010|79|bf3957", _
-                "Light011|79|bf3957", _
-                "Light012|79|bf3957", _
+                "Light007|79|f502da", _
+                "Light008|79|f502da", _
+                "Light009|79|f502da", _
+                "Light010|79|d40231", _
+                "Light011|79|d40231", _
+                "Light012|79|d40231", _
                 "gi053|79|ffa957", _
                 "gi054|79|ffa957", _
                 "gi055|79|ffa957", _
@@ -7820,18 +7820,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|100|ffa957", _
                 "gi055|100|ffa957", _
@@ -7875,18 +7875,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "bg_flash_upper_right|43|ffffff|80", _
                 "bg_flash_lower_right|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
-                "Light007|43|d938c7|80", _
-                "Light008|43|d938c7|80", _
-                "Light009|43|d938c7|80", _
-                "Light010|43|bf3957|80", _
-                "Light011|43|bf3957|80", _
-                "Light012|43|bf3957|80", _
+                "Light007|43|f502da|80", _
+                "Light008|43|f502da|80", _
+                "Light009|43|f502da|80", _
+                "Light010|43|d40231|80", _
+                "Light011|43|d40231|80", _
+                "Light012|43|d40231|80", _
                 "gi053|43|ffa957|80", _
                 "gi054|43|ffa957|80", _
                 "gi055|43|ffa957|80", _
@@ -7956,9 +7956,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -8044,9 +8044,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -8079,9 +8079,9 @@ Sub CreatePscShows()
                 "l28|100|ff6a1a|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -8118,9 +8118,9 @@ Sub CreatePscShows()
                 "l28|79|ff6a1a", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -8197,9 +8197,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|57|ffffff", _
                 "bg_flash_upper_left|57|ffffff", _
                 "gi025|72|ffa957", _
-                "Light001|57|78bec0", _
-                "Light002|57|78bec0", _
-                "Light003|57|78bec0", _
+                "Light001|57|49c1c4", _
+                "Light002|57|49c1c4", _
+                "Light003|57|49c1c4", _
                 "Light004|57|bae046", _
                 "Light005|57|bae046", _
                 "Light006|57|bae046", _
@@ -8258,9 +8258,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|93|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -8363,9 +8363,9 @@ Sub CreatePscShows()
                 "FL4|64|ffa500", _
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -8417,9 +8417,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|72|ffffff", _
                 "bg_flash_upper_left|72|ffffff", _
                 "gi025|50|ffa957", _
-                "Light001|72|78bec0", _
-                "Light002|72|78bec0", _
-                "Light003|72|78bec0", _
+                "Light001|72|49c1c4", _
+                "Light002|72|49c1c4", _
+                "Light003|72|49c1c4", _
                 "Light004|72|bae046", _
                 "Light005|72|bae046", _
                 "Light006|72|bae046", _
@@ -8474,9 +8474,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|93|ffffff", _
                 "bg_flash_upper_left|93|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|93|78bec0", _
-                "Light002|93|78bec0", _
-                "Light003|93|78bec0", _
+                "Light001|93|49c1c4", _
+                "Light002|93|49c1c4", _
+                "Light003|93|49c1c4", _
                 "Light004|93|bae046", _
                 "Light005|93|bae046", _
                 "Light006|93|bae046", _
@@ -8507,9 +8507,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
@@ -8540,9 +8540,9 @@ Sub CreatePscShows()
                 "FL4|43|ffa500|80", _
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -8614,9 +8614,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -8703,9 +8703,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -8737,9 +8737,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -8775,9 +8775,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -8808,9 +8808,9 @@ Sub CreatePscShows()
                 "FL4|64|ffa500", _
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -8894,9 +8894,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|79|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -9021,9 +9021,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -9737,18 +9737,18 @@ Sub CreatePscShows()
                 "FL3|100|0000ff", _
                 "FL4|100|ffa500", _
                 "FL5|100|stop", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|60|ffa957", _
                 "gi055|80|ffa957", _
                 "gi056|60|ffa957", _
@@ -9823,18 +9823,18 @@ Sub CreatePscShows()
                 "FL4|80|ffa500", _
                 "SkillshotLight|40|fc7703", _
                 "bg_logo|100|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi053|100|000000", _
                 "gi054|40|ffa957", _
                 "gi055|20|ffa957", _
@@ -9853,18 +9853,18 @@ Sub CreatePscShows()
                 "FL3|40|0000ff", _
                 "FL4|60|ffa500", _
                 "SkillshotLight|20|fc7703", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|stop", _
                 "gi054|20|ffa957", _
                 "gi055|100|000000", _
@@ -9887,18 +9887,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi054|100|000000", _
                 "gi055|100|stop")
         End With
@@ -9910,18 +9910,18 @@ Sub CreatePscShows()
                 "bg_logo|80|ffffff", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi054|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=6.48s
@@ -9995,18 +9995,18 @@ Sub CreatePscShows()
                 "bg_logo|60|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
                 "bg_flash_upper_right|40|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957")
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231")
             With .DOFEvent(128)
                 .Action = "DOF_PULSE"
             End With
@@ -10050,18 +10050,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|stop", _
                 "bg_flash_upper_right|100|stop", _
                 "bg_flash_lower_right|40|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi056|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=6.81s
@@ -10072,18 +10072,18 @@ Sub CreatePscShows()
                 "bg_logo|100|stop", _
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|80|ffa957")
         End With
@@ -10104,18 +10104,18 @@ Sub CreatePscShows()
                 "SkillshotLight|60|fc7703", _
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_lower_right|100|000000", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi054|60|ffa957", _
                 "gi055|80|ffa957")
         End With
@@ -10135,18 +10135,18 @@ Sub CreatePscShows()
                 "SkillshotLight|40|fc7703", _
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|40|ffa957", _
                 "gi055|60|ffa957", _
@@ -10837,7 +10837,7 @@ Sub CreatePscShows()
                 "FL3|80|0000ff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light012|100|bf3957")
+                "Light012|100|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=7.56s
             .Lights = Array( _
@@ -10846,7 +10846,7 @@ Sub CreatePscShows()
                 "l17|100|00ff00", _
                 "l64|100|b4ff00", _
                 "FL3|60|0000ff", _
-                "Light011|100|bf3957")
+                "Light011|100|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=7.59s
             .Lights = Array( _
@@ -10861,7 +10861,7 @@ Sub CreatePscShows()
                 "FL2|80|00ff00", _
                 "FL3|40|0000ff", _
                 "gi027|80|ffa957", _
-                "Light010|100|bf3957", _
+                "Light010|100|d40231", _
                 "gi053|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=7.62s
@@ -10880,7 +10880,7 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|80|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
                 "gi027|60|ffa957", _
-                "Light012|80|bf3957")
+                "Light012|80|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=7.65s
             .Lights = Array( _
@@ -10896,8 +10896,8 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
                 "gi027|40|ffa957", _
-                "Light011|80|bf3957", _
-                "Light012|60|bf3957")
+                "Light011|80|d40231", _
+                "Light012|60|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=7.68s
             .Lights = Array( _
@@ -10921,10 +10921,10 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|40|ffffff", _
                 "bg_flash_lower_right|40|ffffff", _
                 "gi027|20|ffa957", _
-                "Light009|100|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|40|bf3957", _
+                "Light009|100|f502da", _
+                "Light010|80|d40231", _
+                "Light011|60|d40231", _
+                "Light012|40|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|100|ffa957", _
                 "gi058|100|ffa957")
@@ -10956,10 +10956,10 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
                 "gi027|100|000000", _
-                "Light008|100|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|20|bf3957", _
+                "Light008|100|f502da", _
+                "Light010|60|d40231", _
+                "Light011|40|d40231", _
+                "Light012|20|d40231", _
                 "gi053|60|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=7.74s
@@ -10993,9 +10993,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|000000", _
                 "bg_flash_lower_right|100|000000", _
                 "gi027|100|stop", _
-                "Light007|100|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|20|bf3957", _
+                "Light007|100|f502da", _
+                "Light010|40|d40231", _
+                "Light011|20|d40231", _
                 "Light012|100|000000", _
                 "gi053|40|ffa957")
         End With
@@ -11030,7 +11030,7 @@ Sub CreatePscShows()
                 "DeanLight4|80|00ff00", _
                 "bg_flash_upper_right|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light010|20|bf3957", _
+                "Light010|20|d40231", _
                 "Light011|100|000000", _
                 "Light012|100|stop", _
                 "gi053|20|ffa957", _
@@ -11066,8 +11066,8 @@ Sub CreatePscShows()
                 "DeanLight3|80|00ff00", _
                 "DeanLight4|60|00ff00", _
                 "bg_logo|100|ffffff", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
                 "Light010|100|000000", _
                 "Light011|100|stop", _
                 "gi053|100|000000", _
@@ -11109,9 +11109,9 @@ Sub CreatePscShows()
                 "DeanLight4|40|00ff00", _
                 "l28|100|ff6a1a", _
                 "Light006|100|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
+                "Light007|80|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
                 "Light010|100|stop", _
                 "gi053|100|stop", _
                 "gi054|40|ffa957", _
@@ -11146,9 +11146,9 @@ Sub CreatePscShows()
                 "DeanLight3|40|00ff00", _
                 "DeanLight4|20|00ff00", _
                 "Light005|100|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
+                "Light007|60|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
                 "gi054|20|ffa957", _
                 "gi058|20|ffa957")
         End With
@@ -11182,9 +11182,9 @@ Sub CreatePscShows()
                 "l72|100|ff1493", _
                 "bg_logo|80|ffffff", _
                 "Light004|100|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
+                "Light007|40|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
                 "gi054|100|000000", _
                 "gi058|100|000000")
         End With
@@ -11220,7 +11220,7 @@ Sub CreatePscShows()
                 "DeanLight4|100|stop", _
                 "l28|80|ff6a1a", _
                 "bg_logo|60|ffffff", _
-                "Light007|20|d938c7", _
+                "Light007|20|f502da", _
                 "Light008|100|000000", _
                 "Light009|100|000000", _
                 "gi054|100|stop", _
@@ -11280,7 +11280,7 @@ Sub CreatePscShows()
                 "l72|80|ff1493", _
                 "l28|40|ff6a1a", _
                 "bg_logo|20|ffffff", _
-                "Light003|100|78bec0", _
+                "Light003|100|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
@@ -11317,7 +11317,7 @@ Sub CreatePscShows()
                 "l72|60|ff1493", _
                 "l28|20|ff6a1a", _
                 "bg_logo|100|000000", _
-                "Light002|100|78bec0", _
+                "Light002|100|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046")
@@ -11378,7 +11378,7 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
+                "Light001|100|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|100|000000", _
                 "Light006|100|000000", _
@@ -11406,7 +11406,7 @@ Sub CreatePscShows()
                 "FL5|60|ffea00", _
                 "JessLight4|80|ff0000", _
                 "l72|100|000000", _
-                "Light003|80|78bec0", _
+                "Light003|80|49c1c4", _
                 "Light004|100|000000", _
                 "Light005|100|stop", _
                 "Light006|100|stop", _
@@ -11438,8 +11438,8 @@ Sub CreatePscShows()
                 "JessLight3|80|ff0000", _
                 "JessLight4|60|ff0000", _
                 "l72|100|stop", _
-                "Light002|80|78bec0", _
-                "Light003|60|78bec0", _
+                "Light002|80|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|100|stop", _
                 "gi055|40|ffa957", _
                 "gi056|80|ffa957")
@@ -11478,9 +11478,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|80|ffffff", _
                 "bg_flash_upper_left|80|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|80|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|40|49c1c4", _
                 "gi055|20|ffa957", _
                 "gi056|60|ffa957", _
                 "gi057|80|ffa957")
@@ -11512,9 +11512,9 @@ Sub CreatePscShows()
                 "JessLight4|20|ff0000", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_upper_left|60|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|20|49c1c4", _
                 "gi055|100|000000", _
                 "gi056|40|ffa957", _
                 "gi057|60|ffa957")
@@ -11544,8 +11544,8 @@ Sub CreatePscShows()
                 "JessLight4|100|000000", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|20|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|20|49c1c4", _
                 "Light003|100|000000", _
                 "gi055|100|stop", _
                 "gi056|20|ffa957", _
@@ -11578,7 +11578,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|20|78bec0", _
+                "Light001|20|49c1c4", _
                 "Light002|100|000000", _
                 "Light003|100|stop", _
                 "gi056|100|000000", _
@@ -11634,7 +11634,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
                 "gi025|80|ffa957", _
-                "Light001|100|78bec0", _
+                "Light001|100|49c1c4", _
                 "gi057|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=8.37s
@@ -11649,7 +11649,7 @@ Sub CreatePscShows()
                 "FL4|80|ffa500", _
                 "JessLight3|100|ff0000", _
                 "gi025|60|ffa957", _
-                "Light002|100|78bec0", _
+                "Light002|100|49c1c4", _
                 "gi056|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=8.40s
@@ -11685,8 +11685,8 @@ Sub CreatePscShows()
                 "FL5|100|ffea00", _
                 "JessLight1|80|ff0000", _
                 "gi025|20|ffa957", _
-                "Light001|80|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light003|100|49c1c4", _
                 "gi055|100|ffa957", _
                 "gi057|80|ffa957")
             With .DOFEvent(129)
@@ -11717,7 +11717,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|80|ffffff", _
                 "bg_flash_upper_left|80|ffffff", _
                 "gi025|100|000000", _
-                "Light001|60|78bec0", _
+                "Light001|60|49c1c4", _
                 "gi056|80|ffa957", _
                 "gi057|60|ffa957")
         End With
@@ -11752,8 +11752,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_upper_left|60|ffffff", _
                 "gi025|100|stop", _
-                "Light001|40|78bec0", _
-                "Light002|80|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|80|49c1c4", _
                 "gi056|60|ffa957", _
                 "gi057|40|ffa957")
         End With
@@ -11787,9 +11787,9 @@ Sub CreatePscShows()
                 "l72|100|ff1493", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|100|bae046", _
                 "gi055|80|ffa957", _
                 "gi056|40|ffa957", _
@@ -11822,8 +11822,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "Light001|100|000000", _
-                "Light002|40|78bec0", _
-                "Light003|60|78bec0", _
+                "Light002|40|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light005|100|bae046", _
                 "gi055|60|ffa957", _
                 "gi056|20|ffa957", _
@@ -11862,8 +11862,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_upper_left|100|000000", _
                 "Light001|100|stop", _
-                "Light002|20|78bec0", _
-                "Light003|40|78bec0", _
+                "Light002|20|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light006|100|bae046", _
                 "gi055|40|ffa957", _
                 "gi056|100|000000", _
@@ -11900,7 +11900,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_upper_left|100|stop", _
                 "Light002|100|000000", _
-                "Light003|20|78bec0", _
+                "Light003|20|49c1c4", _
                 "Light004|80|bae046", _
                 "gi055|20|ffa957", _
                 "gi056|100|stop")
@@ -11962,7 +11962,7 @@ Sub CreatePscShows()
                 "Light004|40|bae046", _
                 "Light005|60|bae046", _
                 "Light006|80|bae046", _
-                "Light007|100|d938c7", _
+                "Light007|100|f502da", _
                 "gi055|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=8.70s
@@ -11991,7 +11991,7 @@ Sub CreatePscShows()
                 "Light004|20|bae046", _
                 "Light005|40|bae046", _
                 "Light006|60|bae046", _
-                "Light008|100|d938c7")
+                "Light008|100|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=8.73s
             .Lights = Array( _
@@ -12021,7 +12021,7 @@ Sub CreatePscShows()
                 "Light004|100|000000", _
                 "Light005|20|bae046", _
                 "Light006|40|bae046", _
-                "Light009|100|d938c7", _
+                "Light009|100|f502da", _
                 "gi054|100|ffa957", _
                 "gi058|100|ffa957")
         End With
@@ -12054,7 +12054,7 @@ Sub CreatePscShows()
                 "Light004|100|stop", _
                 "Light005|100|000000", _
                 "Light006|20|bae046", _
-                "Light007|80|d938c7")
+                "Light007|80|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=8.79s
             .Lights = Array( _
@@ -12086,8 +12086,8 @@ Sub CreatePscShows()
                 "bg_logo|20|ffffff", _
                 "Light005|100|stop", _
                 "Light006|100|000000", _
-                "Light007|60|d938c7", _
-                "Light008|80|d938c7")
+                "Light007|60|f502da", _
+                "Light008|80|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=8.82s
             .Lights = Array( _
@@ -12121,10 +12121,10 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_logo|100|000000", _
                 "Light006|100|stop", _
-                "Light007|40|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|100|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|60|f502da", _
+                "Light009|80|f502da", _
+                "Light010|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|80|ffa957", _
                 "gi058|80|ffa957")
@@ -12154,10 +12154,10 @@ Sub CreatePscShows()
                 "DeanLight3|60|00ff00", _
                 "DeanLight4|80|00ff00", _
                 "bg_logo|100|stop", _
-                "Light007|20|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|60|d938c7", _
-                "Light011|100|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|40|f502da", _
+                "Light009|60|f502da", _
+                "Light011|100|d40231", _
                 "gi054|60|ffa957", _
                 "gi058|60|ffa957")
         End With
@@ -12192,9 +12192,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
                 "Light007|100|000000", _
-                "Light008|20|d938c7", _
-                "Light009|40|d938c7", _
-                "Light012|100|bf3957", _
+                "Light008|20|f502da", _
+                "Light009|40|f502da", _
+                "Light012|100|d40231", _
                 "gi054|40|ffa957", _
                 "gi058|40|ffa957")
         End With
@@ -12231,8 +12231,8 @@ Sub CreatePscShows()
                 "gi027|100|ffa957", _
                 "Light007|100|stop", _
                 "Light008|100|000000", _
-                "Light009|20|d938c7", _
-                "Light010|80|bf3957", _
+                "Light009|20|f502da", _
+                "Light010|80|d40231", _
                 "gi054|20|ffa957", _
                 "gi058|20|ffa957")
             With .DOFEvent(126)
@@ -12268,8 +12268,8 @@ Sub CreatePscShows()
                 "DeanLight4|20|00ff00", _
                 "Light008|100|stop", _
                 "Light009|100|000000", _
-                "Light010|60|bf3957", _
-                "Light011|80|bf3957", _
+                "Light010|60|d40231", _
+                "Light011|80|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|100|000000", _
                 "gi058|100|000000")
@@ -12303,9 +12303,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|80|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
                 "Light009|100|stop", _
-                "Light010|40|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|80|bf3957", _
+                "Light010|40|d40231", _
+                "Light011|60|d40231", _
+                "Light012|80|d40231", _
                 "gi053|60|ffa957", _
                 "gi054|100|stop", _
                 "gi058|100|stop")
@@ -12341,9 +12341,9 @@ Sub CreatePscShows()
                 "DeanLight4|100|stop", _
                 "bg_flash_upper_right|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light010|20|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|60|bf3957", _
+                "Light010|20|d40231", _
+                "Light011|40|d40231", _
+                "Light012|60|d40231", _
                 "gi053|40|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=9.03s
@@ -12372,8 +12372,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|40|ffffff", _
                 "gi027|80|ffa957", _
                 "Light010|100|000000", _
-                "Light011|20|bf3957", _
-                "Light012|40|bf3957", _
+                "Light011|20|d40231", _
+                "Light012|40|d40231", _
                 "gi053|20|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=9.06s
@@ -12400,7 +12400,7 @@ Sub CreatePscShows()
                 "gi027|60|ffa957", _
                 "Light010|100|stop", _
                 "Light011|100|000000", _
-                "Light012|20|bf3957", _
+                "Light012|20|d40231", _
                 "gi053|100|000000")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=9.09s
@@ -13043,18 +13043,18 @@ Sub CreatePscShows()
                 "FL3|100|0000ff", _
                 "FL4|100|ffa500", _
                 "FL5|100|stop", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|60|ffa957", _
                 "gi055|80|ffa957", _
                 "gi056|60|ffa957", _
@@ -13129,18 +13129,18 @@ Sub CreatePscShows()
                 "FL4|80|ffa500", _
                 "SkillshotLight|40|fc7703", _
                 "bg_logo|100|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi053|100|000000", _
                 "gi054|40|ffa957", _
                 "gi055|20|ffa957", _
@@ -13159,18 +13159,18 @@ Sub CreatePscShows()
                 "FL3|40|0000ff", _
                 "FL4|60|ffa500", _
                 "SkillshotLight|20|fc7703", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|stop", _
                 "gi054|20|ffa957", _
                 "gi055|100|000000", _
@@ -13193,18 +13193,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi054|100|000000", _
                 "gi055|100|stop")
         End With
@@ -13216,18 +13216,18 @@ Sub CreatePscShows()
                 "bg_logo|80|ffffff", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi054|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=10.05s
@@ -13301,18 +13301,18 @@ Sub CreatePscShows()
                 "bg_logo|60|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
                 "bg_flash_upper_right|40|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957")
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231")
             With .DOFEvent(128)
                 .Action = "DOF_PULSE"
             End With
@@ -13356,18 +13356,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|stop", _
                 "bg_flash_upper_right|100|stop", _
                 "bg_flash_lower_right|40|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi056|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=10.38s
@@ -13378,18 +13378,18 @@ Sub CreatePscShows()
                 "bg_logo|100|stop", _
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|80|ffa957")
         End With
@@ -13410,18 +13410,18 @@ Sub CreatePscShows()
                 "SkillshotLight|60|fc7703", _
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_lower_right|100|000000", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi054|60|ffa957", _
                 "gi055|80|ffa957")
         End With
@@ -13441,18 +13441,18 @@ Sub CreatePscShows()
                 "SkillshotLight|40|fc7703", _
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|40|ffa957", _
                 "gi055|60|ffa957", _
@@ -14143,7 +14143,7 @@ Sub CreatePscShows()
                 "FL3|80|0000ff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light012|100|bf3957")
+                "Light012|100|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.13s
             .Lights = Array( _
@@ -14152,7 +14152,7 @@ Sub CreatePscShows()
                 "l17|100|00ff00", _
                 "l64|100|b4ff00", _
                 "FL3|60|0000ff", _
-                "Light011|100|bf3957")
+                "Light011|100|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.16s
             .Lights = Array( _
@@ -14167,7 +14167,7 @@ Sub CreatePscShows()
                 "FL2|80|00ff00", _
                 "FL3|40|0000ff", _
                 "gi027|80|ffa957", _
-                "Light010|100|bf3957", _
+                "Light010|100|d40231", _
                 "gi053|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.19s
@@ -14186,7 +14186,7 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|80|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
                 "gi027|60|ffa957", _
-                "Light012|80|bf3957")
+                "Light012|80|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.22s
             .Lights = Array( _
@@ -14202,8 +14202,8 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
                 "gi027|40|ffa957", _
-                "Light011|80|bf3957", _
-                "Light012|60|bf3957")
+                "Light011|80|d40231", _
+                "Light012|60|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.25s
             .Lights = Array( _
@@ -14227,10 +14227,10 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|40|ffffff", _
                 "bg_flash_lower_right|40|ffffff", _
                 "gi027|20|ffa957", _
-                "Light009|100|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|40|bf3957", _
+                "Light009|100|f502da", _
+                "Light010|80|d40231", _
+                "Light011|60|d40231", _
+                "Light012|40|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|100|ffa957", _
                 "gi058|100|ffa957")
@@ -14262,10 +14262,10 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
                 "gi027|100|000000", _
-                "Light008|100|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|20|bf3957", _
+                "Light008|100|f502da", _
+                "Light010|60|d40231", _
+                "Light011|40|d40231", _
+                "Light012|20|d40231", _
                 "gi053|60|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.31s
@@ -14299,9 +14299,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|000000", _
                 "bg_flash_lower_right|100|000000", _
                 "gi027|100|stop", _
-                "Light007|100|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|20|bf3957", _
+                "Light007|100|f502da", _
+                "Light010|40|d40231", _
+                "Light011|20|d40231", _
                 "Light012|100|000000", _
                 "gi053|40|ffa957")
         End With
@@ -14336,7 +14336,7 @@ Sub CreatePscShows()
                 "DeanLight4|80|00ff00", _
                 "bg_flash_upper_right|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light010|20|bf3957", _
+                "Light010|20|d40231", _
                 "Light011|100|000000", _
                 "Light012|100|stop", _
                 "gi053|20|ffa957", _
@@ -14372,8 +14372,8 @@ Sub CreatePscShows()
                 "DeanLight3|80|00ff00", _
                 "DeanLight4|60|00ff00", _
                 "bg_logo|100|ffffff", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
                 "Light010|100|000000", _
                 "Light011|100|stop", _
                 "gi053|100|000000", _
@@ -14415,9 +14415,9 @@ Sub CreatePscShows()
                 "DeanLight4|40|00ff00", _
                 "l28|100|ff6a1a", _
                 "Light006|100|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
+                "Light007|80|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
                 "Light010|100|stop", _
                 "gi053|100|stop", _
                 "gi054|40|ffa957", _
@@ -14452,9 +14452,9 @@ Sub CreatePscShows()
                 "DeanLight3|40|00ff00", _
                 "DeanLight4|20|00ff00", _
                 "Light005|100|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
+                "Light007|60|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
                 "gi054|20|ffa957", _
                 "gi058|20|ffa957")
         End With
@@ -14488,9 +14488,9 @@ Sub CreatePscShows()
                 "l72|100|ff1493", _
                 "bg_logo|80|ffffff", _
                 "Light004|100|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
+                "Light007|40|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
                 "gi054|100|000000", _
                 "gi058|100|000000")
         End With
@@ -14526,7 +14526,7 @@ Sub CreatePscShows()
                 "DeanLight4|100|stop", _
                 "l28|80|ff6a1a", _
                 "bg_logo|60|ffffff", _
-                "Light007|20|d938c7", _
+                "Light007|20|f502da", _
                 "Light008|100|000000", _
                 "Light009|100|000000", _
                 "gi054|100|stop", _
@@ -14586,7 +14586,7 @@ Sub CreatePscShows()
                 "l72|80|ff1493", _
                 "l28|40|ff6a1a", _
                 "bg_logo|20|ffffff", _
-                "Light003|100|78bec0", _
+                "Light003|100|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
@@ -14623,7 +14623,7 @@ Sub CreatePscShows()
                 "l72|60|ff1493", _
                 "l28|20|ff6a1a", _
                 "bg_logo|100|000000", _
-                "Light002|100|78bec0", _
+                "Light002|100|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046")
@@ -14684,7 +14684,7 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
+                "Light001|100|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|100|000000", _
                 "Light006|100|000000", _
@@ -14712,7 +14712,7 @@ Sub CreatePscShows()
                 "FL5|60|ffea00", _
                 "JessLight4|80|ff0000", _
                 "l72|100|000000", _
-                "Light003|80|78bec0", _
+                "Light003|80|49c1c4", _
                 "Light004|100|000000", _
                 "Light005|100|stop", _
                 "Light006|100|stop", _
@@ -14744,8 +14744,8 @@ Sub CreatePscShows()
                 "JessLight3|80|ff0000", _
                 "JessLight4|60|ff0000", _
                 "l72|100|stop", _
-                "Light002|80|78bec0", _
-                "Light003|60|78bec0", _
+                "Light002|80|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|100|stop", _
                 "gi055|40|ffa957", _
                 "gi056|80|ffa957")
@@ -14784,9 +14784,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|80|ffffff", _
                 "bg_flash_upper_left|80|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|80|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|40|49c1c4", _
                 "gi055|20|ffa957", _
                 "gi056|60|ffa957", _
                 "gi057|80|ffa957")
@@ -14818,9 +14818,9 @@ Sub CreatePscShows()
                 "JessLight4|20|ff0000", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_upper_left|60|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|20|49c1c4", _
                 "gi055|100|000000", _
                 "gi056|40|ffa957", _
                 "gi057|60|ffa957")
@@ -14850,8 +14850,8 @@ Sub CreatePscShows()
                 "JessLight4|100|000000", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|20|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|20|49c1c4", _
                 "Light003|100|000000", _
                 "gi055|100|stop", _
                 "gi056|20|ffa957", _
@@ -14884,7 +14884,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|20|78bec0", _
+                "Light001|20|49c1c4", _
                 "Light002|100|000000", _
                 "Light003|100|stop", _
                 "gi056|100|000000", _
@@ -14940,7 +14940,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
                 "gi025|80|ffa957", _
-                "Light001|100|78bec0", _
+                "Light001|100|49c1c4", _
                 "gi057|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.94s
@@ -14955,7 +14955,7 @@ Sub CreatePscShows()
                 "FL4|80|ffa500", _
                 "JessLight3|100|ff0000", _
                 "gi025|60|ffa957", _
-                "Light002|100|78bec0", _
+                "Light002|100|49c1c4", _
                 "gi056|100|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=11.97s
@@ -14991,8 +14991,8 @@ Sub CreatePscShows()
                 "FL5|100|ffea00", _
                 "JessLight1|80|ff0000", _
                 "gi025|20|ffa957", _
-                "Light001|80|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light003|100|49c1c4", _
                 "gi055|100|ffa957", _
                 "gi057|80|ffa957")
             With .DOFEvent(129)
@@ -15023,7 +15023,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|80|ffffff", _
                 "bg_flash_upper_left|80|ffffff", _
                 "gi025|100|000000", _
-                "Light001|60|78bec0", _
+                "Light001|60|49c1c4", _
                 "gi056|80|ffa957", _
                 "gi057|60|ffa957")
         End With
@@ -15058,8 +15058,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_upper_left|60|ffffff", _
                 "gi025|100|stop", _
-                "Light001|40|78bec0", _
-                "Light002|80|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|80|49c1c4", _
                 "gi056|60|ffa957", _
                 "gi057|40|ffa957")
         End With
@@ -15093,9 +15093,9 @@ Sub CreatePscShows()
                 "l72|100|ff1493", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_upper_left|40|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|100|bae046", _
                 "gi055|80|ffa957", _
                 "gi056|40|ffa957", _
@@ -15128,8 +15128,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "Light001|100|000000", _
-                "Light002|40|78bec0", _
-                "Light003|60|78bec0", _
+                "Light002|40|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light005|100|bae046", _
                 "gi055|60|ffa957", _
                 "gi056|20|ffa957", _
@@ -15168,8 +15168,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_upper_left|100|000000", _
                 "Light001|100|stop", _
-                "Light002|20|78bec0", _
-                "Light003|40|78bec0", _
+                "Light002|20|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light006|100|bae046", _
                 "gi055|40|ffa957", _
                 "gi056|100|000000", _
@@ -15206,7 +15206,7 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_upper_left|100|stop", _
                 "Light002|100|000000", _
-                "Light003|20|78bec0", _
+                "Light003|20|49c1c4", _
                 "Light004|80|bae046", _
                 "gi055|20|ffa957", _
                 "gi056|100|stop")
@@ -15268,7 +15268,7 @@ Sub CreatePscShows()
                 "Light004|40|bae046", _
                 "Light005|60|bae046", _
                 "Light006|80|bae046", _
-                "Light007|100|d938c7", _
+                "Light007|100|f502da", _
                 "gi055|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.27s
@@ -15297,7 +15297,7 @@ Sub CreatePscShows()
                 "Light004|20|bae046", _
                 "Light005|40|bae046", _
                 "Light006|60|bae046", _
-                "Light008|100|d938c7")
+                "Light008|100|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.30s
             .Lights = Array( _
@@ -15327,7 +15327,7 @@ Sub CreatePscShows()
                 "Light004|100|000000", _
                 "Light005|20|bae046", _
                 "Light006|40|bae046", _
-                "Light009|100|d938c7", _
+                "Light009|100|f502da", _
                 "gi054|100|ffa957", _
                 "gi058|100|ffa957")
         End With
@@ -15360,7 +15360,7 @@ Sub CreatePscShows()
                 "Light004|100|stop", _
                 "Light005|100|000000", _
                 "Light006|20|bae046", _
-                "Light007|80|d938c7")
+                "Light007|80|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.36s
             .Lights = Array( _
@@ -15392,8 +15392,8 @@ Sub CreatePscShows()
                 "bg_logo|20|ffffff", _
                 "Light005|100|stop", _
                 "Light006|100|000000", _
-                "Light007|60|d938c7", _
-                "Light008|80|d938c7")
+                "Light007|60|f502da", _
+                "Light008|80|f502da")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.39s
             .Lights = Array( _
@@ -15427,10 +15427,10 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_logo|100|000000", _
                 "Light006|100|stop", _
-                "Light007|40|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|100|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|60|f502da", _
+                "Light009|80|f502da", _
+                "Light010|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|80|ffa957", _
                 "gi058|80|ffa957")
@@ -15460,10 +15460,10 @@ Sub CreatePscShows()
                 "DeanLight3|60|00ff00", _
                 "DeanLight4|80|00ff00", _
                 "bg_logo|100|stop", _
-                "Light007|20|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|60|d938c7", _
-                "Light011|100|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|40|f502da", _
+                "Light009|60|f502da", _
+                "Light011|100|d40231", _
                 "gi054|60|ffa957", _
                 "gi058|60|ffa957")
         End With
@@ -15498,9 +15498,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
                 "Light007|100|000000", _
-                "Light008|20|d938c7", _
-                "Light009|40|d938c7", _
-                "Light012|100|bf3957", _
+                "Light008|20|f502da", _
+                "Light009|40|f502da", _
+                "Light012|100|d40231", _
                 "gi054|40|ffa957", _
                 "gi058|40|ffa957")
         End With
@@ -15537,8 +15537,8 @@ Sub CreatePscShows()
                 "gi027|100|ffa957", _
                 "Light007|100|stop", _
                 "Light008|100|000000", _
-                "Light009|20|d938c7", _
-                "Light010|80|bf3957", _
+                "Light009|20|f502da", _
+                "Light010|80|d40231", _
                 "gi054|20|ffa957", _
                 "gi058|20|ffa957")
             With .DOFEvent(126)
@@ -15574,8 +15574,8 @@ Sub CreatePscShows()
                 "DeanLight4|20|00ff00", _
                 "Light008|100|stop", _
                 "Light009|100|000000", _
-                "Light010|60|bf3957", _
-                "Light011|80|bf3957", _
+                "Light010|60|d40231", _
+                "Light011|80|d40231", _
                 "gi053|80|ffa957", _
                 "gi054|100|000000", _
                 "gi058|100|000000")
@@ -15609,9 +15609,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|80|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
                 "Light009|100|stop", _
-                "Light010|40|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|80|bf3957", _
+                "Light010|40|d40231", _
+                "Light011|60|d40231", _
+                "Light012|80|d40231", _
                 "gi053|60|ffa957", _
                 "gi054|100|stop", _
                 "gi058|100|stop")
@@ -15647,9 +15647,9 @@ Sub CreatePscShows()
                 "DeanLight4|100|stop", _
                 "bg_flash_upper_right|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light010|20|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|60|bf3957", _
+                "Light010|20|d40231", _
+                "Light011|40|d40231", _
+                "Light012|60|d40231", _
                 "gi053|40|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.60s
@@ -15678,8 +15678,8 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|40|ffffff", _
                 "gi027|80|ffa957", _
                 "Light010|100|000000", _
-                "Light011|20|bf3957", _
-                "Light012|40|bf3957", _
+                "Light011|20|d40231", _
+                "Light012|40|d40231", _
                 "gi053|20|ffa957")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.63s
@@ -15706,7 +15706,7 @@ Sub CreatePscShows()
                 "gi027|60|ffa957", _
                 "Light010|100|stop", _
                 "Light011|100|000000", _
-                "Light012|20|bf3957", _
+                "Light012|20|d40231", _
                 "gi053|100|000000")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=12.66s
@@ -15840,18 +15840,18 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|30|ffffff", _
                 "gi025|30|ffa957", _
                 "gi027|30|ffa957", _
-                "Light001|30|78bec0", _
-                "Light002|30|78bec0", _
-                "Light003|30|78bec0", _
+                "Light001|30|49c1c4", _
+                "Light002|30|49c1c4", _
+                "Light003|30|49c1c4", _
                 "Light004|30|bae046", _
                 "Light005|30|bae046", _
                 "Light006|30|bae046", _
-                "Light007|30|d938c7", _
-                "Light008|30|d938c7", _
-                "Light009|30|d938c7", _
-                "Light010|30|bf3957", _
-                "Light011|30|bf3957", _
-                "Light012|30|bf3957", _
+                "Light007|30|f502da", _
+                "Light008|30|f502da", _
+                "Light009|30|f502da", _
+                "Light010|30|d40231", _
+                "Light011|30|d40231", _
+                "Light012|30|d40231", _
                 "gi053|30|ffa957", _
                 "gi054|30|ffa957", _
                 "gi055|30|ffa957", _
@@ -23713,12 +23713,12 @@ Sub CreatePscShows()
                 "Light004|100|stop", _
                 "Light005|100|stop", _
                 "Light006|100|stop", _
-                "Light007|70|d938c7", _
-                "Light008|70|d938c7", _
-                "Light009|70|d938c7", _
-                "Light010|70|bf3957", _
-                "Light011|70|bf3957", _
-                "Light012|70|bf3957", _
+                "Light007|70|f502da", _
+                "Light008|70|f502da", _
+                "Light009|70|f502da", _
+                "Light010|70|d40231", _
+                "Light011|70|d40231", _
+                "Light012|70|d40231", _
                 "gi053|70|ffa957", _
                 "gi054|70|ffa957", _
                 "gi055|100|stop", _
@@ -23915,12 +23915,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -24049,12 +24049,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -24091,12 +24091,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -24128,12 +24128,12 @@ Sub CreatePscShows()
                 "l28|47|ff6a1a", _
                 "bg_flash_upper_right|47|ffffff", _
                 "bg_flash_lower_right|47|ffffff", _
-                "Light007|47|d938c7", _
-                "Light008|47|d938c7", _
-                "Light009|47|d938c7", _
-                "Light010|47|bf3957", _
-                "Light011|47|bf3957", _
-                "Light012|47|bf3957", _
+                "Light007|47|f502da", _
+                "Light008|47|f502da", _
+                "Light009|47|f502da", _
+                "Light010|47|d40231", _
+                "Light011|47|d40231", _
+                "Light012|47|d40231", _
                 "gi053|47|ffa957", _
                 "gi054|47|ffa957")
         End With
@@ -24169,9 +24169,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -24237,18 +24237,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|29|ffffff", _
                 "bg_flash_lower_right|29|ffffff", _
                 "gi025|70|ffa957", _
-                "Light001|70|78bec0", _
-                "Light002|70|78bec0", _
-                "Light003|70|78bec0", _
+                "Light001|70|49c1c4", _
+                "Light002|70|49c1c4", _
+                "Light003|70|49c1c4", _
                 "Light004|70|bae046", _
                 "Light005|70|bae046", _
                 "Light006|70|bae046", _
-                "Light007|29|d938c7", _
-                "Light008|29|d938c7", _
-                "Light009|29|d938c7", _
-                "Light010|29|bf3957", _
-                "Light011|29|bf3957", _
-                "Light012|29|bf3957", _
+                "Light007|29|f502da", _
+                "Light008|29|f502da", _
+                "Light009|29|f502da", _
+                "Light010|29|d40231", _
+                "Light011|29|d40231", _
+                "Light012|29|d40231", _
                 "gi053|29|ffa957", _
                 "gi054|29|ffa957", _
                 "gi055|70|ffa957", _
@@ -24324,18 +24324,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|12|ffffff", _
                 "bg_flash_lower_right|12|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
-                "Light007|12|d938c7", _
-                "Light008|12|d938c7", _
-                "Light009|12|d938c7", _
-                "Light010|12|bf3957", _
-                "Light011|12|bf3957", _
-                "Light012|12|bf3957", _
+                "Light007|12|f502da", _
+                "Light008|12|f502da", _
+                "Light009|12|f502da", _
+                "Light010|12|d40231", _
+                "Light011|12|d40231", _
+                "Light012|12|d40231", _
                 "gi053|12|ffa957", _
                 "gi054|12|ffa957", _
                 "gi055|52|ffa957", _
@@ -24400,9 +24400,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|100|000000", _
                 "bg_flash_lower_right|100|000000", _
                 "gi025|35|ffa957", _
-                "Light001|35|78bec0", _
-                "Light002|35|78bec0", _
-                "Light003|35|78bec0", _
+                "Light001|35|49c1c4", _
+                "Light002|35|49c1c4", _
+                "Light003|35|49c1c4", _
                 "Light004|35|bae046", _
                 "Light005|35|bae046", _
                 "Light006|35|bae046", _
@@ -24487,9 +24487,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|18|ffffff", _
                 "bg_flash_upper_left|18|ffffff", _
                 "gi025|18|ffa957", _
-                "Light001|18|78bec0", _
-                "Light002|18|78bec0", _
-                "Light003|18|78bec0", _
+                "Light001|18|49c1c4", _
+                "Light002|18|49c1c4", _
+                "Light003|18|49c1c4", _
                 "Light004|18|bae046", _
                 "Light005|18|bae046", _
                 "Light006|18|bae046", _
@@ -24608,12 +24608,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -24808,12 +24808,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -24942,12 +24942,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -24984,12 +24984,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -25054,12 +25054,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|41|ffffff", _
                 "bg_flash_lower_right|41|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|41|d938c7", _
-                "Light008|41|d938c7", _
-                "Light009|41|d938c7", _
-                "Light010|41|bf3957", _
-                "Light011|41|bf3957", _
-                "Light012|41|bf3957", _
+                "Light007|41|f502da", _
+                "Light008|41|f502da", _
+                "Light009|41|f502da", _
+                "Light010|41|d40231", _
+                "Light011|41|d40231", _
+                "Light012|41|d40231", _
                 "gi053|41|ffa957", _
                 "gi054|41|ffa957")
         End With
@@ -25124,12 +25124,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|23|ffffff", _
                 "bg_flash_lower_right|23|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|23|d938c7", _
-                "Light008|23|d938c7", _
-                "Light009|23|d938c7", _
-                "Light010|23|bf3957", _
-                "Light011|23|bf3957", _
-                "Light012|23|bf3957", _
+                "Light007|23|f502da", _
+                "Light008|23|f502da", _
+                "Light009|23|f502da", _
+                "Light010|23|d40231", _
+                "Light011|23|d40231", _
+                "Light012|23|d40231", _
                 "gi053|23|ffa957", _
                 "gi054|23|ffa957")
             With .DOFEvent(125)
@@ -25236,12 +25236,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|6|ffffff", _
                 "bg_flash_lower_right|6|ffffff", _
                 "gi025|47|ffa957", _
-                "Light007|6|d938c7", _
-                "Light008|6|d938c7", _
-                "Light009|6|d938c7", _
-                "Light010|6|bf3957", _
-                "Light011|6|bf3957", _
-                "Light012|6|bf3957", _
+                "Light007|6|f502da", _
+                "Light008|6|f502da", _
+                "Light009|6|f502da", _
+                "Light010|6|d40231", _
+                "Light011|6|d40231", _
+                "Light012|6|d40231", _
                 "gi053|6|ffa957", _
                 "gi054|6|ffa957")
         End With
@@ -25487,12 +25487,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -25605,9 +25605,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -25737,12 +25737,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -25855,9 +25855,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -25987,12 +25987,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -26187,12 +26187,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -26321,12 +26321,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -26363,12 +26363,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -26400,12 +26400,12 @@ Sub CreatePscShows()
                 "l28|47|ff6a1a", _
                 "bg_flash_upper_right|47|ffffff", _
                 "bg_flash_lower_right|47|ffffff", _
-                "Light007|47|d938c7", _
-                "Light008|47|d938c7", _
-                "Light009|47|d938c7", _
-                "Light010|47|bf3957", _
-                "Light011|47|bf3957", _
-                "Light012|47|bf3957", _
+                "Light007|47|f502da", _
+                "Light008|47|f502da", _
+                "Light009|47|f502da", _
+                "Light010|47|d40231", _
+                "Light011|47|d40231", _
+                "Light012|47|d40231", _
                 "gi053|47|ffa957", _
                 "gi054|47|ffa957")
         End With
@@ -26482,12 +26482,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|29|ffffff", _
                 "bg_flash_lower_right|29|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|29|d938c7", _
-                "Light008|29|d938c7", _
-                "Light009|29|d938c7", _
-                "Light010|29|bf3957", _
-                "Light011|29|bf3957", _
-                "Light012|29|bf3957", _
+                "Light007|29|f502da", _
+                "Light008|29|f502da", _
+                "Light009|29|f502da", _
+                "Light010|29|d40231", _
+                "Light011|29|d40231", _
+                "Light012|29|d40231", _
                 "gi053|29|ffa957", _
                 "gi054|29|ffa957")
         End With
@@ -26548,12 +26548,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|12|ffffff", _
                 "bg_flash_lower_right|12|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|12|d938c7", _
-                "Light008|12|d938c7", _
-                "Light009|12|d938c7", _
-                "Light010|12|bf3957", _
-                "Light011|12|bf3957", _
-                "Light012|12|bf3957", _
+                "Light007|12|f502da", _
+                "Light008|12|f502da", _
+                "Light009|12|f502da", _
+                "Light010|12|d40231", _
+                "Light011|12|d40231", _
+                "Light012|12|d40231", _
                 "gi053|12|ffa957", _
                 "gi054|12|ffa957")
         End With
@@ -26751,12 +26751,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -26951,12 +26951,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -27085,12 +27085,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -27127,12 +27127,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -27185,12 +27185,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|41|ffffff", _
                 "bg_flash_lower_right|41|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|41|d938c7", _
-                "Light008|41|d938c7", _
-                "Light009|41|d938c7", _
-                "Light010|41|bf3957", _
-                "Light011|41|bf3957", _
-                "Light012|41|bf3957", _
+                "Light007|41|f502da", _
+                "Light008|41|f502da", _
+                "Light009|41|f502da", _
+                "Light010|41|d40231", _
+                "Light011|41|d40231", _
+                "Light012|41|d40231", _
                 "gi053|41|ffa957", _
                 "gi054|41|ffa957")
         End With
@@ -27243,12 +27243,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|23|ffffff", _
                 "bg_flash_lower_right|23|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|23|d938c7", _
-                "Light008|23|d938c7", _
-                "Light009|23|d938c7", _
-                "Light010|23|bf3957", _
-                "Light011|23|bf3957", _
-                "Light012|23|bf3957", _
+                "Light007|23|f502da", _
+                "Light008|23|f502da", _
+                "Light009|23|f502da", _
+                "Light010|23|d40231", _
+                "Light011|23|d40231", _
+                "Light012|23|d40231", _
                 "gi053|23|ffa957", _
                 "gi054|23|ffa957")
             With .DOFEvent(125)
@@ -27331,12 +27331,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|6|ffffff", _
                 "bg_flash_lower_right|6|ffffff", _
                 "gi025|47|ffa957", _
-                "Light007|6|d938c7", _
-                "Light008|6|d938c7", _
-                "Light009|6|d938c7", _
-                "Light010|6|bf3957", _
-                "Light011|6|bf3957", _
-                "Light012|6|bf3957", _
+                "Light007|6|f502da", _
+                "Light008|6|f502da", _
+                "Light009|6|f502da", _
+                "Light010|6|d40231", _
+                "Light011|6|d40231", _
+                "Light012|6|d40231", _
                 "gi053|6|ffa957", _
                 "gi054|6|ffa957")
         End With
@@ -27534,12 +27534,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -27734,12 +27734,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -27887,12 +27887,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -27952,12 +27952,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
                 "gi027|52|ffa957", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957", _
                 "gi058|52|ffa957")
@@ -28067,12 +28067,12 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|35|ffffff", _
                 "gi025|70|ffa957", _
                 "gi027|35|ffa957", _
-                "Light007|35|d938c7", _
-                "Light008|35|d938c7", _
-                "Light009|35|d938c7", _
-                "Light010|35|bf3957", _
-                "Light011|35|bf3957", _
-                "Light012|35|bf3957", _
+                "Light007|35|f502da", _
+                "Light008|35|f502da", _
+                "Light009|35|f502da", _
+                "Light010|35|d40231", _
+                "Light011|35|d40231", _
+                "Light012|35|d40231", _
                 "gi053|35|ffa957", _
                 "gi054|35|ffa957", _
                 "gi058|35|ffa957")
@@ -28119,12 +28119,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|18|ffffff", _
                 "bg_flash_lower_right|18|ffffff", _
                 "gi027|18|ffa957", _
-                "Light007|18|d938c7", _
-                "Light008|18|d938c7", _
-                "Light009|18|d938c7", _
-                "Light010|18|bf3957", _
-                "Light011|18|bf3957", _
-                "Light012|18|bf3957", _
+                "Light007|18|f502da", _
+                "Light008|18|f502da", _
+                "Light009|18|f502da", _
+                "Light010|18|d40231", _
+                "Light011|18|d40231", _
+                "Light012|18|d40231", _
                 "gi053|18|ffa957", _
                 "gi054|18|ffa957", _
                 "gi058|18|ffa957")
@@ -28444,9 +28444,9 @@ Sub CreatePscShows()
                 "FL4|70|ffa500|40", _
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -28546,18 +28546,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi055|70|ffa957|40", _
@@ -28784,9 +28784,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -28839,9 +28839,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff", _
                 "bg_flash_upper_left|70|ffffff", _
                 "gi025|70|ffa957", _
-                "Light001|70|78bec0", _
-                "Light002|70|78bec0", _
-                "Light003|70|78bec0", _
+                "Light001|70|49c1c4", _
+                "Light002|70|49c1c4", _
+                "Light003|70|49c1c4", _
                 "Light004|70|bae046", _
                 "Light005|70|bae046", _
                 "Light006|70|bae046", _
@@ -28905,9 +28905,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -28960,9 +28960,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|35|ffffff", _
                 "bg_flash_upper_left|35|ffffff", _
                 "gi025|35|ffa957", _
-                "Light001|35|78bec0", _
-                "Light002|35|78bec0", _
-                "Light003|35|78bec0", _
+                "Light001|35|49c1c4", _
+                "Light002|35|49c1c4", _
+                "Light003|35|49c1c4", _
                 "Light004|35|bae046", _
                 "Light005|35|bae046", _
                 "Light006|35|bae046", _
@@ -29018,9 +29018,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|18|ffffff", _
                 "bg_flash_upper_left|18|ffffff", _
                 "gi025|18|ffa957", _
-                "Light001|18|78bec0", _
-                "Light002|18|78bec0", _
-                "Light003|18|78bec0", _
+                "Light001|18|49c1c4", _
+                "Light002|18|49c1c4", _
+                "Light003|18|49c1c4", _
                 "Light004|18|bae046", _
                 "Light005|18|bae046", _
                 "Light006|18|bae046", _
@@ -29139,12 +29139,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -29339,12 +29339,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -29473,12 +29473,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -29515,12 +29515,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -29573,12 +29573,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|41|ffffff", _
                 "bg_flash_lower_right|41|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|41|d938c7", _
-                "Light008|41|d938c7", _
-                "Light009|41|d938c7", _
-                "Light010|41|bf3957", _
-                "Light011|41|bf3957", _
-                "Light012|41|bf3957", _
+                "Light007|41|f502da", _
+                "Light008|41|f502da", _
+                "Light009|41|f502da", _
+                "Light010|41|d40231", _
+                "Light011|41|d40231", _
+                "Light012|41|d40231", _
                 "gi053|41|ffa957", _
                 "gi054|41|ffa957")
         End With
@@ -29631,12 +29631,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|23|ffffff", _
                 "bg_flash_lower_right|23|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|23|d938c7", _
-                "Light008|23|d938c7", _
-                "Light009|23|d938c7", _
-                "Light010|23|bf3957", _
-                "Light011|23|bf3957", _
-                "Light012|23|bf3957", _
+                "Light007|23|f502da", _
+                "Light008|23|f502da", _
+                "Light009|23|f502da", _
+                "Light010|23|d40231", _
+                "Light011|23|d40231", _
+                "Light012|23|d40231", _
                 "gi053|23|ffa957", _
                 "gi054|23|ffa957")
             With .DOFEvent(125)
@@ -29719,12 +29719,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|6|ffffff", _
                 "bg_flash_lower_right|6|ffffff", _
                 "gi025|47|ffa957", _
-                "Light007|6|d938c7", _
-                "Light008|6|d938c7", _
-                "Light009|6|d938c7", _
-                "Light010|6|bf3957", _
-                "Light011|6|bf3957", _
-                "Light012|6|bf3957", _
+                "Light007|6|f502da", _
+                "Light008|6|f502da", _
+                "Light009|6|f502da", _
+                "Light010|6|d40231", _
+                "Light011|6|d40231", _
+                "Light012|6|d40231", _
                 "gi053|6|ffa957", _
                 "gi054|6|ffa957")
         End With
@@ -29906,9 +29906,9 @@ Sub CreatePscShows()
                 "FL4|70|ffa500|40", _
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -30008,18 +30008,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi055|70|ffa957|40", _
@@ -30275,9 +30275,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -30349,9 +30349,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|70|ffffff", _
                 "gi025|70|ffa957", _
                 "gi027|35|ffa957", _
-                "Light001|70|78bec0", _
-                "Light002|70|78bec0", _
-                "Light003|70|78bec0", _
+                "Light001|70|49c1c4", _
+                "Light002|70|49c1c4", _
+                "Light003|70|49c1c4", _
                 "Light004|70|bae046", _
                 "Light005|70|bae046", _
                 "Light006|70|bae046", _
@@ -30439,9 +30439,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -30513,9 +30513,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|41|ffffff", _
                 "gi025|41|ffa957", _
                 "gi027|100|000000", _
-                "Light001|41|78bec0", _
-                "Light002|41|78bec0", _
-                "Light003|41|78bec0", _
+                "Light001|41|49c1c4", _
+                "Light002|41|49c1c4", _
+                "Light003|41|49c1c4", _
                 "Light004|41|bae046", _
                 "Light005|41|bae046", _
                 "Light006|41|bae046", _
@@ -30588,9 +30588,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|23|ffffff", _
                 "gi025|23|ffa957", _
                 "gi027|100|stop", _
-                "Light001|23|78bec0", _
-                "Light002|23|78bec0", _
-                "Light003|23|78bec0", _
+                "Light001|23|49c1c4", _
+                "Light002|23|49c1c4", _
+                "Light003|23|49c1c4", _
                 "Light004|23|bae046", _
                 "Light005|23|bae046", _
                 "Light006|23|bae046", _
@@ -30631,9 +30631,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|6|ffffff", _
                 "bg_flash_upper_left|6|ffffff", _
                 "gi025|6|ffa957", _
-                "Light001|6|78bec0", _
-                "Light002|6|78bec0", _
-                "Light003|6|78bec0", _
+                "Light001|6|49c1c4", _
+                "Light002|6|49c1c4", _
+                "Light003|6|49c1c4", _
                 "Light004|6|bae046", _
                 "Light005|6|bae046", _
                 "Light006|6|bae046", _
@@ -30752,12 +30752,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -30952,12 +30952,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -31086,12 +31086,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -31128,12 +31128,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -31210,12 +31210,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|35|ffffff", _
                 "bg_flash_lower_right|35|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|35|d938c7", _
-                "Light008|35|d938c7", _
-                "Light009|35|d938c7", _
-                "Light010|35|bf3957", _
-                "Light011|35|bf3957", _
-                "Light012|35|bf3957", _
+                "Light007|35|f502da", _
+                "Light008|35|f502da", _
+                "Light009|35|f502da", _
+                "Light010|35|d40231", _
+                "Light011|35|d40231", _
+                "Light012|35|d40231", _
                 "gi053|35|ffa957", _
                 "gi054|35|ffa957")
         End With
@@ -31276,12 +31276,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|18|ffffff", _
                 "bg_flash_lower_right|18|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|18|d938c7", _
-                "Light008|18|d938c7", _
-                "Light009|18|d938c7", _
-                "Light010|18|bf3957", _
-                "Light011|18|bf3957", _
-                "Light012|18|bf3957", _
+                "Light007|18|f502da", _
+                "Light008|18|f502da", _
+                "Light009|18|f502da", _
+                "Light010|18|d40231", _
+                "Light011|18|d40231", _
+                "Light012|18|d40231", _
                 "gi053|18|ffa957", _
                 "gi054|18|ffa957")
         End With
@@ -31460,9 +31460,9 @@ Sub CreatePscShows()
                 "FL4|70|ffa500|40", _
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -31562,18 +31562,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi055|70|ffa957|40", _
@@ -31797,9 +31797,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -31852,9 +31852,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff", _
                 "bg_flash_upper_left|70|ffffff", _
                 "gi025|70|ffa957", _
-                "Light001|70|78bec0", _
-                "Light002|70|78bec0", _
-                "Light003|70|78bec0", _
+                "Light001|70|49c1c4", _
+                "Light002|70|49c1c4", _
+                "Light003|70|49c1c4", _
                 "Light004|70|bae046", _
                 "Light005|70|bae046", _
                 "Light006|70|bae046", _
@@ -31903,9 +31903,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
                 "gi025|52|ffa957", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -31958,9 +31958,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|47|ffffff", _
                 "bg_flash_upper_left|47|ffffff", _
                 "gi025|47|ffa957", _
-                "Light001|47|78bec0", _
-                "Light002|47|78bec0", _
-                "Light003|47|78bec0", _
+                "Light001|47|49c1c4", _
+                "Light002|47|49c1c4", _
+                "Light003|47|49c1c4", _
                 "Light004|47|bae046", _
                 "Light005|47|bae046", _
                 "Light006|47|bae046", _
@@ -32013,9 +32013,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|29|ffffff", _
                 "bg_flash_upper_left|29|ffffff", _
                 "gi025|29|ffa957", _
-                "Light001|29|78bec0", _
-                "Light002|29|78bec0", _
-                "Light003|29|78bec0", _
+                "Light001|29|49c1c4", _
+                "Light002|29|49c1c4", _
+                "Light003|29|49c1c4", _
                 "Light004|29|bae046", _
                 "Light005|29|bae046", _
                 "Light006|29|bae046", _
@@ -32071,9 +32071,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|12|ffffff", _
                 "bg_flash_upper_left|12|ffffff", _
                 "gi025|12|ffa957", _
-                "Light001|12|78bec0", _
-                "Light002|12|78bec0", _
-                "Light003|12|78bec0", _
+                "Light001|12|49c1c4", _
+                "Light002|12|49c1c4", _
+                "Light003|12|49c1c4", _
                 "Light004|12|bae046", _
                 "Light005|12|bae046", _
                 "Light006|12|bae046", _
@@ -32192,12 +32192,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -32392,12 +32392,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -32526,12 +32526,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -32568,12 +32568,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -32626,12 +32626,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|41|ffffff", _
                 "bg_flash_lower_right|41|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|41|d938c7", _
-                "Light008|41|d938c7", _
-                "Light009|41|d938c7", _
-                "Light010|41|bf3957", _
-                "Light011|41|bf3957", _
-                "Light012|41|bf3957", _
+                "Light007|41|f502da", _
+                "Light008|41|f502da", _
+                "Light009|41|f502da", _
+                "Light010|41|d40231", _
+                "Light011|41|d40231", _
+                "Light012|41|d40231", _
                 "gi053|41|ffa957", _
                 "gi054|41|ffa957")
         End With
@@ -32684,12 +32684,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|23|ffffff", _
                 "bg_flash_lower_right|23|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|23|d938c7", _
-                "Light008|23|d938c7", _
-                "Light009|23|d938c7", _
-                "Light010|23|bf3957", _
-                "Light011|23|bf3957", _
-                "Light012|23|bf3957", _
+                "Light007|23|f502da", _
+                "Light008|23|f502da", _
+                "Light009|23|f502da", _
+                "Light010|23|d40231", _
+                "Light011|23|d40231", _
+                "Light012|23|d40231", _
                 "gi053|23|ffa957", _
                 "gi054|23|ffa957")
             With .DOFEvent(125)
@@ -32772,12 +32772,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|6|ffffff", _
                 "bg_flash_lower_right|6|ffffff", _
                 "gi025|47|ffa957", _
-                "Light007|6|d938c7", _
-                "Light008|6|d938c7", _
-                "Light009|6|d938c7", _
-                "Light010|6|bf3957", _
-                "Light011|6|bf3957", _
-                "Light012|6|bf3957", _
+                "Light007|6|f502da", _
+                "Light008|6|f502da", _
+                "Light009|6|f502da", _
+                "Light010|6|d40231", _
+                "Light011|6|d40231", _
+                "Light012|6|d40231", _
                 "gi053|6|ffa957", _
                 "gi054|6|ffa957")
         End With
@@ -32975,12 +32975,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -33093,9 +33093,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -33225,12 +33225,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -33343,9 +33343,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
                 "gi025|70|ffa957|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -33475,12 +33475,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -33675,12 +33675,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -33809,12 +33809,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -33851,12 +33851,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -33888,12 +33888,12 @@ Sub CreatePscShows()
                 "l28|47|ff6a1a", _
                 "bg_flash_upper_right|47|ffffff", _
                 "bg_flash_lower_right|47|ffffff", _
-                "Light007|47|d938c7", _
-                "Light008|47|d938c7", _
-                "Light009|47|d938c7", _
-                "Light010|47|bf3957", _
-                "Light011|47|bf3957", _
-                "Light012|47|bf3957", _
+                "Light007|47|f502da", _
+                "Light008|47|f502da", _
+                "Light009|47|f502da", _
+                "Light010|47|d40231", _
+                "Light011|47|d40231", _
+                "Light012|47|d40231", _
                 "gi053|47|ffa957", _
                 "gi054|47|ffa957")
         End With
@@ -33970,12 +33970,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|29|ffffff", _
                 "bg_flash_lower_right|29|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|29|d938c7", _
-                "Light008|29|d938c7", _
-                "Light009|29|d938c7", _
-                "Light010|29|bf3957", _
-                "Light011|29|bf3957", _
-                "Light012|29|bf3957", _
+                "Light007|29|f502da", _
+                "Light008|29|f502da", _
+                "Light009|29|f502da", _
+                "Light010|29|d40231", _
+                "Light011|29|d40231", _
+                "Light012|29|d40231", _
                 "gi053|29|ffa957", _
                 "gi054|29|ffa957")
         End With
@@ -34036,12 +34036,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|12|ffffff", _
                 "bg_flash_lower_right|12|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|12|d938c7", _
-                "Light008|12|d938c7", _
-                "Light009|12|d938c7", _
-                "Light010|12|bf3957", _
-                "Light011|12|bf3957", _
-                "Light012|12|bf3957", _
+                "Light007|12|f502da", _
+                "Light008|12|f502da", _
+                "Light009|12|f502da", _
+                "Light010|12|d40231", _
+                "Light011|12|d40231", _
+                "Light012|12|d40231", _
                 "gi053|12|ffa957", _
                 "gi054|12|ffa957")
         End With
@@ -34239,12 +34239,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -34439,12 +34439,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
                 "gi027|70|ffa957|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40", _
                 "gi058|70|ffa957|40")
@@ -34573,12 +34573,12 @@ Sub CreatePscShows()
                 "l28|70|ff6a1a|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -34615,12 +34615,12 @@ Sub CreatePscShows()
                 "l28|52|ff6a1a", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -34673,12 +34673,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|41|ffffff", _
                 "bg_flash_lower_right|41|ffffff", _
                 "gi025|52|ffa957", _
-                "Light007|41|d938c7", _
-                "Light008|41|d938c7", _
-                "Light009|41|d938c7", _
-                "Light010|41|bf3957", _
-                "Light011|41|bf3957", _
-                "Light012|41|bf3957", _
+                "Light007|41|f502da", _
+                "Light008|41|f502da", _
+                "Light009|41|f502da", _
+                "Light010|41|d40231", _
+                "Light011|41|d40231", _
+                "Light012|41|d40231", _
                 "gi053|41|ffa957", _
                 "gi054|41|ffa957")
         End With
@@ -34731,12 +34731,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|23|ffffff", _
                 "bg_flash_lower_right|23|ffffff", _
                 "gi025|70|ffa957", _
-                "Light007|23|d938c7", _
-                "Light008|23|d938c7", _
-                "Light009|23|d938c7", _
-                "Light010|23|bf3957", _
-                "Light011|23|bf3957", _
-                "Light012|23|bf3957", _
+                "Light007|23|f502da", _
+                "Light008|23|f502da", _
+                "Light009|23|f502da", _
+                "Light010|23|d40231", _
+                "Light011|23|d40231", _
+                "Light012|23|d40231", _
                 "gi053|23|ffa957", _
                 "gi054|23|ffa957")
             With .DOFEvent(125)
@@ -34819,12 +34819,12 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|6|ffffff", _
                 "bg_flash_lower_right|6|ffffff", _
                 "gi025|47|ffa957", _
-                "Light007|6|d938c7", _
-                "Light008|6|d938c7", _
-                "Light009|6|d938c7", _
-                "Light010|6|bf3957", _
-                "Light011|6|bf3957", _
-                "Light012|6|bf3957", _
+                "Light007|6|f502da", _
+                "Light008|6|f502da", _
+                "Light009|6|f502da", _
+                "Light010|6|d40231", _
+                "Light011|6|d40231", _
+                "Light012|6|d40231", _
                 "gi053|6|ffa957", _
                 "gi054|6|ffa957")
         End With
@@ -35010,12 +35010,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -35039,12 +35039,12 @@ Sub CreatePscShows()
                 "SkillshotLight|52|fc7703", _
                 "bg_flash_upper_right|52|ffffff", _
                 "bg_flash_lower_right|52|ffffff", _
-                "Light007|52|d938c7", _
-                "Light008|52|d938c7", _
-                "Light009|52|d938c7", _
-                "Light010|52|bf3957", _
-                "Light011|52|bf3957", _
-                "Light012|52|bf3957", _
+                "Light007|52|f502da", _
+                "Light008|52|f502da", _
+                "Light009|52|f502da", _
+                "Light010|52|d40231", _
+                "Light011|52|d40231", _
+                "Light012|52|d40231", _
                 "gi053|52|ffa957", _
                 "gi054|52|ffa957")
         End With
@@ -35072,18 +35072,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|52|ffffff", _
                 "bg_flash_upper_right|41|ffffff", _
                 "bg_flash_lower_right|41|ffffff", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
-                "Light007|41|d938c7", _
-                "Light008|41|d938c7", _
-                "Light009|41|d938c7", _
-                "Light010|41|bf3957", _
-                "Light011|41|bf3957", _
-                "Light012|41|bf3957", _
+                "Light007|41|f502da", _
+                "Light008|41|f502da", _
+                "Light009|41|f502da", _
+                "Light010|41|d40231", _
+                "Light011|41|d40231", _
+                "Light012|41|d40231", _
                 "gi053|41|ffa957", _
                 "gi054|41|ffa957", _
                 "gi055|52|ffa957", _
@@ -35114,18 +35114,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|70|ffffff", _
                 "bg_flash_upper_right|23|ffffff", _
                 "bg_flash_lower_right|23|ffffff", _
-                "Light001|70|78bec0", _
-                "Light002|70|78bec0", _
-                "Light003|70|78bec0", _
+                "Light001|70|49c1c4", _
+                "Light002|70|49c1c4", _
+                "Light003|70|49c1c4", _
                 "Light004|70|bae046", _
                 "Light005|70|bae046", _
                 "Light006|70|bae046", _
-                "Light007|23|d938c7", _
-                "Light008|23|d938c7", _
-                "Light009|23|d938c7", _
-                "Light010|23|bf3957", _
-                "Light011|23|bf3957", _
-                "Light012|23|bf3957", _
+                "Light007|23|f502da", _
+                "Light008|23|f502da", _
+                "Light009|23|f502da", _
+                "Light010|23|d40231", _
+                "Light011|23|d40231", _
+                "Light012|23|d40231", _
                 "gi053|23|ffa957", _
                 "gi054|23|ffa957", _
                 "gi055|70|ffa957", _
@@ -35146,9 +35146,9 @@ Sub CreatePscShows()
                 "FL4|52|ffa500", _
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -35180,18 +35180,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|47|ffffff", _
                 "bg_flash_upper_right|6|ffffff", _
                 "bg_flash_lower_right|6|ffffff", _
-                "Light001|47|78bec0", _
-                "Light002|47|78bec0", _
-                "Light003|47|78bec0", _
+                "Light001|47|49c1c4", _
+                "Light002|47|49c1c4", _
+                "Light003|47|49c1c4", _
                 "Light004|47|bae046", _
                 "Light005|47|bae046", _
                 "Light006|47|bae046", _
-                "Light007|6|d938c7", _
-                "Light008|6|d938c7", _
-                "Light009|6|d938c7", _
-                "Light010|6|bf3957", _
-                "Light011|6|bf3957", _
-                "Light012|6|bf3957", _
+                "Light007|6|f502da", _
+                "Light008|6|f502da", _
+                "Light009|6|f502da", _
+                "Light010|6|d40231", _
+                "Light011|6|d40231", _
+                "Light012|6|d40231", _
                 "gi053|6|ffa957", _
                 "gi054|6|ffa957", _
                 "gi055|47|ffa957", _
@@ -35222,9 +35222,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|29|ffffff", _
                 "bg_flash_upper_right|100|000000", _
                 "bg_flash_lower_right|100|000000", _
-                "Light001|29|78bec0", _
-                "Light002|29|78bec0", _
-                "Light003|29|78bec0", _
+                "Light001|29|49c1c4", _
+                "Light002|29|49c1c4", _
+                "Light003|29|49c1c4", _
                 "Light004|29|bae046", _
                 "Light005|29|bae046", _
                 "Light006|29|bae046", _
@@ -35275,9 +35275,9 @@ Sub CreatePscShows()
                 "FL4|12|ffa500", _
                 "bg_flash_lower_left|12|ffffff", _
                 "bg_flash_upper_left|12|ffffff", _
-                "Light001|12|78bec0", _
-                "Light002|12|78bec0", _
-                "Light003|12|78bec0", _
+                "Light001|12|49c1c4", _
+                "Light002|12|49c1c4", _
+                "Light003|12|49c1c4", _
                 "Light004|12|bae046", _
                 "Light005|12|bae046", _
                 "Light006|12|bae046", _
@@ -35338,9 +35338,9 @@ Sub CreatePscShows()
                 "FL4|70|ffa500|40", _
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -35364,9 +35364,9 @@ Sub CreatePscShows()
                 "FL4|52|ffa500", _
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -35385,9 +35385,9 @@ Sub CreatePscShows()
                 "FL4|47|ffa500", _
                 "bg_flash_lower_left|47|ffffff", _
                 "bg_flash_upper_left|47|ffffff", _
-                "Light001|47|78bec0", _
-                "Light002|47|78bec0", _
-                "Light003|47|78bec0", _
+                "Light001|47|49c1c4", _
+                "Light002|47|49c1c4", _
+                "Light003|47|49c1c4", _
                 "Light004|47|bae046", _
                 "Light005|47|bae046", _
                 "Light006|47|bae046", _
@@ -35406,9 +35406,9 @@ Sub CreatePscShows()
                 "FL4|29|ffa500", _
                 "bg_flash_lower_left|29|ffffff", _
                 "bg_flash_upper_left|29|ffffff", _
-                "Light001|29|78bec0", _
-                "Light002|29|78bec0", _
-                "Light003|29|78bec0", _
+                "Light001|29|49c1c4", _
+                "Light002|29|49c1c4", _
+                "Light003|29|49c1c4", _
                 "Light004|29|bae046", _
                 "Light005|29|bae046", _
                 "Light006|29|bae046", _
@@ -35427,9 +35427,9 @@ Sub CreatePscShows()
                 "FL4|12|ffa500", _
                 "bg_flash_lower_left|12|ffffff", _
                 "bg_flash_upper_left|12|ffffff", _
-                "Light001|12|78bec0", _
-                "Light002|12|78bec0", _
-                "Light003|12|78bec0", _
+                "Light001|12|49c1c4", _
+                "Light002|12|49c1c4", _
+                "Light003|12|49c1c4", _
                 "Light004|12|bae046", _
                 "Light005|12|bae046", _
                 "Light006|12|bae046", _
@@ -35637,9 +35637,9 @@ Sub CreatePscShows()
                 "FL4|52|ffa500", _
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -35679,9 +35679,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|70|ffffff", _
                 "bg_flash_upper_left|70|ffffff", _
                 "gi025|100|000000", _
-                "Light001|70|78bec0", _
-                "Light002|70|78bec0", _
-                "Light003|70|78bec0", _
+                "Light001|70|49c1c4", _
+                "Light002|70|49c1c4", _
+                "Light003|70|49c1c4", _
                 "Light004|70|bae046", _
                 "Light005|70|bae046", _
                 "Light006|70|bae046", _
@@ -35727,9 +35727,9 @@ Sub CreatePscShows()
                 "FL4|52|ffa500", _
                 "bg_flash_lower_left|52|ffffff", _
                 "bg_flash_upper_left|52|ffffff", _
-                "Light001|52|78bec0", _
-                "Light002|52|78bec0", _
-                "Light003|52|78bec0", _
+                "Light001|52|49c1c4", _
+                "Light002|52|49c1c4", _
+                "Light003|52|49c1c4", _
                 "Light004|52|bae046", _
                 "Light005|52|bae046", _
                 "Light006|52|bae046", _
@@ -35748,9 +35748,9 @@ Sub CreatePscShows()
                 "FL4|35|ffa500", _
                 "bg_flash_lower_left|35|ffffff", _
                 "bg_flash_upper_left|35|ffffff", _
-                "Light001|35|78bec0", _
-                "Light002|35|78bec0", _
-                "Light003|35|78bec0", _
+                "Light001|35|49c1c4", _
+                "Light002|35|49c1c4", _
+                "Light003|35|49c1c4", _
                 "Light004|35|bae046", _
                 "Light005|35|bae046", _
                 "Light006|35|bae046", _
@@ -35769,9 +35769,9 @@ Sub CreatePscShows()
                 "FL4|18|ffa500", _
                 "bg_flash_lower_left|18|ffffff", _
                 "bg_flash_upper_left|18|ffffff", _
-                "Light001|18|78bec0", _
-                "Light002|18|78bec0", _
-                "Light003|18|78bec0", _
+                "Light001|18|49c1c4", _
+                "Light002|18|49c1c4", _
+                "Light003|18|49c1c4", _
                 "Light004|18|bae046", _
                 "Light005|18|bae046", _
                 "Light006|18|bae046", _
@@ -35790,9 +35790,9 @@ Sub CreatePscShows()
                 "FL4|70|ffa500|40", _
                 "bg_flash_lower_left|70|ffffff|40", _
                 "bg_flash_upper_left|70|ffffff|40", _
-                "Light001|70|78bec0|40", _
-                "Light002|70|78bec0|40", _
-                "Light003|70|78bec0|40", _
+                "Light001|70|49c1c4|40", _
+                "Light002|70|49c1c4|40", _
+                "Light003|70|49c1c4|40", _
                 "Light004|70|bae046|40", _
                 "Light005|70|bae046|40", _
                 "Light006|70|bae046|40", _
@@ -35954,12 +35954,12 @@ Sub CreatePscShows()
                 "SkillshotLight|70|fc7703|40", _
                 "bg_flash_upper_right|70|ffffff|40", _
                 "bg_flash_lower_right|70|ffffff|40", _
-                "Light007|70|d938c7|40", _
-                "Light008|70|d938c7|40", _
-                "Light009|70|d938c7|40", _
-                "Light010|70|bf3957|40", _
-                "Light011|70|bf3957|40", _
-                "Light012|70|bf3957|40", _
+                "Light007|70|f502da|40", _
+                "Light008|70|f502da|40", _
+                "Light009|70|f502da|40", _
+                "Light010|70|d40231|40", _
+                "Light011|70|d40231|40", _
+                "Light012|70|d40231|40", _
                 "gi053|70|ffa957|40", _
                 "gi054|70|ffa957|40")
         End With
@@ -36516,18 +36516,18 @@ Sub CreatePscShows()
                 "l61|100|stop", _
                 "l71|100|000000", _
                 "FL4|100|ffa500", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957")
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231")
             With .DOFEvent(127)
                 .Action = "DOF_PULSE"
             End With
@@ -36558,18 +36558,18 @@ Sub CreatePscShows()
                 "FL3|80|0000ff", _
                 "FL4|80|ffa500", _
                 "SkillshotLight|40|fc7703", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957")
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.96s
             .Lights = Array( _
@@ -36580,18 +36580,18 @@ Sub CreatePscShows()
                 "FL4|60|ffa500", _
                 "SkillshotLight|20|fc7703", _
                 "bg_logo|100|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957")
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.99s
             .Lights = Array( _
@@ -36601,18 +36601,18 @@ Sub CreatePscShows()
                 "FL3|40|0000ff", _
                 "FL4|40|ffa500", _
                 "SkillshotLight|100|000000", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957")
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.02s
             .Lights = Array( _
@@ -36626,18 +36626,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957")
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.05s
             .Lights = Array( _
@@ -37245,18 +37245,18 @@ Sub CreatePscShows()
                 "l71|20|dde6ff", _
                 "FL3|100|0000ff", _
                 "FL4|100|ffa500", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957")
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231")
             With .DOFEvent(128)
                 .Action = "DOF_PULSE"
             End With
@@ -37291,18 +37291,18 @@ Sub CreatePscShows()
                 "FL3|80|0000ff", _
                 "FL4|80|ffa500", _
                 "SkillshotLight|60|fc7703", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957")
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.87s
             .Lights = Array( _
@@ -37313,18 +37313,18 @@ Sub CreatePscShows()
                 "FL4|60|ffa500", _
                 "SkillshotLight|40|fc7703", _
                 "bg_logo|100|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957")
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.90s
             .Lights = Array( _
@@ -37334,18 +37334,18 @@ Sub CreatePscShows()
                 "FL3|40|0000ff", _
                 "FL4|40|ffa500", _
                 "SkillshotLight|20|fc7703", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957")
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.93s
             .Lights = Array( _
@@ -37359,18 +37359,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957")
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.96s
             .Lights = Array( _
@@ -37469,18 +37469,18 @@ Sub CreatePscShows()
                 "bg_logo|60|ffffff", _
                 "bg_flash_upper_left|20|ffffff", _
                 "bg_flash_upper_right|20|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957")
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231")
             With .DOFEvent(128)
                 .Action = "DOF_PULSE"
             End With
@@ -37515,18 +37515,18 @@ Sub CreatePscShows()
                 "bg_logo|100|000000", _
                 "bg_flash_lower_left|40|ffffff", _
                 "bg_flash_lower_right|40|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957")
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.47s
             .Lights = Array( _
@@ -37535,18 +37535,18 @@ Sub CreatePscShows()
                 "bg_logo|100|stop", _
                 "bg_flash_lower_left|20|ffffff", _
                 "bg_flash_lower_right|20|ffffff", _
-                "Light001|60|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957")
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.50s
             .Lights = Array( _
@@ -37555,18 +37555,18 @@ Sub CreatePscShows()
                 "SkillshotLight|80|fc7703", _
                 "bg_flash_lower_left|100|000000", _
                 "bg_flash_lower_right|100|000000", _
-                "Light001|40|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957")
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.53s
             .Lights = Array( _
@@ -37579,18 +37579,18 @@ Sub CreatePscShows()
                 "SkillshotLight|60|fc7703", _
                 "bg_flash_lower_left|100|stop", _
                 "bg_flash_lower_right|100|stop", _
-                "Light001|20|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|20|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957")
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=1.56s
             .Lights = Array( _
@@ -38288,18 +38288,18 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|43|ffffff", _
                 "gi025|100|ffa957", _
                 "gi027|43|ffa957", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|43|d938c7", _
-                "Light008|43|d938c7", _
-                "Light009|43|d938c7", _
-                "Light010|43|bf3957", _
-                "Light011|43|bf3957", _
-                "Light012|43|bf3957", _
+                "Light007|43|f502da", _
+                "Light008|43|f502da", _
+                "Light009|43|f502da", _
+                "Light010|43|d40231", _
+                "Light011|43|d40231", _
+                "Light012|43|d40231", _
                 "gi053|43|ffa957", _
                 "gi054|43|ffa957", _
                 "gi055|100|ffa957", _
@@ -38361,9 +38361,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -38394,9 +38394,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -38432,9 +38432,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -38486,9 +38486,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|57|ffffff", _
                 "bg_flash_upper_left|57|ffffff", _
                 "gi025|64|ffa957", _
-                "Light001|57|78bec0", _
-                "Light002|57|78bec0", _
-                "Light003|57|78bec0", _
+                "Light001|57|49c1c4", _
+                "Light002|57|49c1c4", _
+                "Light003|57|49c1c4", _
                 "Light004|57|bae046", _
                 "Light005|57|bae046", _
                 "Light006|57|bae046", _
@@ -38548,9 +38548,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|86|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -38664,18 +38664,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|64|ffffff", _
                 "bg_flash_lower_right|64|ffffff", _
                 "gi025|57|ffa957", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
-                "Light007|64|d938c7", _
-                "Light008|64|d938c7", _
-                "Light009|64|d938c7", _
-                "Light010|64|bf3957", _
-                "Light011|64|bf3957", _
-                "Light012|64|bf3957", _
+                "Light007|64|f502da", _
+                "Light008|64|f502da", _
+                "Light009|64|f502da", _
+                "Light010|64|d40231", _
+                "Light011|64|d40231", _
+                "Light012|64|d40231", _
                 "gi053|64|ffa957", _
                 "gi054|64|ffa957", _
                 "gi055|64|ffa957", _
@@ -38748,18 +38748,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_right|86|ffffff", _
                 "bg_flash_lower_right|86|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|86|78bec0", _
-                "Light002|86|78bec0", _
-                "Light003|86|78bec0", _
+                "Light001|86|49c1c4", _
+                "Light002|86|49c1c4", _
+                "Light003|86|49c1c4", _
                 "Light004|86|bae046", _
                 "Light005|86|bae046", _
                 "Light006|86|bae046", _
-                "Light007|86|d938c7", _
-                "Light008|86|d938c7", _
-                "Light009|86|d938c7", _
-                "Light010|86|bf3957", _
-                "Light011|86|bf3957", _
-                "Light012|86|bf3957", _
+                "Light007|86|f502da", _
+                "Light008|86|f502da", _
+                "Light009|86|f502da", _
+                "Light010|86|d40231", _
+                "Light011|86|d40231", _
+                "Light012|86|d40231", _
                 "gi053|86|ffa957", _
                 "gi054|86|ffa957", _
                 "gi055|86|ffa957", _
@@ -38803,18 +38803,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|100|ffa957", _
                 "gi054|100|ffa957", _
                 "gi055|100|ffa957", _
@@ -38858,18 +38858,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "bg_flash_upper_right|43|ffffff|80", _
                 "bg_flash_lower_right|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
-                "Light007|43|d938c7|80", _
-                "Light008|43|d938c7|80", _
-                "Light009|43|d938c7|80", _
-                "Light010|43|bf3957|80", _
-                "Light011|43|bf3957|80", _
-                "Light012|43|bf3957|80", _
+                "Light007|43|f502da|80", _
+                "Light008|43|f502da|80", _
+                "Light009|43|f502da|80", _
+                "Light010|43|d40231|80", _
+                "Light011|43|d40231|80", _
+                "Light012|43|d40231|80", _
                 "gi053|43|ffa957|80", _
                 "gi054|43|ffa957|80", _
                 "gi055|43|ffa957|80", _
@@ -38939,9 +38939,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -39027,9 +39027,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -39062,9 +39062,9 @@ Sub CreatePscShows()
                 "l28|100|ff6a1a|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -39101,9 +39101,9 @@ Sub CreatePscShows()
                 "l28|79|ff6a1a", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -39135,9 +39135,9 @@ Sub CreatePscShows()
                 "l28|72|ff6a1a", _
                 "bg_flash_lower_left|72|ffffff", _
                 "bg_flash_upper_left|72|ffffff", _
-                "Light001|72|78bec0", _
-                "Light002|72|78bec0", _
-                "Light003|72|78bec0", _
+                "Light001|72|49c1c4", _
+                "Light002|72|49c1c4", _
+                "Light003|72|49c1c4", _
                 "Light004|72|bae046", _
                 "Light005|72|bae046", _
                 "Light006|72|bae046", _
@@ -39222,9 +39222,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|50|ffffff", _
                 "bg_flash_upper_left|50|ffffff", _
                 "gi025|79|ffa957", _
-                "Light001|50|78bec0", _
-                "Light002|50|78bec0", _
-                "Light003|50|78bec0", _
+                "Light001|50|49c1c4", _
+                "Light002|50|49c1c4", _
+                "Light003|50|49c1c4", _
                 "Light004|50|bae046", _
                 "Light005|50|bae046", _
                 "Light006|50|bae046", _
@@ -39277,9 +39277,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|100|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -39358,9 +39358,9 @@ Sub CreatePscShows()
                 "FL4|64|ffa500", _
                 "bg_flash_lower_left|64|ffffff", _
                 "bg_flash_upper_left|64|ffffff", _
-                "Light001|64|78bec0", _
-                "Light002|64|78bec0", _
-                "Light003|64|78bec0", _
+                "Light001|64|49c1c4", _
+                "Light002|64|49c1c4", _
+                "Light003|64|49c1c4", _
                 "Light004|64|bae046", _
                 "Light005|64|bae046", _
                 "Light006|64|bae046", _
@@ -39417,9 +39417,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
                 "gi025|43|ffa957", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -39450,9 +39450,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500", _
                 "bg_flash_lower_left|100|ffffff", _
                 "bg_flash_upper_left|100|ffffff", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
@@ -39483,9 +39483,9 @@ Sub CreatePscShows()
                 "FL4|43|ffa500|80", _
                 "bg_flash_lower_left|43|ffffff|80", _
                 "bg_flash_upper_left|43|ffffff|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -39557,9 +39557,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
                 "gi027|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -39646,9 +39646,9 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|43|ffffff|80", _
                 "gi025|43|ffa957|80", _
                 "gi027|43|ffa957|80", _
-                "Light001|43|78bec0|80", _
-                "Light002|43|78bec0|80", _
-                "Light003|43|78bec0|80", _
+                "Light001|43|49c1c4|80", _
+                "Light002|43|49c1c4|80", _
+                "Light003|43|49c1c4|80", _
                 "Light004|43|bae046|80", _
                 "Light005|43|bae046|80", _
                 "Light006|43|bae046|80", _
@@ -39680,9 +39680,9 @@ Sub CreatePscShows()
                 "FL4|100|ffa500|80", _
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -39718,9 +39718,9 @@ Sub CreatePscShows()
                 "FL4|79|ffa500", _
                 "bg_flash_lower_left|79|ffffff", _
                 "bg_flash_upper_left|79|ffffff", _
-                "Light001|79|78bec0", _
-                "Light002|79|78bec0", _
-                "Light003|79|78bec0", _
+                "Light001|79|49c1c4", _
+                "Light002|79|49c1c4", _
+                "Light003|79|49c1c4", _
                 "Light004|79|bae046", _
                 "Light005|79|bae046", _
                 "Light006|79|bae046", _
@@ -39772,9 +39772,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|57|ffffff", _
                 "bg_flash_upper_left|57|ffffff", _
                 "gi025|64|ffa957", _
-                "Light001|57|78bec0", _
-                "Light002|57|78bec0", _
-                "Light003|57|78bec0", _
+                "Light001|57|49c1c4", _
+                "Light002|57|49c1c4", _
+                "Light003|57|49c1c4", _
                 "Light004|57|bae046", _
                 "Light005|57|bae046", _
                 "Light006|57|bae046", _
@@ -39834,9 +39834,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|43|ffffff", _
                 "bg_flash_upper_left|43|ffffff", _
                 "gi025|86|ffa957", _
-                "Light001|43|78bec0", _
-                "Light002|43|78bec0", _
-                "Light003|43|78bec0", _
+                "Light001|43|49c1c4", _
+                "Light002|43|49c1c4", _
+                "Light003|43|49c1c4", _
                 "Light004|43|bae046", _
                 "Light005|43|bae046", _
                 "Light006|43|bae046", _
@@ -39937,9 +39937,9 @@ Sub CreatePscShows()
                 "bg_flash_lower_left|100|ffffff|80", _
                 "bg_flash_upper_left|100|ffffff|80", _
                 "gi025|100|ffa957|80", _
-                "Light001|100|78bec0|80", _
-                "Light002|100|78bec0|80", _
-                "Light003|100|78bec0|80", _
+                "Light001|100|49c1c4|80", _
+                "Light002|100|49c1c4|80", _
+                "Light003|100|49c1c4|80", _
                 "Light004|100|bae046|80", _
                 "Light005|100|bae046|80", _
                 "Light006|100|bae046|80", _
@@ -40515,16 +40515,16 @@ Sub CreatePscShows()
                 "l28|20|ff6a1a", _
                 "gi025|100|stop", _
                 "gi027|20|ffa957", _
-                "Light001|100|78bec0", _
-                "Light002|100|78bec0", _
-                "Light003|100|78bec0", _
+                "Light001|100|49c1c4", _
+                "Light002|100|49c1c4", _
+                "Light003|100|49c1c4", _
                 "Light004|100|bae046", _
                 "Light005|100|bae046", _
                 "Light006|100|bae046", _
-                "Light007|100|d938c7", _
-                "Light008|100|d938c7", _
-                "Light009|100|d938c7", _
-                "Light010|100|bf3957", _
+                "Light007|100|f502da", _
+                "Light008|100|f502da", _
+                "Light009|100|f502da", _
+                "Light010|100|d40231", _
                 "gi053|80|ffa957", _
                 "gi055|80|ffa957", _
                 "gi056|60|ffa957", _
@@ -40588,8 +40588,8 @@ Sub CreatePscShows()
                 "SkillshotLight|80|fc7703", _
                 "l28|100|000000", _
                 "gi027|100|000000", _
-                "Light011|100|bf3957", _
-                "Light012|100|bf3957", _
+                "Light011|100|d40231", _
+                "Light012|100|d40231", _
                 "gi053|60|ffa957", _
                 "gi054|80|ffa957", _
                 "gi055|60|ffa957", _
@@ -40645,8 +40645,8 @@ Sub CreatePscShows()
                 "l28|100|stop", _
                 "bg_flash_lower_left|100|ffffff", _
                 "gi027|100|stop", _
-                "Light002|80|78bec0", _
-                "Light003|80|78bec0", _
+                "Light002|80|49c1c4", _
+                "Light003|80|49c1c4", _
                 "Light004|80|bae046", _
                 "Light005|80|bae046", _
                 "Light006|80|bae046", _
@@ -40693,18 +40693,18 @@ Sub CreatePscShows()
                 "SkillshotLight|40|fc7703", _
                 "bg_logo|100|ffffff", _
                 "bg_flash_lower_right|100|ffffff", _
-                "Light001|80|78bec0", _
-                "Light002|60|78bec0", _
-                "Light003|60|78bec0", _
+                "Light001|80|49c1c4", _
+                "Light002|60|49c1c4", _
+                "Light003|60|49c1c4", _
                 "Light004|60|bae046", _
                 "Light005|60|bae046", _
                 "Light006|60|bae046", _
-                "Light007|80|d938c7", _
-                "Light008|80|d938c7", _
-                "Light009|80|d938c7", _
-                "Light010|80|bf3957", _
-                "Light011|80|bf3957", _
-                "Light012|80|bf3957", _
+                "Light007|80|f502da", _
+                "Light008|80|f502da", _
+                "Light009|80|f502da", _
+                "Light010|80|d40231", _
+                "Light011|80|d40231", _
+                "Light012|80|d40231", _
                 "gi053|20|ffa957", _
                 "gi054|40|ffa957", _
                 "gi055|20|ffa957", _
@@ -40735,18 +40735,18 @@ Sub CreatePscShows()
                 "FL3|80|0000ff", _
                 "FL4|60|ffa500", _
                 "SkillshotLight|20|fc7703", _
-                "Light001|60|78bec0", _
-                "Light002|40|78bec0", _
-                "Light003|40|78bec0", _
+                "Light001|60|49c1c4", _
+                "Light002|40|49c1c4", _
+                "Light003|40|49c1c4", _
                 "Light004|40|bae046", _
                 "Light005|40|bae046", _
                 "Light006|40|bae046", _
-                "Light007|60|d938c7", _
-                "Light008|60|d938c7", _
-                "Light009|60|d938c7", _
-                "Light010|60|bf3957", _
-                "Light011|60|bf3957", _
-                "Light012|60|bf3957", _
+                "Light007|60|f502da", _
+                "Light008|60|f502da", _
+                "Light009|60|f502da", _
+                "Light010|60|d40231", _
+                "Light011|60|d40231", _
+                "Light012|60|d40231", _
                 "gi053|100|000000", _
                 "gi054|20|ffa957", _
                 "gi055|100|000000", _
@@ -40776,18 +40776,18 @@ Sub CreatePscShows()
                 "bg_flash_upper_left|100|ffffff", _
                 "bg_flash_upper_right|100|ffffff", _
                 "bg_flash_lower_right|80|ffffff", _
-                "Light001|40|78bec0", _
-                "Light002|20|78bec0", _
-                "Light003|20|78bec0", _
+                "Light001|40|49c1c4", _
+                "Light002|20|49c1c4", _
+                "Light003|20|49c1c4", _
                 "Light004|20|bae046", _
                 "Light005|20|bae046", _
                 "Light006|20|bae046", _
-                "Light007|40|d938c7", _
-                "Light008|40|d938c7", _
-                "Light009|40|d938c7", _
-                "Light010|40|bf3957", _
-                "Light011|40|bf3957", _
-                "Light012|40|bf3957", _
+                "Light007|40|f502da", _
+                "Light008|40|f502da", _
+                "Light009|40|f502da", _
+                "Light010|40|d40231", _
+                "Light011|40|d40231", _
+                "Light012|40|d40231", _
                 "gi053|100|stop", _
                 "gi054|100|000000", _
                 "gi055|100|stop")
@@ -40806,18 +40806,18 @@ Sub CreatePscShows()
                 "bg_logo|80|ffffff", _
                 "bg_flash_lower_left|60|ffffff", _
                 "bg_flash_lower_right|60|ffffff", _
-                "Light001|20|78bec0", _
+                "Light001|20|49c1c4", _
                 "Light002|100|000000", _
                 "Light003|100|000000", _
                 "Light004|100|000000", _
                 "Light005|100|000000", _
                 "Light006|100|000000", _
-                "Light007|20|d938c7", _
-                "Light008|20|d938c7", _
-                "Light009|20|d938c7", _
-                "Light010|20|bf3957", _
-                "Light011|20|bf3957", _
-                "Light012|20|bf3957", _
+                "Light007|20|f502da", _
+                "Light008|20|f502da", _
+                "Light009|20|f502da", _
+                "Light010|20|d40231", _
+                "Light011|20|d40231", _
+                "Light012|20|d40231", _
                 "gi054|100|stop")
         End With
         With .AddStep(Null, Null, 0.03)  ' t=0.54s
@@ -40972,18 +40972,18 @@ Sub CreatePscShows()
                 "bg_flash_lower_right|30|ffffff", _
                 "gi025|30|ffa957", _
                 "gi027|30|ffa957", _
-                "Light001|30|78bec0", _
-                "Light002|30|78bec0", _
-                "Light003|30|78bec0", _
+                "Light001|30|49c1c4", _
+                "Light002|30|49c1c4", _
+                "Light003|30|49c1c4", _
                 "Light004|30|bae046", _
                 "Light005|30|bae046", _
                 "Light006|30|bae046", _
-                "Light007|30|d938c7", _
-                "Light008|30|d938c7", _
-                "Light009|30|d938c7", _
-                "Light010|30|bf3957", _
-                "Light011|30|bf3957", _
-                "Light012|30|bf3957", _
+                "Light007|30|f502da", _
+                "Light008|30|f502da", _
+                "Light009|30|f502da", _
+                "Light010|30|d40231", _
+                "Light011|30|d40231", _
+                "Light012|30|d40231", _
                 "gi053|30|ffa957", _
                 "gi054|30|ffa957", _
                 "gi055|30|ffa957", _
