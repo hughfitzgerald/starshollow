@@ -10,7 +10,7 @@
 - **Commands:** "Idea: …", "Check T1, B2", "Correction: …", "Triage" (Inbox + the Google Doc), "Re-check verify items".
 
 ## Inbox
-
+- if you get multiball from mystery, the scoop shouldn't spit out the ball until the multiball-related ball save starts. I just lost the ball and lost the mode immediately 
 
 ---
 
