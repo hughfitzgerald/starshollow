@@ -11,6 +11,7 @@
 
 ## Inbox
 - if you get multiball from mystery, the scoop shouldn't spit out the ball until the multiball-related ball save starts. I just lost the ball and lost the mode immediately 
+- it needs to say shoot again on the DMD when you're on an extra ball (and it should be like "player 1 shoot again" if it's a multiplayer game
 
 ---
 
