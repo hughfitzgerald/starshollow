@@ -613,6 +613,7 @@ Sub CreateBaseMode()
                 .Key = "key_voc_pureskill"
                 .Sound = "voc_pureskill"
                 .Action = "play"
+                .Priority = 5
             End With
             With .EventName("stars_callout")
                 .Key = "key_voc_stars"
