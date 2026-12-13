@@ -30,7 +30,7 @@ Sub CreateDinnerMode()
             ' jackpot this combo collects is still lit when this is checked.
             .Add "lukes_mansion_hit{current_player.shot_dinner_jackpot == 1}", Array("dinner_super_jackpot", ModeScoreEvent(DinnerSuperJackpotScore))
 
-            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "ORBITS RELIGHT THE MANSION JACKPOT"))
+            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "ORBITS RELIGHT MANSION JACKPOT"))
             'Lasted the full timer without draining
             .Add "timer_dinner_mode_complete" & ModeOutroCondition(), Array("dinner_post_mode")
             '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
