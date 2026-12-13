@@ -12,6 +12,7 @@
 ## Inbox
 
 - add callouts for: (a) pressing start without enough credits, (b) warning when nudging, and (c) tilting
+- T45 is done and verified
 
 ---
 
