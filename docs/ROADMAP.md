@@ -12,6 +12,14 @@
 ## Inbox
 - if you get multiball from mystery, the scoop shouldn't spit out the ball until the multiball-related ball save starts. I just lost the ball and lost the mode immediately 
 - it needs to say shoot again on the DMD when you're on an extra ball (and it should be like "player 1 shoot again" if it's a multiplayer game
+- On the secret skillshot points are awarded before the slide goes up... Should we fix that? Decouple the show-related events (points, slide, light show) from the other cleanup stuff that ss_acheived does...
+- Stop skillshots when you hit other bonus lanes that aren't the correct one
+- One of the modes references resetting a jackpot and it is too wide for the slide!!!! (friday night dinner)
+- In dance Marathon, the captive ball gets paired with just the right orbit switch and not the actual right orbit sequence!!!!
+- bug: re-captured logan right around the same time I drained a ball, and it tried to send them both back... one was returned, no clue where the other ended up (maybe in the subway somewhere? behind the drop target?) but it didn't end the ball even though there were no balls on the playfield
+- first player was supposed to get ball save on second ball but it didn't work, even though light was flashing
+
+
 
 ---
 
