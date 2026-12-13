@@ -10,8 +10,8 @@ Sub CreateDanceMarathonMode()
     Dim dm_shots, groupSeen, shot, g
 
     dm_shots = Array( _
-        NewShot("dm_captive",  "s_captive_ball_active",                "l57", "dm_captive_spin"), _
-        NewShot("dm_right_spinner", "s_right_spinner_active",          "l52", "dm_captive_spin"), _
+        NewShot("dm_captive",  "s_captive_ball_active",                "l57", "dm_captive_orbit"), _
+        NewShot("dm_right_orbit_2", "right_orbit_sequence_hit",          "l52", "dm_captive_orbit"), _
         NewShot("dm_hidden_kicker", "s_HiddenUpperRightKicker_active", "l61", "dm_kickers"), _
         NewShot("dm_drop_target_kicker", "s_DropTargetKicker_active",  "l60", "dm_kickers"), _
         NewShot("dm_left_orbit",  "left_orbit_sequence_hit",               "l51", "dm_orbits"), _
