@@ -1,4 +1,4 @@
-' GLF build: hughfitzgerald/vpx-glf starshollow @ c8848b1 (2026-12-06). Do not edit; see FORK.md in that repo.
+' GLF build: hughfitzgerald/vpx-glf starshollow @ c1d715e (2026-12-13). Do not edit; see FORK.md in that repo.
 'VPX Game Logic Framework (https://mpcarr.github.io/vpx-glf/)
 
 '
@@ -4555,7 +4555,7 @@ Class BallSave
         m_timer_started = False
         Log "Disabling..."
         RemovePinEventListener GLF_BALL_DRAIN, m_name & "_ball_drain"
-        RemoveDelay "_ball_save_"&m_name&"_disable"
+        RemoveDelay m_name&"_disable"
         RemoveDelay m_name&"_grace_period"
         RemoveDelay m_name&"_hurry_up_time"
             
