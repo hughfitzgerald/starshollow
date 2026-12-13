@@ -13,6 +13,8 @@
 
 - add callouts for: (a) pressing start without enough credits, (b) warning when nudging, and (c) tilting
 - T45 is done and verified
+- let's make it a high priority to make sure multiball progress is maintained if you don't finish... AND allow restarting JD Multiball by shooting the scoop
+- bug where the last players machine variable is set too early... it shouldn't be set until the last scores variables are set, too: after the game is over
 
 ---
 
