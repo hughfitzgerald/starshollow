@@ -11,7 +11,7 @@
 
 ## Inbox
 
-*(empty: triaged Dec 12 @ 30da1160)*
+- add callouts for: (a) pressing start without enough credits, (b) warning when nudging, and (c) tilting
 
 ---
 
