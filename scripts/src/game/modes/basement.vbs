@@ -195,6 +195,10 @@ Sub CreateBasementMode()
                     .Action = "set_machine"
                     .Int = 0
                 End With
+                With .Variable("captive_drain_return_pending")
+                    .Action = "set_machine"
+                    .Int = 0
+                End With
                 ' Arrival starts the settle, so the bounces that follow restart it.
                 With .Variable("captive_returning")
                     .Action = "set_machine"

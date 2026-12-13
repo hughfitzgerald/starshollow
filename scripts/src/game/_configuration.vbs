@@ -287,6 +287,15 @@ Sub ConfigureGlfDevices()
         .Persist = False
     End With
 
+    ' 1 from the drain kicking a ball down the subway to the captive spot until a ball
+    ' arrives there (captive_ball_is_home). In Logan multiball that is a loss: the
+    ' last ball in play can no longer lock Logan in the scoop (ll-multiball).
+    With CreateMachineVar("captive_drain_return_pending")
+        .InitialValue = 0
+        .ValueType = "int"
+        .Persist = False
+    End With
+
     With CreateMachineVar("plunger_has_ball")
         .InitialValue = 0
         .ValueType = "int"
@@ -807,6 +816,7 @@ Function ResetBallHandlingState(args)
     glf_machine_vars("num_balls_locked").Value = glf_ball_devices("lock1").Balls + glf_ball_devices("lock2").Balls
     captiveFreePending = False
     glf_machine_vars("captive_capture_pending").Value = 0
+    glf_machine_vars("captive_drain_return_pending").Value = 0
     glf_machine_vars("llmb_running").Value = 0
     scoopKickToPlay = False
     captiveCaptureOnRamp = False
