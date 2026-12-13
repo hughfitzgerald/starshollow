@@ -43,8 +43,8 @@ Sub CreateBaseMode()
             .Add "s_LeftOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
 
             ' Debounced in minigame.vbs (Minigame_OnFlipperSelect) before it becomes select_minigame
-            .Add "s_right_flipper_active{machine.plunger_has_ball == 1}", Array("flipper_select_minigame")
-            .Add "s_left_flipper_active{machine.plunger_has_ball == 1}", Array("flipper_select_minigame")
+            .Add "s_right_flipper_active{machine.plunger_has_ball == 1 and modes.skillshots.active == True}", Array("flipper_select_minigame")
+            .Add "s_left_flipper_active{machine.plunger_has_ball == 1 and modes.skillshots.active == True}", Array("flipper_select_minigame")
 
             'Inlanes and top (bonus) lanes
             .Add "s_LeftInlane_active", Array(ScoreEvent(InlaneScore, WithMultiplier))
