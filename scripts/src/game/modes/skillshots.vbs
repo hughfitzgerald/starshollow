@@ -30,23 +30,24 @@ Sub CreateSkillshotsMode()
             .Add "stop_skillshots", Array("close_skillshot_diverter")
 
             'Handle successful skillshots
-            .Add "s_skillshot_active", Array("ss1_achieved")
-            .Add "balldevice_scoop_ball_entered{current_player.ss1_started == 1}", Array("ss_achieved:{points:" & Skillshot1Score & "}", "release_scoop_hold")
+            .Add "s_skillshot_active", Array("ss1_achieved", "ss_achieved:{points:" & Skillshot1Score & "}")
+            .Add "balldevice_scoop_ball_entered{current_player.ss1_started == 1}", Array("release_scoop_hold", "stop_skillshots")
             'Ball reached the scoop without the skillshot trigger (B14): end skillshots, then let
             'mystery/minigame handle the scoop, since mystery ignores scoop entries while we're active
             .Add "balldevice_scoop_ball_entered{current_player.ss1_started == 0}", Array("stop_skillshots", "check_mystery", "unlight_scoop_minigame")
             .Add "s_HiddenUpperRightKicker_active", Array("ss2_achieved", "ss_achieved:{points:" & Skillshot2Score & "}")
-            .Add "s_sw7_active{current_player.shot_ss_bonus_lane_7 == 1}", Array("ss3_achieved", "ss_achieved:{points:" & Skillshot3Score & "}")
-            .Add "s_sw8_active{current_player.shot_ss_bonus_lane_8 == 1}", Array("ss3_achieved", "ss_achieved:{points:" & Skillshot3Score & "}")
-            .Add "s_sw9_active{current_player.shot_ss_bonus_lane_9 == 1}", Array("ss3_achieved", "ss_achieved:{points:" & Skillshot3Score & "}")
+            For x = 7 To 9
+                .Add "s_sw" & x & "_active{current_player.shot_ss_bonus_lane_" & x & " == 0}", Array("stop_skillshots")
+                .Add "s_sw" & x & "_active{current_player.shot_ss_bonus_lane_" & x & " == 1}", Array("ss3_achieved", "ss_achieved:{points:" & Skillshot3Score & "}")
+            Next
 
-            .Add "ss1_achieved", Array(ScoreEvent(Skillshot1Score, WithMultiplier))
-            .Add "ss2_achieved", Array(ScoreEvent(Skillshot2Score, WithMultiplier))
-            .Add "ss3_achieved", Array(ScoreEvent(Skillshot3Score, WithMultiplier))
+            .Add "ss1_achieved", Array(ScoreEvent(Skillshot1Score, WithMultiplier)) ' wait to stop skillshots until after we release scoop hold
+            .Add "ss2_achieved", Array(ScoreEvent(Skillshot2Score, WithMultiplier), "stop_skillshots")
+            .Add "ss3_achieved", Array(ScoreEvent(Skillshot3Score, WithMultiplier), "stop_skillshots")
             
             .Add "timer_skillshots_complete", Array("stop_skillshots")
             .Add "balldevice_scoop_ball_exiting", Array("stop_skillshots")
-            .Add "ss_achieved", Array("stop_skillshots", "jackpot_sweep")
+            .Add "ss_achieved", Array("jackpot_sweep")
             .Add "s_right_orbit_active", Array("stop_skillshots")
         End With
 
