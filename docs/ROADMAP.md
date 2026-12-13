@@ -10,16 +10,8 @@
 - **Commands:** "Idea: …", "Check T1, B2", "Correction: …", "Triage" (Inbox + the Google Doc), "Re-check verify items".
 
 ## Inbox
-- if you get multiball from mystery, the scoop shouldn't spit out the ball until the multiball-related ball save starts. I just lost the ball and lost the mode immediately 
-- it needs to say shoot again on the DMD when you're on an extra ball (and it should be like "player 1 shoot again" if it's a multiplayer game
-- On the secret skillshot points are awarded before the slide goes up... Should we fix that? Decouple the show-related events (points, slide, light show) from the other cleanup stuff that ss_acheived does...
-- Stop skillshots when you hit other bonus lanes that aren't the correct one
-- One of the modes references resetting a jackpot and it is too wide for the slide!!!! (friday night dinner)
-- In dance Marathon, the captive ball gets paired with just the right orbit switch and not the actual right orbit sequence!!!!
-- bug: re-captured logan right around the same time I drained a ball, and it tried to send them both back... one was returned, no clue where the other ended up (maybe in the subway somewhere? behind the drop target?) but it didn't end the ball even though there were no balls on the playfield
-- first player was supposed to get ball save on second ball but it didn't work, even though light was flashing
 
-
+*(empty: triaged Dec 12 @ 30da1160)*
 
 ---
 
@@ -37,6 +29,7 @@
 - **T8** (now with T17; raised from P2, Dec 11) **Post-ball callouts**: "No more talking…" and "I can't talk to you when you're like this…" (no clips yet @ 5a6f6b4), and Sookie's "math" line during the EOB tally (the tally itself is done). **Decide first** (per Stephen, Dec 11, they may conflict): do these play right when you drain, or at the start of the EOB tally? Both at once would talk over each other.
 
 ### P1 — fix it or make it true
+- **T55** **"Shoot again" on the DMD for an extra ball** (Inbox, Dec 12), "PLAYER 1 SHOOT AGAIN" in a multiplayer game. Nothing shows it @ 30da1160: `extraball.vbs` only lights the `eb_shoot_again` light (line 103), and the only EB widgets are `extra_ball_lit` / `extra_ball` (`display_config.vbs` line 386). Needs a slide on the new ball when the ball is an extra ball, with the player number when there is more than one player.
 - **T54** **Restart other DMD animations each time they come up** (Inbox, Dec 11, P1 per Stephen), as D64 did for mystery: the Luke & Lorelai layer (`display_scenes.vbs` line 277, slide `display_config.vbs` line 296) and the attract logo (`title1`, `display_scenes.vbs` line 213) build their actions once, and only the mystery slides set `.OnShow` (`display_config.vbs` line 323) @ e848a13f. Give each an `.OnShow` sub that resets positions and re-adds its actions.
 - **T14** (raised from P3, Dec 11) **Kim's Antiques**: callouts for Lane, plus Mrs. Kim lines when you run into her (per Stephen); the doc also wants Rory and Lane calling for each other, and Mrs. Kim's "half-boy" line (Dec 7 triage; "demon boy" is in, D103).
 - **T31** (was I1, and the rest of T26) **Wizard mode** (per Stephen, Dec 11). Emily vs. Trix, or some kind of Luke/Lorelai mode; completing all modes starts a **6-ball multiball**. The hardware allows it: the trough holds 5 balls (`_configuration.vbs` line 6) and LoganBall is the 6th (in gBOT since D71), so the wizard must end by getting LoganBall home the way Logan MB does. Not started @ 77a623e4 (`WizardShotScore` in `_scores.vbs` line 204 is a placeholder). Minor: the apron rules card already promises "Complete all modes for 6-ball multiball"; building this makes it true.
@@ -47,7 +40,7 @@
 - **T29** **Mode timeout when the ball is cradled** (Inbox, Dec 4: "see how long SpongeBob lets you cradle before timing out"). Timed minigames already lose clock while you cradle (their timers only pause in the scoop or the hurry-up, D38/D42), so this matters for the untimed parts: both multiballs, Logan qualify and the hurry-up's Luke's shot. Nothing watches for "no switch hit in N seconds" @ 5a6f6b4. Measure SpongeBob's limit first.
 - **T25** **Place "real" ramp entry/exit switches** (Nov 27). Unchanged @ 5a6f6b4: each ramp has `s_enter_*_ramp` (roll sounds), `s_*_ramp_gate` (`ramp_sfx`) and `s_complete_*_ramp` (all scoring). Decide which is the real exit on each ramp.
 - **T9** **Status report**. The apron says "HOLD FLIPPER BUTTON FOR STATUS REPORT" on both sides, so players will try it; nothing is built @ 5a6f6b4. Suggestion: hold one flipper ~2 s (both flippers are intro skip, `minigame.vbs` line 84).
-- **T32** **Playtest pass on the "verify" pile** (new, Dec 4). Still only code-checked: B14, B15 and D38, D40–D42, D44–D46, D48–D50, D52–D61, D63–D67, D70, D82, D85, D102 and D104. One session that ticks them off (or files bugs) clears a lot of this file. B3, B4, B6, B7, B8, B18, B22, B23 and B25 are verified (per Stephen, Dec 11).
+- **T32** **Playtest pass on the "verify" pile** (new, Dec 4). Still only code-checked: B14 and D38, D40–D42, D44–D46, D48–D50, D52–D61, D63–D67, D70, D82, D85, D102 and D104. One session that ticks them off (or files bugs) clears a lot of this file. B3, B4, B6, B7, B8, B18, B22, B23 and B25 are verified (per Stephen, Dec 11); B15 and B27–B32 (per Stephen, Dec 12).
 
 ### P3 — content and polish
 - **T20** **List the interactions that should get light shows, big and small** (Nov 25). Shows exist for spinners, JESS/DEAN letters, bumpers 1 and 5, scoop eject, mystery, Dance Marathon intro, EOB sweep, attract, and now the jackpot sweep on big moments including the Mansion (D101) @ 77a623e4. Easier to judge now that the VLM lighting is in (D60).
@@ -68,6 +61,7 @@
 
 | ID | P | Bug | Status in code |
 |---|---|---|---|
+| B26 | **P1** | Mystery awards Jess/Dean MB, the scoop ejects the ball before the multiball's ball save starts; drained and lost the mode at once (Inbox, Dec 12) | **Open, cause found @ 30da1160.** The award fires at 4 s (`mystery_delay`, `mystery.vbs` line 57) and starts the mode, whose intro `voc_rory_deanmeetjess` (4.8 s) must end before `initiate_jd_multiball` starts the `jdmb` multiball and its 15 s save (`jd-multiball.vbs` lines 86, 152). But `mystery_show` ends at 6 s and `restart_qualify_mystery` sees `jd_multiball` active and posts `release_scoop_hold` (`mystery.vbs` line 31), about 3 s early. Fix: skip that release when the award was `jd` and let `initiate_jd_multiball` release the scoop (it already does, line 38). Add-a-Ball has no save at all (`ShootAgain = 0`, line 45); worth a look at the same time. |
 | B20 | P2 | Ball and yellow cup are invisible behind the clear scoop (Inbox, Dec 5) | **Open @ dcd3524.** VLM render issue: likely the clear scoop's material or depth/render order hides what's behind it. |
 
 ### Fixed in code, needs a playtest (T32)
@@ -75,7 +69,6 @@
 | ID | P | Bug | Status in code |
 |---|---|---|---|
 | B14 | **P1** | Ball reaches the scoop before skillshots ends without hitting the skillshot trigger: should end skillshots, then check mystery and minigame (Nov 27) | **Fixed, verify @ 1b31ff9.** New handler `balldevice_scoop_ball_entered{current_player.ss1_started == 0}` → `stop_skillshots`, `check_mystery`, `unlight_scoop_minigame` (`skillshots.vbs` line 37). Check that the ball's first minigame is still picked and that mystery or the mode starts normally off that scoop. |
-| B15 | **P1** | Stale timer value in the corner when a mode starts (Nov 27) | **Fixed, verify @ 1b31ff9.** Dinner, Dance Marathon, Town Meeting, Kim's and FD Punch now set `mode_display_timer` to their full time on `mode_*_started`, as LBTB already did. |
 
 ### Closed
 
@@ -93,6 +86,14 @@
   - **B18** VLM outline of the old inlane guides (D81 bake)
   - **B22** Skill shot DMD slide below character slides (fix @ 1b31ff9)
   - **B23** FD Punch orbit diverters in the VLM build (D81 bake)
+- **Verified fixed in play (per Stephen, Dec 12):**
+  - **B15** Stale timer value in the corner when a mode starts (fix @ 1b31ff9)
+  - **B27** Secret skill shot scored before its slide (fix @ 30da1160)
+  - **B28** Skill shots kept running after a wrong bonus lane (fix @ 30da1160)
+  - **B29** Friday Night Dinner jackpot slide text too wide (fix @ 2ad96bbf)
+  - **B30** Dance Marathon captive ball paired with the right orbit switch instead of the sequence (fix @ 834d4d53)
+  - **B31** Logan recaptured as a ball drained: a ball went missing and the ball never ended (fix @ 85bcd15c)
+  - **B32** Player 1's ball 2 save didn't work though the light flashed (fix @ c6eb9603, GLF ball save timer name)
 - Moved to Implemented: **B1** → D46 · **B2** → D41 · **B12** → D45 · **B13** → D52 · **B16** → D54 · **B17** → D62 · **B24** → D69 · **B21** → D83 · **B19** → D84
 
 ---
@@ -299,6 +300,6 @@
 
 ## About this file
 
-*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `5a6f6b4` (Dec 6, 2026). Bugs re-checked @ `dcd3524`; the B3, B14, B15 and B22 fixes are committed @ `1b31ff9`. Inbox triaged @ `ce00909` (Dec 6). P0 code items worked @ `614c04b` (Dec 7). Inbox and Google Doc triaged @ `92c0aec` (Dec 7). Inbox triaged @ `a8e8041` (Dec 7; Google Doc not re-read), D82 re-checked @ `74ffab3`; D80 is committed @ `9777165`. T46 → D86 @ `ea4f695` (Dec 8). Inbox triaged and commits `775e4071..77b04400` logged @ `77b04400` (Dec 8; Google Doc not re-read). Inbox triaged @ `0f5ee480` (Dec 9; Google Doc not re-read). Inbox triaged @ `54b5f02c` (Dec 10; Google Doc unchanged since Dec 5, nothing new). Inbox triaged, commits `c12a56af..77a623e4` logged and the observations section (O1–O18) retired @ `77a623e4` (Dec 11; Google Doc unchanged since Dec 5, nothing new; the O-items are in git history). Inbox and Google Doc triaged @ `e848a13f` (Dec 11; Google Doc unchanged, nothing new). "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
+*Built from the "Gilmore Girls Pinball table ideas" doc. Last full check against `hughfitzgerald/starshollow` @ `5a6f6b4` (Dec 6, 2026). Bugs re-checked @ `dcd3524`; the B3, B14, B15 and B22 fixes are committed @ `1b31ff9`. Inbox triaged @ `ce00909` (Dec 6). P0 code items worked @ `614c04b` (Dec 7). Inbox and Google Doc triaged @ `92c0aec` (Dec 7). Inbox triaged @ `a8e8041` (Dec 7; Google Doc not re-read), D82 re-checked @ `74ffab3`; D80 is committed @ `9777165`. T46 → D86 @ `ea4f695` (Dec 8). Inbox triaged and commits `775e4071..77b04400` logged @ `77b04400` (Dec 8; Google Doc not re-read). Inbox triaged @ `0f5ee480` (Dec 9; Google Doc not re-read). Inbox triaged @ `54b5f02c` (Dec 10; Google Doc unchanged since Dec 5, nothing new). Inbox triaged, commits `c12a56af..77a623e4` logged and the observations section (O1–O18) retired @ `77a623e4` (Dec 11; Google Doc unchanged since Dec 5, nothing new; the O-items are in git history). Inbox and Google Doc triaged @ `e848a13f` (Dec 11; Google Doc unchanged, nothing new). Inbox triaged @ `30da1160` (Dec 12; Google Doc not re-read). "Done" means the code or assets show it. Items marked "verify" look handled in the code, but only playing the table will confirm it.*
 
 **Priority key:** **P0** = next up: Stephen's hand-picked list, ahead of everything else (per Stephen, Dec 6) · **P1** = fix it or make it true: bugs a player will hit, and anything the apron or rules card already promises · **P2** = finish the core rules: rewards, jackpots, mystery and mode features that round out a game · **P3** = content and polish: callouts, shows, attract and someday ideas
