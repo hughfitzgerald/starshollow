@@ -21,6 +21,8 @@
     "edit": "node vpinball.js -LiveEdit ../starshollow",
     "svg-to-playfield": "uv run art/playfield_export.py",
     "plastics-to-svg": "uv run art/plastics_to_svg.py",
+    "svg-unembed": "python3 art/unembed.py",
+    "svg-check": "python3 art/unembed.py --check",
     "rename-project": "node rename-reset-project.js",
     "update-glf": "node update-glf.js",
     "gi-lighting": "uv run gi_lighting.py",

@@ -2,3 +2,7 @@
 # Keep them LF in the working copy so Windows (core.autocrlf=true) doesn't
 # check them out as CRLF and make every file look modified after an extract.
 ** text=auto eol=lf
+# Linked bitmaps for the Inkscape SVGs (scripts/art/svg/images)
+*.png binary
+*.jpg binary
+*.webp binary
