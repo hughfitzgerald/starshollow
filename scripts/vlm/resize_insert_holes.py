@@ -11,10 +11,10 @@
 # ]
 # ///
 """
-Resize the insert holes in scripts/playfield.svg to standard library insert sizes.
+Resize the insert holes in scripts/art/svg/playfield.svg to standard library insert sizes.
 
     uv run scripts/vlm/resize_insert_holes.py            # dry run: writes build/vlm/insert-holes-report.md
-    uv run scripts/vlm/resize_insert_holes.py --write    # edits scripts/playfield.svg in place (git tracked)
+    uv run scripts/vlm/resize_insert_holes.py --write    # edits scripts/art/svg/playfield.svg in place (git tracked)
 
 For every insert in spec.yaml `insert_holes.groups`:
   - measure its current hole from starshollow/images/playfield.webp (alpha), same
@@ -26,7 +26,7 @@ For every insert in spec.yaml `insert_holes.groups`:
     becomes library top size - margin. One affine transform per element, prepended
     to its own transform, so nothing else about the element changes.
 
-Afterwards re-export the images with `uv run svg-to-playfield.py` (from scripts/)
+Afterwards re-export the images with `uv run scripts/art/playfield_export.py`
 and re-run the VLM pipeline. Review in Inkscape before committing.
 """
 
@@ -47,7 +47,7 @@ from scipy.spatial import ConvexHull
 from skimage import measure
 
 ROOT = Path(__file__).resolve().parents[2]
-SVG = ROOT / "scripts" / "playfield.svg"
+SVG = ROOT / "scripts" / "art" / "svg" / "playfield.svg"
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
 INKSCAPE = "/Applications/Inkscape.app/Contents/MacOS/inkscape"
 NS = {"svg": "http://www.w3.org/2000/svg", "inkscape": "http://www.inkscape.org/namespaces/inkscape"}

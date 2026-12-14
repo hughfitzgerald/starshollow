@@ -91,11 +91,11 @@ Hand edits to anything else in the `.blend` survive.
 
 ## Insert holes (one-off, source art)
 
-The playfield holes in `scripts/playfield.svg` are sized to the library inserts: hole = library top − 1.5 mm (Beat the Clock's holes are 1–2 mm smaller than its inserts). If you add or move an insert:
+The playfield holes in `scripts/art/svg/playfield.svg` are sized to the library inserts: hole = library top − 1.5 mm (Beat the Clock's holes are 1–2 mm smaller than its inserts). If you add or move an insert:
 
 1. Add it to `insert_holes` in `spec.yaml` with its library part and top size.
 2. `uv run scripts/vlm/resize_insert_holes.py`. It reports what it would change; add `--write` to patch only the `transform` attributes in the SVG. The report goes to `build/vlm/insert-holes-report.md`.
-3. Re-export with `svg-to-playfield.py`.
+3. Re-export with `scripts/art/playfield_export.py` (`npm run svg-to-playfield`).
 4. If a hole grew, scale that insert's `p<n>` / `p<n>off` primitive `size` uniformly so it still covers the hole.
 
 ## Cutting an opening in a pack mesh (one-off, source art)

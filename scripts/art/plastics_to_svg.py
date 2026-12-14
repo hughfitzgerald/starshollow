@@ -48,9 +48,8 @@ from shapely import make_valid, unary_union
 from shapely.affinity import scale, translate
 from shapely.geometry import MultiPolygon, Polygon
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
-SVG_PATH = os.path.join(SCRIPT_DIR, "playfield.svg")
+from common import PLAYFIELD_SVG as SVG_PATH
+from common import REPO_ROOT as PROJECT_ROOT
 
 PART_GROUP = "Plastics"
 PLASTICS_IMAGE = "plastics"

@@ -461,7 +461,7 @@ This uses the pinball-parts library's insert meshes (`Inserts/Inserts.blend`) **
 - It edits only the `transform` attribute in the raw SVG text, which keeps the git diff small. Rewriting the file through lxml changed every line.
 - It writes `build/vlm/insert-holes-report.md`.
 
-Then re-export the images with `svg-to-playfield.py`. Inkscape px equal playfield image px; the SVG's "mm" is not a real mm (about 0.929 mm).
+Then re-export the images with `scripts/art/playfield_export.py` (`npm run svg-to-playfield`). Inkscape px equal playfield image px; the SVG's "mm" is not a real mm (about 0.929 mm).
 
 **Step 2: check the primitives.** The table's insert primitives (`p<n>` / `p<n>off`) must still cover a hole that grew. Where a hole grew, the primitive's `size` is scaled uniformly by the growth factor. Where a hole shrank, the primitive is left alone. Stars Hollow:
 

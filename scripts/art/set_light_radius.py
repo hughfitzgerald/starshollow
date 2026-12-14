@@ -14,7 +14,7 @@ the others. Each insert light is matched to the nearest hole. Re-run this after
 moving or resizing inserts.
 
 Needs: pip install svgelements
-Usage: python3 scripts/set_light_radius.py [--dry-run]
+Usage: python3 scripts/art/set_light_radius.py [--dry-run]
 """
 import argparse
 import glob
@@ -26,10 +26,11 @@ import xml.etree.ElementTree as ET
 
 from svgelements import SVG, Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SVG_PATH = os.path.join(HERE, "playfield.svg")
-PARTS = os.path.join(HERE, "..", "starshollow", "parts")
-TABLE_JSON = os.path.join(HERE, "..", "starshollow", "table.json")
+from common import PLAYFIELD_SVG as SVG_PATH
+from common import TABLE_DIR
+
+PARTS = os.path.join(TABLE_DIR, "parts")
+TABLE_JSON = os.path.join(TABLE_DIR, "table.json")
 
 INKSCAPE_LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
 MAX_MATCH_DIST = 25.0  # VPU between a light and its hole's bounding-box centre

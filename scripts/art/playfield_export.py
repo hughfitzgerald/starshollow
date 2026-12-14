@@ -17,16 +17,14 @@ import tempfile
 from lxml import etree
 from PIL import Image
 
-filename = "playfield.svg"
-output_path = "../starshollow/images/playfield.webp"
-insert_overlay_output_path = "../starshollow/images/playfield-insert-overlay.webp"
-plastics_output_path = "../starshollow/images/plastics.webp"
-apron_output_path = "../starshollow/images/ApronStarsHollow.webp"
-instruction_card_output_path = "../starshollow/images/InstructionCardStarsHollow.webp"
-NS = {
-    "svg": "http://www.w3.org/2000/svg",
-    "inkscape": "http://www.inkscape.org/namespaces/inkscape",
-}
+from common import NS, PLAYFIELD_SVG, TABLE_IMAGES_DIR, find_inkscape
+
+filename = PLAYFIELD_SVG
+output_path = os.path.join(TABLE_IMAGES_DIR, "playfield.webp")
+insert_overlay_output_path = os.path.join(TABLE_IMAGES_DIR, "playfield-insert-overlay.webp")
+plastics_output_path = os.path.join(TABLE_IMAGES_DIR, "plastics.webp")
+apron_output_path = os.path.join(TABLE_IMAGES_DIR, "ApronStarsHollow.webp")
+instruction_card_output_path = os.path.join(TABLE_IMAGES_DIR, "InstructionCardStarsHollow.webp")
 
 parser = etree.XMLParser(huge_tree=True)
 tree = etree.parse(filename, parser=parser)
@@ -49,9 +47,12 @@ def show_only_actions(*labels):
 
 
 def inkscape(*args):
+    binary = find_inkscape()
+    if not binary:
+        raise SystemExit("Inkscape not found")
     subprocess.run(
         [
-            "/Applications/Inkscape.app/Contents/MacOS/inkscape",
+            binary,
             *args,
         ],
         check=True,

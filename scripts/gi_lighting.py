@@ -541,7 +541,7 @@ def main():
         p.add_argument(f"--{k}", type=type(v), default=v)
     sub.add_parser("remove-plastic-halos")
     p = sub.add_parser("lightmaps")
-    p.add_argument("--render-dir", default=os.path.join(HERE, "lightmaps"))
+    p.add_argument("--render-dir", default=os.path.join(HERE, "..", "build", "lightmaps"))
     for k, v in LIGHTMAP_FLASHER.items():
         p.add_argument(f"--{k}", type=type(v), default=v)
     p = sub.add_parser("lightmaps-adjust")
