@@ -374,7 +374,17 @@ blender:
       source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
       source_object: Ramp001 # Plastic - Clear
       objects: [Ramp001]
-      collection: Overlay # VLM put it in Parts (opaque): baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md)
+      # Own non-opaque collection (bake_collections below), not Overlay: VLM put it in Parts (opaque), where it
+      # baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md). In Overlay it baked as an opaque
+      # picture of the playfield its glass refracted, which covered the ball in VPX (14 Dec 2026).
+      collection: Ramp
+      # Layer separator (VLM bake mask): a holdout 0.3 mm behind each ramp face (seen from the camera) that catches the light refracted
+      # through the glass, so the bake gets real alpha there instead of a picture of the playfield. The ramp keeps
+      # its full glass shading; VPX's refraction probe bends the light at runtime and the ball shows through.
+      layer_separator: { offset_mm: 0.3 }
+      # Tried first (14 Dec 2026): mixing the glass 90% toward a Transparent BSDF. The ball showed, but the ramp
+      # looked weak in game. null removes the mix from the material; { clarity: 0.9, edge_power: 3.0 } brings it back.
+      see_through: null
     - name: steel
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Metal - Steel with AO dirt
@@ -399,6 +409,18 @@ blender:
       source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       source_material: drop hole 4
       objects: [Scoop]
+  # VLM settings of bake collections (created under VLM.Bake if missing). Ramp: the clear ramp (Ramp001), its
+  # own BM_Ramp so it can carry a refraction probe (finish.render_probes) without refracting the rest of
+  # Overlay. Live (not static) rendering: VPX refraction needs it. Thickness 4: VPW guides find the default
+  # 10 too much (4-5 for thin ramps).
+  bake_collections:
+    Ramp:
+      {
+        is_opaque: false,
+        use_static_rendering: false,
+        refraction_probe: "Ramp Refraction",
+        refraction_thickness: 4.0,
+      }
   wire_ramps: # VPX wire ramps (type != flat): smooth curve + library wire geometry
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     template: Wire Ramp - Thick - Chromium # 5/32" chrome wire, GN 'Wire Ramps'
@@ -1207,7 +1229,11 @@ finish:
     y: 2970
     height: 3000
     light_radius: 2120
-    parts: "^BM_(Playfield|Overlay)$" # BM_Parts is static (prerendered without balls): no live shadow there
+    parts: "^BM_(Playfield|Overlay|Ramp)$" # BM_Parts is static (prerendered without balls): no live shadow there
+  # Render probes added to the baked pack. Ramp Refraction: the clear ramp (blender.bake_collections.Ramp).
+  # Roughness 0: VPW measured up to 40% more FPS, and rough probes flash white in VR.
+  render_probes:
+    "Ramp Refraction": { type: 1, roughness: 0 }
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
   # Same, by regex on the part name, applied after part_overrides_after_bake.
@@ -1222,6 +1248,8 @@ finish:
         # showed faintly through it (Dec 7). Bias left at 0: -500 broke the plastics and ramp refraction.
         use_depth_mask: true,
       }
+    # The clear ramp's refraction (VLM exports the collection's probe; set here too in case it doesn't).
+    "^BM_Ramp$": { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, use_depth_mask: false }
     # The baked flipper bats (live flippers are hidden) show in that probe, as the live ones did.
     '^(BM|LM)_.*MV_[LR]Flip\d*$': { reflection_enabled: true }
   part_overrides_after_bake: # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)

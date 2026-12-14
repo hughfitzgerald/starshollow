@@ -756,7 +756,150 @@ def setup_materials():
                 c = col(rule.get("collection", "Parts"), bake_root)
                 if o.name not in c.objects:
                     move_to(o, c)
+        if "see_through" in rule:
+            for m in {m for m in (ref.data.materials if ref is not None else mats) if m}:
+                _see_through(m, rule.get("see_through"))
+            note(f"materials '{tag}': see-through {rule.get('see_through')}")
+        if "layer_separator" in rule:
+            for o in targets:
+                _layer_separator(o, rule.get("layer_separator"))
         note(f"materials '{tag}': {len(targets)} object(s)")
+
+
+def _see_through(mat, cfg):
+    """spec materials[].see_through: mix the material toward a Transparent BSDF, so a clear part bakes
+    mostly transparent (real alpha) and not as an opaque picture of what its refraction rays saw
+    (the playfield, which then covered the ball in VPX). Face-on the mix is 'clarity' transparent;
+    toward grazing angles (side walls, bevels, edges) the original glass comes back, by
+    (1 - LayerWeight.Facing ** edge_power). VPX's refraction probe adds the light bending at runtime.
+    Idempotent: nodes are named VLM.See.*; cfg None/empty removes them."""
+    nt = mat.node_tree
+    out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    if out is None or not out.inputs["Surface"].is_linked:
+        note(f"WARNING: see_through {mat.name}: no linked material output")
+        return
+    src = out.inputs["Surface"].links[0].from_socket
+    if src.node.name == "VLM.See.Mix":
+        src = src.node.inputs[1].links[0].from_socket if src.node.inputs[1].is_linked else None
+    for n in [n for n in nt.nodes if n.name.startswith("VLM.See.")]:
+        nt.nodes.remove(n)
+    if src is None:
+        note(f"WARNING: see_through {mat.name}: lost the original shader")
+        return
+    if not cfg:
+        nt.links.new(src, out.inputs["Surface"])
+        return
+    def node(t, name, loc):
+        n = nt.nodes.new(t); n.name = n.label = name; n.location = (out.location.x + loc[0], out.location.y + loc[1])
+        return n
+    lw = node("ShaderNodeLayerWeight", "VLM.See.Facing", (-800, -300))
+    lw.inputs["Blend"].default_value = cfg.get("edge_blend", 0.5)
+    pw = node("ShaderNodeMath", "VLM.See.EdgePow", (-600, -300)); pw.operation = "POWER"
+    pw.inputs[1].default_value = cfg.get("edge_power", 3.0)
+    inv = node("ShaderNodeMath", "VLM.See.Inv", (-450, -300)); inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    fac = node("ShaderNodeMath", "VLM.See.Clarity", (-300, -300)); fac.operation = "MULTIPLY"
+    fac.inputs[1].default_value = cfg.get("clarity", 0.9)
+    fac.use_clamp = True
+    tr = node("ShaderNodeBsdfTransparent", "VLM.See.Transparent", (-300, -150))
+    mix = node("ShaderNodeMixShader", "VLM.See.Mix", (-150, 0))
+    nt.links.new(lw.outputs["Facing"], pw.inputs[0])
+    nt.links.new(pw.outputs[0], inv.inputs[1])
+    nt.links.new(inv.outputs[0], fac.inputs[0])
+    nt.links.new(fac.outputs[0], mix.inputs[0])
+    nt.links.new(src, mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+def _layer_separator(obj, cfg):
+    """spec materials[].layer_separator: a VLM 'layer separator' (bake mask) for a clear part.
+    VLM renders a part's bake mask with it, camera-visible, while everything else is indirect only, so
+    light refracted through the clear part used to find the playfield and bake it into the part (opaque in
+    VPX, covering the ball). The separator is the part's faces, each moved offset_mm to the side away from
+    the camera (and enlarged a little so neighbours overlap), with a holdout for every ray except shadow
+    rays: light that went through the glass hits it and becomes alpha; shadow rays pass, so the playfield
+    keeps the ramp's shadow. The part keeps its full glass shading; VPX's refraction probe bends what is
+    behind it. In the excluded 'VLM Setup' collection; rebuilt every run. cfg None/false removes it.
+    Tested 14 Dec 2026 (renders with VLM.Result and VPX.Import.Hidden excluded, as the batch has them):
+    Ramp001 median alpha 0.03 with this holdout. Playfield.Mask's camera-ray-only holdout, and a
+    transmission-ray-only one, caught nothing: with Film Transparent Glass the refracted rays carry other flags."""
+    name = f"{obj.name}.Separator"
+    old = bpy.data.objects.get(name)
+    if old is not None:
+        me_old = old.data
+        bpy.data.objects.remove(old)
+        if me_old.users == 0:
+            bpy.data.meshes.remove(me_old)
+    if not cfg:
+        if obj.vlmSettings.bake_mask and obj.vlmSettings.bake_mask.name == name:
+            obj.vlmSettings.bake_mask = None
+        note(f"layer separator: none on {obj.name}")
+        return
+    cfg = cfg if isinstance(cfg, dict) else {}
+    cam = bpy.context.scene.camera
+    if cam is None:
+        note(f"WARNING: layer separator {obj.name}: no scene camera")
+        return
+    eye = cam.matrix_world.translation
+    setup = col("VLM Setup")
+    lc = bpy.context.view_layer.layer_collection.children.get("VLM Setup")
+    if lc:
+        lc.exclude = True
+    deps = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(deps))   # modifiers applied
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.transform(obj.matrix_world)                                  # world space (metres), whatever the import scale
+    off = cfg.get("offset_mm", 0.3) / 1000.0
+    grow = cfg.get("overlap", 0.04)
+    bm.normal_update()
+    bmesh.ops.split_edges(bm, edges=list(bm.edges))                 # each face moves on its own
+    for f in bm.faces:
+        c = f.calc_center_median()
+        n = f.normal.copy()
+        if n.dot(c - eye) < 0:                                      # point it away from the camera
+            n.negate()
+        for v in f.verts:
+            v.co = c + (v.co - c) * (1.0 + grow) + n * off
+    bm.to_mesh(me)
+    bm.free()
+    me.name = name
+    me.materials.clear()
+
+    def build(hm):                                                  # holdout, except for shadow rays
+        nt = hm.node_tree
+        nt.nodes.clear()
+        o = nt.nodes.new("ShaderNodeOutputMaterial")
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        mixs = nt.nodes.new("ShaderNodeMixShader")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        ho = nt.nodes.new("ShaderNodeHoldout")
+        nt.links.new(lp.outputs["Is Shadow Ray"], mixs.inputs[0])
+        nt.links.new(ho.outputs[0], mixs.inputs[1])
+        nt.links.new(tr.outputs[0], mixs.inputs[2])
+        nt.links.new(mixs.outputs[0], o.inputs[0])
+    me.materials.append(material("VLM Glass Separator", build))
+    sep = bpy.data.objects.new(name, me)
+    sep.vlmSettings.vpx_object = ""             # never matched as a table part
+    setup.objects.link(sep)
+    obj.vlmSettings.bake_mask = sep
+    note(f"layer separator: {name} ({cfg.get('offset_mm', 0.3)} mm behind each face from the camera, holdout except shadow rays) as {obj.name}'s bake mask")
+
+
+def setup_bake_collections():
+    """spec blender.bake_collections: VLM settings of bake collections under VLM.Bake (created if
+    missing), e.g. a non-opaque 'Ramp' collection with a refraction probe for a clear ramp.
+    Run after setup_materials, whose 'collection:' rules fill them."""
+    bake_root = col("VLM.Bake")
+    for name, fields in (B.get("bake_collections") or {}).items():
+        c = col(name, bake_root)
+        for k, v in (fields or {}).items():
+            if not hasattr(c.vlmSettings, k):
+                note(f"WARNING: bake_collections {name}: VLM has no setting '{k}'")
+                continue
+            setattr(c.vlmSettings, k, v)
+        note(f"bake collection {name}: {fields} ({len(c.all_objects)} object(s))")
 
 
 def _lib_matrix(o):
@@ -3677,6 +3820,7 @@ def main():
     setup_fixtures(role_cols)
     setup_movables()
     setup_materials()
+    setup_bake_collections()
     setup_plastic_glow()
     setup_translucent_panels()
     setup_light_boxes()

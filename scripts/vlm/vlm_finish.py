@@ -247,6 +247,27 @@ def convert_steps(spec, resolved, out, parts, log):
             save_json(p, d)
         log.append(f"{pat}: {fields} on {len(hits)} part(s)" + (f" ({', '.join(hits)})" if len(hits) <= 8 else ""))
 
+    # 1b''. render probes added to the pack (spec finish.render_probes), e.g. a refraction probe for a
+    #       clear ramp baked mostly transparent. Fields as in renderprobes/*.json; type 1 = refraction
+    #       (screen space transparency), 0 = plane reflection. Before the probe exists a part naming it
+    #       gets no refraction, so this runs before anything checks the parts.
+    rps = fin.get("render_probes") or {}
+    if rps:
+        tp = out / "table.json"
+        td = load_json(tp)
+        names = td.setdefault("renderprobes", [])
+        (out / "renderprobes").mkdir(exist_ok=True)
+        for name, fields in rps.items():
+            d = {"$type": "renderprobe", "type": 1, "roughness": 0,
+                 "reflection_plane": {"x": 0.0, "y": 0.0, "z": 1.0, "w": 0.0},
+                 "reflection_mode": 5, "disable_light_reflection": True}
+            d.update(fields or {})
+            save_json(out / "renderprobes" / f"{name}.json", d)
+            if name not in names:
+                names.append(name)
+            log.append(f"render probe '{name}': {fields}")
+        save_json(tp, td)
+
     # 1c. table.json overrides (e.g. the tone mapper)
     tov = fin.get("table_overrides") or {}
     if tov:
