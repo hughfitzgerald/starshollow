@@ -51,6 +51,7 @@ Hand edits to anything else in the `.blend` survive.
     - plastics: the earlier `.blend`'s *Plastic - Print* (decal) material and modifiers; the top is put at the VPX plastic height (`align_top`), and VLM's own bevel modifier is turned off (it broke the extrude and the print);
     - steel for untextured / `metal3` metal parts (`allow_images` keeps parts with real art, like the apron and plunger cover);
     - library *Rubber - White / Black*, the scoop's *drop hole 4*, clear Ramp001, and Ramp009 + the ombra diverter pieces in opaque glossy plastic tinted pink (`color`);
+    - the clear ramp (Ramp001, see VLM-PREP-GUIDE §4.9): its own non-opaque `Ramp` collection (`bake_collections`: refraction probe, depth bias −500); a layer separator as its bake mask (`layer_separator`); rounded edges (`modifiers`: Weld, Bevel, smooth shading); edge glass on the edges (`edge_glass`) and a light haze on the flat areas (`haze`). `see_through` (the first try, a Transparent BSDF mix) is off;
     - a material rule remembers each object's original VPX material names, so it still matches after a run has replaced them;
   - **wire ramps** (`wire_ramps`): curves smoothed (VPX smooth flags -> auto/vector handles, resolution 24, points closer than 3 mm dropped) and given the library *Wire Ramps* geometry nodes (5/32" chrome); single-wire loops (Ramp006/010) are set to the height of the wires they continue;
   - **ramp starts** (`ramp_starts`): library *Ramp Start - 1* at the bottom of Ramp001/Ramp009, on top of the ramp lip, clear of the inserts in front; the VPX ramp helpers are hidden;
@@ -77,6 +78,7 @@ Hand edits to anything else in the `.blend` survive.
   - baked lights, the `LM_gi*_plastics` and `LM_Light0*_backwall` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
   - field overrides (`part_overrides_after_bake`, and `part_overrides_regex_after_bake` by regex): `show_bracket: false` on gates whose bracket is now baked; the *Playfield Reflections* probe on `BM_Playfield` (it was on the hidden `playfield_mesh`, so the baked table had no playfield reflections); reflections on for the baked flipper bats;
   - every `LM_` part checked for a `lightmap` binding;
+  - render probes added to the pack (`render_probes`): *Ramp Refraction*, set on `BM_Ramp` with its depth bias (`part_overrides_regex_after_bake`);
   - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity;
   - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (appended to the existing `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.
 
