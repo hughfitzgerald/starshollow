@@ -756,17 +756,82 @@ def setup_materials():
                 c = col(rule.get("collection", "Parts"), bake_root)
                 if o.name not in c.objects:
                     move_to(o, c)
-        if "see_through" in rule:
+        if "modifiers" in rule:
+            for o in targets:
+                _clear_part_modifiers(o, rule.get("modifiers"))
+        if "see_through" in rule or "haze" in rule or "edge_glass" in rule:
             for m in {m for m in (ref.data.materials if ref is not None else mats) if m}:
-                _see_through(m, rule.get("see_through"))
-            note(f"materials '{tag}': see-through {rule.get('see_through')}")
+                _see_through(m, rule.get("see_through"), rule.get("haze"), rule.get("edge_glass"))
+            note(f"materials '{tag}': see-through {rule.get('see_through')}, haze {rule.get('haze')}, edge glass {bool(rule.get('edge_glass'))}")
         if "layer_separator" in rule:
             for o in targets:
                 _layer_separator(o, rule.get("layer_separator"))
         note(f"materials '{tag}': {len(targets)} object(s)")
 
 
-def _see_through(mat, cfg):
+def _clear_part_modifiers(obj, cfg):
+    """spec materials[].modifiers: shape a clear part so its edges catch light (the Gnarlybot ramps:
+    Bevel, Solidify, Bevel, Subdivision on rebuilt meshes). VPX ramps import as hard 216-face shells with
+    unmerged vertices and inconsistent normals, so: Weld (weld_mm), consistent outward normals
+    (fix_normals, on the mesh data), Bevel limited by angle (width_mm, angle_deg, segments) and smooth
+    shading. Modifiers are named VLM.*, replaced every run; cfg None/false removes them."""
+    for md in [md for md in obj.modifiers if md.name.startswith("VLM.")]:
+        obj.modifiers.remove(md)
+    if not cfg:
+        return
+    cfg = cfg if isinstance(cfg, dict) else {}
+    if cfg.get("fix_normals", True):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(obj.data)
+        bm.free()
+    if cfg.get("weld_mm"):
+        w = obj.modifiers.new("VLM.Weld", "WELD")
+        w.merge_threshold = cfg["weld_mm"] / 1000.0
+    bv = cfg.get("bevel")
+    if bv:
+        b = obj.modifiers.new("VLM.Bevel", "BEVEL")
+        b.limit_method = "ANGLE"
+        b.angle_limit = math.radians(bv.get("angle_deg", 30))
+        b.width = bv.get("width_mm", 1.5) / 1000.0
+        b.segments = bv.get("segments", 3)
+        b.use_clamp_overlap = True
+    if cfg.get("smooth", True):
+        for p in obj.data.polygons:
+            p.use_smooth = True
+    note(f"clear part shape: {obj.name} {cfg}")
+
+
+def _edge_mask_group():
+    """'VLM Clean Edges': 1 where a bevelled shading normal (radius) leaves the surface normal by more
+    than contrast, i.e. on edges and tight bends; 0 on flat or gently curved areas. Our version of the
+    Gnarlybot ramps' 'Clean Edges' group."""
+    ng = bpy.data.node_groups.get("VLM Clean Edges")
+    if ng is not None:
+        return ng
+    ng = bpy.data.node_groups.new("VLM Clean Edges", "ShaderNodeTree")
+    ng.interface.new_socket("Radius", in_out="INPUT", socket_type="NodeSocketFloat")
+    ng.interface.new_socket("Contrast", in_out="INPUT", socket_type="NodeSocketFloat")
+    ng.interface.new_socket("Mask", in_out="OUTPUT", socket_type="NodeSocketFloat")
+    N, L = ng.nodes.new, ng.links.new
+    gi, go = N("NodeGroupInput"), N("NodeGroupOutput")
+    geo = N("ShaderNodeNewGeometry")
+    bev = N("ShaderNodeBevel")
+    cr = N("ShaderNodeVectorMath"); cr.operation = "CROSS_PRODUCT"
+    ln = N("ShaderNodeVectorMath"); ln.operation = "LENGTH"
+    hi = N("ShaderNodeMath"); hi.operation = "ADD"; hi.inputs[1].default_value = 0.001
+    mr = N("ShaderNodeMapRange"); mr.clamp = True
+    L(gi.outputs["Radius"], bev.inputs["Radius"])
+    L(bev.outputs["Normal"], cr.inputs[0]); L(geo.outputs["Normal"], cr.inputs[1])
+    L(cr.outputs["Vector"], ln.inputs[0])
+    L(gi.outputs["Contrast"], hi.inputs[0])
+    L(ln.outputs["Value"], mr.inputs["Value"]); L(gi.outputs["Contrast"], mr.inputs["From Min"]); L(hi.outputs[0], mr.inputs["From Max"])
+    L(mr.outputs["Result"], go.inputs["Mask"])
+    return ng
+
+
+def _see_through(mat, cfg, haze=None, edge=None):
     """spec materials[].see_through: mix the material toward a Transparent BSDF, so a clear part bakes
     mostly transparent (real alpha) and not as an opaque picture of what its refraction rays saw
     (the playfield, which then covered the ball in VPX). Face-on the mix is 'clarity' transparent;
@@ -779,13 +844,65 @@ def _see_through(mat, cfg):
         note(f"WARNING: see_through {mat.name}: no linked material output")
         return
     src = out.inputs["Surface"].links[0].from_socket
-    if src.node.name == "VLM.See.Mix":
+    while src is not None and src.node.name in ("VLM.See.Mix", "VLM.Haze.Mix", "VLM.Edge.Mix"):     # back to the original shader
         src = src.node.inputs[1].links[0].from_socket if src.node.inputs[1].is_linked else None
-    for n in [n for n in nt.nodes if n.name.startswith("VLM.See.")]:
+    for n in [n for n in nt.nodes if n.name.startswith(("VLM.See.", "VLM.Haze.", "VLM.Edge."))]:
         nt.nodes.remove(n)
     if src is None:
         note(f"WARNING: see_through {mat.name}: lost the original shader")
         return
+    if haze:
+        # spec materials[].haze: a grain of white diffuse in the clear plastic (VPW's ramp recipe: "glossy
+        # transparency with a grain of white diffuse"). It is what makes a clear ramp read in VPX: the bake
+        # gets a few % alpha everywhere, lit by the room and every lightmap, like slightly milky acrylic.
+        h = haze if isinstance(haze, dict) else {"amount": float(haze)}
+        # translucent: share of the haze that is a Translucent BSDF (lit by light coming through from the
+        # other side) rather than Diffuse. Plain diffuse haze read as a smoky, darker sheet with the GI on: the
+        # bulbs sit at playfield level, under the ramp, and diffuse only lights from the side facing the light.
+        hd = nt.nodes.new("ShaderNodeBsdfDiffuse"); hd.name = hd.label = "VLM.Haze.Diffuse"
+        c = h.get("color", [1.0, 1.0, 1.0])
+        hd.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+        hshader = hd.outputs[0]
+        tf = h.get("translucent", 0.0)
+        if tf:
+            ht = nt.nodes.new("ShaderNodeBsdfTranslucent"); ht.name = ht.label = "VLM.Haze.Translucent"
+            ht.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+            hx = nt.nodes.new("ShaderNodeMixShader"); hx.name = hx.label = "VLM.Haze.Kind"
+            hx.inputs[0].default_value = tf
+            nt.links.new(hd.outputs[0], hx.inputs[1]); nt.links.new(ht.outputs[0], hx.inputs[2])
+            hshader = hx.outputs[0]
+        hm = nt.nodes.new("ShaderNodeMixShader"); hm.name = hm.label = "VLM.Haze.Mix"
+        hm.inputs[0].default_value = h.get("amount", 0.05)
+        hd.location = (out.location.x - 300, out.location.y - 400); hm.location = (out.location.x - 120, out.location.y - 200)
+        nt.links.new(src, hm.inputs[1]); nt.links.new(hshader, hm.inputs[2])
+        src = hm.outputs[0]
+    if edge:
+        # spec materials[].edge_glass (the Gnarlybot ramps' material): flat areas keep the clear plastic
+        # (+ haze); edges and tight bends ('VLM Clean Edges' mask) get glass with a grain of white diffuse
+        # and a mirror gloss on top, so the outline catches the room light where no lightmap reaches.
+        e = edge if isinstance(edge, dict) else {}
+        pc = next((n for n in nt.nodes if n.type == "GROUP" and n.node_tree and n.node_tree.name.startswith("Plastic - Clear")), None)
+        if pc is not None:
+            for k, sock in (("speckles", "Speckles"), ("scratch", "Scratch")):
+                if k in e and sock in pc.inputs:
+                    pc.inputs[sock].default_value = e[k]
+        x0, y0 = out.location.x, out.location.y
+        def nn(t, name, dx, dy):
+            n = nt.nodes.new(t); n.name = n.label = name; n.location = (x0 + dx, y0 + dy); return n
+        gl = nn("ShaderNodeBsdfGlass", "VLM.Edge.Glass", -700, -500)
+        gl.inputs["Roughness"].default_value = e.get("glass_roughness", 0.01); gl.inputs["IOR"].default_value = e.get("glass_ior", 1.55)
+        di = nn("ShaderNodeBsdfDiffuse", "VLM.Edge.Diffuse", -700, -650); di.inputs["Color"].default_value = (1, 1, 1, 1)
+        m1 = nn("ShaderNodeMixShader", "VLM.Edge.GrainMix", -500, -550); m1.inputs[0].default_value = e.get("diffuse", 0.04)
+        nt.links.new(gl.outputs[0], m1.inputs[1]); nt.links.new(di.outputs[0], m1.inputs[2])
+        go = nn("ShaderNodeBsdfGlossy", "VLM.Edge.Gloss", -500, -700)
+        go.inputs["Color"].default_value = (0.8, 0.8, 0.8, 1); go.inputs["Roughness"].default_value = e.get("gloss_roughness", 0.01)
+        m2 = nn("ShaderNodeMixShader", "VLM.Edge.GlossMix", -320, -600); m2.inputs[0].default_value = e.get("gloss", 0.12)
+        nt.links.new(m1.outputs[0], m2.inputs[1]); nt.links.new(go.outputs[0], m2.inputs[2])
+        mk = nn("ShaderNodeGroup", "VLM.Edge.Mask", -320, -350); mk.node_tree = _edge_mask_group()
+        mk.inputs["Radius"].default_value = e.get("radius_mm", 8.0) / 1000.0; mk.inputs["Contrast"].default_value = e.get("contrast", 0.004)
+        em = nn("ShaderNodeMixShader", "VLM.Edge.Mix", -150, -300)
+        nt.links.new(mk.outputs["Mask"], em.inputs[0]); nt.links.new(src, em.inputs[1]); nt.links.new(m2.outputs[0], em.inputs[2])
+        src = em.outputs[0]
     if not cfg:
         nt.links.new(src, out.inputs["Surface"])
         return
