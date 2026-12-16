@@ -989,7 +989,15 @@ def _layer_separator(obj, cfg):
     me.name = name
     me.materials.clear()
 
-    def build(hm):                                                  # holdout, except for shadow rays
+    # holdout: "transmission" (VPW's Layer Separator, as in the Spider-Man table): a holdout for
+    # transmission rays only, transparent for every other ray. Made for an unwrapped (UV) bake of
+    # the clear part, where the ray leaving the glass toward the separator is a transmission ray:
+    # what the glass would show behind it becomes alpha, while light and shadows pass. With a
+    # camera render the refracted rays carry other flags and it catches nothing (14 Dec 2026).
+    # Otherwise ("all_but_shadow", the earlier default): a holdout for every ray but shadow rays.
+    mode = cfg.get("holdout", "all_but_shadow")
+
+    def build(hm):
         nt = hm.node_tree
         nt.nodes.clear()
         o = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -997,16 +1005,26 @@ def _layer_separator(obj, cfg):
         mixs = nt.nodes.new("ShaderNodeMixShader")
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
         ho = nt.nodes.new("ShaderNodeHoldout")
-        nt.links.new(lp.outputs["Is Shadow Ray"], mixs.inputs[0])
-        nt.links.new(ho.outputs[0], mixs.inputs[1])
-        nt.links.new(tr.outputs[0], mixs.inputs[2])
+        if mode == "transmission":                                  # factor 1 = holdout
+            nt.links.new(lp.outputs["Is Transmission Ray"], mixs.inputs[0])
+            nt.links.new(tr.outputs[0], mixs.inputs[1])
+            nt.links.new(ho.outputs[0], mixs.inputs[2])
+        else:                                                       # factor 1 (shadow ray) = transparent
+            nt.links.new(lp.outputs["Is Shadow Ray"], mixs.inputs[0])
+            nt.links.new(ho.outputs[0], mixs.inputs[1])
+            nt.links.new(tr.outputs[0], mixs.inputs[2])
         nt.links.new(mixs.outputs[0], o.inputs[0])
-    me.materials.append(material("VLM Glass Separator", build))
+    mname = "VLM Glass Separator (transmission)" if mode == "transmission" else "VLM Glass Separator"
+    old_m = bpy.data.materials.get(mname)
+    if old_m is not None and old_m.users == 0:
+        bpy.data.materials.remove(old_m)                            # rebuilt, so a mode change takes
+    me.materials.append(material(mname, build))
     sep = bpy.data.objects.new(name, me)
     sep.vlmSettings.vpx_object = ""             # never matched as a table part
     setup.objects.link(sep)
     obj.vlmSettings.bake_mask = sep
-    note(f"layer separator: {name} ({cfg.get('offset_mm', 0.3)} mm behind each face from the camera, holdout except shadow rays) as {obj.name}'s bake mask")
+    note(f"layer separator: {name} ({cfg.get('offset_mm', 0.3)} mm behind each face from the camera, "
+         f"{'holdout for transmission rays' if mode == 'transmission' else 'holdout except shadow rays'}) as {obj.name}'s bake mask")
 
 
 def setup_bake_collections():
@@ -1656,6 +1674,42 @@ def _mv_fit_library(p, lib, src_me):
     return me, f"rot {k * 90}°{', mirrored' if mirror else ''}, {d * 1000:.1f} mm from the current part"
 
 
+def _keep_components_with(me, pattern):
+    """Keep only the connected pieces of a library part that use a material matching `pattern`
+    (regex on the material name). The library standups carry their switch hardware (two steel
+    blades down to 33 mm under the playfield, a rubber pad) behind the face. Camera-rendered they
+    took the picture of whatever hid them; with an unwrapped bake they get their own texture, and
+    VPX drew them over the wall and playfield as tilted grey/pink plates (15 Dec 2026). VPW tables
+    (Spider-Man) bake the bare VPX target mesh."""
+    rx = re.compile(pattern)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    seen, drop, kept = set(), [], 0
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, comp = [f], []
+        while stack:
+            g = stack.pop()
+            if g.index in seen:
+                continue
+            seen.add(g.index)
+            comp.append(g)
+            for e in g.edges:
+                stack.extend(h for h in e.link_faces if h.index not in seen)
+        mats = {me.materials[x.material_index].name for x in comp if x.material_index < len(me.materials) and me.materials[x.material_index]}
+        if any(rx.search(m) for m in mats):
+            kept += 1
+        else:
+            drop.extend(comp)
+    if drop:
+        bmesh.ops.delete(bm, geom=drop, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    return f"kept {kept} piece(s) with /{pattern}/, dropped {len(drop)} face(s)"
+
+
 def _transfer_art(dst, src, slot, mode="stretch"):
     """Put the current part's art on a library part. On each side of the part's thin axis, the
     current part's flat art face (|normal| > 0.98: not rods or bevels) gives the art rectangle and
@@ -2055,6 +2109,8 @@ def setup_movables():
             me, how = _mv_fit_library(p, lib, cur)
             if lib.get("art"):
                 how += "; " + _transfer_art(me, cur, lib["art"]["slot"], lib["art"].get("map", "stretch"))
+            if lib.get("keep_components_with"):
+                how += "; " + _keep_components_with(me, lib["keep_components_with"])
             bpy.data.meshes.remove(cur)
             lib_notes.append(f"{p['name']} <- {lib['part']} ({how})")
         elif lib:
@@ -2579,6 +2635,29 @@ def setup_toy_glow():
         note(f"toy glow: {o.name} translucent {cfg.get('translucent', 0.0)}, shadow pass {cfg.get('shadow_pass', 0.0)}")
 
 
+def apply_material_tweaks():
+    """spec blender.material_tweaks: {material name: {Principled input: value}}, applied to every
+    material of that name ('.001' copies and ' - art' copies included), e.g. the library target
+    plastic made opaque. Runs after the library parts and material rules have brought them in."""
+    tw = B.get("material_tweaks") or {}
+    if not tw:
+        return
+    done = []
+    for m in bpy.data.materials:
+        base = re.sub(r"( - art)?(\.\d{3})?( - art)?$", "", m.name)
+        cfg = tw.get(base)
+        if not cfg or not m.use_nodes:
+            continue
+        for n in m.node_tree.nodes:
+            if n.type != "BSDF_PRINCIPLED":
+                continue
+            for k, v in cfg.items():
+                if k in n.inputs and not n.inputs[k].is_linked:
+                    n.inputs[k].default_value = v
+        done.append(m.name)
+    note("material tweaks: " + (", ".join(sorted(done)) or "no material matched"))
+
+
 def setup_unwrapped(late=False):
     """spec blender.unwrapped_bake: static parts baked in UV space (VLM's 'Unwrapped Bake')
     instead of from the camera, for art that the camera sees too small or at a grazing angle.
@@ -2617,7 +2696,9 @@ def setup_unwrapped(late=False):
             me.uv_layers.active = src
             me.uv_layers.new(name=ART_UV, do_init=True)
         for i, sl in enumerate(o.material_slots):       # every run: setup_materials may have reset them
-            if sl.material and not sl.material.name.endswith(" - art"):
+            # only materials that read the default UVs need the ArtUV copy; others (a clear ramp's
+            # procedural glass) stay the live material, so spec changes to them take effect
+            if sl.material and not sl.material.name.endswith(" - art") and _reads_default_uv(sl.material):
                 am = _art_material(sl.material)
                 if sl.link == "OBJECT":
                     sl.material = am
@@ -2648,8 +2729,8 @@ def setup_unwrapped(late=False):
         st = o.vlmSettings
         st.use_bake = True
         size = _set_bake_size(o, opt)
-        if o.name not in uc.objects:
-            move_to(o, uc)
+        if opt.get("collection") != "keep" and o.name not in uc.objects:
+            move_to(o, uc)                       # collection: keep leaves it where the material rule put it (Ramp)
         done.append(f"{o.name} {size}")
     note(("unwrapped bake (late): " if late else "unwrapped bake: ") + (", ".join(done) or "none"))
 
@@ -4150,6 +4231,7 @@ def main():
     setup_translucent_panels()
     setup_light_boxes()
     setup_toy_glow()
+    apply_material_tweaks()
     setup_unwrapped()
     setup_wire_ramps()
     setup_ramp_starts()

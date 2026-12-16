@@ -381,7 +381,7 @@ blender:
       # Layer separator (VLM bake mask): a holdout 0.3 mm behind each ramp face (seen from the camera) that catches the light refracted
       # through the glass, so the bake gets real alpha there instead of a picture of the playfield. The ramp keeps
       # its full glass shading; VPX's refraction probe bends the light at runtime and the ball shows through.
-      layer_separator: { offset_mm: 0.3 }
+      layer_separator: { offset_mm: 0.3, holdout: transmission }
       # Tried first (14 Dec 2026): mixing the glass 90% toward a Transparent BSDF. The ball showed, but the ramp
       # looked weak in game. null removes the mix from the material; { clarity: 0.9, edge_power: 3.0 } brings it back.
       see_through: null
@@ -432,7 +432,7 @@ blender:
       {
         is_opaque: false,
         use_static_rendering: false,
-        refraction_probe: "Ramp Refraction",
+        refraction_probe: "", # was "Ramp Refraction" (camera-render ramp); BM_Ramp is additive now (finish overrides)
         refraction_thickness: 4.0,
         # Drawn after the other see-through parts. At 0, BM_Playfield (see-through pass, 'Hide parts behind' on,
         # finish.part_overrides_regex_after_bake) was drawn over the ramp wherever VPX sorted it later: the ramp
@@ -667,7 +667,20 @@ blender:
   # cut_mm (default 40 with size auto, 0 = never): a part whose unwrap fills under 30% of the texture (a long bent
   # guide's top face) is cut into pieces that size first, so it packs tightly.
   unwrapped_density: 1.0
+  # Principled inputs set on library materials (every copy of that name). The library target plastic is
+  # glass-like (Transmission 0.6, Roughness 0.1): with a GI bulb 15 mm behind a standup the unwrapped bake
+  # showed the bulb through it, a blown-out pink-white face in VPX (15 Dec 2026). VPW tables (Spider-Man)
+  # use opaque printed plastic for targets (VPX material, Translucent 0).
+  material_tweaks:
+    "Target - Plastic Red": { "Transmission Weight": 0.0 }
+    "Target - Plastic White": { "Transmission Weight": 0.0 }
+    "DropTarget - Circles": { "Transmission Weight": 0.0 } # drop targets: the same glass-like plastic
   unwrapped_bake:
+    # The clear ramp as VPW bakes clear ramps (Spider-Man table, 15 Dec 2026): a UV bake in its own
+    # non-opaque collection (collection: keep = stay in 'Ramp', with its refraction probe), with the
+    # transmission-ray holdout separator (materials 'clear ramp' layer_separator.holdout). No cuts:
+    # seams would show in the glass.
+    Ramp001: { size: auto, unwrap: smart, cut_mm: 0, collection: keep }
     # flat-rail metal guides seen mostly from above / edge-on (15 Dec 2026)
     FR.Wall012: { size: auto, unwrap: smart }
     FR.Wall37: { size: auto, unwrap: smart }
@@ -708,11 +721,13 @@ blender:
           art: { slot: Target - Plastic White },
         } # sized to the current 60 x 24 mm plate; Talk Fast / Life's Short art
       target_rect: {
+          keep_components_with: '^Target - Plastic', # face + stem only: the switch blades and rubber behind it showed in VPX once unwrapped (15 Dec 2026)
           library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
           part: Target Rect Thin,
           fit: { z: top },
         } # 23 mm (current 21 mm), red
       target_thin: {
+          keep_components_with: '^Target - Plastic', # face + stem only: the switch blades and rubber behind it showed in VPX once unwrapped (15 Dec 2026)
           library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
           part: Target Thin,
           fit: { z: top },
@@ -1302,7 +1317,13 @@ finish:
       }
     # The clear ramp's refraction (VLM exports the collection's probe; set here too in case it doesn't).
     # depth_bias: VLM exports the Ramp collection's bias on the next bake; set here too so the current bake gets it.
-    "^BM_Ramp$": { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, use_depth_mask: false, depth_bias: -500.0 }
+    # Since 15 Dec 2026 the clear ramp is a UV bake with a transmission-ray separator (VPW, Spider-Man):
+    # where it is clear the bake is black with alpha 1 (a bake's alpha is the surface's own; what the glass
+    # shows behind it goes to the holdout as black), so it is drawn additively: black adds nothing, the
+    # edges and glints add light, and the ball shows through. Alpha-blended it was a dark slab (test
+    # renders, build/vlm/debug/ramp-*-cmp). No refraction probe: nothing to bend in an additive part.
+    # Was { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, ... } with the camera-render ramp.
+    "^BM_Ramp$": { add_blend: true, refraction_probe: "", use_depth_mask: false, depth_bias: -500.0 }
     # The baked flipper bats (live flippers are hidden) show in that probe, as the live ones did.
     '^(BM|LM)_.*MV_[LR]Flip\d*$': { reflection_enabled: true }
   part_overrides_after_bake: # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
