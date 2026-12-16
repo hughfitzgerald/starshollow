@@ -298,15 +298,21 @@ blender:
     # Flashers.blend value (0.75 W R89, 2700 K) since the bulb is recessed as there (3 Dec 2026; were 2.83 W).
     # Bumper bulbs: Bumpers.blend's 0.15 W barely lit the caps under the cup toys next to the GI (look-dev
     # 4 Dec 2026, build/vlm/scratch/bumpers_after_bulbs_only_*W.png): 1 W. Were 6.75 W, the import energy.
-    energy_w: { '^FL\d+$': 0.75, '^bsl\d+$': 1.0 }
-    energy_mult: { '^(Jess|Dean)Light\d+$': 0.4, '^Light0\d\d$': 0.6, '^SSLight$': 0.3 } # sign bulbs sit 5 mm over the sign top: hot at import power
+    # Jess / Dean sign bulbs: coloured lights (bulb_lights below) at VPW Spider-Man's 0.15 W (its coloured
+    # backwall bulbs), toned down from 0.22 W white (import x 0.4) on 15 Dec 2026.
+    energy_w: { '^FL\d+$': 0.75, '^bsl\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.15 }
+    energy_mult: { '^Light0\d\d$': 0.6, '^SSLight$': 0.3 }
     # coloured bulbs: x 1.35 W (intensity 10). Skill shot 0.4 W (about a GI bulb, a first guess); backwall 0.8 W:
     # 0.4 W behind the panel looked dim in look-dev (3 Dec 2026, build/vlm/lookdev/bulbtest/v_compare3.png)
     # Lights inside a coloured library bulb (assembly 'coloured bulbs'): the light itself is a white
     # incandescent (blackbody_k) and small enough to sit inside the sleeve (radius_m), so the colour
     # comes from the sleeve it shines through, as on a real coloured incandescent bulb.
+    # Jess / Dean sign bulbs (15 Dec 2026): the light itself in the bulb's play colour (tint: play, pure
+    # red / green, no blackbody), as VPW's Spider-Man colours its sign bulbs' lights, so the spill on the
+    # sign and playfield is red / green too, not the white that passed the sleeve. First match wins.
     bulb_lights:
-      - { regex: '^(Light0\d\d|SSLight|(Jess|Dean)Light\d+)$', blackbody_k: 2700, radius_m: 0.003 }
+      - { regex: '^(Jess|Dean)Light\d+$', tint: play, radius_m: 0.003 }
+      - { regex: '^(Light0\d\d|SSLight)$', blackbody_k: 2700, radius_m: 0.003 }
       # Bumper bulbs as in Bumpers.blend: 2.54 mm, not seen by the camera. White: RGB-baked, coloured from GLF.
       - { regex: '^bsl\d+$', radius_m: 0.00254, visible_camera: false }
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
@@ -391,7 +397,9 @@ blender:
       # because the base bake only sees the dim room. Rounded edges + an edge material made the whole outline read
       # under room light alone.
       # modifiers: Weld the VPX ramp's loose vertices, consistent normals, Bevel by angle, smooth shading.
-      modifiers: { weld_mm: 0.05, fix_normals: true, bevel: { width_mm: 1.5, angle_deg: 30, segments: 3 }, smooth: true }
+      # 15 Dec 2026: the ramp is now a 2 mm shell (ramp_shells): bevel 0.6 mm (VPW Spider-Man's plastics 0.635),
+      # was 1.5 mm on the zero-thickness VPX ramp; weighted normals (face area, sharp corners kept) as Spider-Man.
+      modifiers: { weld_mm: 0.05, fix_normals: true, bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 }, smooth: true, weighted_normal: true }
       # edge_glass: flat areas stay clear plastic (speckles/scratch on Plastic - Clear); edges get glass + 4% white
       # diffuse + 12% mirror gloss, picked by a bevel-normal edge mask (radius_mm, contrast). Gnarlybot's values.
       edge_glass: { radius_mm: 8.0, contrast: 0.004, diffuse: 0.04, gloss: 0.12, glass_ior: 1.55, speckles: 0.3, scratch: 0.1 }
@@ -419,6 +427,8 @@ blender:
       objects: [Ramp009] # the left plastic ramp
       vpx_materials: [ombra] # ramp diverter floor / walls
       collection: Parts # opaque
+      # the ramp shell's edges (ramp_shells) rounded as the clear ramp's; no weld (the shell is closed)
+      modifiers: { fix_normals: false, bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 }, smooth: true, weighted_normal: true }
     - name: scoop
       source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       source_material: drop hole 4
@@ -443,6 +453,27 @@ blender:
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     template: Wire Ramp - Thick - Chromium # 5/32" chrome wire, GN 'Wire Ramps'
     resolution: 24
+  # Plastic ramps rebuilt as vacuum-formed shells, the VPW way (15 Dec 2026, after the Spider-Man VPW Mod 2.0
+  # ramps: 0.078" walls, 1-1.25" high, out-turned flange at the top, rounded floor corners). The VPX ramp stays
+  # for collision; prep replaces its mesh with a shell swept along the VPX rows: same inside surface (ball path),
+  # walls and floor wall_mm thick outward, floor corners rounded (fillet_mm, inside the channel; a ball against a
+  # wall clears a corner by 0.41 x its radius, so under 13 mm never touches it), flange_mm out from each wall top.
+  # Where the added plastic would hit a neighbour (posts, guides, plastics, gate brackets, diverters, toys) the
+  # shell gives way there: flange off, then wall / floor down to min_mm, easing back over taper (mm per mm).
+  # clip: parts cut by the shell instead (Boolean modifier VLM.ClipRamp.<ramp>): the buildings.
+  # ignore: parts allowed to overlap (the library ramp-start flap riveted under the lip, the playfield).
+  # Test renders: build/vlm/scratch/ramp_shell/.
+  ramp_shells:
+    wall_mm: 2.0
+    flange_mm: 5.0
+    min_mm: 0.5
+    fillet_segments: 4
+    taper: 0.15
+    clip: [GilmoreMansion, LukesDiner, Gazebo]
+    ignore: ['^Playfield$', '^RampStart\.']
+    ramps:
+      Ramp001: { fillet_mm: 6.0 } # clear right ramp, walls 27 mm
+      Ramp009: { fillet_mm: 4.0 } # pink left ramp, walls 16 mm
   ramp_starts: # library entry flap at the bottom of plastic ramps
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Ramp Start - 1

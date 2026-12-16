@@ -31,6 +31,7 @@ import re
 import bmesh
 import bpy
 import mathutils
+from mathutils.bvhtree import BVHTree
 
 R = json.load(open(globals().get("RESOLVED") or os.environ["VLM_RESOLVED"]))
 B = R["blender"]
@@ -475,14 +476,21 @@ def setup_fixtures(role_cols):
         r = next((r for rx, r in rules if rx.search(name)), None) if o.type == "LIGHT" else None
         if r is None:
             continue
-        light_nodes(o.data, r.get("blackbody_k"))
+        tint = None
+        if r.get("tint") == "play":                   # coloured light, as VPW's Spider-Man sign bulbs
+            pc = (R["lights"].get(name) or {}).get("play_color")
+            if pc:
+                tint = tuple(srgb_to_linear(int(pc[i:i + 2], 16) / 255) for i in (0, 2, 4))
+            else:
+                note(f"WARNING: bulb light {o.name}: tint play but no play colour")
+        light_nodes(o.data, r.get("blackbody_k"), tint=tint)
         if "radius_m" in r:
             o.data.shadow_soft_size = r["radius_m"]
         if "visible_camera" in r:                      # Bumpers.blend's bulb light: not seen directly
             o.visible_camera = r["visible_camera"]
         bl.append(o.name)
     if bl:
-        note(f"bulb lights (white incandescent, coloured by their bulb): {', '.join(sorted(bl))}")
+        note(f"bulb lights (white incandescent, coloured by their bulb, or tint: play): {', '.join(sorted(bl))}")
 
 
 def setup_light_exclude():
@@ -805,6 +813,13 @@ def _clear_part_modifiers(obj, cfg):
     if cfg.get("smooth", True):
         for p in obj.data.polygons:
             p.use_smooth = True
+    if cfg.get("weighted_normal"):
+        # face-area weighted normals, as VPW's Spider-Man has on every part: big flat faces stay flat
+        # next to a bevel instead of shading toward it; sharp edges (the ramp shell's corners) kept
+        wn = obj.modifiers.new("VLM.WeightedNormal", "WEIGHTED_NORMAL")
+        wn.mode = "FACE_AREA"
+        wn.weight = 50
+        wn.keep_sharp = True
     note(f"clear part shape: {obj.name} {cfg}")
 
 
@@ -1476,6 +1491,337 @@ def setup_assemblies(after_lights=False):
         bpy.data.objects.remove(o)
     if gone:
         note(f"assemblies: removed {len(gone)} part(s) no longer in the spec")
+
+
+# ------------------------------------------------------------------ 4d. ramp shells
+
+SHELL_ATTR = "vlm_shell"          # point attribute: the mesh is a shell built by build_ramp_shell
+SHELL_ROWS = "vlm_shell_rows"     # object property: the VPX ramp's rows, kept for later runs
+# face kinds (face attribute vlm_shell_kind = side * 10 + kind; side 0 left, 1 right, 2 middle)
+K_INNER, K_FLANGE, K_WALL, K_FLOOR, K_CAP = 0, 1, 2, 3, 4
+
+
+def _shell_rows(o):
+    """The VPX ramp's rows as [floor left, floor right, top left, top right] in world space. A freshly
+    imported VPX flat ramp has 16 vertices per row: the first 4N are the rows, bottom to top (floor
+    edges, then the wall tops above them); then the same rows 0.5 mm lower (the floor's underside) and
+    the walls' other sides. Kept on the object, because once the mesh is a shell the
+    rows are gone; an Update that re-imports the ramp drops the shell attribute and they are re-read."""
+    me = o.data
+    if SHELL_ATTR in me.attributes and o.get(SHELL_ROWS):
+        flat = list(o[SHELL_ROWS])
+        return [[mathutils.Vector(flat[i + 3 * k:i + 3 * k + 3]) for k in range(4)] for i in range(0, len(flat), 12)]
+    mw = o.matrix_world
+    V = [mw @ v.co for v in me.vertices]
+    rows = [V[4 * i:4 * i + 4] for i in range(len(V) // 16)]
+    # sanity: walls are vertical (top straight above floor) and the rows run in order
+    if not rows or any((r[2].xy - r[0].xy).length > 1e-5 or (r[3].xy - r[1].xy).length > 1e-5 for r in rows):
+        return None
+    o[SHELL_ROWS] = [c for r in rows for v in r for c in v]
+    return rows
+
+
+def _shell_profile(W, HL, HR, p, seg):
+    """Closed cross-section of a vacuum-formed ramp, counter-clockwise, in (s across from the left
+    floor edge, h up from the floor). The inside stays on the VPX ramp's surface (floor h=0, walls
+    s=0 and s=W) except the rounded floor corners (radius r, inside the channel: a ball against a
+    wall clears the corner by 0.41 x its radius, so r below the ball radius never touches it).
+    Walls tL/tR and floor tF thick, outward; each wall top turns out into a flange fL/fR wide (0:
+    square top). Always the same point count (a zero flange collapses), so rows can be joined.
+    Returns [(s, h, sharp, kind of the segment to the next point)]."""
+    tL, tR, tF, fL, fR, r = p["tL"], p["tR"], p["tF"], p["fL"], p["fR"], p["r"]
+    r = max(0.0005, min(r, 0.45 * W, 0.8 * min(HL, HR)))
+    P = []
+
+    def arc(cx, cy, rx, ry, a0, a1, kinds):
+        for k in range(seg + 1):
+            a = math.radians(a0 + (a1 - a0) * k / seg)
+            P.append((cx + rx * math.cos(a), cy + ry * math.sin(a), False,
+                      kinds[0] if k < seg / 2 else kinds[1]))
+
+    P.append((0.0, HL, True, (0, K_INNER)))
+    arc(r, r, r, r, 180, 270, ((2, K_INNER), (2, K_INNER)))              # inner left fillet
+    arc(W - r, r, r, r, 270, 360, ((2, K_INNER), (2, K_INNER)))          # inner right fillet
+    P.append((W, HR, True, (1, K_FLANGE)))                                # flange top, right
+    P.append((W + tR + fR, HR, True, (1, K_FLANGE)))
+    P.append((W + tR + fR, HR - tR, True, (1, K_FLANGE)))
+    P.append((W + tR, HR - tR, True, (1, K_WALL)))                       # outer wall, right
+    arc(W - r, r, r + tR, r + tF, 0, -90, ((1, K_WALL), (2, K_FLOOR)))  # outer right corner
+    arc(r, r, r + tL, r + tF, 270, 180, ((2, K_FLOOR), (0, K_WALL)))    # floor underside, outer left corner
+    P.append((-tL, HL - tL, True, (0, K_FLANGE)))                        # flange, left
+    P.append((-tL - fL, HL - tL, True, (0, K_FLANGE)))
+    P.append((-tL - fL, HL, True, (0, K_FLANGE)))
+    return P
+
+
+def _shell_bmesh(o, rows, params, cfg):
+    """Sweep the profile along the rows (world space -> object space). Faces carry
+    vlm_shell_kind (side * 10 + kind) and vlm_shell_row."""
+    seg = cfg.get("fillet_segments", 4)
+    floor_min = cfg.get("floor_min_z_m", 0.0)
+    up = mathutils.Vector((0, 0, 1))
+    inv = o.matrix_world.inverted()
+    bm = bmesh.new()
+    tag = bm.verts.layers.int.new(SHELL_ATTR)
+    fk = bm.faces.layers.int.new("vlm_shell_kind")
+    fr_ = bm.faces.layers.int.new("vlm_shell_row")
+    uvl = bm.loops.layers.uv.new("UVMap")
+    rings, info, along, prev, dist, profs = [], None, [], None, 0.0, []
+    for i, (fl, fr, tl, tr) in enumerate(rows):
+        W = (fr.xy - fl.xy).length
+        a = mathutils.Vector(((fr - fl).x, (fr - fl).y, 0.0)).normalized()
+        prof = _shell_profile(W, tl.z - fl.z, tr.z - fr.z, params[i], seg)
+        info = info or prof
+        profs.append(prof)
+        if len(prof) != len(info):
+            raise RuntimeError(f"ramp shell {o.name}: profile size changed at row {i}")
+        mid = (fl + fr) / 2
+        dist += (mid - prev).length if prev is not None else 0.0
+        prev = mid
+        ring = []
+        for s, h, _, _ in prof:
+            p = fl + a * s + up * h
+            if h < 0 and p.z < floor_min:            # floor underside never below the playfield (thin at the entry)
+                p.z = floor_min
+            v = bm.verts.new(inv @ p)
+            v[tag] = 1
+            ring.append(v)
+        rings.append(ring)
+        along.append(dist)
+    n = len(info)
+    for i in range(len(rings) - 1):
+        ra, rb = rings[i], rings[i + 1]
+        for k in range(n):
+            k2 = (k + 1) % n
+            f = bm.faces.new((ra[k], ra[k2], rb[k2], rb[k]))
+            f.smooth = True
+            side, kind = info[k][3]
+            f[fk] = side * 10 + kind
+            f[fr_] = i
+            for lp, uv in zip(f.loops, ((k / n, along[i]), ((k + 1) / n, along[i]), ((k + 1) / n, along[i + 1]), (k / n, along[i + 1]))):
+                lp[uvl].uv = (uv[0], uv[1] * 4.0)
+    caps = []
+    for ring, prof, i, flip in ((rings[0], profs[0], 0, True), (rings[-1], profs[-1], len(rings) - 2, False)):
+        # end cap: the (concave) cross-section, triangulated in 2D without its collapsed points
+        keep = [k for k in range(n) if k == 0 or (ring[k].co - ring[k - 1].co).length > 1e-7]
+        if (ring[keep[-1]].co - ring[keep[0]].co).length <= 1e-7:
+            keep.pop()
+        pts2 = [mathutils.Vector((prof[k][0], prof[k][1], 0.0)) for k in keep]
+        for tri in mathutils.geometry.tessellate_polygon([pts2]):
+            vs = [ring[keep[j]] for j in tri]
+            if flip:
+                vs.reverse()
+            try:
+                f = bm.faces.new(vs)
+            except ValueError:
+                continue
+            f[fk] = 20 + K_CAP
+            f[fr_] = i
+            caps.append(f)
+    for i in range(len(rings) - 1):                  # sharp along the profile's corners
+        for k in range(n):
+            if info[k][2]:
+                e = bm.edges.get((rings[i][k], rings[i + 1][k]))
+                if e:
+                    e.smooth = False
+    for f in caps:                                   # flat end caps, sharp rims
+        f.smooth = False
+    for ring in (rings[0], rings[-1]):
+        for k in range(n):
+            e = bm.edges.get((ring[k], ring[(k + 1) % n]))
+            if e:
+                e.smooth = False
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)   # collapsed (zero) flanges
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _world_bvh(o):
+    dg = bpy.context.evaluated_depsgraph_get()
+    oe = o.evaluated_get(dg)
+    try:
+        me = oe.to_mesh()
+    except RuntimeError:
+        return None
+    if me is None or not me.polygons:
+        oe.to_mesh_clear()
+        return None
+    mw = o.matrix_world
+    bvh = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons])
+    oe.to_mesh_clear()
+    return bvh
+
+
+def _bbox_world(o):
+    bb = [o.matrix_world @ mathutils.Vector(c) for c in o.bound_box]
+    return (mathutils.Vector([min(v[i] for v in bb) for i in range(3)]),
+            mathutils.Vector([max(v[i] for v in bb) for i in range(3)]))
+
+
+def build_ramp_shell(o, cfg, obstacles):
+    """A VPX flat ramp (zero-thickness floor and walls) as a solid vacuum-formed shell swept along
+    the VPX rows: same inside surface, walls and floor wall_mm thick, floor corners rounded
+    (fillet_mm), out-turned flanges (flange_mm), closed ends. Where the added plastic would run into
+    a neighbour (obstacles: [(name, bvh, bbox)]) the shell gives way locally, in steps: the flange
+    goes, then the wall or floor thins down to min_mm. Returns (mesh written?, notes)."""
+    rows = _shell_rows(o)
+    if not rows or len(rows) < 2:
+        return False, ["not a VPX flat ramp mesh (rows not found)"]
+    t = cfg.get("wall_mm", 2.0) / 1000
+    tmin = cfg.get("min_mm", 0.5) / 1000
+    base = {"tL": t, "tR": t, "tF": cfg.get("floor_mm", cfg.get("wall_mm", 2.0)) / 1000,
+            "fL": cfg.get("flange_mm", 5.0) / 1000, "fR": cfg.get("flange_mm", 5.0) / 1000,
+            "r": cfg.get("fillet_mm", 6.0) / 1000}
+    params = [dict(base) for _ in rows]
+    for side_key, side_rows in (("no_flange_left", "fL"), ("no_flange_right", "fR")):
+        for a, b in cfg.get(side_key, []):           # spec: row ranges without a flange
+            for i in range(max(0, a), min(len(rows), b + 1)):
+                params[i][side_rows] = 0.0
+    spread = cfg.get("spread_rows", 1)
+    gave = {}
+    for it in range(8):
+        bm = _shell_bmesh(o, rows, params, cfg)
+        bm.transform(o.matrix_world)
+        bm.faces.ensure_lookup_table()
+        fk = bm.faces.layers.int["vlm_shell_kind"]
+        fr_ = bm.faces.layers.int["vlm_shell_row"]
+        lo = mathutils.Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
+        hi = mathutils.Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+        bvh = BVHTree.FromBMesh(bm)
+        changed = False
+        for name, ob, (olo, ohi) in obstacles:
+            if any(olo[i] > hi[i] or ohi[i] < lo[i] for i in range(3)):
+                continue
+            for a_i, _ in bvh.overlap(ob):
+                f = bm.faces[a_i]
+                code = f[fk]
+                side, kind = divmod(code, 10)
+                if kind == K_INNER or kind == K_CAP:
+                    continue
+                row = f[fr_]
+                for j in range(max(0, row - spread), min(len(rows), row + spread + 2)):
+                    p = params[j]
+                    keys = []
+                    if kind == K_FLOOR:
+                        keys = ["tF"]
+                    elif kind == K_FLANGE:
+                        keys = ["fL" if side == 0 else "fR"]
+                    elif kind == K_WALL:
+                        fkey, tkey = ("fL", "tL") if side == 0 else ("fR", "tR")
+                        keys = [fkey] if p[fkey] > 0 else [tkey]
+                    for key in keys:
+                        new = 0.0 if key[0] == "f" else min(p[key], tmin)
+                        if new != p[key]:
+                            p[key] = new
+                            changed = True
+                            gave.setdefault(name, set()).add(key)
+        bm.free()
+        if not changed:
+            break
+    # where the shell gave way, ease back to full size along the ramp instead of in a step: no flange or
+    # wall grows faster than taper (mm per mm along the ramp), like a trimmed flange
+    taper = cfg.get("taper", 0.15)
+    mids = [(r[0] + r[1]) / 2 for r in rows]
+    s_along = [0.0]
+    for a, b in zip(mids, mids[1:]):
+        s_along.append(s_along[-1] + (b - a).length)
+    for key in ("fL", "fR", "tL", "tR", "tF"):
+        cut = [p[key] for p in params]
+        for i, p in enumerate(params):
+            p[key] = min(cut[j] + abs(s_along[i] - s_along[j]) * taper for j in range(len(params)))
+    bm = _shell_bmesh(o, rows, params, cfg)
+    me = o.data
+    bm.to_mesh(me)
+    bm.free()
+    notes = [f"{len(rows)} rows, wall {t * 1000:.1f} mm, fillet {base['r'] * 1000:.1f} mm, flange {base['fL'] * 1000:.1f} mm"]
+    for name, keys in sorted(gave.items()):
+        notes.append(f"gives way to {name} ({', '.join(sorted(keys))})")
+    nf = sum(1 for p in params if p["fL"] == 0) + sum(1 for p in params if p["fR"] == 0)
+    notes.append(f"flange kept on {2 * len(rows) - nf} of {2 * len(rows)} row sides")
+    return True, notes
+
+
+def _refresh_after_shell(o, rname):
+    """The shell replaced the mesh after setup_materials / setup_unwrapped had used it: rebuild the
+    ramp's layer separator and its unwrap (Ramp001 is a UV bake) from the new mesh."""
+    for rule in B.get("materials", []):
+        if rname in rule.get("objects", []) and rule.get("layer_separator") is not None:
+            _layer_separator(o, rule["layer_separator"])
+    ub = B.get("unwrapped_bake") or {}
+    if rname in ub:
+        opt = ub[rname] or {}
+        me = o.data
+        if ART_UV not in me.uv_layers:                # the shell's own mapping stands in for the VPX one
+            me.uv_layers.active = me.uv_layers["UVMap"]
+            me.uv_layers.new(name=ART_UV, do_init=True)
+        if opt.get("unwrap") == "smart":
+            _smart_unwrap(o)
+        else:
+            _face_unwrap(o)
+        me.uv_layers.active = me.uv_layers["UVMap"]
+        for uv in me.uv_layers:
+            uv.active_render = uv.name == "UVMap"
+        _set_bake_size(o, opt)
+
+
+def setup_ramp_shells():
+    """spec blender.ramp_shells: VPX flat ramps rebuilt as solid vacuum-formed plastic, the VPW way (a
+    modelled ramp for the visuals, the VPX ramp kept for collision; finish hides its visual as before).
+    Run late, once the library parts, assemblies and movables it must clear exist. Rebuilt every run
+    from the VPX rows, so spec changes take effect. clip: parts the shell is cut out of (the buildings,
+    Boolean modifier); ignore: parts it may overlap (the ramp-start flap under its lip, the playfield).
+    Everything else in the bake is an obstacle the shell gives way to (build_ramp_shell)."""
+    cfg_all = B.get("ramp_shells") or {}
+    defaults = {k: v for k, v in cfg_all.items() if k != "ramps"}
+    ramps = cfg_all.get("ramps") or {}
+    bake_root = col("VLM.Bake")
+    for rname, rcfg in ramps.items():
+        cfg = dict(defaults)
+        cfg.update(rcfg or {})
+        o = next((x for x in bpy.data.objects if x.type == "MESH" and x.vlmSettings.vpx_object == rname
+                  and x.vlmSettings.vpx_subpart == ""), None)
+        if o is None:
+            note(f"WARNING: ramp shell {rname}: ramp mesh not found")
+            continue
+        clip = set(cfg.get("clip", []))
+        ign = [re.compile(r) for r in cfg.get("ignore", [])]
+        mname = f"VLM.ClipRamp.{rname}"
+        for x in bpy.data.objects:                    # cuts on parts no longer listed come off
+            md = x.modifiers.get(mname)
+            if md is not None and (x.vlmSettings.vpx_object or x.name) not in clip:
+                x.modifiers.remove(md)
+        obstacles = []
+        for x in bake_root.all_objects:
+            n = x.vlmSettings.vpx_object or x.name
+            if x == o or x.type not in ("MESH", "CURVE") or x.hide_render or n in clip or n == rname:
+                continue
+            if any(r.search(x.name) or r.search(n) for r in ign):
+                continue
+            bvh = _world_bvh(x)
+            if bvh is not None:
+                obstacles.append((x.name, bvh, _bbox_world(x)))
+        ok, notes = build_ramp_shell(o, cfg, obstacles)
+        if not ok:
+            note(f"WARNING: ramp shell {rname}: {notes[0]}")
+            continue
+        _refresh_after_shell(o, rname)
+        cut = []
+        slo, shi = _bbox_world(o)
+        for x in bake_root.all_objects:
+            if (x.vlmSettings.vpx_object or x.name) in clip and x.type == "MESH":
+                xlo, xhi = _bbox_world(x)
+                if any(xlo[i] > shi[i] or xhi[i] < slo[i] for i in range(3)):    # not near this ramp
+                    if x.modifiers.get(mname) is not None:
+                        x.modifiers.remove(x.modifiers[mname])
+                    continue
+                md = x.modifiers.get(mname) or x.modifiers.new(mname, "BOOLEAN")
+                md.operation = "DIFFERENCE"
+                md.solver = "EXACT"
+                md.object = o
+                md.use_hole_tolerant = True                # the pack's building meshes aren't closed
+                cut.append(x.name)
+        note(f"ramp shell {o.name}: " + "; ".join(notes) + (f"; cut out of {', '.join(cut)}" if cut else ""))
 
 
 # ------------------------------------------------------------------ 4c. movables
@@ -4248,6 +4594,7 @@ def main():
     setup_light_exclude()
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)
+    setup_ramp_shells()      # late: needs the library parts, assemblies and movables it must clear
     fix_missing_images()
     audit_images()
     setup_playfield()
