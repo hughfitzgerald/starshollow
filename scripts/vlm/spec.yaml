@@ -153,7 +153,7 @@ blender:
       black_floor_srgb: 17,
     }
   # Parts made visible in the table after the first import (VLM keeps them in Hidden otherwise).
-  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003, Wall37] # last four: back from the wire-guide trial
+  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003] # last three: back from the wire-guide trial (Wall37 is now part of OrbitWall)
   # Guide walls drawn in the bake as wire guides (wires on posts) instead of solid 27-29 mm blocks,
   # so GI behind them spills onto the lanes as through a real thin rail. VPX keeps the wall for
   # collision; finish hides its visual. heights_mm: wire heights (ball centre is 13.5 mm).
@@ -170,7 +170,7 @@ blender:
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Flat Rail - Bezier curve
     step_mm: 1.0
-    walls: [Wall022, Wall025, Wall007, Wall37, Wall012] # Wall37, Wall012 added 15 Dec 2026
+    walls: [Wall022, Wall025, OrbitWall] # OrbitWall (16 Dec 2026): Wall007, Wall37, Wall012 and Wall004 merged into one wall
   # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
   # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
   # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
@@ -730,9 +730,7 @@ blender:
     # seams would show in the glass.
     Ramp001: { size: auto, unwrap: smart, cut_mm: 0, collection: keep }
     # flat-rail metal guides seen mostly from above / edge-on (15 Dec 2026)
-    FR.Wall012: { size: auto, unwrap: smart }
-    FR.Wall37: { size: auto, unwrap: smart }
-    FR.Wall007: { size: auto, unwrap: smart }
+    FR.OrbitWall: { size: auto, unwrap: smart }
     # bevel: rounded edges (not on the base), so the light from the bulbs on top rolls over onto
     # the front instead of a hard bright-top / dark-front edge
     JessSign: { size: [1024, 1024], bevel: { width_m: 0.004, segments: 6 } }
@@ -1300,7 +1298,6 @@ blender:
     - "^debug"
     - '^(Dean|Jess)Bulb\d+(Lit)?$' # VPX sign bulbs (dark sleeve + additive overlay): replaced by the 'sign bulbs' assembly
     - "^LM_" # hand lightmap flashers
-    - "^Wall004$" # a second copy of Wall012 (same outline, height, material): Wall012 is the flat rail
     - "^(Wall016|Wall019)$" # VPX leaf-switch slabs at the upper sling; sling_switches replaces them
     - '^p_FL\d+_$' # Flupper "lit dome" overlays: the FL lightmaps light the dome now
     - "^(LeftRampHelper|RightRampHelper)$" # VPX ramp-entry flaps, replaced by the library ramp starts
@@ -1387,8 +1384,7 @@ finish:
       "^(bumperbase|bumpertop|bumperbulb|bumperscrews|bumperdisk)[15]$",
       "^p_FLbase[1-5]$",
       "^(Wall5|Wall7|Wall12|Wall228)$",
-      "^(Wall022|Wall025|Wall007|Wall37|Wall012)$", # flat_rails
-      "^Wall004$", # duplicate of Wall012, out of the bake (exclude_objects)
+      "^(Wall022|Wall025|OrbitWall)$", # flat_rails
       "^(Wall016|Wall019)$", # upper-sling leaf switches, now library parts (sling_switches)
       "^(Dean|Jess)Bulb\\d+(Lit)?$", # sign bulbs, now baked library bulbs (assembly 'sign bulbs')
       "^(LeftRampHelper|RightRampHelper)$",
