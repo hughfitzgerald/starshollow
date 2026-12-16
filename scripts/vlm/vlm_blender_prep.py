@@ -2321,11 +2321,9 @@ def _mv_fit_library(p, lib, src_me):
 
 def _keep_components_with(me, pattern):
     """Keep only the connected pieces of a library part that use a material matching `pattern`
-    (regex on the material name). The library standups carry their switch hardware (two steel
-    blades down to 33 mm under the playfield, a rubber pad) behind the face. Camera-rendered they
-    took the picture of whatever hid them; with an unwrapped bake they get their own texture, and
-    VPX drew them over the wall and playfield as tilted grey/pink plates (15 Dec 2026). VPW tables
-    (Spider-Man) bake the bare VPX target mesh."""
+    (regex on the material name). Used on the library standups from 15 to 16 Dec 2026 to drop their
+    switch blades and rubber pad (as VPW's Spider-Man bakes the bare VPX target mesh); taken off on
+    16 Dec 2026, the blades hold the face up. Kept for any library part that needs it."""
     rx = re.compile(pattern)
     bm = bmesh.new()
     bm.from_mesh(me)

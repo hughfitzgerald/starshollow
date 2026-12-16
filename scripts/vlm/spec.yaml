@@ -769,13 +769,11 @@ blender:
           art: { slot: Target - Plastic White },
         } # sized to the current 60 x 24 mm plate; Talk Fast / Life's Short art
       target_rect: {
-          keep_components_with: '^Target - Plastic', # face + stem only: the switch blades and rubber behind it showed in VPX once unwrapped (15 Dec 2026)
           library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
           part: Target Rect Thin,
           fit: { z: top },
         } # 23 mm (current 21 mm), red
       target_thin: {
-          keep_components_with: '^Target - Plastic', # face + stem only: the switch blades and rubber behind it showed in VPX once unwrapped (15 Dec 2026)
           library: ~/Documents/pinball-parts-main/Switches/Switches.blend,
           part: Target Thin,
           fit: { z: top },
