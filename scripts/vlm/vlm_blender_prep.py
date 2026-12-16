@@ -1202,7 +1202,9 @@ def _surface_z(vpx_name, xy):
 def setup_ramp_starts():
     """spec blender.ramp_starts: a library ramp-entry flap at the bottom end of each listed ramp,
     facing up the ramp, rivets under the ramp lip. Width scaled to the ramp's bottom width
-    (length and thickness kept)."""
+    (length and thickness kept). On a ramp rebuilt as a shell (ramp_shells) the floor's corners are
+    rounded (fillet_mm), so the flap is as wide as the flat part of the floor where it lies, less
+    fillet_clearance_mm each side: its edges stay clear of the rounded corners."""
     cfg = B.get("ramp_starts")
     if not cfg:
         return
@@ -1218,6 +1220,14 @@ def setup_ramp_starts():
         p0 = mathutils.Vector(vpx_xy(dps[0]["center"]))
         p1 = mathutils.Vector(vpx_xy(dps[1]["center"]))
         d = (p1 - p0).normalized()
+        off = item.get("offset_m", cfg.get("offset_m", -0.003))
+        # On a ramp with rows (VPX flat ramp, shelled or not): centre and direction from the ramp's own floor
+        # centre line at the flap, not the straight line between the first two dragpoints. On a smooth
+        # ramp (Ramp009) that line runs off the curve and the flap sat 3.8 mm off centre (16 Dec 2026).
+        frame = _ramp_frame(rname, off)
+        if frame is not None:
+            c_at, d = frame
+            p0 = c_at - d * off
         name = f"RampStart.{rname}"
         o = bpy.data.objects.get(name) or bpy.data.objects.new(name, tpl.data)
         o.data = tpl.data
@@ -1227,20 +1237,108 @@ def setup_ramp_starts():
         ang = math.atan2(d.y, d.x) - math.pi / 2          # library +Y (rivet side) points up the ramp, under its lip
         o.rotation_euler = (0, 0, ang)
         width = part.get("width_bottom", 0) * S
-        lib_w = tpl.dimensions.x
-        o.scale = ((width / lib_w) if width and item.get("fit_width", True) else 1.0, 1, 1)
+        tys = [v.co.y for v in tpl.data.vertices]
+        txs = [v.co.x for v in tpl.data.vertices]
+        x_mid = (min(txs) + max(txs)) / 2                 # the library flap's mesh isn't centred on its origin
+        lib_w = max(txs) - min(txs)
+        sx = (width / lib_w) if width and item.get("fit_width", True) else 1.0
+        # Shelled ramp: the widest scale at which every point of the flap stays on the flat part of the floor
+        # where it lies (the ramp narrows and bends going up, and the flap narrows too: 37 mm at the front,
+        # 35 mm at the back), clr inside the rounded corners. Found by bisection on the flap's own outline.
+        clr = cfg.get("fillet_clearance_mm", 0.5) / 1000
+        flat = None
+        if _ramp_floor_span(rname, (p0 + d * off).xy) is not None:
+            side_v = mathutils.Vector((d.y, -d.x))
+            base = (p0 + d * off).xy
+            pts = [(v.co.x - x_mid, v.co.y) for v in tpl.data.vertices]
+
+            def fits(k):
+                for x, y in pts:
+                    sp = _ramp_floor_span(rname, base + side_v * (x * k) + d.xy * y)
+                    if sp is None:
+                        continue
+                    sL, sR, rr = sp
+                    if sL < rr + clr or sR < rr + clr:
+                        return False
+                return True
+            lo_k, hi_k = 0.0, sx
+            if fits(hi_k):
+                lo_k = hi_k
+            else:
+                for _ in range(30):
+                    mid = (lo_k + hi_k) / 2
+                    lo_k, hi_k = (mid, hi_k) if fits(mid) else (lo_k, mid)
+            flat = lo_k
+            sx = lo_k
+        o.scale = (sx, 1, 1)
         # Flap lies ON the ramp lip: front edge on the playfield, rivet edge (+Y ~13 mm) on top of
         # the ramp floor, so it is pitched up by the ramp's height there.
-        off = item.get("offset_m", cfg.get("offset_m", -0.003))
-        loc = p0 + d * off
+        loc = (p0 + d * off).xy
+        side = mathutils.Vector((d.y, -d.x))              # library +X in the world (rotation about Z by ang)
+        loc = loc - side * (x_mid * o.scale.x)
         ymin, ymax = min(v.co.y for v in tpl.data.vertices), max(v.co.y for v in tpl.data.vertices)
-        rivet = loc + d * 0.013
+        rivet = loc + d.xy * 0.013
         zr = _surface_z(rname, rivet) + 0.0003
         pitch = math.atan2(zr, 0.013 - ymin)
         o.rotation_euler = (pitch, 0, ang)
         o.location = (loc.x, loc.y, -math.sin(pitch) * ymin)
         o.vlmSettings.vpx_object = ""
-        note(f"ramp start: {rname} <- {tpl.name.removeprefix('VLM.Lib.')} (width x{o.scale.x:.2f})")
+        note(f"ramp start: {rname} <- {tpl.name.removeprefix('VLM.Lib.')} (width x{o.scale.x:.3f}, "
+             f"{o.scale.x * lib_w * 1000:.1f} mm at its front edge"
+             + (f", {clr * 1000:.1f} mm inside the floor's rounded corners)" if flat is not None else ")"))
+
+
+def _ramp_frame(rname, dist):
+    """Centre point and direction (xy, world) of a VPX flat ramp's floor centre line, dist metres up
+    the ramp from its first row (negative: before it, along the first row's direction). None if the
+    ramp's rows aren't found."""
+    o = next((x for x in bpy.data.objects if x.type == "MESH" and x.vlmSettings.vpx_object == rname
+              and x.vlmSettings.vpx_subpart == ""), None)
+    rows = _shell_rows(o) if o is not None else None
+    if not rows or len(rows) < 2:
+        return None
+    mids = [((r[0] + r[1]) / 2).xy for r in rows]
+    for a, b in zip(mids, mids[1:]):
+        seg = (b - a).length
+        if seg < 1e-9:
+            continue
+        if dist <= seg:
+            dd = (b - a).normalized()
+            return mathutils.Vector((a.x, a.y, 0)) + mathutils.Vector((dd.x, dd.y, 0)) * dist, mathutils.Vector((dd.x, dd.y, 0))
+        dist -= seg
+    a, b = mids[-2], mids[-1]
+    dd = (b - a).normalized()
+    return mathutils.Vector((b.x, b.y, 0)) + mathutils.Vector((dd.x, dd.y, 0)) * dist, mathutils.Vector((dd.x, dd.y, 0))
+
+
+def _ramp_floor_span(rname, at):
+    """Where 'at' (xy, world) lies across a shelled ramp's floor: (distance from the left wall, from the
+    right wall, the rounded corner's radius there, clamped as _shell_profile does), with the rows
+    interpolated. None if the ramp isn't shelled (ramp_shells) or its rows aren't found."""
+    rs = B.get("ramp_shells") or {}
+    if rname not in (rs.get("ramps") or {}):
+        return None
+    rcfg = (rs.get("ramps") or {}).get(rname) or {}
+    r = rcfg.get("fillet_mm", rs.get("fillet_mm", 6.0)) / 1000
+    o = next((x for x in bpy.data.objects if x.type == "MESH" and x.vlmSettings.vpx_object == rname
+              and x.vlmSettings.vpx_subpart == ""), None)
+    rows = _shell_rows(o) if o is not None else None
+    if not rows or len(rows) < 2:
+        return None
+    best = None
+    for i in range(len(rows) - 1):
+        a, b = (rows[i][0] + rows[i][1]) / 2, (rows[i + 1][0] + rows[i + 1][1]) / 2
+        ab = (b - a).xy
+        t = max(0.0, min(1.0, (at - a.xy).dot(ab) / ab.length_squared)) if ab.length_squared else 0.0
+        dist = (at - (a.xy + ab * t)).length
+        if best is None or dist < best[0]:
+            L = rows[i][0].xy.lerp(rows[i + 1][0].xy, t)
+            R = rows[i][1].xy.lerp(rows[i + 1][1].xy, t)
+            W = (R - L).length
+            H = min(rows[i][2].z - rows[i][0].z, rows[i][3].z - rows[i][1].z)
+            sL = (at - L).dot((R - L).normalized())
+            best = (dist, sL, W - sL, max(0.0005, min(r, 0.45 * W, 0.8 * H)))
+    return best[1:]
 
 
 def audit_images():
@@ -1521,14 +1619,17 @@ def _shell_rows(o):
     return rows
 
 
-def _shell_profile(W, HL, HR, p, seg):
+def _shell_profile(W, HL, HR, p, seg, mode="shell"):
     """Closed cross-section of a vacuum-formed ramp, counter-clockwise, in (s across from the left
     floor edge, h up from the floor). The inside stays on the VPX ramp's surface (floor h=0, walls
     s=0 and s=W) except the rounded floor corners (radius r, inside the channel: a ball against a
     wall clears the corner by 0.41 x its radius, so r below the ball radius never touches it).
     Walls tL/tR and floor tF thick, outward; each wall top turns out into a flange fL/fR wide (0:
     square top). Always the same point count (a zero flange collapses), so rows can be joined.
-    Returns [(s, h, sharp, kind of the segment to the next point)]."""
+    mode "filled": the same outline with the channel filled up to the wall tops (the crop cutter, see
+    setup_ramp_shells); "interior": the channel alone, closed across the wall tops (inside the walls).
+    Returns [(s, h, sharp, kind of the segment to the next point, tag)]; tag marks the flange's outer
+    corners ('R0'/'R1' right top/bottom, 'L1'/'L0' left bottom/top), which _shell_bmesh smooths."""
     tL, tR, tF, fL, fR, r = p["tL"], p["tR"], p["tF"], p["fL"], p["fR"], p["r"]
     r = max(0.0005, min(r, 0.45 * W, 0.8 * min(HL, HR)))
     P = []
@@ -1542,21 +1643,103 @@ def _shell_profile(W, HL, HR, p, seg):
     P.append((0.0, HL, True, (0, K_INNER)))
     arc(r, r, r, r, 180, 270, ((2, K_INNER), (2, K_INNER)))              # inner left fillet
     arc(W - r, r, r, r, 270, 360, ((2, K_INNER), (2, K_INNER)))          # inner right fillet
+    n_in = len(P)                                                         # P[0:n_in]: the channel's inside
     P.append((W, HR, True, (1, K_FLANGE)))                                # flange top, right
-    P.append((W + tR + fR, HR, True, (1, K_FLANGE)))
-    P.append((W + tR + fR, HR - tR, True, (1, K_FLANGE)))
+    P.append((W + tR + fR, HR, True, (1, K_FLANGE), "R0"))
+    P.append((W + tR + fR, HR - tR, True, (1, K_FLANGE), "R1"))
     P.append((W + tR, HR - tR, True, (1, K_WALL)))                       # outer wall, right
     arc(W - r, r, r + tR, r + tF, 0, -90, ((1, K_WALL), (2, K_FLOOR)))  # outer right corner
     arc(r, r, r + tL, r + tF, 270, 180, ((2, K_FLOOR), (0, K_WALL)))    # floor underside, outer left corner
     P.append((-tL, HL - tL, True, (0, K_FLANGE)))                        # flange, left
-    P.append((-tL - fL, HL - tL, True, (0, K_FLANGE)))
-    P.append((-tL - fL, HL, True, (0, K_FLANGE)))
+    P.append((-tL - fL, HL - tL, True, (0, K_FLANGE), "L1"))
+    P.append((-tL - fL, HL, True, (0, K_FLANGE), "L0"))
+    P = [q if len(q) == 5 else q + (None,) for q in P]
+    if mode == "filled":
+        return [P[0]] + P[n_in:]
+    if mode == "interior":
+        return P[:n_in] + [(W, HR, True, (2, K_CAP), None)]
     return P
 
 
-def _shell_bmesh(o, rows, params, cfg):
+def _smooth_flange_edges(pts, prof, rows):
+    """The flange's outer edge (and the matching underside corner) follows the ramp in plan. On the inside
+    of a tight bend (Ramp001 before the wire ramp: radius ~25 mm, the edge 24 mm from the centre line) the
+    offset edge folds back over itself and the flange top showed a pinched fan of triangles. Cut every
+    loop out of the edge (its rows meet at the crossing), then round what is left with a few passes of
+    smoothing over the rows around it, as the wall's side already looks. The edge never comes closer to
+    the wall than the wall thickness + 0.5 mm. pts: per row, the world points of the profile (changed)."""
+    tags = {q[4]: k for k, q in enumerate(prof) if q[4]}
+    m = len(pts)
+    if m < 4:
+        return 0
+    moved = 0
+    for top, bot, sgn in (("R0", "R1", 1), ("L0", "L1", -1)):
+        if top not in tags:
+            continue
+        kt, kb = tags[top], tags[bot]
+        kin = tags.get("R0") - 1 if sgn > 0 else 0                    # the wall's inner top (flange starts there)
+        E = [p[kt].xy.copy() for p in pts]
+        E0 = [e.copy() for e in E]
+        T = []
+        for i in range(m):
+            a, b = pts[max(0, i - 1)][kin].xy, pts[min(m - 1, i + 1)][kin].xy
+            T.append((b - a).normalized() if (b - a).length > 1e-9 else mathutils.Vector((0, 0)))
+        changed = set()
+        i = 0
+        while i < m - 2:                                               # loops: the edge crosses itself
+            hit = None
+            for j in range(min(m - 2, i + 25), i + 1, -1):
+                x = mathutils.geometry.intersect_line_line_2d(E[i], E[i + 1], E[j], E[j + 1])
+                if x is not None:
+                    hit = (j, x)
+                    break
+            if hit:
+                j, x = hit
+                for k in range(i + 1, j + 1):
+                    E[k] = x.copy()
+                changed.update(range(i + 1, j + 1))
+                i = j
+            else:
+                i += 1
+        for k in range(m - 1):                                         # no step backward along the ramp
+            if (E[k + 1] - E[k]).dot(T[k]) < 0:
+                E[k + 1] = E[k].copy()
+                changed.add(k + 1)
+        if not changed:
+            continue
+        lo, hi = max(1, min(changed) - 4), min(m - 2, max(changed) + 4)
+        for _ in range(40):
+            E = E[:lo] + [E[k] + ((E[k - 1] + E[k + 1]) / 2 - E[k]) * 0.5 for k in range(lo, hi + 1)] + E[hi + 1:]
+        for k in range(lo, hi + 1):                                    # stay outside the wall
+            w = pts[k][kin].xy
+            a = (pts[k][kt].xy - w)
+            if a.length < 1e-9:
+                continue
+            a.normalize()
+            d = (E[k] - w).dot(a)
+            floor_d = min((E0[k] - w).dot(a), _flange_min_reach(pts[k], prof, kin, a))
+            if d < floor_d:
+                E[k] = E[k] + a * (floor_d - d)
+        for k in range(m):
+            d = E[k] - E0[k]
+            if d.length > 1e-9:
+                for kk in (kt, kb):
+                    pts[k][kk].x += d.x
+                    pts[k][kk].y += d.y
+                moved += 1
+    return moved
+
+
+def _flange_min_reach(row_pts, prof, kin, a):
+    """How far out from the wall's inner top the flange edge must reach at least: the wall's outer face
+    (the most outward non-flange point of the profile on that side) + 0.5 mm."""
+    w = row_pts[kin].xy
+    return max((row_pts[k].xy - w).dot(a) for k, q in enumerate(prof) if not q[4]) + 0.0005
+
+
+def _shell_bmesh(o, rows, params, cfg, mode="shell"):
     """Sweep the profile along the rows (world space -> object space). Faces carry
-    vlm_shell_kind (side * 10 + kind) and vlm_shell_row."""
+    vlm_shell_kind (side * 10 + kind) and vlm_shell_row. mode: see _shell_profile."""
     seg = cfg.get("fillet_segments", 4)
     floor_min = cfg.get("floor_min_z_m", 0.0)
     up = mathutils.Vector((0, 0, 1))
@@ -1566,11 +1749,15 @@ def _shell_bmesh(o, rows, params, cfg):
     fk = bm.faces.layers.int.new("vlm_shell_kind")
     fr_ = bm.faces.layers.int.new("vlm_shell_row")
     uvl = bm.loops.layers.uv.new("UVMap")
-    rings, info, along, prev, dist, profs = [], None, [], None, 0.0, []
+    rings, info, along, prev, dist, profs, allp = [], None, [], None, 0.0, [], []
+    inset = cfg.get("interior_inset_m", 0.0003) if mode == "interior" else 0.0
     for i, (fl, fr, tl, tr) in enumerate(rows):
         W = (fr.xy - fl.xy).length
         a = mathutils.Vector(((fr - fl).x, (fr - fl).y, 0.0)).normalized()
-        prof = _shell_profile(W, tl.z - fl.z, tr.z - fr.z, params[i], seg)
+        HL, HR = tl.z - fl.z, tr.z - fr.z
+        prof = _shell_profile(W - 2 * inset, HL - 2 * inset, HR - 2 * inset, params[i], seg, mode)
+        if inset:                                    # interior: the channel shrunk by inset all round
+            prof = [(q[0] + inset, q[1] + inset) + tuple(q[2:]) for q in prof]
         info = info or prof
         profs.append(prof)
         if len(prof) != len(info):
@@ -1579,15 +1766,22 @@ def _shell_bmesh(o, rows, params, cfg):
         dist += (mid - prev).length if prev is not None else 0.0
         prev = mid
         ring = []
-        for s, h, _, _ in prof:
+        for s, h, *_ in prof:
             p = fl + a * s + up * h
             if h < 0 and p.z < floor_min:            # floor underside never below the playfield (thin at the entry)
                 p.z = floor_min
+            ring.append(p)
+        allp.append(ring)
+        along.append(dist)
+    if mode != "interior":
+        _smooth_flange_edges(allp, info, rows)
+    for ring_p in allp:
+        ring = []
+        for p in ring_p:
             v = bm.verts.new(inv @ p)
             v[tag] = 1
             ring.append(v)
         rings.append(ring)
-        along.append(dist)
     n = len(info)
     for i in range(len(rings) - 1):
         ra, rb = rings[i], rings[i + 1]
@@ -1667,7 +1861,7 @@ def build_ramp_shell(o, cfg, obstacles):
     goes, then the wall or floor thins down to min_mm. Returns (mesh written?, notes)."""
     rows = _shell_rows(o)
     if not rows or len(rows) < 2:
-        return False, ["not a VPX flat ramp mesh (rows not found)"]
+        return False, ["not a VPX flat ramp mesh (rows not found)"], None
     t = cfg.get("wall_mm", 2.0) / 1000
     tmin = cfg.get("min_mm", 0.5) / 1000
     base = {"tL": t, "tR": t, "tF": cfg.get("floor_mm", cfg.get("wall_mm", 2.0)) / 1000,
@@ -1708,8 +1902,10 @@ def build_ramp_shell(o, cfg, obstacles):
                     elif kind == K_FLANGE:
                         keys = ["fL" if side == 0 else "fR"]
                     elif kind == K_WALL:
-                        fkey, tkey = ("fL", "tL") if side == 0 else ("fR", "tR")
-                        keys = [fkey] if p[fkey] > 0 else [tkey]
+                        # the wall itself is hit: thin it. Taking the flange off first (as before 16 Dec
+                        # 2026) fixed nothing and cost the flange wherever a part stood next to the wall
+                        # (the mug beside Ramp001: flange off though the mug is 20 mm below it).
+                        keys = ["tL" if side == 0 else "tR"]
                     for key in keys:
                         new = 0.0 if key[0] == "f" else min(p[key], tmin)
                         if new != p[key]:
@@ -1739,7 +1935,39 @@ def build_ramp_shell(o, cfg, obstacles):
         notes.append(f"gives way to {name} ({', '.join(sorted(keys))})")
     nf = sum(1 for p in params if p["fL"] == 0) + sum(1 for p in params if p["fR"] == 0)
     notes.append(f"flange kept on {2 * len(rows) - nf} of {2 * len(rows)} row sides")
-    return True, notes
+    # spec full_flange: the walls are tall enough for the flange to run start to finish; say so if not
+    full = sorted(n for n, keys in gave.items() if keys & {"fL", "fR"})
+    if cfg.get("full_flange") and full:
+        notes.append("WARNING: flange gives way to " + ", ".join(full) + " (full_flange)")
+    return True, notes, params
+
+
+def _bracket_seats(o, rname):
+    """Gate brackets standing on this ramp: the gap between each bracket's feet and the shell under them
+    (the flange top), so a wall-height change that leaves a gate floating or sunk shows in the report."""
+    rows = _shell_rows(o)
+    if not rows:
+        return []
+    bvh = _world_bvh(o)
+    lo, hi = _bbox_world(o)
+    out = []
+    for x in bpy.data.objects:
+        if not (x.name.startswith("AS.gate brackets.") and x.type == "MESH") or x.hide_render:
+            continue
+        blo, bhi = _bbox_world(x)
+        if any(blo[i] > hi[i] or bhi[i] < lo[i] for i in range(2)):
+            continue
+        mw = x.matrix_world
+        zb = blo.z
+        feet = [mw @ v.co for v in x.data.vertices if (mw @ v.co).z < zb + 0.0005]
+        gaps = []
+        for p in feet:
+            hit = bvh.ray_cast(p + mathutils.Vector((0, 0, 0.0001)), mathutils.Vector((0, 0, -1)), 0.05)
+            if hit[0] is not None:
+                gaps.append((p.z - hit[0].z) * 1000)
+        if gaps:   # the lowest feet stand on the flange; the rest of the bottom is over the channel
+            out.append(f"{x.name.split('.')[2]} bracket {min(gaps):+.1f} mm above the shell")
+    return out
 
 
 def _refresh_after_shell(o, rname):
@@ -1765,17 +1993,62 @@ def _refresh_after_shell(o, rname):
         _set_bake_size(o, opt)
 
 
+def _cutter_object(o, rname, rows, params, cfg):
+    """VLM.RampCutter.<ramp>: the ramp's solid outline with the channel filled (wall tops across),
+    grown by crop_clearance_mm all round, in the excluded 'VLM Setup' collection. Parts that reach into
+    the ramp are cut by it (Boolean), so they stop just short of the ramp's plastic."""
+    g = cfg.get("crop_clearance_mm", 0.3) / 1000
+    pc = [dict(p, tL=p["tL"] + g, tR=p["tR"] + g, tF=p["tF"] + g,
+               fL=p["fL"] + g if p["fL"] > 0 else 0.0, fR=p["fR"] + g if p["fR"] > 0 else 0.0) for p in params]
+    rows_g = [[r[0], r[1], r[2] + mathutils.Vector((0, 0, g)), r[3] + mathutils.Vector((0, 0, g))] for r in rows]
+    bm = _shell_bmesh(o, rows_g, pc, cfg, mode="filled")
+    name = f"VLM.RampCutter.{rname}"
+    c = bpy.data.objects.get(name)
+    me = c.data if c is not None else bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    if c is None:
+        c = bpy.data.objects.new(name, me)
+    c.vlmSettings.vpx_object = ""                      # never matched as a table part
+    c.matrix_world = o.matrix_world.copy()
+    c.display_type = "WIRE"
+    c.hide_render = True
+    setup = col("VLM Setup")
+    lc = bpy.context.view_layer.layer_collection.children.get("VLM Setup")
+    if lc:
+        lc.exclude = True
+    if setup not in c.users_collection:
+        for uc in list(c.users_collection):
+            uc.objects.unlink(c)
+        setup.objects.link(c)
+    return c
+
+
 def setup_ramp_shells():
     """spec blender.ramp_shells: VPX flat ramps rebuilt as solid vacuum-formed plastic, the VPW way (a
     modelled ramp for the visuals, the VPX ramp kept for collision; finish hides its visual as before).
     Run late, once the library parts, assemblies and movables it must clear exist. Rebuilt every run
-    from the VPX rows, so spec changes take effect. clip: parts the shell is cut out of (the buildings,
-    Boolean modifier); ignore: parts it may overlap (the ramp-start flap under its lip, the playfield).
-    Everything else in the bake is an obstacle the shell gives way to (build_ramp_shell)."""
+    from the VPX rows, so spec changes take effect.
+    - crop (16 Dec 2026): a static part that reaches into the ramp's channel (a plastic, a post, a guide
+      through the wall or floor) is cut short of the ramp instead: Boolean modifier VLM.ClipRamp.<ramp>
+      against VLM.RampCutter.<ramp> (the ramp's outline with the channel filled). The shell doesn't give
+      way to it. clip: parts always cut that way (the buildings).
+    - ignore: parts it may overlap (the ramp-start flap under its lip, the playfield).
+    - no_crop (regex on the object name): parts that belong in the channel and are never cut (the ramp
+      diverters, the gate wires) or stand on the flange (the gate brackets).
+    - Everything else (those, wire ramps, parts touching only the outside of the plastic) is an obstacle
+      the shell gives way to (build_ramp_shell)."""
     cfg_all = B.get("ramp_shells") or {}
     defaults = {k: v for k, v in cfg_all.items() if k != "ramps"}
     ramps = cfg_all.get("ramps") or {}
     bake_root = col("VLM.Bake")
+    # this run decides the cuts again from the parts' own shapes: our cuts off while measuring
+    ours = [(x, md) for x in bpy.data.objects for md in x.modifiers if md.name.startswith("VLM.ClipRamp.")]
+    for x, md in ours:
+        md.show_viewport = False
+        md.show_render = False
+    bpy.context.view_layer.update()
+    keep = set()
     for rname, rcfg in ramps.items():
         cfg = dict(defaults)
         cfg.update(rcfg or {})
@@ -1786,42 +2059,68 @@ def setup_ramp_shells():
             continue
         clip = set(cfg.get("clip", []))
         ign = [re.compile(r) for r in cfg.get("ignore", [])]
+        no_crop = [re.compile(r) for r in cfg.get("no_crop", [r"^MV\.(Div|Gate)", r"^AS\.gate brackets\."])]
         mname = f"VLM.ClipRamp.{rname}"
-        for x in bpy.data.objects:                    # cuts on parts no longer listed come off
-            md = x.modifiers.get(mname)
-            if md is not None and (x.vlmSettings.vpx_object or x.name) not in clip:
-                x.modifiers.remove(md)
-        obstacles = []
+        rows = _shell_rows(o)
+        if not rows or len(rows) < 2:
+            note(f"WARNING: ramp shell {rname}: not a VPX flat ramp mesh (rows not found)")
+            continue
+        # the channel, closed across the wall tops and shrunk a little (a part resting on the plastic isn't in it)
+        t = cfg.get("wall_mm", 2.0) / 1000
+        p0 = {"tL": t, "tR": t, "tF": t, "fL": 0.0, "fR": 0.0, "r": cfg.get("fillet_mm", 6.0) / 1000}
+        bmi = _shell_bmesh(o, rows, [dict(p0) for _ in rows], cfg, mode="interior")
+        bmi.transform(o.matrix_world)
+        inside = BVHTree.FromBMesh(bmi)
+        ilo = mathutils.Vector([min(v.co[i] for v in bmi.verts) for i in range(3)])
+        ihi = mathutils.Vector([max(v.co[i] for v in bmi.verts) for i in range(3)])
+        bmi.free()
+        obstacles, crop = [], []
         for x in bake_root.all_objects:
             n = x.vlmSettings.vpx_object or x.name
-            if x == o or x.type not in ("MESH", "CURVE") or x.hide_render or n in clip or n == rname:
+            if x == o or x.type not in ("MESH", "CURVE") or x.hide_render or n == rname:
                 continue
             if any(r.search(x.name) or r.search(n) for r in ign):
                 continue
+            croppable = x.type == "MESH" and not any(r.search(x.name) for r in no_crop)
+            if n in clip:
+                if x.type == "MESH":
+                    crop.append(x)
+                continue
             bvh = _world_bvh(x)
-            if bvh is not None:
-                obstacles.append((x.name, bvh, _bbox_world(x)))
-        ok, notes = build_ramp_shell(o, cfg, obstacles)
+            if bvh is None:
+                continue
+            lo, hi = _bbox_world(x)
+            near = not any(lo[i] > ihi[i] or hi[i] < ilo[i] for i in range(3))
+            if croppable and near and inside.overlap(bvh):
+                crop.append(x)                         # reaches into the channel: cut it, don't bend the ramp
+                continue
+            obstacles.append((x.name, bvh, (lo, hi)))
+        ok, notes, params = build_ramp_shell(o, cfg, obstacles)
         if not ok:
             note(f"WARNING: ramp shell {rname}: {notes[0]}")
             continue
         _refresh_after_shell(o, rname)
+        notes += _bracket_seats(o, rname)
+        cutter = _cutter_object(o, rname, rows, params, cfg)
+        slo, shi = _bbox_world(cutter)
         cut = []
-        slo, shi = _bbox_world(o)
-        for x in bake_root.all_objects:
-            if (x.vlmSettings.vpx_object or x.name) in clip and x.type == "MESH":
-                xlo, xhi = _bbox_world(x)
-                if any(xlo[i] > shi[i] or xhi[i] < slo[i] for i in range(3)):    # not near this ramp
-                    if x.modifiers.get(mname) is not None:
-                        x.modifiers.remove(x.modifiers[mname])
-                    continue
-                md = x.modifiers.get(mname) or x.modifiers.new(mname, "BOOLEAN")
-                md.operation = "DIFFERENCE"
-                md.solver = "EXACT"
-                md.object = o
-                md.use_hole_tolerant = True                # the pack's building meshes aren't closed
-                cut.append(x.name)
-        note(f"ramp shell {o.name}: " + "; ".join(notes) + (f"; cut out of {', '.join(cut)}" if cut else ""))
+        for x in crop:
+            xlo, xhi = _bbox_world(x)
+            if any(xlo[i] > shi[i] or xhi[i] < slo[i] for i in range(3)):    # not near this ramp
+                continue
+            md = x.modifiers.get(mname) or x.modifiers.new(mname, "BOOLEAN")
+            md.operation = "DIFFERENCE"
+            md.solver = "EXACT"
+            md.object = cutter
+            md.use_hole_tolerant = True                # the pack's building meshes aren't closed
+            md.show_viewport = True
+            md.show_render = True
+            keep.add((x.name, mname))
+            cut.append(x.name)
+        note(f"ramp shell {o.name}: " + "; ".join(notes) + (f"; cropped at the ramp: {', '.join(sorted(cut))}" if cut else ""))
+    for x, md in ours:                                 # cuts no longer needed come off
+        if (x.name, md.name) not in keep:
+            x.modifiers.remove(md)
 
 
 # ------------------------------------------------------------------ 4c. movables

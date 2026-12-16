@@ -459,8 +459,16 @@ blender:
   # walls and floor wall_mm thick outward, floor corners rounded (fillet_mm, inside the channel; a ball against a
   # wall clears a corner by 0.41 x its radius, so under 13 mm never touches it), flange_mm out from each wall top.
   # Where the added plastic would hit a neighbour (posts, guides, plastics, gate brackets, diverters, toys) the
-  # shell gives way there: flange off, then wall / floor down to min_mm, easing back over taper (mm per mm).
-  # clip: parts cut by the shell instead (Boolean modifier VLM.ClipRamp.<ramp>): the buildings.
+  # shell gives way there, easing back over taper (mm per mm): a flange hit takes the flange off, a wall or
+  # floor hit thins that wall / floor down to min_mm (16 Dec 2026: a wall hit no longer takes the flange too).
+  # Wall heights (16 Dec 2026): the VPX ramps' visible walls were raised so the flange runs the whole length
+  # of both ramps (Ramp001 50 -> 62 VPU, Ramp009 30 -> 70 VPU, its collision walls 62 -> 70), clearing the
+  # lane plastics Wall009 / Wall010, the posts, the scoop, the standup and the left spinner's sweep
+  # (Ramp009's left wall needs 68 VPU for that). The ramp gates went up with them so their brackets stand on
+  # the flange (s_left 70 -> 92, s_right 76 -> 92 VPU), and the Jess / Dean signs and bulbs with the gates
+  # (signs 111.7-156.7 VPU, bulbs z 142.7). full_flange: the report warns if any flange still gives way;
+  # it also lists each gate bracket's gap above the shell.
+  # clip: parts always cropped at the ramp (see crop below): the buildings.
   # ignore: parts allowed to overlap (the library ramp-start flap riveted under the lip, the playfield).
   # Test renders: build/vlm/scratch/ramp_shell/.
   ramp_shells:
@@ -469,14 +477,23 @@ blender:
     min_mm: 0.5
     fillet_segments: 4
     taper: 0.15
-    clip: [GilmoreMansion, LukesDiner, Gazebo]
+    full_flange: true
+    # 16 Dec 2026: a static or spinning part that reaches into a ramp's channel (the lane plastics Wall009 /
+    # Wall010 through the walls, the left spinner's axle ends through Ramp009's wall) is cropped short of the
+    # ramp (crop_clearance_mm from its plastic) instead of the ramp giving way: Boolean VLM.ClipRamp.<ramp>
+    # against VLM.RampCutter.<ramp> (in VLM Setup). no_crop: parts that belong in the channel (diverter
+    # blades, gate wires) or on the flange (gate brackets).
+    crop_clearance_mm: 0.3
+    no_crop: ['^MV\.(Div|Gate)', '^AS\.gate brackets\.']
+    clip: [GilmoreMansion, LukesDiner] # Gazebo: moved clear of Ramp009 on the table (16 Dec 2026), no cut
     ignore: ['^Playfield$', '^RampStart\.']
     ramps:
-      Ramp001: { fillet_mm: 6.0 } # clear right ramp, walls 27 mm
-      Ramp009: { fillet_mm: 4.0 } # pink left ramp, walls 16 mm
+      Ramp001: { fillet_mm: 6.0 } # clear right ramp, walls 62 VPU (33.5 mm)
+      Ramp009: { fillet_mm: 4.0 } # pink left ramp, walls 70 VPU (37.8 mm)
   ramp_starts: # library entry flap at the bottom of plastic ramps
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Ramp Start - 1
+    fillet_clearance_mm: 0.5 # flap edges this far inside the shell's rounded floor corners (16 Dec 2026)
     offset_m: 0.016 # flap centre 16 mm up the ramp from its first dragpoint: front edge 3 mm before it, clear of the inserts in front (l51/l53, l55)
     ramps:
       - { ramp: Ramp001 }
