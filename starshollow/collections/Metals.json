@@ -1,13 +1,11 @@
 {
   "$type": "collection",
   "parts": [
-    "Wall37",
     "Wall002",
     "Wall003",
-    "Wall004",
     "Wall005",
     "Wall006",
-    "Wall007",
+    "OrbitWall",
     "Wall011",
     "Wall012",
     "Wall015",
