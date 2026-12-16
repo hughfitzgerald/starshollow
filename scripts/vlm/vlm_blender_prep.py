@@ -221,6 +221,11 @@ def sort_and_exclude():
     lc = bpy.context.view_layer.layer_collection.children.get(hidden.name)
     if lc is not None:
         lc.hide_viewport = True                   # eye icon off: keeps the viewport readable
+    rc = bpy.data.collections.get("VLM.Result")
+    lc = bpy.context.view_layer.layer_collection.children.get(rc.name) if rc else None
+    if lc is not None and lc.hide_viewport:
+        lc.hide_viewport = False                  # VLM's Meshes can't convert curves in a hidden VLM.Result (VLM_UPSTREAM_ISSUES #16)
+        note("VLM.Result eye icon turned back on (the batch's Meshes step needs it)")
     lights_root = col("VLM.Lights")
     bake_root = col("VLM.Bake")
     role_cols = {}
@@ -1730,8 +1735,191 @@ def _art_material(smat):
             uv.uv_map = ART_UV
             uv.location = (n.location.x - 200, n.location.y)
             nt.links.new(uv.outputs["UV"], n.inputs["Vector"])
+        for n in list(nt.nodes):
+            if n.bl_idname == "ShaderNodeUVMap" and n.uv_map in ("", "UVMap"):
+                n.uv_map = ART_UV          # e.g. the library Ball Guide's brushed direction
+            elif n.bl_idname == "ShaderNodeTexCoord" and n.outputs["UV"].is_linked:
+                uv = nt.nodes.new("ShaderNodeUVMap")
+                uv.uv_map = ART_UV
+                uv.location = (n.location.x, n.location.y - 220)
+                for l in list(n.outputs["UV"].links):
+                    nt.links.new(uv.outputs["UV"], l.to_socket)
         m.use_fake_user = True
     return m
+
+
+def _reads_default_uv(m):
+    """Does this material read the mesh's default UV layer (an image with no vector input, a
+    UV Map node on '' / 'UVMap', a Texture Coordinate UV link)? Top-level nodes only."""
+    if m is None or not m.use_nodes or m.name.endswith(" - art"):
+        return False
+    for n in m.node_tree.nodes:
+        if n.bl_idname == "ShaderNodeTexImage" and not n.inputs["Vector"].is_linked:
+            return True
+        if n.bl_idname == "ShaderNodeUVMap" and n.uv_map in ("", "UVMap"):
+            return True
+        if n.bl_idname == "ShaderNodeTexCoord" and n.outputs["UV"].is_linked:
+            return True
+    return False
+
+
+def _keep_uvs_on_artuv(o):
+    """Before 'UVMap' is overwritten by a bake unwrap: keep the mapping the materials read on
+    ArtUV (a library part's own UVs, a VPX part's art) and point those materials at ArtUV.
+    Faces whose art was already moved to ArtUV (_transfer_art) keep it."""
+    me = o.data
+    src = me.uv_layers.get("UVMap")
+    if src is None:
+        return
+    if ART_UV not in me.uv_layers:
+        me.uv_layers.active = src
+        me.uv_layers.new(name=ART_UV, do_init=True)
+    else:
+        art, s = me.uv_layers[ART_UV].data, src.data
+        for poly in me.polygons:
+            mat = me.materials[poly.material_index] if poly.material_index < len(me.materials) else None
+            if mat is None or not mat.name.endswith(" - art"):
+                for li in poly.loop_indices:
+                    art[li].uv = s[li].uv
+    for i, sl in enumerate(o.material_slots):
+        if _reads_default_uv(sl.material):
+            am = _art_material(sl.material)
+            if sl.link == "OBJECT":
+                sl.material = am
+            else:
+                me.materials[i] = am
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    for uv in me.uv_layers:
+        uv.active_render = uv.name == "UVMap"
+
+
+def _bake_px_per_m(o):
+    """Texels per metre that VLM's camera render gives a surface facing the camera at this part's
+    place: the render size VLM uses (render height fitted to the playfield, at 100%, since VLM
+    scales unwrapped bake sizes by the render ratio itself) over the camera footprint there."""
+    sc = bpy.context.scene
+    cam, vs = sc.camera, sc.vlmSettings
+    mv = cam.matrix_world.normalized().inverted()
+    cs = math.tan(cam.data.angle / 2.0)
+    pw, ph = vs.playfield_width * 0.0254, vs.playfield_height * 0.0254
+    vv = []
+    for c in ((0.0, -ph, 0.0), (pw, -ph, 0.0), (0.0, 0.0, 0.0), (pw, 0.0, 0.0)):
+        q = mv @ mathutils.Vector(c)
+        vv.append(-q.y * ((1.0 / cs) / (q.z or 1e-5)) / 2.0)
+    rh = vs.render_height / (max(vv) - min(vv))
+    ar = sc.render.resolution_x / sc.render.resolution_y
+    k = rh * ar if ar > 1.0 else rh                # pixels per unit of VLM's projected coordinate (square pixels)
+    bb = [o.matrix_world @ mathutils.Vector(b) for b in o.bound_box]
+    depth = -(mv @ (sum(bb, mathutils.Vector()) / 8)).z
+    return k / (2.0 * cs * max(depth, 1e-3))
+
+
+def _set_bake_size(o, opt):
+    """size: [w, h] as given, or 'auto' (the default): a square texture with the camera's texel
+    density (_bake_px_per_m) on the part's UVMap unwrap, times density (default
+    blender.unwrapped_density, else 1), rounded up to 16 and kept within 64..4096."""
+    st = o.vlmSettings
+    size = (opt or {}).get("size", "auto")
+    if size != "auto":
+        st.bake_width, st.bake_height = size
+        return f"{st.bake_width}x{st.bake_height}"
+    me, mw = o.data, o.matrix_world
+    uvl = me.uv_layers["UVMap"].data
+    aw = au = 0.0
+    for poly in me.polygons:
+        pts = [mw @ me.vertices[i].co for i in poly.vertices]
+        aw += sum(((pts[j] - pts[0]).cross(pts[j + 1] - pts[0])).length / 2 for j in range(1, len(pts) - 1))
+        uv = [uvl[li].uv for li in poly.loop_indices]
+        au += abs(sum(uv[j].x * uv[j - 1].y - uv[j - 1].x * uv[j].y for j in range(len(uv)))) / 2
+    if au <= 0 or aw <= 0:
+        st.bake_width = st.bake_height = 256
+        return "256x256 (auto: empty unwrap)"
+    dens = (opt or {}).get("density", B.get("unwrapped_density", 1.0))
+    px = _bake_px_per_m(o)
+    side = math.sqrt(aw / au) * px * dens
+    side = int(min(4096, max(64, math.ceil(side / 16) * 16)))
+    st.bake_width = st.bake_height = side
+    return f"{side}x{side} (auto: {px / 1000:.1f} px/mm x {dens:g})"
+
+
+def _uv_fill(o, layer="UVMap"):
+    """Share of the 0..1 UV square the unwrap covers."""
+    me = o.data
+    uvl = me.uv_layers[layer].data
+    a = 0.0
+    for poly in me.polygons:
+        uv = [uvl[li].uv for li in poly.loop_indices]
+        a += abs(sum(uv[j].x * uv[j - 1].y - uv[j - 1].x * uv[j].y for j in range(len(uv)))) / 2
+    return a
+
+
+def _grid_cut(o, step_m):
+    """Cut the mesh along planes x, y = k * step_m (world-aligned, the mesh carries no rotation).
+    A curved guide's top is one long bent face: unwrapped whole, its bounding box filled the
+    texture and the part got 6% of it. In pieces it packs tightly. Flat cuts are not beveled by
+    an angle-limited bevel modifier. UVs and ArtUV are interpolated across the cuts. The cut edges
+    are split, so smart project (which ignores seams) makes each piece its own island."""
+    me = o.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    lo = [min(v.co[i] for v in bm.verts) for i in range(2)]
+    hi = [max(v.co[i] for v in bm.verts) for i in range(2)]
+    n = 0
+    for ax in range(2):
+        k = math.floor(lo[ax] / step_m) + 1
+        while k * step_m < hi[ax]:
+            co = mathutils.Vector((0, 0, 0))
+            co[ax] = k * step_m
+            no = mathutils.Vector((0, 0, 0))
+            no[ax] = 1.0
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            res = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=co, plane_no=no)
+            cut_edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if cut_edges:
+                bmesh.ops.split_edges(bm, edges=cut_edges)
+            k += 1
+            n += 1
+    bm.to_mesh(me)
+    bm.free()
+    me["vlm_cut"] = step_m
+    return n
+
+
+def _curve_to_mesh(o):
+    """Replace a curve object by a mesh of it (other modifiers applied), so it can carry a UV
+    unwrap. Modifiers named *NoExp* (left out of VLM's export) stay live on the mesh."""
+    keep = [m for m in o.modifiers if "NoExp" in m.name]
+    for m in keep:
+        m.show_viewport = m.show_render = False
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    n = bpy.data.objects.new(o.name + ".mesh", me)
+    n.matrix_world = o.matrix_world
+    for c in o.users_collection:
+        c.objects.link(n)
+    for k in o.keys():
+        n[k] = o[k]
+    for pr in o.vlmSettings.bl_rna.properties:
+        if not pr.is_readonly and pr.identifier != "rna_type":
+            try:
+                setattr(n.vlmSettings, pr.identifier, getattr(o.vlmSettings, pr.identifier))
+            except Exception:
+                pass
+    for m in keep:
+        nm = n.modifiers.new(m.name, m.type)
+        for pr in m.bl_rna.properties:
+            if not pr.is_readonly and pr.identifier not in ("rna_type", "name", "type"):
+                try:
+                    setattr(nm, pr.identifier, getattr(m, pr.identifier))
+                except Exception:
+                    pass
+        nm.show_viewport = nm.show_render = True
+    n.hide_render, n.hide_viewport = o.hide_render, o.hide_viewport
+    name = o.name
+    bpy.data.objects.remove(o)
+    n.name = name
+    return n
 
 
 def _smart_unwrap(o, layer="UVMap"):
@@ -1912,9 +2100,9 @@ def setup_movables():
             # Camera renders only texture the side the table camera sees: a spinner flap turned
             # over showed its front art mirrored, or nothing. VLM's unwrapped bake textures every
             # face in UV space (size is scaled by the render ratio).
+            _keep_uvs_on_artuv(o)
             _smart_unwrap(o)
-            st.bake_width, st.bake_height = ub.get("size", (1024, 1024))
-            note(f"movable {p['name']}: unwrapped bake {st.bake_width}x{st.bake_height}")
+            note(f"movable {p['name']}: unwrapped bake {_set_bake_size(o, ub)}")
         if o.name != p["name"]:
             raise RuntimeError(f"movable name {p['name']} is taken (got {o.name})")
         if p.get("back_split"):
@@ -1977,6 +2165,11 @@ def _split_back(o, p, mov):
     if so.use_bake:                       # fresh unwraps: the front lost faces, the back is new
         _smart_unwrap(o)
         _smart_unwrap(ob)
+        for x in (o, ob):                 # to_mesh above reset the render layer to the first (ArtUV)
+            for uv in x.data.uv_layers:
+                uv.active_render = uv.name == "UVMap"
+        ub = p.get("unwrapped_bake") or {}
+        note(f"movable {p['name']}: re-unwrapped after the split: {_set_bake_size(o, ub)}, {ob.name} {_set_bake_size(ob, ub)}")
     note(f"movable {p['name']}: {len(mb.polygons)} back face(s) split to {ob.name}, baked turned over (facing the player)")
     return ob
 
@@ -2386,12 +2579,14 @@ def setup_toy_glow():
         note(f"toy glow: {o.name} translucent {cfg.get('translucent', 0.0)}, shadow pass {cfg.get('shadow_pass', 0.0)}")
 
 
-def setup_unwrapped():
+def setup_unwrapped(late=False):
     """spec blender.unwrapped_bake: static parts baked in UV space (VLM's 'Unwrapped Bake')
     instead of from the camera, for art that the camera sees too small or at a grazing angle.
     The VPX mapping is kept as ArtUV (the material reads it), UVMap gets a fresh unwrap, and the
-    parts go to their own split collection 'Unwrapped' (one baked part each)."""
-    cfg = B.get("unwrapped_bake") or {}
+    parts go to their own split collection 'Unwrapped' (one baked part each).
+    Names starting with FR. (flat rails, rebuilt by setup_flat_rails) are done in the late pass,
+    after they exist; a curve is turned into a mesh first. size: [w, h] or auto (_set_bake_size)."""
+    cfg = {k: v for k, v in (B.get("unwrapped_bake") or {}).items() if k.startswith("FR.") == late}
     if not cfg:
         return
     bake_root = col("VLM.Bake")
@@ -2408,6 +2603,8 @@ def setup_unwrapped():
         opt = opt or {}
         o = next((o for o in bpy.data.objects if o.name == name or (o.type == "MESH" and o.vlmSettings.vpx_object == name
                   and o.vlmSettings.vpx_subpart in ("", "Top"))), None)
+        if o is not None and o.type == "CURVE":
+            o = _curve_to_mesh(o)
         if o is None or o.type != "MESH":
             note(f"WARNING: unwrapped_bake {name}: no mesh found")
             continue
@@ -2430,20 +2627,31 @@ def setup_unwrapped():
         me = o.data
         if opt.get("bevel") and not me.get("vlm_beveled"):
             _round_edges(o, opt["bevel"])
-        if opt.get("unwrap") == "smart":        # many-faced curved parts: Blender's smart project
-            _smart_unwrap(o)
-        else:                                    # boxes: one flat island per face, at world size
-            _face_unwrap(o)
+        def unwrap():
+            if opt.get("unwrap") == "smart":    # many-faced curved parts: Blender's smart project
+                _smart_unwrap(o)
+            else:                                # boxes: one flat island per face, at world size
+                _face_unwrap(o)
+        unwrap()
+        # long bent parts (guide walls, rails): cut into pieces when the unwrap fills little of
+        # the texture (cut_mm; default 40 with size auto, else only when given; 0 never cuts).
+        # Once per mesh: Update re-imports it.
+        cut = opt.get("cut_mm", 40 if opt.get("size", "auto") == "auto" else 0)
+        fill = _uv_fill(o)
+        if cut and fill < 0.3 and not o.data.get("vlm_cut"):
+            nc = _grid_cut(o, cut / 1000)
+            unwrap()
+            note(f"unwrapped bake {o.name}: UV fill {fill:.0%} -> cut every {cut} mm ({nc} cuts) -> {_uv_fill(o):.0%}")
         me.uv_layers.active = me.uv_layers["UVMap"]
         for uv in me.uv_layers:
             uv.active_render = uv.name == "UVMap"
         st = o.vlmSettings
         st.use_bake = True
-        st.bake_width, st.bake_height = opt.get("size", (1024, 1024))
+        size = _set_bake_size(o, opt)
         if o.name not in uc.objects:
             move_to(o, uc)
-        done.append(f"{o.name} {st.bake_width}x{st.bake_height}")
-    note("unwrapped bake: " + (", ".join(done) or "none"))
+        done.append(f"{o.name} {size}")
+    note(("unwrapped bake (late): " if late else "unwrapped bake: ") + (", ".join(done) or "none"))
 
 
 def _band_centerline(pts, n=48):
@@ -2549,8 +2757,8 @@ def setup_flat_rails():
     for o in [o for o in bpy.data.objects if o.name.startswith("FR.")]:
         cu = o.data
         bpy.data.objects.remove(o)
-        if cu is not None and cu.users == 0:
-            bpy.data.curves.remove(cu)
+        if cu is not None and cu.users == 0:        # a curve, or a mesh when unwrapped_bake converted it
+            (bpy.data.meshes if isinstance(cu, bpy.types.Mesh) else bpy.data.curves).remove(cu)
     if not cfg.get("walls"):
         return
     tpl = _library_object(cfg["library"], cfg["part"])
@@ -2862,7 +3070,7 @@ def unhide_parts():
     done = []
     for n in names:
         objs = [o for o in hidden.objects if o.vlmSettings.vpx_object == n and o.type in ("MESH", "CURVE")]
-        if not objs and not any(o.vlmSettings.vpx_object == n for o in parts.all_objects):
+        if not objs and not any(o.vlmSettings.vpx_object == n for o in col("VLM.Bake").all_objects):
             note(f"WARNING: unhide_parts: {n} not found")
         for o in objs:
             move_to(o, parts)
@@ -3948,6 +4156,7 @@ def main():
     setup_library_parts()
     setup_wire_guides()
     setup_flat_rails()
+    setup_unwrapped(late=True)
     setup_assemblies()
     setup_sling_switches()
     setup_cutouts()

@@ -170,7 +170,7 @@ blender:
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Flat Rail - Bezier curve
     step_mm: 1.0
-    walls: [Wall022, Wall025, Wall007]
+    walls: [Wall022, Wall025, Wall007, Wall37, Wall012] # Wall37, Wall012 added 15 Dec 2026
   # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
   # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
   # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
@@ -657,10 +657,21 @@ blender:
   #            visible  shown/hidden where the script sets <driver>.Visible (sling rubber states)
   #   hide_from_others  not seen in other parts' bakes (no frozen shadow of a part that moves a lot)
   #   unwrapped_bake    VLM 'Unwrapped Bake' (Cycles bake into a UV unwrap) instead of a camera render, for parts
-  #                     whose hidden side turns into view (spinner flaps); size is scaled by the render ratio
+  #                     whose hidden side turns into view (spinner flaps, targets); {size: [w, h] or auto, density},
+  #                     scaled by the render ratio. The part's own UVs move to ArtUV first
   # Static parts baked in UV space (VLM 'Unwrapped Bake') instead of from the camera: sharper art on
-  # small or steep parts. name: {size: [w, h]} (scaled by the render ratio). Own split collection 'Unwrapped'.
+  # small or steep parts. name: {size: [w, h] or auto, density} (scaled by the render ratio). Own split
+  # collection 'Unwrapped'. size auto (the default): square texture at the camera's texel density for a
+  # surface facing it at the part's place, times density (default unwrapped_density). FR.* (flat rails)
+  # are done after setup_flat_rails builds them (curve -> mesh, the NoExp bevel stays live).
+  # cut_mm (default 40 with size auto, 0 = never): a part whose unwrap fills under 30% of the texture (a long bent
+  # guide's top face) is cut into pieces that size first, so it packs tightly.
+  unwrapped_density: 1.0
   unwrapped_bake:
+    # flat-rail metal guides seen mostly from above / edge-on (15 Dec 2026)
+    FR.Wall012: { size: auto, unwrap: smart }
+    FR.Wall37: { size: auto, unwrap: smart }
+    FR.Wall007: { size: auto, unwrap: smart }
     # bevel: rounded edges (not on the base), so the light from the bulbs on top rolls over onto
     # the front instead of a hard bright-top / dark-front edge
     JessSign: { size: [1024, 1024], bevel: { width_m: 0.004, segments: 6 } }
@@ -836,7 +847,7 @@ blender:
           motion: spinner,
           library: spinner_flap,
           center_in_lane: { heights_mm: [5, 10, 15, 20, 25] },
-          unwrapped_bake: { size: [1024, 1024] },
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
           back_split: true,
         }
@@ -847,7 +858,7 @@ blender:
           motion: spinner,
           library: spinner_flap,
           center_in_lane: { heights_mm: [5, 10, 15, 20, 25] },
-          unwrapped_bake: { size: [1024, 1024] },
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
           back_split: true,
         }
@@ -927,6 +938,7 @@ blender:
           driver: psw11,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T12,
@@ -934,6 +946,7 @@ blender:
           driver: psw12,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T13,
@@ -941,6 +954,7 @@ blender:
           driver: psw13,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T14,
@@ -948,6 +962,7 @@ blender:
           driver: psw14,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T15,
@@ -955,6 +970,7 @@ blender:
           driver: psw15,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T16,
@@ -962,6 +978,7 @@ blender:
           driver: psw16,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T17,
@@ -969,6 +986,7 @@ blender:
           driver: psw17,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T18,
@@ -976,6 +994,7 @@ blender:
           driver: psw18,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp1,
@@ -983,6 +1002,7 @@ blender:
           driver: psw_ramp1,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp2,
@@ -990,6 +1010,7 @@ blender:
           driver: psw_ramp2,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp3,
@@ -997,6 +1018,7 @@ blender:
           driver: psw_ramp3,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp4,
@@ -1004,6 +1026,7 @@ blender:
           driver: psw_ramp4,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.THid1,
@@ -1011,6 +1034,7 @@ blender:
           driver: psw_hidden1,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.THid2,
@@ -1018,6 +1042,7 @@ blender:
           driver: psw_hidden2,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       # sling arms (09_ZSLG: Sling1 right, Sling2 left, Sling3 top)
       - {
@@ -1049,6 +1074,7 @@ blender:
           driver: pDT1,
           motion: droptarget,
           library: drop_target,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1057,6 +1083,7 @@ blender:
           driver: pDT2,
           motion: droptarget,
           library: drop_target,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1065,6 +1092,7 @@ blender:
           driver: pDT3,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1073,6 +1101,7 @@ blender:
           driver: pDT4,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1081,6 +1110,7 @@ blender:
           driver: pDT5,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1089,6 +1119,7 @@ blender:
           driver: pDT6,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1097,6 +1128,7 @@ blender:
           driver: pDT7,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1105,6 +1137,7 @@ blender:
           driver: pDT8,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       # stretched sling rubber states (the resting rubbers RSling/LSling/TSling never change: they stay static)
@@ -1206,6 +1239,7 @@ blender:
     - "^debug"
     - '^(Dean|Jess)Bulb\d+(Lit)?$' # VPX sign bulbs (dark sleeve + additive overlay): replaced by the 'sign bulbs' assembly
     - "^LM_" # hand lightmap flashers
+    - "^Wall004$" # a second copy of Wall012 (same outline, height, material): Wall012 is the flat rail
     - "^(Wall016|Wall019)$" # VPX leaf-switch slabs at the upper sling; sling_switches replaces them
     - '^p_FL\d+_$' # Flupper "lit dome" overlays: the FL lightmaps light the dome now
     - "^(LeftRampHelper|RightRampHelper)$" # VPX ramp-entry flaps, replaced by the library ramp starts
@@ -1286,7 +1320,8 @@ finish:
       "^(bumperbase|bumpertop|bumperbulb|bumperscrews|bumperdisk)[15]$",
       "^p_FLbase[1-5]$",
       "^(Wall5|Wall7|Wall12|Wall228)$",
-      "^(Wall022|Wall025|Wall007)$", # flat_rails
+      "^(Wall022|Wall025|Wall007|Wall37|Wall012)$", # flat_rails
+      "^Wall004$", # duplicate of Wall012, out of the bake (exclude_objects)
       "^(Wall016|Wall019)$", # upper-sling leaf switches, now library parts (sling_switches)
       "^(Dean|Jess)Bulb\\d+(Lit)?$", # sign bulbs, now baked library bulbs (assembly 'sign bulbs')
       "^(LeftRampHelper|RightRampHelper)$",

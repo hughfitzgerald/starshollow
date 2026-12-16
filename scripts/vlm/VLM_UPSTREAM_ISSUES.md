@@ -120,3 +120,30 @@ Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `
 - **Fix.** Turn *Static Rendering* off when creating *Movables*.
 - **Workaround.** `setup_movables()` turns it off.
 
+
+## 16. *Meshes* fails on curves when *VLM.Result* is hidden in the viewport
+
+- **Symptom.** The batch stops in *Meshes* with `'Curve' object has no attribute 'validate'` at the first curve part (a rubber, a wire ramp, a flat rail) and returns CANCELLED. Stars Hollow, 15 Dec 2026: after a 3-hour render, at `FR.Wall022`.
+- **Code.** `vlm_meshes_baker.py`: the step clears `exclude` on *VLM.Result* (~L98) but not its viewport eye. Each part is copied into *VLM.Result* and curves go through `bpy.ops.object.convert(target='MESH')` (~L239), which skips objects that aren't visible ("No editable objects to convert"), so the copy stays a curve and `dup.data.validate()` (~L241) raises.
+- **Fix.** Also set `lc.hide_viewport = False` there, or convert with `bpy.data.meshes.new_from_object` instead of the operator.
+- **Workaround.** `sort_and_exclude()` in prep turns the eye back on. If it happens mid-batch: turn on the eye of *VLM.Result* and run *Batch All* again; finished renders are reused.
+
+## 17. Saving a nestmap page builds a ~10 GB Python list
+
+- **Symptom.** Stars Hollow, 15 Dec 2026: Batch All hung in *Nestmaps* at "Nestmap 3: reading color target 1/1" and macOS ran out of application memory (Blender at 298 GB). Nestmaps 0-2, the same 8192x8192 size, had just squeezed through.
+- **Code.** `vlm_nest.py` `render_nestmap` (~L898 colour, ~L958 normal maps): `pack_image.pixels = [v for v in image_data]` turns the GPU read-back (8192 x 8192 x 4 = 268M values) into a list of Python floats, about 10 GB per page, before Blender copies it.
+- **Fix.** `pack_image.pixels.foreach_set(np.frombuffer(image_data, dtype=np.float32))`: no list, about 2 GB peak. Patched in the perf-prs build (`_set_pixels_from_gpu_buffer`, falls back to the list if the buffer can't be viewed).
+- **Recovery.** Nothing is lost: the .blend is saved at the nesting checkpoint after each page, so reopen it and run *Batch All*; it resumes at the next nestmap.
+
+## 18. Render reuses group renders after the groups change members
+
+- **Symptom.** Stars Hollow, 15 Dec 2026: parts that changed render group came out with no texture (upper left flipper, backwall, several wire ramps) or with another part's pixels (Luke's Diner). Moving 22 targets and three rails to unwrapped bake had regrouped the camera parts (group 8: 18 -> 11 objects), and *Render* skipped groups 0-6 as "already rendered and cached" with the previous night's files.
+- **Code.** `vlm_render_baker.py` skips any `<scenario> - Group <i>.exr` that exists; nothing ties the file to the group's members. `vlm_group_baker.compute_render_groups` reassigns `render_group` freely.
+- **Fix.** Patched in the perf-prs build: `_invalidate_regrouped_renders` keeps `Object Masks/Group Members.json` and moves the renders of every group whose members changed to `Stale Renders/<time>/`.
+- **Recovery used.** Moved all 1012 group renders to `build/vlm/stale_renders/groups-2026-12-14/`; Render re-renders only the camera groups, the unwrapped bakes stay cached.
+
+## 19. GPU memory is never released during a batch on macOS (Metal)
+
+- **Symptom.** Meshes grew 5-7 GB per lighting scenario while building lightmaps (to 239 GB) and none of it came back in Nestmaps.
+- **Code.** `vlm_meshes_baker.build_influence_map` loads each group render (2083x4369 float) and uploads it with `gpu.texture.from_image`; the image is removed but Metal frees GPU resources only at the end of a drawn frame, and the batch operator draws none. `offscreen3` was never freed at all. Nestmap rendering has the same pattern.
+- **Fix.** Patched in the perf-prs build: `image.gpu_free()` before removing, `offscreen3.free()`, and `vlm_utils.release_gpu_memory()` (one `wm.redraw_timer` DRAW_WIN_SWAP, ~16 ms) after each lighting scenario and each nestmap page. `vlm_utils._process_memory_mb` now uses psutil (installed in Blender's `scripts/modules`), so every MEMORY line in the session log has `process_ram`.
