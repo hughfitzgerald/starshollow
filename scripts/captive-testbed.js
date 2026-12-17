@@ -87,7 +87,7 @@ const SWEEP_KEYS = {
     upper_kick_force: 'uf', upper_kick_angle: 'ua',
     kick_force_jitter: 'jf', kick_angle_jitter: 'ja',
     drain_gap_ms: 'gap', balls: 'b', knockback_ms: 'kb', second_ms: 'b2',
-    ball_mass: 'm', ball_radius: 'r',
+    ball_mass: 'm', ball_radius: 'r', drop_speed: 'ds', lost_gap_ms: 'lg',
 };
 
 // The table's own kicks: a scenario that gives only one of a kick's angle and force
@@ -120,6 +120,11 @@ function expandScenarios(list) {
         if (s.start === 'game_drain' && (s.drain_kick_force != null || s.trigger === 'recovery')) {
             die(`${s.name}: a game_drain run uses the game's own drain kick (no drain_kick_*, no trigger)`);
         }
+        if (s.second_after === 'drain' && !(s.start === 'llmb_scoop' && s.lost)) {
+            die(`${s.name}: second_after "drain" is only for a lost llmb_scoop run (start llmb_scoop, lost true)`);
+        }
+        if (s.lost_gap_ms != null && !(s.start === 'llmb_scoop' && s.lost)) die(`${s.name}: lost_gap_ms is only for a lost llmb_scoop run`);
+        if (s.drop_speed != null && s.start !== 'game_drain' && s.start !== 'llmb_scoop') die(`${s.name}: drop_speed is only for game_drain and llmb_scoop runs`);
         if (!/^[A-Za-z0-9_]+$/.test(s.name)) die(`scenario name "${s.name}": letters, digits and _ only`);
     }
     const names = new Set();
@@ -141,7 +146,7 @@ const LIST_KEYS = new Set(['disable_parts']);
 const SCENARIO_KEYS = ['base', 'start', 'trigger', 'dt2', 'disable_parts', 'repeat', 'timeout_ms', 'subway_kick_angle', 'subway_kick_force',
     'drain_kick_angle', 'drain_kick_force', 'ramp_kick_angle', 'ramp_kick_force', 'upper_kick_angle', 'upper_kick_force',
     'kick_force_jitter', 'kick_angle_jitter', 'balls', 'drains', 'drain_gap_ms', 'raise_dt2_on_arrival', 'knockback_ms',
-    'second_after', 'second_ms', 'mystery', 'minigame', 'lost',
+    'second_after', 'second_ms', 'mystery', 'minigame', 'lost', 'drop_speed', 'lost_gap_ms',
     'ball_mass', 'ball_radius', 'x', 'y', 'z', 'vx', 'vy', 'vz'];
 
 function configVbs({ outDir, settings, scenarios, kickers, buildLabel }) {
@@ -418,7 +423,7 @@ function main() {
     const totalRuns = scenarios.reduce((n, s) => n + s.repeat, 0);
     const settle = (cfg.settings && cfg.settings.settle_ms) || 1500;
     const budgetMs = a.timeoutMin ? a.timeoutMin * 60000
-        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : s.start === 'llmb_scoop' ? 80000 : 0)), 0);
+        : 120000 + scenarios.reduce((n, s) => n + s.repeat * (s.timeout_ms + settle + 4000 + (s.start === 'game_drain' ? 20000 : s.start === 'llmb_scoop' ? 80000 + (s.lost_gap_ms || 0) : 0)), 0);
     console.log(`Test bed: ${scenarios.length} scenario(s), ${totalRuns} run(s), build: ${buildLabel}`);
     console.log(`Output:   ${out}`);
     const args = ['-Play', stagedPack];

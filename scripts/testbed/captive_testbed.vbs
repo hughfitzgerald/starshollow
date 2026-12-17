@@ -25,6 +25,8 @@
 '   timeout         run longer than the scenario's timeout
 '   setup_failed    the scene could not be set up (e.g. the drain never caught the ball)
 '   not_sent        game_drain: no drained ball reached the subway kicker
+'   fell / out_of_bounds  game_drain: also for a ball that was lost before it reached
+'                   the subway kicker; the detail names the ball and where it went
 '   early_done      knockback: captive_return_done before the ball was home again
 '   dt2_down        knockback: home again and settled, but dt2 stayed down
 ' llmb_scoop scenarios (a second ball in the scoop after Logan is locked away, see
@@ -93,11 +95,13 @@ Function CTB_NewScenario(name)
 	s("disable_parts") = Array()    ' parts whose Collidable is off for the run (e.g. DrainSubwayLid)
 	s("dt2") = Empty                ' down | up | as_is (Empty = settings "dt2", default down)
 	s("raise_dt2_on_arrival") = False ' post dt2_enable_keepup on captive_ball_is_home, as the table did before 899beee
-	s("second_after") = Empty      ' llmb_scoop: when the second ball goes into the scoop: home | capture (Empty = no second ball)
-	s("second_ms") = 0             ' llmb_scoop: ms after captive_ball_is_home (home) or logan_ball_captured (capture)
+	s("second_after") = Empty      ' llmb_scoop: when the second ball goes into the scoop: home | capture | drain (Empty = no second ball)
+	s("second_ms") = 0             ' llmb_scoop: ms after captive_ball_is_home (home), logan_ball_captured (capture) or ball 3's drain with lost (drain: while that ball is on its way home)
 	s("minigame") = Empty          ' llmb_scoop: light this minigame (e.g. town_meeting) when the second ball goes in
 	s("mystery") = False           ' llmb_scoop: mystery lit (shot_mystery_ready 1) when the second ball goes in
 	s("lost") = False              ' llmb_scoop: lose the multiball instead: balls 1 and 3 drain, so the last drain goes home through the subway; B is the ball left
+	s("lost_gap_ms") = 1500        ' llmb_scoop with lost: ms between ball 1 and ball 3 going into the drain
+	s("drop_speed") = Empty        ' game_drain / llmb_scoop: a drained ball comes down the funnel at this speed (VPX units per 10 ms) instead of dropping in at drop_vy (Empty = settings)
 	s("knockback_ms") = Empty     ' ms after the ball reaches the captive spot: put it back in the captive ramp kicker, as if the live ball knocked it up the lane before it settled
 	s("x") = 0 : s("y") = 0 : s("z") = 0
 	s("vx") = 0 : s("vy") = 0 : s("vz") = 0
@@ -631,7 +635,7 @@ Function CTB_InSubwayZone(x, y)
 End Function
 
 Sub CTB_TickRun()
-	Dim b, t, sp, x, y, z
+	Dim b, t, sp, x, y, z, i
 	Set b = CTB_Ball
 	t = gametime - CTB_T0
 	CTB_Sample
@@ -704,6 +708,15 @@ Sub CTB_TickRun()
 	If CTB_IsGame(CTB_Scn) Then
 		CTB_GameDrops t
 		If IsEmpty(CTB_TSubwayHit) Then
+			' A ball lost on the way (dropped out of the subway before its kicker, say).
+			' The run follows it from here, so the recovery puts it back at the captive spot.
+			i = CTB_LostGameBall()
+			If i > 0 Then
+				Set CTB_Ball = CTB_GBalls(i - 1)
+				CTB_EndRun CTB_IIf(CTB_Ball.Z < CTB_C("fall_z", -250), "fell", "out_of_bounds"), _
+					"ball " & i & " before the subway kicker, at " & CTB_BallWhere(CTB_Ball) & "; BIP " & glf_BIP & ", captive " & CTB_MachineVar("captive_ball_captive")
+				Exit Sub
+			End If
 			If t > CTB_GDropsEndT() + CTB_C("game_send_wait_ms", 5000) Then
 				CTB_EndRun "not_sent", "no ball reached the subway kicker; BIP " & glf_BIP & ", drain " & Drain.BallCntOver & _
 					", captive " & CTB_MachineVar("captive_ball_captive")
@@ -1086,6 +1099,35 @@ Sub CTB_DropIntoDrain(b, slot)
 	End If
 End Sub
 
+' A ball draining in a run. With drop_speed it comes down the funnel above the drain
+' (from queue_dx/queue_dy, drop_back units out) at that speed, the way a ball off the
+' flippers or an outlane arrives, instead of dropping in gently. A ball that has to
+' wait behind another (slot > 0) is queued as usual.
+Sub CTB_DropIntoDrainRun(b, slot)
+	Dim sp, d
+	sp = CTB_Scn("drop_speed")
+	If slot > 0 Or IsEmpty(sp) Then CTB_DropIntoDrain b, slot : Exit Sub
+	d = CTB_C("drop_back", 40)
+	CTB_Place b, Drain.X + d * CTB_C("queue_dx", -0.454), Drain.Y + d * CTB_C("queue_dy", -0.891), CTB_C("drop_z", 25), _
+		-sp * CTB_C("queue_dx", -0.454), -sp * CTB_C("queue_dy", -0.891), 0
+End Sub
+
+' Index (from 1) of a run's ball that has fallen out of the table or left its box, or 0.
+Function CTB_LostGameBall()
+	Dim i, b
+	CTB_LostGameBall = 0
+	For i = 0 To CTB_GBallN - 1
+		Set b = CTB_GBalls(i)
+		If b.Z < CTB_C("fall_z", -250) Or b.X < -50 Or b.X > 1002 Or b.Y < -50 Or b.Y > 2212 Or b.Z > 500 Then
+			CTB_LostGameBall = i + 1 : Exit Function
+		End If
+	Next
+End Function
+
+Function CTB_BallWhere(b)
+	CTB_BallWhere = Round(b.X) & "," & Round(b.Y) & "," & Round(b.Z) & " v " & Round(b.VelX, 1) & "," & Round(b.VelY, 1) & "," & Round(b.VelZ, 1)
+End Function
+
 Function CTB_NearestBall(x, y, maxd)
 	Dim b, d, best
 	Set CTB_NearestBall = Nothing
@@ -1196,7 +1238,7 @@ Sub CTB_GameDrops(t)
 	Do While CTB_GNextDrop < CTB_GDrains()
 		If t < CTB_GNextDrop * CTB_Scn("drain_gap_ms") Then Exit Sub
 		CTB_GParked(CTB_GNextDrop) = False
-		CTB_DropIntoDrain CTB_GBalls(CTB_GNextDrop), CTB_DropSlot()
+		CTB_DropIntoDrainRun CTB_GBalls(CTB_GNextDrop), CTB_DropSlot()
 		CTB_Log "  " & t & " ms: ball " & (CTB_GNextDrop + 1) & " into the drain (BIP " & glf_BIP & ")"
 		CTB_GNextDrop = CTB_GNextDrop + 1
 	Loop
@@ -1389,6 +1431,8 @@ Sub CTB_RecoverHome()
 	CTB_SetMachineVar "captive_ball_captive", 1
 	CTB_SetMachineVar "captive_returning", 0
 	CTB_SetMachineVar "captive_capture_pending", 0
+	' Cleared by captive_ball_is_home, which this bypasses (KickDrainToCaptivity sets it).
+	CTB_SetMachineVar "captive_drain_return_pending", 0
 	If CTB_IsGame(CTB_Scn) Then
 		CTB_SetState "game_cleanup"
 	Else
@@ -1421,6 +1465,7 @@ End Sub
 Dim CTB_SPhase, CTB_SEv, CTB_SEvT, CTB_SEvB, CTB_STB, CTB_STPlace, CTB_SProblems, CTB_SInfo
 Dim CTB_SLostT, CTB_SLock3B, CTB_SBipB, CTB_SScoopHitsB, CTB_SDropped(9), CTB_SDropT, CTB_SEndT, CTB_STNext, CTB_SBallEnd
 Dim CTB_SLastScoopT, CTB_SBLooping, CTB_SScoopHitsEnd, CTB_SHoldWait
+Dim CTB_SFell : CTB_SFell = 0
 Set CTB_SEv = CreateObject("Scripting.Dictionary")
 Set CTB_SEvT = CreateObject("Scripting.Dictionary")
 Set CTB_SEvB = CreateObject("Scripting.Dictionary")
@@ -1556,7 +1601,7 @@ Sub CTB_StartScoopRun()
 	CTB_SEv.RemoveAll : CTB_SEvT.RemoveAll : CTB_SEvB.RemoveAll
 	CTB_SwCount.RemoveAll
 	CTB_STB = Empty : CTB_STPlace = Empty : CTB_SBallEnd = Empty
-	CTB_SProblems = "" : CTB_SInfo = "" : CTB_SLostT = 0
+	CTB_SProblems = "" : CTB_SInfo = "" : CTB_SLostT = 0 : CTB_SFell = 0
 	CTB_SLastScoopT = Empty : CTB_SBLooping = False : CTB_SScoopHitsEnd = Empty : CTB_SHoldWait = False
 	CTB_THome = Empty : CTB_TBallStarted = Empty
 	For i = 0 To 9 : CTB_SDropped(i) = False : Next
@@ -1599,6 +1644,28 @@ Sub CTB_TickScoopRun()
 	Dim t, i, b, hb, m
 	t = gametime - CTB_T0
 	CTB_Sample
+	' A ball lost out of the table: note it, and put it where it was going (the captive
+	' spot, if empty) so the run and the game can be played out.
+	If CTB_SFell = 0 Then
+		i = CTB_LostGameBall()
+		If i > 0 Then
+			CTB_SFell = i
+			Set b = CTB_GBalls(i - 1)
+			CTB_SProblem CTB_IIf(b.Z < CTB_C("fall_z", -250), "fell", "out_of_bounds"), "ball " & i & " at " & t & " ms, at " & CTB_BallWhere(b) & " | " & CTB_ScoopState()
+			If CTB_MachineVar("captive_ball_captive") = 0 Then
+				CTB_Place b, CTB_HomeX, CTB_HomeY, CTB_HomeZ, 0, 0, 0
+				s_CaptiveRampUpperKicker.Enabled = False
+				CTB_SetMachineVar "captive_ball_captive", 1
+				CTB_SetMachineVar "captive_returning", 0
+				CTB_SetMachineVar "captive_capture_pending", 0
+				CTB_SetMachineVar "captive_drain_return_pending", 0
+				CTB_Log "  clean-up: ball " & i & " put at the captive spot"
+			Else
+				CTB_DropIntoDrain b, 0
+				CTB_Log "  clean-up: ball " & i & " put back into the drain"
+			End If
+		End If
+	End If
 	Select Case CTB_SPhase
 		Case "a"
 			' Losing the multiball: the second drain leaves one ball (B) in play, and the
@@ -1611,15 +1678,20 @@ Sub CTB_TickScoopRun()
 					CTB_SPhase = "drain_start" : Exit Sub
 				End If
 				CTB_GParked(0) = False
-				CTB_DropIntoDrain CTB_Ball, 0
+				CTB_DropIntoDrainRun CTB_Ball, 0
 				CTB_SDropped(0) = True : CTB_SLostT = t
 				CTB_Log "  " & t & " ms: ball 1 into the drain | " & CTB_ScoopState()
 			End If
-			If CTB_Scn("lost") And Not CTB_SDropped(2) And t >= CTB_SLostT + 1500 Then
+			If CTB_Scn("lost") And Not CTB_SDropped(2) And t >= CTB_SLostT + CTB_Scn("lost_gap_ms") Then
 				CTB_GParked(2) = False
-				CTB_DropIntoDrain CTB_GBalls(2), 0
+				CTB_DropIntoDrainRun CTB_GBalls(2), 0
 				CTB_SDropped(2) = True
 				CTB_Log "  " & t & " ms: ball 3 into the drain | " & CTB_ScoopState()
+				' B into the scoop while ball 3 is on its way home through the subway.
+				If CTB_Scn("second_after") = "drain" Then
+					CTB_STPlace = t + CTB_Scn("second_ms") : CTB_SPhase = "b_wait"
+					Exit Sub
+				End If
 			End If
 			' Ball A captured and home; when does B go in?
 			If Not IsEmpty(CTB_THome) Then
@@ -1657,6 +1729,10 @@ Sub CTB_TickScoopRun()
 			End If
 		Case "observe"
 			If t < CTB_STB + CTB_C("observe_ms", 6000) Then Exit Sub
+			' second_after drain: B went in before ball 3 was home, so check it got there.
+			If CTB_Scn("second_after") = "drain" And IsEmpty(CTB_THome) And CTB_SFell = 0 Then
+				CTB_SProblem "not_home", "ball 3 not at the captive spot " & (t - CTB_SLostT - CTB_Scn("lost_gap_ms")) & " ms after its drain (at " & CTB_BallWhere(CTB_GBalls(2)) & ")"
+			End If
 			m = "captured " & CTB_SEv("logan_ball_captured") & ", llmb " & CTB_IIf(CTB_ModeActive("ll_multiball"), "running", "stopped")
 			If Not IsEmpty(CTB_Scn("second_after")) Then
 				m = m & ", after B: scoop hits " & (CTB_SwCount("s_VUK1") - CTB_SScoopHitsB) & ", entered " & CTB_SEvB("balldevice_scoop_ball_entered") & _

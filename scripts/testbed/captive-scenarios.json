@@ -28,7 +28,9 @@
     "scoop_z": -57,
     "llmb_wait_ms": 17000,
     "observe_ms": 6000,
-    "hold_ms": 20000
+    "hold_ms": 20000,
+    "_comment_drop_speed": "drop_speed (per scenario): a draining ball starts drop_back units up the funnel above the drain (along queue_dx/queue_dy) moving towards it at that speed, instead of dropping in at drop_vy.",
+    "drop_back": 40
   },
   "scenarios": [
     {
@@ -336,6 +338,42 @@
       ],
       "timeout_ms": 40000,
       "repeat": 5
+    },
+    {
+      "name": "log_drain3",
+      "_comment": "From the 2026-12-16 debug log, where a Logan ball sent home was lost in the drain subway: three balls in play, the second drain (BIP 2 -> 1) 7 s after the first, the ball coming off live play. As game_drain3 with longer gaps and the drained balls arriving at speed down the funnel, not dropped in. A ball lost before the subway kicker ends the run 'fell' or 'out_of_bounds', naming the ball.",
+      "start": "game_drain",
+      "balls": 3,
+      "drains": 2,
+      "drain_gap_ms": [
+        3000,
+        7000
+      ],
+      "drop_speed": [
+        3,
+        10,
+        20
+      ],
+      "timeout_ms": 40000,
+      "repeat": 5
+    },
+    {
+      "name": "log_llmb_lost",
+      "_comment": "The same log through a real Logan multiball: shoot-again waited out, ball 1 drains, ball 3 drains lost_gap_ms later and goes home through the subway, and ball B goes into the scoop second_ms after that, while ball 3 is still on its way (main's captive_drain_return_pending guard should give B back). Problems: fell / out_of_bounds (a ball lost, named), not_home (ball 3 never reached the captive spot), plus the usual scoop2 checks.",
+      "start": "llmb_scoop",
+      "lost": true,
+      "lost_gap_ms": [
+        1500,
+        7000
+      ],
+      "second_after": "drain",
+      "second_ms": 2000,
+      "drop_speed": [
+        3,
+        15
+      ],
+      "timeout_ms": 15000,
+      "repeat": 3
     }
   ]
 }

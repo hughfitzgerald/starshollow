@@ -416,3 +416,35 @@ The build line at the top of `session.txt` ends `WITHOUT e87e4227` for the secon
   test's 6 s window, not the table: mystery's award show (`restart_qualify_mystery` came 600 ms
   after the test's own safety release) and minigame intros hold the ball longer. The test now
   waits up to `hold_ms` (20 s) for such a hold to let the ball go before calling it stuck.
+
+## Logan ball lost in the drain subway (debug log, 2026-12-16)
+
+In a real game a Logan multiball was lost: three balls in play, the shoot-again over, a drain at
+21:55:04 (BIP 3 -> 2), then a drain at 21:55:11 (BIP 2 -> 1) that `ReturnCaptiveFromDrain` sent to
+the subway. The ball was heard on the subway and never reached `s_DrainSubwayKicker` (no switch, no
+`drain_subway_kicker` device line, no `captive_ball_is_home`); the ball left in play went into the
+scoop 2 s later. The existing scenarios all came home, but none matched that: `game_drain3` gaps go
+to 1 s, every test-bed drain dropped in gently (`drop_vy` 3), and `scoop2_lost` drains 1.5 s apart and
+puts B in the scoop only once the drained ball is home.
+
+New scenario keys:
+- `drop_speed` (sweep `ds`, `game_drain` and `llmb_scoop`): a draining ball starts `drop_back` (40)
+  units up the funnel above the drain and comes down it at this speed, like a ball off the flippers
+  or an outlane. Queued balls (one already at the drain) wait as before.
+- `lost_gap_ms` (sweep `lg`, lost `llmb_scoop` only): time between the two drains, was 1500 fixed.
+- `second_after: "drain"` (lost `llmb_scoop` only): B into the scoop `second_ms` after ball 3's drain,
+  while ball 3 is on its way home. `not_home` if ball 3 is not at the captive spot when B is checked.
+
+A ball lost before it reaches the subway kicker now ends a `game_drain` run at once as `fell` or
+`out_of_bounds`, naming the ball and where it went, instead of `not_sent` 20 s later; in an
+`llmb_scoop` run it is a `fell` / `out_of_bounds` problem. Either way the ball is put back at the
+captive spot so the next runs can go on. The `game` column of the trajectory files already has
+every ball's position at every sample, so a lost ball's path is in `traj/`.
+
+`log_drain3` (`game_drain3` at 3 and 7 s, drop speeds 3, 10, 20: 30 runs) and `log_llmb_lost`
+(real multiball, gaps 1.5 and 7 s, B in 2 s after the drain, drop speeds 3 and 15: 12 runs):
+```
+npm run captive-testbed -- --only 'log_*'
+```
+The test bed's own recovery (`CTB_RecoverHome`) now also clears `captive_drain_return_pending`
+(main's guard; the table clears it on `captive_ball_is_home`, which the recovery bypasses).
