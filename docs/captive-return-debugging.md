@@ -466,3 +466,11 @@ untracked replacement ball drained by itself about 10 s in and went home in ball
 Fixes: the multiball setup also waits until `llmb_save_ms` (18 s) after `llmb_ready`; a lost run
 whose multiball isn't lost when B goes in (BIP not 1) is `not_lost`, not a jackpot problem; and
 the `bip` check counts `add_a_ball`.
+
+Rerun at a29115bc (`--only 'log_llmb*,scoop2_lost*'`, 18 runs): all `ok`, no problems logged. Every
+lost run now drops BIP 3 -> 2 -> 1 and the second drained ball goes home through the subway
+(subway kicker about 0.23 s after the drain, home about 3.1 s after it). In `log_llmb_lost`, B goes into the scoop
+while that ball is between the captive ramp kicker and the upper kicker; main's
+`captive_drain_return_pending` guard releases B back into play, with no capture and no jackpot.
+`scoop2_lost` now sends ball 3 home itself, not an untracked replacement ball. The lost ball from
+the 2026-12-16 game is still not reproduced by any scenario.
