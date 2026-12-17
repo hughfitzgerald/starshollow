@@ -2024,6 +2024,22 @@ def _cutter_object(o, rname, rows, params, cfg):
     return c
 
 
+def _before_noexp(x, md):
+    """Move modifier md up to just before the first '... NoExp' modifier of x. VLM's Meshes step
+    applies a part's modifiers in order and stops at the first one with 'NoExp' in its name
+    (vlm_meshes_baker.py: render-only modifiers, like the plastics' decal and bevel); everything after
+    it is dropped from the exported mesh. A crop placed after the plastics' 'Apply Decal - NoExp' was
+    rendered but not exported, so the baked Wall009 / Wall010 poked through the ramp walls in VPX
+    (16 Dec 2026)."""
+    names = [m.name for m in x.modifiers]
+    first = next((i for i, n in enumerate(names) if "NoExp" in n and n != md.name), None)
+    cur = names.index(md.name)
+    if first is None or cur < first:
+        return
+    with bpy.context.temp_override(object=x, active_object=x):
+        bpy.ops.object.modifier_move_to_index(modifier=md.name, index=first)
+
+
 def setup_ramp_shells():
     """spec blender.ramp_shells: VPX flat ramps rebuilt as solid vacuum-formed plastic, the VPW way (a
     modelled ramp for the visuals, the VPX ramp kept for collision; finish hides its visual as before).
@@ -2115,6 +2131,7 @@ def setup_ramp_shells():
             md.use_hole_tolerant = True                # the pack's building meshes aren't closed
             md.show_viewport = True
             md.show_render = True
+            _before_noexp(x, md)
             keep.add((x.name, mname))
             cut.append(x.name)
         note(f"ramp shell {o.name}: " + "; ".join(notes) + (f"; cropped at the ramp: {', '.join(sorted(cut))}" if cut else ""))
