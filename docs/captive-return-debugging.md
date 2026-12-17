@@ -448,3 +448,21 @@ npm run captive-testbed -- --only 'log_*'
 ```
 The test bed's own recovery (`CTB_RecoverHome`) now also clears `captive_drain_return_pending`
 (main's guard; the table clears it on `captive_ball_is_home`, which the recovery bypasses).
+
+### First run of the new scenarios (b0c4aa1f, full suite)
+
+`log_drain3`: 30/30 home at every gap and drop speed; drains at speed 20 are caught and sent home
+like the rest. The rest of the suite matches the earlier results (only the sweep ends and the
+no-lid controls fail).
+
+`log_llmb_lost`: 10 of 12 `bogus_jackpot`, a test-bed fault. The Logan multiball gives back
+any drain for 15 s, plus a 2 s grace period, from `llmb_ready`, but the test bed timed its wait
+(`llmb_wait_ms`) from `initiate_ll_multiball`, which comes earlier. Ball 1's drain was given back
+(BIP stayed 3), the replacement ball wasn't tracked, ball 3's drain left 2 in play (no subway),
+and B in the scoop was then a real Logan win. `scoop2_lost` had the same fault: it passed because the
+untracked replacement ball drained by itself about 10 s in and went home in ball 3's place.
+`scoop2_lost_b24000` #3's `bip` was a mystery add-a-ball award, not a fault.
+
+Fixes: the multiball setup also waits until `llmb_save_ms` (18 s) after `llmb_ready`; a lost run
+whose multiball isn't lost when B goes in (BIP not 1) is `not_lost`, not a jackpot problem; and
+the `bip` check counts `add_a_ball`.

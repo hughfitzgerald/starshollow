@@ -1526,7 +1526,7 @@ Sub CTB_ScoopListen()
 	For Each e In Array("logan_ball_captured", "capture_captive_ball", "release_scoop_hold", "balldevice_scoop_ball_entered", _
 			"initiate_ll_multiball", "llmb_ready", "logan_totally_bashed", "mode_ll_multiball_stopping", "mode_ll_multiball_stopped", _
 			"ll_multiball_end_callout_done", "select_random_mystery", "scoop_safety_release", "ball_will_end", "ball_ending", "ball_started", _
-			"check_minigame", "captive_ball_is_home", "ball_drain", "restart_qualify_mystery")
+			"check_minigame", "captive_ball_is_home", "ball_drain", "restart_qualify_mystery", "add_a_ball")
 		AddPinEventListener e, "ctb_scoop_" & e, "CTB_OnScoopEvt", -1000, e
 	Next
 End Sub
@@ -1567,9 +1567,13 @@ Sub CTB_TickLlmbSetup()
 			End If
 		Case "llmb_balls"
 			' The multiball adds a ball and saves balls for a while: launch and park, and
-			' wait the ball save out.
+			' wait the ball save out. The save (the multiball's ShootAgain 15 s + GracePeriod
+			' 2 s) runs from llmb_ready, which comes well after initiate_ll_multiball: timed
+			' from initiate alone, the first drain of a lost run was still given back, a ball
+			' the test bed doesn't track came out in its place, and the multiball wasn't lost.
 			CTB_LlmbLaunchAndPark
-			If gametime - CTB_GStepT > CTB_C("llmb_wait_ms", 17000) And CTB_GLaunched Is Nothing And Not PlungerHasBall Then
+			If gametime - CTB_GStepT > CTB_C("llmb_wait_ms", 17000) And CTB_GLaunched Is Nothing And Not PlungerHasBall _
+				And CTB_LlmbSaveOver() Then
 				CTB_Log "  llmb_ready " & CTB_IIf(CTB_SEvT.Exists("llmb_ready"), "posted", "NOT posted") & "; " & CTB_GBallN & " balls parked; lighting the win (" & CTB_ScoopState() & ")"
 				DispatchPinEvent "logan_totally_bashed", Null
 				CTB_GSetStep "llmb_lit"
@@ -1581,6 +1585,12 @@ Sub CTB_TickLlmbSetup()
 			CTB_StartScoopRun
 	End Select
 End Sub
+
+Function CTB_LlmbSaveOver()
+	CTB_LlmbSaveOver = True
+	If Not CTB_SEvT.Exists("llmb_ready") Then Exit Function
+	CTB_LlmbSaveOver = (gametime - CTB_T0 - CTB_SEvT("llmb_ready") > CTB_C("llmb_save_ms", 18000))
+End Function
 
 Sub CTB_LlmbLaunchAndPark()
 	If CTB_GLaunched Is Nothing Then
@@ -1711,6 +1721,9 @@ Sub CTB_TickScoopRun()
 			End If
 		Case "b_wait"
 			If t >= CTB_STPlace And s_VUK1.BallCntOver = 0 Then
+				' A lost run needs the multiball really lost when B goes in: one ball in play.
+				' If a drain was given back, the test's premise is gone; say so plainly.
+				If CTB_Scn("lost") And glf_BIP <> 1 Then CTB_SProblem "not_lost", "BIP " & glf_BIP & " when B went in: a drain was given back, so the multiball was not lost"
 				If CTB_Scn("mystery") Then SetPlayerState "shot_mystery_ready", 1
 				If Not IsEmpty(CTB_Scn("minigame")) Then SetPlayerState "shot_" & CTB_Scn("minigame") & "_minigame", 1
 				CTB_SBipB = glf_BIP
@@ -1758,7 +1771,9 @@ Sub CTB_TickScoopRun()
 				End If
 				If CTB_SwCount("s_VUK1") - CTB_SScoopHitsB >= 3 Then CTB_SProblem "scoop_loop", (CTB_SwCount("s_VUK1") - CTB_SScoopHitsB) & " scoop hits after B"
 				' A ball that drained by itself in the meantime is out of play, as it should be.
-				If glf_BIP <> CTB_SBipB - CTB_SEvB("ball_drain") Then CTB_SProblem "bip", "BIP " & CTB_SBipB & " before B, " & glf_BIP & " after, " & CTB_SEvB("ball_drain") & " drained"
+				' A mystery award can be add-a-ball: that ball is in play as it should be.
+				If CTB_SEvB("add_a_ball") > 0 Then CTB_SInfo = CTB_SInfo & "; add_a_ball x" & CTB_SEvB("add_a_ball")
+				If glf_BIP <> CTB_SBipB - CTB_SEvB("ball_drain") + CTB_SEvB("add_a_ball") Then CTB_SProblem "bip", "BIP " & CTB_SBipB & " before B, " & glf_BIP & " after, " & CTB_SEvB("ball_drain") & " drained, " & CTB_SEvB("add_a_ball") & " added"
 				' capture_captive_ball is posted for B either way; the in-flight guard then kicks it
 				' into play. B was sent up only if a kick after it went past s_lock3_trigger.
 				If CTB_SwCount("s_lock3_trigger") - CTB_SLock3B > 0 Then
