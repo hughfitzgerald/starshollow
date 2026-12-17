@@ -18,7 +18,7 @@ and turns it into an additive flasher in the table.
 
     gi_lightmaps_render.py init      # add the gradient + "GI glow" layer, one
                                      #   blob per giNNN light that has none yet
-    gi_lightmaps_render.py render    # write lightmaps/LM_giNNN.png (Inkscape)
+    gi_lightmaps_render.py render    # write build/lightmaps/LM_giNNN.png (Inkscape)
     gi_lightmaps_render.py render --renderer cairosvg   # no Inkscape needed
 
 Move, scale or restyle the blobs in Inkscape however you like (the layer is
@@ -39,11 +39,9 @@ import tempfile
 
 from lxml import etree
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SVG_PATH = os.path.join(HERE, "playfield.svg")
-TABLE_DIR = os.path.normpath(os.path.join(HERE, "..", "starshollow"))
-OUT_DIR = os.path.join(HERE, "lightmaps")
-INKSCAPE = "/Applications/Inkscape.app/Contents/MacOS/inkscape"  # same as svg-to-playfield.py
+from common import LIGHTMAPS_DIR as OUT_DIR
+from common import PLAYFIELD_SVG as SVG_PATH
+from common import SVG_DIR, TABLE_DIR, absolutize_image_hrefs, find_inkscape
 
 TABLE_W, TABLE_H = 952.0, 2162.0  # table.json right/bottom
 
@@ -215,6 +213,7 @@ def masked_copy(tree, glow_layer, element):
     blob.set("style", re.sub(r"display:[^;]*;?", "", style) + ";display:inline")
     holder.append(blob)
     plastics.set("mask", f"url(#{MASK_ID})")
+    absolutize_image_hrefs(t, SVG_DIR)  # the copy is written to a temp folder
     return t
 
 
@@ -237,7 +236,7 @@ def cmd_render(args):
         blobs = [(n, e) for n, e in blobs if n in args.only]
     os.makedirs(args.out, exist_ok=True)
     size = export_pixels(root)
-    inkscape = args.inkscape or (INKSCAPE if os.path.exists(INKSCAPE) else shutil.which("inkscape"))
+    inkscape = find_inkscape(args.inkscape)
     if args.renderer == "inkscape" and not inkscape:
         sys.exit("Inkscape not found; pass --inkscape PATH or --renderer cairosvg")
     with tempfile.TemporaryDirectory() as tmp:

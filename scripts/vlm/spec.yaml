@@ -119,7 +119,7 @@ blender:
   convert_inserts: false # VLM import option; paired inserts are built by the prep script
   light_collections: { gi: GI, insert: L, fixture: FL } # short names keep LM_ names under 31 chars
   world:
-    hdri: ~/Documents/pinball_tables/starshollow/vlm/bank_vault_4k.exr # neutral room HDRI; grey if missing
+    hdri: ~/Documents/pinball_tables/starshollow/bank_vault_4k.exr # neutral room HDRI; grey if missing
     strength: 0.4 # glossy rays (reflections in chrome, clear plastic, the playfield coat)
     # Diffuse rays see the room much dimmer, so the room doesn't fill-light the table: what you see
     # comes from the bulbs, with dark gaps between their pools (as on a real table in a dim room).
@@ -153,7 +153,7 @@ blender:
       black_floor_srgb: 17,
     }
   # Parts made visible in the table after the first import (VLM keeps them in Hidden otherwise).
-  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003, Wall37] # last four: back from the wire-guide trial
+  unhide_parts: [Wall030, Wall026, Wall025, Wall015, Wall003] # last three: back from the wire-guide trial (Wall37 is now part of OrbitWall)
   # Guide walls drawn in the bake as wire guides (wires on posts) instead of solid 27-29 mm blocks,
   # so GI behind them spills onto the lanes as through a real thin rail. VPX keeps the wall for
   # collision; finish hides its visual. heights_mm: wire heights (ball centre is 13.5 mm).
@@ -170,7 +170,7 @@ blender:
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Flat Rail - Bezier curve
     step_mm: 1.0
-    walls: [Wall022, Wall025, Wall007]
+    walls: [Wall022, Wall025, OrbitWall, Wall012] # OrbitWall (16 Dec 2026): Wall007 and Wall37 merged; Wall012 is the orbit's lower leg (29 high, under Wall011's side)
   # Dark planes baked under openings that see through the table (VPX units, z in mm). The library
   # scoop ('drop hole 4') is open at the bottom between y 729 and 779, in front of ScoopFloor: VPX
   # drew whatever lies under the playfield through it, lit live, a bright blurry patch in the scoop
@@ -298,15 +298,21 @@ blender:
     # Flashers.blend value (0.75 W R89, 2700 K) since the bulb is recessed as there (3 Dec 2026; were 2.83 W).
     # Bumper bulbs: Bumpers.blend's 0.15 W barely lit the caps under the cup toys next to the GI (look-dev
     # 4 Dec 2026, build/vlm/scratch/bumpers_after_bulbs_only_*W.png): 1 W. Were 6.75 W, the import energy.
-    energy_w: { '^FL\d+$': 0.75, '^bsl\d+$': 1.0 }
-    energy_mult: { '^(Jess|Dean)Light\d+$': 0.4, '^Light0\d\d$': 0.6, '^SSLight$': 0.3 } # sign bulbs sit 5 mm over the sign top: hot at import power
+    # Jess / Dean sign bulbs: coloured lights (bulb_lights below) at VPW Spider-Man's 0.15 W (its coloured
+    # backwall bulbs), toned down from 0.22 W white (import x 0.4) on 15 Dec 2026.
+    energy_w: { '^FL\d+$': 0.75, '^bsl\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.15 }
+    energy_mult: { '^Light0\d\d$': 0.6, '^SSLight$': 0.3 }
     # coloured bulbs: x 1.35 W (intensity 10). Skill shot 0.4 W (about a GI bulb, a first guess); backwall 0.8 W:
     # 0.4 W behind the panel looked dim in look-dev (3 Dec 2026, build/vlm/lookdev/bulbtest/v_compare3.png)
     # Lights inside a coloured library bulb (assembly 'coloured bulbs'): the light itself is a white
     # incandescent (blackbody_k) and small enough to sit inside the sleeve (radius_m), so the colour
     # comes from the sleeve it shines through, as on a real coloured incandescent bulb.
+    # Jess / Dean sign bulbs (15 Dec 2026): the light itself in the bulb's play colour (tint: play, pure
+    # red / green, no blackbody), as VPW's Spider-Man colours its sign bulbs' lights, so the spill on the
+    # sign and playfield is red / green too, not the white that passed the sleeve. First match wins.
     bulb_lights:
-      - { regex: '^(Light0\d\d|SSLight|(Jess|Dean)Light\d+)$', blackbody_k: 2700, radius_m: 0.003 }
+      - { regex: '^(Jess|Dean)Light\d+$', tint: play, radius_m: 0.003 }
+      - { regex: '^(Light0\d\d|SSLight)$', blackbody_k: 2700, radius_m: 0.003 }
       # Bumper bulbs as in Bumpers.blend: 2.54 mm, not seen by the camera. White: RGB-baked, coloured from GLF.
       - { regex: '^bsl\d+$', radius_m: 0.00254, visible_camera: false }
   # Objects a light must not light (Cycles light linking). gi026 shone straight into the scoop's
@@ -374,7 +380,33 @@ blender:
       source: ~/Documents/pinball_tables/starshollow/vlm-again/starshollow.blend
       source_object: Ramp001 # Plastic - Clear
       objects: [Ramp001]
-      collection: Overlay # VLM put it in Parts (opaque): baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md)
+      # Own non-opaque collection (bake_collections below), not Overlay: VLM put it in Parts (opaque), where it
+      # baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md). In Overlay it baked as an opaque
+      # picture of the playfield its glass refracted, which covered the ball in VPX (14 Dec 2026).
+      collection: Ramp
+      # Layer separator (VLM bake mask): a holdout 0.3 mm behind each ramp face (seen from the camera) that catches the light refracted
+      # through the glass, so the bake gets real alpha there instead of a picture of the playfield. The ramp keeps
+      # its full glass shading; VPX's refraction probe bends the light at runtime and the ball shows through.
+      layer_separator: { offset_mm: 0.3, holdout: transmission }
+      # Tried first (14 Dec 2026): mixing the glass 90% toward a Transparent BSDF. The ball showed, but the ramp
+      # looked weak in game. null removes the mix from the material; { clarity: 0.9, edge_power: 3.0 } brings it back.
+      see_through: null
+      # Clear-ramp look after the Gnarlybot ramps (14 Dec 2026, build/vlm/lookdev/gnarly/): the ramp reads by its
+      # edges, not its faces. With the separator alone it baked ~3% opaque and was barely visible in game; a 15%
+      # translucent haze (lit by the GI from below) still left it invisible wherever no GI lightmap reached it,
+      # because the base bake only sees the dim room. Rounded edges + an edge material made the whole outline read
+      # under room light alone.
+      # modifiers: Weld the VPX ramp's loose vertices, consistent normals, Bevel by angle, smooth shading.
+      # 15 Dec 2026: the ramp is now a 2 mm shell (ramp_shells): bevel 0.6 mm (VPW Spider-Man's plastics 0.635),
+      # was 1.5 mm on the zero-thickness VPX ramp; weighted normals (face area, sharp corners kept) as Spider-Man.
+      modifiers: { weld_mm: 0.05, fix_normals: true, bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 }, smooth: true, weighted_normal: true }
+      # edge_glass: flat areas stay clear plastic (speckles/scratch on Plastic - Clear); edges get glass + 4% white
+      # diffuse + 12% mirror gloss, picked by a bevel-normal edge mask (radius_mm, contrast). Gnarlybot's values.
+      edge_glass: { radius_mm: 8.0, contrast: 0.004, diffuse: 0.04, gloss: 0.12, glass_ior: 1.55, speckles: 0.3, scratch: 0.1 }
+      # Haze on the flat areas (75% Translucent + 25% Diffuse): 6% gives the ramp's body some presence in the dim room
+      # (look-dev 14 Dec 2026, build/vlm/lookdev/gnarly/final_*.png: median opacity 0.15 vs 0.13 without it).
+      # Was { amount: 0.15, translucent: 0.75 } on its own (14 Dec 2026 bake: invisible where no lightmap reached).
+      haze: { amount: 0.06, translucent: 0.75 }
     - name: steel
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Metal - Steel with AO dirt
@@ -395,17 +427,73 @@ blender:
       objects: [Ramp009] # the left plastic ramp
       vpx_materials: [ombra] # ramp diverter floor / walls
       collection: Parts # opaque
+      # the ramp shell's edges (ramp_shells) rounded as the clear ramp's; no weld (the shell is closed)
+      modifiers: { fix_normals: false, bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 }, smooth: true, weighted_normal: true }
     - name: scoop
       source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       source_material: drop hole 4
       objects: [Scoop]
+  # VLM settings of bake collections (created under VLM.Bake if missing). Ramp: the clear ramp (Ramp001), its
+  # own BM_Ramp so it can carry a refraction probe (finish.render_probes) without refracting the rest of
+  # Overlay. Live (not static) rendering: VPX refraction needs it. Thickness 4: VPW guides find the default
+  # 10 too much (4-5 for thin ramps).
+  bake_collections:
+    Ramp:
+      {
+        is_opaque: false,
+        use_static_rendering: false,
+        refraction_probe: "", # was "Ramp Refraction" (camera-render ramp); BM_Ramp is additive now (finish overrides)
+        refraction_thickness: 4.0,
+        # Drawn after the other see-through parts. At 0, BM_Playfield (see-through pass, 'Hide parts behind' on,
+        # finish.part_overrides_regex_after_bake) was drawn over the ramp wherever VPX sorted it later: the ramp
+        # vanished in places, worst at the top end (14 Dec 2026). -500 tested in VPX; Gnarlybot's BM_Ramps uses -15.
+        depth_bias: -500,
+      }
   wire_ramps: # VPX wire ramps (type != flat): smooth curve + library wire geometry
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     template: Wire Ramp - Thick - Chromium # 5/32" chrome wire, GN 'Wire Ramps'
     resolution: 24
+  # Plastic ramps rebuilt as vacuum-formed shells, the VPW way (15 Dec 2026, after the Spider-Man VPW Mod 2.0
+  # ramps: 0.078" walls, 1-1.25" high, out-turned flange at the top, rounded floor corners). The VPX ramp stays
+  # for collision; prep replaces its mesh with a shell swept along the VPX rows: same inside surface (ball path),
+  # walls and floor wall_mm thick outward, floor corners rounded (fillet_mm, inside the channel; a ball against a
+  # wall clears a corner by 0.41 x its radius, so under 13 mm never touches it), flange_mm out from each wall top.
+  # Where the added plastic would hit a neighbour (posts, guides, plastics, gate brackets, diverters, toys) the
+  # shell gives way there, easing back over taper (mm per mm): a flange hit takes the flange off, a wall or
+  # floor hit thins that wall / floor down to min_mm (16 Dec 2026: a wall hit no longer takes the flange too).
+  # Wall heights (16 Dec 2026): the VPX ramps' visible walls were raised so the flange runs the whole length
+  # of both ramps (Ramp001 50 -> 62 VPU, Ramp009 30 -> 70 VPU, its collision walls 62 -> 70), clearing the
+  # lane plastics Wall009 / Wall010, the posts, the scoop, the standup and the left spinner's sweep
+  # (Ramp009's left wall needs 68 VPU for that). The ramp gates went up with them so their brackets stand on
+  # the flange (s_left 70 -> 92, s_right 76 -> 92 VPU), and the Jess / Dean signs and bulbs with the gates
+  # (signs 111.7-156.7 VPU, bulbs z 142.7). full_flange: the report warns if any flange still gives way;
+  # it also lists each gate bracket's gap above the shell.
+  # clip: parts always cropped at the ramp (see crop below): the buildings.
+  # ignore: parts allowed to overlap (the library ramp-start flap riveted under the lip, the playfield).
+  # Test renders: build/vlm/scratch/ramp_shell/.
+  ramp_shells:
+    wall_mm: 2.0
+    flange_mm: 5.0
+    min_mm: 0.5
+    fillet_segments: 4
+    taper: 0.15
+    full_flange: true
+    # 16 Dec 2026: a static or spinning part that reaches into a ramp's channel (the lane plastics Wall009 /
+    # Wall010 through the walls, the left spinner's axle ends through Ramp009's wall) is cropped short of the
+    # ramp (crop_clearance_mm from its plastic) instead of the ramp giving way: Boolean VLM.ClipRamp.<ramp>
+    # against VLM.RampCutter.<ramp> (in VLM Setup). no_crop: parts that belong in the channel (diverter
+    # blades, gate wires) or on the flange (gate brackets).
+    crop_clearance_mm: 0.3
+    no_crop: ['^MV\.(Div|Gate)', '^AS\.gate brackets\.']
+    clip: [GilmoreMansion, LukesDiner] # Gazebo: moved clear of Ramp009 on the table (16 Dec 2026), no cut
+    ignore: ['^Playfield$', '^RampStart\.']
+    ramps:
+      Ramp001: { fillet_mm: 6.0 } # clear right ramp, walls 62 VPU (33.5 mm)
+      Ramp009: { fillet_mm: 4.0 } # pink left ramp, walls 70 VPU (37.8 mm)
   ramp_starts: # library entry flap at the bottom of plastic ramps
     library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
     part: Ramp Start - 1
+    fillet_clearance_mm: 0.5 # flap edges this far inside the shell's rounded floor corners (16 Dec 2026)
     offset_m: 0.016 # flap centre 16 mm up the ramp from its first dragpoint: front edge 3 mm before it, clear of the inserts in front (l51/l53, l55)
     ramps:
       - { ramp: Ramp001 }
@@ -617,10 +705,33 @@ blender:
   #            visible  shown/hidden where the script sets <driver>.Visible (sling rubber states)
   #   hide_from_others  not seen in other parts' bakes (no frozen shadow of a part that moves a lot)
   #   unwrapped_bake    VLM 'Unwrapped Bake' (Cycles bake into a UV unwrap) instead of a camera render, for parts
-  #                     whose hidden side turns into view (spinner flaps); size is scaled by the render ratio
+  #                     whose hidden side turns into view (spinner flaps, targets); {size: [w, h] or auto, density},
+  #                     scaled by the render ratio. The part's own UVs move to ArtUV first
   # Static parts baked in UV space (VLM 'Unwrapped Bake') instead of from the camera: sharper art on
-  # small or steep parts. name: {size: [w, h]} (scaled by the render ratio). Own split collection 'Unwrapped'.
+  # small or steep parts. name: {size: [w, h] or auto, density} (scaled by the render ratio). Own split
+  # collection 'Unwrapped'. size auto (the default): square texture at the camera's texel density for a
+  # surface facing it at the part's place, times density (default unwrapped_density). FR.* (flat rails)
+  # are done after setup_flat_rails builds them (curve -> mesh, the NoExp bevel stays live).
+  # cut_mm (default 40 with size auto, 0 = never): a part whose unwrap fills under 30% of the texture (a long bent
+  # guide's top face) is cut into pieces that size first, so it packs tightly.
+  unwrapped_density: 1.0
+  # Principled inputs set on library materials (every copy of that name). The library target plastic is
+  # glass-like (Transmission 0.6, Roughness 0.1): with a GI bulb 15 mm behind a standup the unwrapped bake
+  # showed the bulb through it, a blown-out pink-white face in VPX (15 Dec 2026). VPW tables (Spider-Man)
+  # use opaque printed plastic for targets (VPX material, Translucent 0).
+  material_tweaks:
+    "Target - Plastic Red": { "Transmission Weight": 0.0 }
+    "Target - Plastic White": { "Transmission Weight": 0.0 }
+    "DropTarget - Circles": { "Transmission Weight": 0.0 } # drop targets: the same glass-like plastic
   unwrapped_bake:
+    # The clear ramp as VPW bakes clear ramps (Spider-Man table, 15 Dec 2026): a UV bake in its own
+    # non-opaque collection (collection: keep = stay in 'Ramp', with its refraction probe), with the
+    # transmission-ray holdout separator (materials 'clear ramp' layer_separator.holdout). No cuts:
+    # seams would show in the glass.
+    Ramp001: { size: auto, unwrap: smart, cut_mm: 0, collection: keep }
+    # flat-rail metal guides seen mostly from above / edge-on (15 Dec 2026)
+    FR.OrbitWall: { size: auto, unwrap: smart }
+    FR.Wall012: { size: auto, unwrap: smart }
     # bevel: rounded edges (not on the base), so the light from the bulbs on top rolls over onto
     # the front instead of a hard bright-top / dark-front edge
     JessSign: { size: [1024, 1024], bevel: { width_m: 0.004, segments: 6 } }
@@ -796,7 +907,7 @@ blender:
           motion: spinner,
           library: spinner_flap,
           center_in_lane: { heights_mm: [5, 10, 15, 20, 25] },
-          unwrapped_bake: { size: [1024, 1024] },
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
           back_split: true,
         }
@@ -807,7 +918,7 @@ blender:
           motion: spinner,
           library: spinner_flap,
           center_in_lane: { heights_mm: [5, 10, 15, 20, 25] },
-          unwrapped_bake: { size: [1024, 1024] },
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
           back_split: true,
         }
@@ -887,6 +998,7 @@ blender:
           driver: psw11,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T12,
@@ -894,6 +1006,7 @@ blender:
           driver: psw12,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T13,
@@ -901,6 +1014,7 @@ blender:
           driver: psw13,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T14,
@@ -908,6 +1022,7 @@ blender:
           driver: psw14,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T15,
@@ -915,6 +1030,7 @@ blender:
           driver: psw15,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T16,
@@ -922,6 +1038,7 @@ blender:
           driver: psw16,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T17,
@@ -929,6 +1046,7 @@ blender:
           driver: psw17,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.T18,
@@ -936,6 +1054,7 @@ blender:
           driver: psw18,
           motion: transy,
           library: target_rect,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp1,
@@ -943,6 +1062,7 @@ blender:
           driver: psw_ramp1,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp2,
@@ -950,6 +1070,7 @@ blender:
           driver: psw_ramp2,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp3,
@@ -957,6 +1078,7 @@ blender:
           driver: psw_ramp3,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.TRamp4,
@@ -964,6 +1086,7 @@ blender:
           driver: psw_ramp4,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.THid1,
@@ -971,6 +1094,7 @@ blender:
           driver: psw_hidden1,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       - {
           name: MV.THid2,
@@ -978,6 +1102,7 @@ blender:
           driver: psw_hidden2,
           motion: transy,
           library: target_thin,
+          unwrapped_bake: { size: auto },
         }
       # sling arms (09_ZSLG: Sling1 right, Sling2 left, Sling3 top)
       - {
@@ -1009,6 +1134,7 @@ blender:
           driver: pDT1,
           motion: droptarget,
           library: drop_target,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1017,6 +1143,7 @@ blender:
           driver: pDT2,
           motion: droptarget,
           library: drop_target,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1025,6 +1152,7 @@ blender:
           driver: pDT3,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1033,6 +1161,7 @@ blender:
           driver: pDT4,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1041,6 +1170,7 @@ blender:
           driver: pDT5,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1049,6 +1179,7 @@ blender:
           driver: pDT6,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1057,6 +1188,7 @@ blender:
           driver: pDT7,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       - {
@@ -1065,6 +1197,7 @@ blender:
           driver: pDT8,
           motion: droptarget,
           library: drop_target_bell,
+          unwrapped_bake: { size: auto },
           hide_from_others: true,
         }
       # stretched sling rubber states (the resting rubbers RSling/LSling/TSling never change: they stay static)
@@ -1207,7 +1340,11 @@ finish:
     y: 2970
     height: 3000
     light_radius: 2120
-    parts: "^BM_(Playfield|Overlay)$" # BM_Parts is static (prerendered without balls): no live shadow there
+    parts: "^BM_(Playfield|Overlay|Ramp)$" # BM_Parts is static (prerendered without balls): no live shadow there
+  # Render probes added to the baked pack. Ramp Refraction: the clear ramp (blender.bake_collections.Ramp).
+  # Roughness 0: VPW measured up to 40% more FPS, and rough probes flash white in VR.
+  render_probes:
+    "Ramp Refraction": { type: 1, roughness: 0 }
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
   # Same, by regex on the part name, applied after part_overrides_after_bake.
@@ -1222,6 +1359,15 @@ finish:
         # showed faintly through it (Dec 7). Bias left at 0: -500 broke the plastics and ramp refraction.
         use_depth_mask: true,
       }
+    # The clear ramp's refraction (VLM exports the collection's probe; set here too in case it doesn't).
+    # depth_bias: VLM exports the Ramp collection's bias on the next bake; set here too so the current bake gets it.
+    # Since 15 Dec 2026 the clear ramp is a UV bake with a transmission-ray separator (VPW, Spider-Man):
+    # where it is clear the bake is black with alpha 1 (a bake's alpha is the surface's own; what the glass
+    # shows behind it goes to the holdout as black), so it is drawn additively: black adds nothing, the
+    # edges and glints add light, and the ball shows through. Alpha-blended it was a dark slab (test
+    # renders, build/vlm/debug/ramp-*-cmp). No refraction probe: nothing to bend in an additive part.
+    # Was { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, ... } with the camera-render ramp.
+    "^BM_Ramp$": { add_blend: true, refraction_probe: "", use_depth_mask: false, depth_bias: -500.0 }
     # The baked flipper bats (live flippers are hidden) show in that probe, as the live ones did.
     '^(BM|LM)_.*MV_[LR]Flip\d*$': { reflection_enabled: true }
   part_overrides_after_bake: # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
@@ -1239,7 +1385,7 @@ finish:
       "^(bumperbase|bumpertop|bumperbulb|bumperscrews|bumperdisk)[15]$",
       "^p_FLbase[1-5]$",
       "^(Wall5|Wall7|Wall12|Wall228)$",
-      "^(Wall022|Wall025|Wall007)$", # flat_rails
+      "^(Wall022|Wall025|OrbitWall|Wall012)$", # flat_rails
       "^(Wall016|Wall019)$", # upper-sling leaf switches, now library parts (sling_switches)
       "^(Dean|Jess)Bulb\\d+(Lit)?$", # sign bulbs, now baked library bulbs (assembly 'sign bulbs')
       "^(LeftRampHelper|RightRampHelper)$",

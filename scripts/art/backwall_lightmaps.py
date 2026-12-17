@@ -19,7 +19,7 @@ additive flasher standing just in front of the wall's front face.
 
     backwall_lightmaps.py init      # add the gradient + "light glow" layer, one
                                     #   blob per light that has none yet
-    backwall_lightmaps.py render    # write lightmaps/LM_LightNNN_backwall.png
+    backwall_lightmaps.py render    # write build/lightmaps/LM_LightNNN_backwall.png
     backwall_lightmaps.py build     # webp + image json + flasher per light
     backwall_lightmaps.py all       # init, render, build
     backwall_lightmaps.py adjust --alpha 60    # dim/brighten existing flashers
@@ -42,14 +42,13 @@ import subprocess
 import sys
 import tempfile
 
-from gi_lighting import Table, dragpoint
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from gi_lighting import Table, dragpoint  # scripts/gi_lighting.py
 from lxml import etree
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SVG_PATH = os.path.join(HERE, "backwall.svg")
-TABLE_DIR = os.path.normpath(os.path.join(HERE, "..", "starshollow"))
-OUT_DIR = os.path.join(HERE, "lightmaps")
-INKSCAPE = "/Applications/Inkscape.app/Contents/MacOS/inkscape"
+from common import BACKWALL_SVG as SVG_PATH
+from common import LIGHTMAPS_DIR as OUT_DIR
+from common import SVG_DIR, TABLE_DIR, absolutize_image_hrefs, find_inkscape
 
 WALL = "Backwall"
 LIGHT_NAME = re.compile(r"Light\d{3}")
@@ -254,6 +253,7 @@ def masked_copy(tree, glow_layer, element):
             root.remove(g)
             art.append(g)
     root.append(art)
+    absolutize_image_hrefs(t, SVG_DIR)  # the copy is written to a temp folder
     return t
 
 
@@ -262,9 +262,7 @@ def cmd_render(args):
     glow_layer, blobs = glow_elements(tree.getroot())
     if args.only:
         blobs = [(n, e) for n, e in blobs if n in args.only]
-    inkscape = args.inkscape or (
-        INKSCAPE if os.path.exists(INKSCAPE) else shutil.which("inkscape")
-    )
+    inkscape = find_inkscape(args.inkscape)
     if not inkscape:
         sys.exit("Inkscape not found; pass --inkscape PATH")
     os.makedirs(args.out, exist_ok=True)

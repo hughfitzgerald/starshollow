@@ -21,7 +21,7 @@ Sub CreateDinnerMode()
             ' The Mansion is a jackpot while it's lit (the dinner_jackpot shot below).
             ' Collecting it unlights it; an orbit (a dinner_shot_hit) relights it.
             .Add "s_HiddenUpperRightKicker_active{current_player.shot_dinner_jackpot == 1}", Array("dinner_jackpot_hit")
-            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore), "dinner_jackpot_unlight")
+            .Add "dinner_jackpot_hit", Array(ModeScoreEvent(DinnerJackpotScore), "dinner_jackpot_unlight", "jackpot_sweep")
 
             ' Luke's -> Mansion within 2 s (base's lukes_mansion sequence shot): a super
             ' jackpot on top of the Mansion jackpot (T12), so only while it's lit. Base
@@ -30,9 +30,9 @@ Sub CreateDinnerMode()
             ' jackpot this combo collects is still lit when this is checked.
             .Add "lukes_mansion_hit{current_player.shot_dinner_jackpot == 1}", Array("dinner_super_jackpot", ModeScoreEvent(DinnerSuperJackpotScore))
 
-            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "ORBITS RELIGHT THE MANSION JACKPOT"))
+            .Add "mode_dinner_started", Array(ModeScoreEvent(ModeStartScore), "base_music_stop", ModeSlideEvent("play_dinner_mode_slide", "FRIDAY NIGHT DINNER", "ORBITS RELIGHT MANSION JACKPOT"))
             'Lasted the full timer without draining
-            .Add "timer_dinner_mode_complete", Array("dinner_post_mode")
+            .Add "timer_dinner_mode_complete" & ModeOutroCondition(), Array("dinner_post_mode")
             '...and the completion award, only if the mode scored a shot (see ModeScoredCondition)
             .Add "timer_dinner_mode_complete" & ModeScoredCondition("mode_dinner_score"), Array(ModeScoreEvent(ModeCompleteScore))
             .Add "dinner_post_mode", Array("dinner_shots_off", "stop_dinner_music", "play_dinner_post_mode")
@@ -40,8 +40,9 @@ Sub CreateDinnerMode()
 
             .Add "timer_dinner_intro_delay_complete", Array("release_scoop_hold","start_dinner_music")
 
+            ' Orbits score until the outro (ModeOutroCondition)
             For Each shot In dinner_shots
-                .Add shot.Name & "_hit", Array("dinner_shot_hit")
+                .Add shot.Name & "_hit" & ModeOutroCondition(), Array("dinner_shot_hit")
             Next
         End With
 
@@ -157,6 +158,20 @@ Sub CreateDinnerMode()
         End With
 
         With .VariablePlayer()
+            'The outro: nothing scores and the mode's timers can't complete again (ModeOutroCondition)
+            With .EventName("dinner_post_mode")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("mode_dinner_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             'Mode complete: this is also the event the mode stops on
             With .EventName("timer_dinner_mode_complete" & ModeScoredCondition("mode_dinner_score"))
                 With .Variable("mode_dinner_score")
@@ -170,6 +185,11 @@ Sub CreateDinnerMode()
             End With
 
             With .EventName("mode_dinner_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 'Start award, before mode_display_score is copied from it below
                 With .Variable("mode_dinner_score")
                     .Action = "add"
@@ -346,7 +366,7 @@ Sub CreateDinnerMode()
                     .State = 1
                 End With
                 With .ControlEvents()
-                    .Events = Array("mode_dinner_stopping")
+                    .Events = Array("mode_dinner_stopping", "dinner_post_mode")
                     .State = 0
                 End With
             End With

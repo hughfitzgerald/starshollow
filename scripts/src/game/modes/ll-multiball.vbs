@@ -23,9 +23,9 @@ Sub CreateLLMultiballMode()
             'Scoring
             .Add "logan_bumper_hit{current_player.kirk_super_bumpers == 0}", Array(ScoreEvent(LoganBumperScore, NoMultiplier))
             .Add "logan_bumper_hit{current_player.kirk_super_bumpers == 1}", Array(ScoreEvent(LoganSuperBumperScore, NoMultiplier))
-            .Add "logan_totally_bashed", Array(ScoreEvent(LoganTotallyBashedScore, NoMultiplier), ModeSlideEvent("play_llmb_mode_slide", "LOCK-AWAY LOGAN", "LOCK-AWAY LOGAN IN THE SCOOP"), "logan_totally_bashed_callouts")
+            .Add "logan_totally_bashed", Array(ScoreEvent(LoganTotallyBashedScore, NoMultiplier), ModeSlideEvent("play_llmb_mode_slide", "LOCK-AWAY LOGAN", "LOCK-AWAY LOGAN IN THE SCOOP"), "logan_totally_bashed_callouts", "jackpot_sweep")
             'The win callout plays at the end of the mode, once the ball is home.
-            .Add "logan_ball_captured", Array(ScoreEvent(LoganLockedAwayScore, NoMultiplier))
+            .Add "logan_ball_captured", Array(ScoreEvent(LoganLockedAwayScore, NoMultiplier), "jackpot_sweep")
 
             
             .Add "captive_ball_is_home", Array("close_captive_diverter")
@@ -47,7 +47,14 @@ Sub CreateLLMultiballMode()
             ' a loss (a drain down to one ball sends the drained ball home). Either way the mode
             ' keeps its handlers through its end callout (up to 10 s) with the win light still on:
             ' a scoop ball then used to score the jackpot again, and is now given back instead.
-            .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_capture_pending==0}", Array("logan_ball_captured")
+            ' A drain down to one ball sends the drained ball home through the drain subway,
+            ' and captive_ball_captive stays 0 until it arrives, several seconds later. A
+            ' scoop shot in that gap was taken for the win: the jackpot scored and the last
+            ' ball in play went up too, leaving two balls on their way home, none in play,
+            ' and a ball that never ended. The drain came first, so it is a loss: the scoop
+            ' ball goes back into play (captive_drain_return_pending, ZKIC).
+            .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_capture_pending==0 and machine.captive_drain_return_pending==0}", Array("logan_ball_captured")
+            .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_drain_return_pending==1 and current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
             .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==1 and current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
             ' The kick to the captive spot failed and the ball is back in the scoop: kick again, no second award.
             .Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_capture_pending==1}", Array("capture_captive_ball")

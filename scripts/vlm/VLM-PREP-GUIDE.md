@@ -134,7 +134,7 @@ Consequences:
 - Parts with visibility off go to `VPX.Import.Hidden` on **first import**.
 - Movables are meant to be detected from the script (any `<name>.RotZ` / `.TransY` / … in it), plus bumper rings, gate wires, spinner plates and targets. **The script detection is broken [code: `vlm_import.py` ~L450, regex `rotx-zz`]: it never matches**, so primitives the script moves (flipper bats, Roth targets, sling arms) land in `Parts`, bake frozen and get hidden. List movables yourself (§4.8). Flippers and plungers are not imported at all.
 - **Wire ramps are built at the wrong height [code: `vlm_import.py` ramp branch vs `ramp.cpp` `PrepareHabitrail`].** VLM puts the lower wires on the ramp surface and the upper wires a full `wire_distance_y` above them. VPX lifts the lower wires 3 VPU and the upper wires only `wire_distance_y / 2`. So every 4-wire and 3-wire ramp bakes with its top wires 44 VPU (≈24 mm) too high at the default 88. The pipeline corrects the curve points after each Update (`fix_wire_ramps`, tagged on the curve data so it runs once per regenerated curve). 1-wire ramps are unaffected.
-- **Clear ramps can land in the opaque `Parts` collection.** Stars Hollow's `Ramp001` (material `Opacity80`) baked as a dark slab. Move clear ramps to `Overlay` and give them a clear plastic material.
+- **Clear ramps can land in the opaque `Parts` collection.** Stars Hollow's `Ramp001` (material `Opacity80`) baked as a dark slab. Give a clear ramp its own non-opaque collection and a clear plastic material: not `Overlay`, see §4.9.
 - Walls 2.5–3.5 VPU thick are treated as plastics (when *Convert plastics* is ticked).
 - `.bmp` images import as black. Convert them to WEBP or PNG first.
 - The first import creates `VLM.Bake` (`Playfield`, `Parts` [Merge, opaque], `Overlay` [Merge, non-opaque], `Movables` [Separate]) and `VLM.Lights` (`All Lights` [Split], plus a `World` collection holding `VPX.Env.L*` lights).
@@ -461,7 +461,7 @@ This uses the pinball-parts library's insert meshes (`Inserts/Inserts.blend`) **
 - It edits only the `transform` attribute in the raw SVG text, which keeps the git diff small. Rewriting the file through lxml changed every line.
 - It writes `build/vlm/insert-holes-report.md`.
 
-Then re-export the images with `svg-to-playfield.py`. Inkscape px equal playfield image px; the SVG's "mm" is not a real mm (about 0.929 mm).
+Then re-export the images with `scripts/art/playfield_export.py` (`npm run svg-to-playfield`). Inkscape px equal playfield image px; the SVG's "mm" is not a real mm (about 0.929 mm).
 
 **Step 2: check the primitives.** The table's insert primitives (`p<n>` / `p<n>off`) must still cover a hole that grew. Where a hole grew, the primitive's `size` is scaled uniformly by the growth factor. Where a hole shrank, the primitive is left alone. Stars Hollow:
 
@@ -607,6 +607,29 @@ Why the copies: VLM's own primitive objects carry a mesh flip in their rotation 
 
 **Left live:** the plunger (VLM imports no plungers).
 
+### 4.9 Clear ramps **[pipeline]**
+
+Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev/haze/` and `lookdev/gnarly/`). Spec: the `clear ramp` rule in `blender.materials`, `blender.bake_collections.Ramp`, `finish.render_probes` and the `^BM_Ramp$` part override.
+
+**Its own see-through collection.** In `Overlay`, the ramp's glass refracted the playfield under it and baked it in: an opaque picture of the playfield that covered the ball in VPX. In its own `Ramp` collection (non-opaque, live rendering) it becomes its own `BM_Ramp`, which can carry a refraction probe and a depth bias without touching the plastics.
+
+**Draw order: give the ramp a large negative depth bias. This was the main problem.** `BM_Playfield` is drawn in the see-through pass with *Hide parts behind* on (§E.4a). Wherever VPX sorted it after the ramp, it painted over it: the ramp vanished in places, worst at its top end by the wire ramps, and no amount of bake brightness, tint or refraction setting helped. Depth bias −500 on `BM_Ramp` fixed it (the part wanted on top gets the most negative bias; Gnarlybot's ramps use −15). Check draw order before tuning materials.
+
+**Layer separator (bake mask).** VLM renders a part's bake mask with it, camera-visible, while everything else is indirect only. `Ramp001.Separator` is the ramp's faces, each moved 0.3 mm to the side away from the camera and enlarged 4%, with a holdout for every ray except shadow rays (`VLM Glass Separator`): light that went through the glass ends there as alpha, and the playfield keeps the ramp's shadow. Ramp alone, it bakes at median opacity ~0.03–0.06.
+- `Playfield.Mask`'s camera-ray-only holdout caught nothing behind glass, and neither did a transmission-ray-only holdout in the first tests. VLM's own `Layer Separator` (in Warlok: holdout on transmission rays, gated by `VLM.BakeInfo`) is worth retesting now that the test setup is fixed (below).
+- A separator built by inflating the mesh along its normals failed on half the faces: the VPX ramp's normals are inconsistent (81 of 216 faces). Pick each face's side from the camera instead.
+
+**Make the edges catch light (after the Gnarlybot ramps).** A clear ramp reads by its edges. The base bake only sees the room, and Stars Hollow's room is dim (0.3 diffuse, desaturated): a plain clear ramp bakes as a dark grey film that disappears wherever no lightmap reaches.
+- `modifiers`: Weld (0.05 mm; VPX ramps have loose vertices), consistent normals, Bevel limited to 30° edges (1.5 mm, 3 segments), smooth shading. Without rounded edges the edge material has nothing to catch.
+- `edge_glass`: a bevel-normal edge mask (`VLM Clean Edges`, radius 8 mm) picks the edges; they get Glass + 4% white Diffuse + 12% mirror Glossy, and the flat areas keep `Plastic - Clear` (speckles 0.3, scratch 0.1). Gnarlybot's values.
+- `haze`: 6% (75% Translucent, 25% Diffuse) on the flat areas gives the body some presence. Plain diffuse haze read as a smoky, darker sheet with the GI on; translucent haze glows from the GI below but stays dark where only the room lights it. 15% haze alone (no edge work) was still invisible between lightmaps.
+- Not yet needed, if the ramp still reads too dark: a larger white-diffuse share on the edges (30% made the whole outline read under room light alone, at opacity 0.27 instead of 0.15). Avoid emission for this: VLM renders every lighting scenario with it, so it would add up in every lightmap.
+- Refraction tint and `global_emission_scale` changed little; the probe changed little either way.
+
+**Look-dev pitfalls.** Exclude `VLM.Result` and `VPX.Import.Hidden` from test renders: the previous bake's `BM.Ramp` sits exactly on the ramp and showed through the glass, which made every separator look broken for an afternoon. Render the ramp as VLM does (ramp and separator camera-visible, everything else camera-invisible) over a background render, and judge it under **room light only**, which is what the base bake sees; the lightmaps add the rest. VLM's nestmaps store see-through parts with colour already multiplied by alpha, so a semi-transparent texel's colour never exceeds its alpha: that is normal, not a loss.
+
+**After a change to the ramp:** a material change invalidates every `Group` render (the others see the ramp in reflections and shadows); a shape change invalidates the object masks too. Delete those and `batch_manifest.json` before *Batch All*; the per-object (split) renders can stay at a small cost in accuracy.
+
 ---
 
 ## 5. Phase B — Blender import and scene prep
@@ -710,7 +733,7 @@ What Beat the Clock (and Stephen's earlier `vlm-again` Stars Hollow `.blend`) us
 | Part | Material | Notes |
 |---|---|---|
 | Plastics (walls) | `Plastic - Print` | `Decal` group: printed image, *Transmission Max* 0.8, UV from an `Attribute`. Modifiers: **Plastic - Extrude** (*Thickness*, *Enlarge Amount*, *Z Offset*), **Plastic - Apply Decal - NoExp**, **Bevel - NoExp**, **WeightedNormal** |
-| Clear ramps | `Plastic - Clear` | group with speckles/scratches and table coordinates; Overlay (non-opaque) |
+| Clear ramps | `Plastic - Clear` | group with speckles/scratches and table coordinates; its own non-opaque `Ramp` collection, with a layer separator, edge glass and rounded edges (§4.9). The same material is in `pinball-parts/Shared/Materials.blend` (scratches 0.2 there) |
 | Wireforms, scoop, metal parts | `Metal - Steel with AO dirt` | anisotropic glossy, iron n/k via *Thin Film Interference*, dirt and dust groups (`pinball-parts/Shared/Materials.blend`) |
 | Screws, posts, rubbers | `Screw - Zinc/Nylon with NM`, `Plastic - Peg …`, `Rubber - White/Black` (noise bump) | not yet carried over for Stars Hollow |
 | Bulbs | `Bulb - Glass` (volume scatter), `Bulb - Filament Off` | with the real bulb meshes |
@@ -879,7 +902,7 @@ LMAP drives opacity from the light's **intensity/state** only.
 
 ### E.4a Render probes after import
 
-VLM's baked parts get no render probes. The playfield's reflection probe sits on `playfield_mesh`, which the bake hides, so the baked table had **no playfield reflections** until `finish.part_overrides_regex_after_bake` put *Playfield Reflections* (strength 0.29, as on `playfield_mesh`; roughness 0) on `BM_Playfield` and turned `reflection_enabled` on for the baked flipper bats (`BM_`/`LM_` `MV_*Flip*`). **Unverified:** that the probe works on `BM_Playfield`, which is non-opaque with *Hide parts behind* off. The clear ramp (`BM_Overlay`) has no refraction probe; the VPW guides use thickness 1–4 and roughness 0 if one is added.
+VLM's baked parts get no render probes. The playfield's reflection probe sits on `playfield_mesh`, which the bake hides, so the baked table had **no playfield reflections** until `finish.part_overrides_regex_after_bake` put *Playfield Reflections* (strength 0.29, as on `playfield_mesh`; roughness 0) on `BM_Playfield` and turned `reflection_enabled` on for the baked flipper bats (`BM_`/`LM_` `MV_*Flip*`). **Unverified:** that the probe works on `BM_Playfield`, which is non-opaque with *Hide parts behind* off. The clear ramp is `BM_Ramp` (§4.9): `finish.render_probes` adds a *Ramp Refraction* probe (roughness 0) and finish sets it on `BM_Ramp` with thickness 4 and depth bias −500. In play the probe made little visible difference (14 Dec 2026); it can go if frame rate matters.
 
 ### E.5 Tone mapping
 
@@ -926,6 +949,8 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | `Bulb.R555` origin and rotation | Unverified. |
 | Beat the Clock's VPX-side light fields | Not inspected (its `.vpx` isn't in the folder). §4 is from the `.blend` only. |
 | Plastics opacity (`Wall30/31`) | Open: material vs. thickness. |
+| Clear ramp (§4.9) | Depth bias −500 verified in VPX (14 Dec 2026). Bake with rounded edges + edge glass + 6% haze: in play with the bias, check the dark stretches and the ball under the ramp. VLM's own transmission-ray `Layer Separator` not retested. |
+| Library two-material plastics (`Plastic with decal`) | Tested 14 Dec 2026: clear bodies and edges better, prints washed out. Warlok's decal settings (*Transmission Max* 1.0, *Transmission Gamma* 0, *Scatter Power* 1000) not yet tried. `plastic_glow` only finds `Plastic - Print` materials. |
 | AgX Punchy enum value | Read from a saved `table.json`. |
 | Pipeline finish step + `vlm_runtime.vbs` in game | Written, not yet run (no bake yet). |
 | VR (a later target) | Not yet addressed. VPW: flat toolkit inserts look flat in VR (cups/trays, or Space Station's two-layer insert with a non-opaque top in `layer0`); camera-baked (POV-dependent) glossy reflections and the clear ramp break off-axis; render-probe roughness must be 0; static rendering on semi-transparent parts makes lights swim; normal maps on additive parts break `UpdateMaterial`. |

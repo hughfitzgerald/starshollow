@@ -1,0 +1,9 @@
+show: psc_jackpot_sweep
+resolution: 30ms # coarser timing keeps the step count down with 78 lights
+layers:
+  - target: all_lights_no_gi
+    pattern: sweep
+    direction: up
+    speed: 5000
+    width: 250
+    tail: 150ms

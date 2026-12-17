@@ -20,7 +20,7 @@
   "end_radius": 0.5,
   "height": 30.0,
   "flipper_radius_max": 90.30000305175781,
-  "mass": 1.0,
+  "mass": 0.9955999851226807,
   "friction": 0.30000001192092896,
   "flipper_radius_min": 0.0,
   "return": 0.057999998331069946,

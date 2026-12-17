@@ -92,18 +92,18 @@ lights:
   l27: ff6a1a
   l28: ff6a1a
 
-  Light001: 78bec0
-  Light002: 78bec0
-  Light003: 78bec0
+  Light001: 49c1c4
+  Light002: 49c1c4
+  Light003: 49c1c4
   Light004: bae046
   Light005: bae046
   Light006: bae046
-  Light007: d938c7
-  Light008: d938c7
-  Light009: d938c7
-  Light010: bf3957
-  Light011: bf3957
-  Light012: bf3957
+  Light007: f502da
+  Light008: f502da
+  Light009: f502da
+  Light010: d40231
+  Light011: d40231
+  Light012: d40231
 
 groups:
   GI:

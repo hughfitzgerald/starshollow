@@ -10,8 +10,8 @@ Sub CreateDanceMarathonMode()
     Dim dm_shots, groupSeen, shot, g
 
     dm_shots = Array( _
-        NewShot("dm_captive",  "s_captive_ball_active",                "l57", "dm_captive_spin"), _
-        NewShot("dm_right_spinner", "s_right_spinner_active",          "l52", "dm_captive_spin"), _
+        NewShot("dm_captive",  "s_captive_ball_active",                "l57", "dm_captive_orbit"), _
+        NewShot("dm_right_orbit_2", "right_orbit_sequence_hit",          "l52", "dm_captive_orbit"), _
         NewShot("dm_hidden_kicker", "s_HiddenUpperRightKicker_active", "l61", "dm_kickers"), _
         NewShot("dm_drop_target_kicker", "s_DropTargetKicker_active",  "l60", "dm_kickers"), _
         NewShot("dm_left_orbit",  "left_orbit_sequence_hit",               "l51", "dm_orbits"), _
@@ -53,7 +53,7 @@ Sub CreateDanceMarathonMode()
 
             For Each shot In dm_shots
                 .Add shot.Name & "_lit_hit", Array("dm_shot_hit")
-                .Add shot.Name & "_jackpot_hit", Array("dm_shot_hit")
+                .Add shot.Name & "_jackpot_hit", Array("dm_shot_hit", "jackpot_sweep")
             Next
         End With
 
@@ -155,6 +155,13 @@ Sub CreateDanceMarathonMode()
         End With
 
         With .VariablePlayer()
+            With .EventName("mode_dance_marathon_stopping")
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+
             'Mode complete: this is also the event the mode stops on
             With .EventName("timer_dm_mode_complete" & ModeScoredCondition("mode_dance_marathon_score"))
                 With .Variable("mode_dance_marathon_score")
@@ -168,6 +175,11 @@ Sub CreateDanceMarathonMode()
             End With
 
             With .EventName("mode_dance_marathon_started")
+                'See ModeOutroCondition
+                With .Variable("timed_mode_outro")
+                    .Action = "set"
+                    .Int = 0
+                End With
                 'Start award, before mode_display_score is copied from it below
                 With .Variable("mode_dance_marathon_score")
                     .Action = "add"

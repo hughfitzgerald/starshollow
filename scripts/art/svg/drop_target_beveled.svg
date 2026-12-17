@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   version="1.1"
+   id="svg1"
+   width="1536"
+   height="3072"
+   viewBox="0 0 1536 3072"
+   sodipodi:docname="DropTargetBeveled.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   inkscape:export-filename="../../../starshollow/images/DropTargetBeveledBell.png"
+   inkscape:export-xdpi="8"
+   inkscape:export-ydpi="8"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath2">
+      <rect
+         style="opacity:0.293;fill:#aeb3bb;fill-opacity:0.00293687;stroke-width:1.88976;stroke-linecap:round;paint-order:stroke fill markers"
+         id="rect3"
+         width="1271.5261"
+         height="483.12076"
+         x="2.9639306"
+         y="2187.3806" />
+    </clipPath>
+  </defs>
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="0.33738981"
+     inkscape:cx="440.1437"
+     inkscape:cy="1747.2371"
+     inkscape:window-width="1728"
+     inkscape:window-height="1084"
+     inkscape:window-x="0"
+     inkscape:window-y="33"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1" />
+  <g
+     inkscape:groupmode="layer"
+     inkscape:label="Image"
+     id="g1"
+     style="display:inline">
+    <image
+       width="1536"
+       height="3072"
+       preserveAspectRatio="none"
+       xlink:href="images/drop_target_beveled/beveled.png"
+       id="image1"
+       style="display:inline" />
+    <image
+       width="1536"
+       height="3072"
+       preserveAspectRatio="none"
+       xlink:href="images/drop_target_beveled/beveled.png"
+       id="image2"
+       clip-path="url(#clipPath2)"
+       style="display:inline"
+       transform="translate(2.9639306,-459.40924)" />
+    <image
+       width="1536"
+       height="3072"
+       preserveAspectRatio="none"
+       xlink:href="images/drop_target_beveled/beveled.png"
+       id="image3"
+       clip-path="url(#clipPath2)"
+       style="display:inline"
+       transform="translate(-5.9278612,-880.28739)" />
+    <image
+       width="1536"
+       height="3072"
+       preserveAspectRatio="none"
+       xlink:href="images/drop_target_beveled/beveled.png"
+       id="image4"
+       clip-path="url(#clipPath2)"
+       style="display:inline"
+       transform="translate(-2.9639306,-1072.9429)" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer1"
+     inkscape:label="bell"
+     style="display:inline;stroke:#000000;stroke-opacity:1;stroke-width:10;stroke-dasharray:none"
+     transform="translate(-133.37688,388.27491)">
+    <path
+       id="path6"
+       d="m 767.81066,1855.6 c 73.12799,0 132.40799,-59.28 132.40799,-132.4134 H 635.40399 c 0,73.1334 59.28,132.4134 132.40667,132.4134"
+       style="fill:#f8a326;fill-opacity:1;fill-rule:nonzero;stroke:#000000;stroke-width:10;stroke-opacity:1;stroke-dasharray:none" />
+    <path
+       id="path5"
+       d="m 1219.5253,1569.24 c -53.212,-51.04 -128.8947,-156.9734 -128.8947,-346.68 v -75.6533 C 1090.6306,985.91999 972.81332,852.48 818.70532,828.08 V 777.89333 C 818.70532,749.78667 795.91999,727 767.81066,727 c -28.108,0 -50.89467,22.78667 -50.89467,50.89333 v 50.21333 C 562.55866,852.70666 444.992,987.43999 444.992,1148.64 v 73.92 c 0,189.7066 -75.68267,295.64 -128.89467,346.68 C 283.58533,1600.4133 265,1643.3466 265,1688.4 v 0.7466 H 1270.6226 V 1688.4 c 0,-45.0534 -18.5866,-87.9867 -51.0973,-119.16"
+       style="fill:#f8a326;fill-opacity:1;fill-rule:nonzero;stroke:#000000;stroke-width:10;stroke-opacity:1;stroke-dasharray:none" />
+  </g>
+</svg>

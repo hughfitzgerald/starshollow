@@ -31,6 +31,7 @@ import re
 import bmesh
 import bpy
 import mathutils
+from mathutils.bvhtree import BVHTree
 
 R = json.load(open(globals().get("RESOLVED") or os.environ["VLM_RESOLVED"]))
 B = R["blender"]
@@ -221,6 +222,11 @@ def sort_and_exclude():
     lc = bpy.context.view_layer.layer_collection.children.get(hidden.name)
     if lc is not None:
         lc.hide_viewport = True                   # eye icon off: keeps the viewport readable
+    rc = bpy.data.collections.get("VLM.Result")
+    lc = bpy.context.view_layer.layer_collection.children.get(rc.name) if rc else None
+    if lc is not None and lc.hide_viewport:
+        lc.hide_viewport = False                  # VLM's Meshes can't convert curves in a hidden VLM.Result (VLM_UPSTREAM_ISSUES #16)
+        note("VLM.Result eye icon turned back on (the batch's Meshes step needs it)")
     lights_root = col("VLM.Lights")
     bake_root = col("VLM.Bake")
     role_cols = {}
@@ -470,14 +476,21 @@ def setup_fixtures(role_cols):
         r = next((r for rx, r in rules if rx.search(name)), None) if o.type == "LIGHT" else None
         if r is None:
             continue
-        light_nodes(o.data, r.get("blackbody_k"))
+        tint = None
+        if r.get("tint") == "play":                   # coloured light, as VPW's Spider-Man sign bulbs
+            pc = (R["lights"].get(name) or {}).get("play_color")
+            if pc:
+                tint = tuple(srgb_to_linear(int(pc[i:i + 2], 16) / 255) for i in (0, 2, 4))
+            else:
+                note(f"WARNING: bulb light {o.name}: tint play but no play colour")
+        light_nodes(o.data, r.get("blackbody_k"), tint=tint)
         if "radius_m" in r:
             o.data.shadow_soft_size = r["radius_m"]
         if "visible_camera" in r:                      # Bumpers.blend's bulb light: not seen directly
             o.visible_camera = r["visible_camera"]
         bl.append(o.name)
     if bl:
-        note(f"bulb lights (white incandescent, coloured by their bulb): {', '.join(sorted(bl))}")
+        note(f"bulb lights (white incandescent, coloured by their bulb, or tint: play): {', '.join(sorted(bl))}")
 
 
 def setup_light_exclude():
@@ -756,7 +769,292 @@ def setup_materials():
                 c = col(rule.get("collection", "Parts"), bake_root)
                 if o.name not in c.objects:
                     move_to(o, c)
+        if "modifiers" in rule:
+            for o in targets:
+                _clear_part_modifiers(o, rule.get("modifiers"))
+        if "see_through" in rule or "haze" in rule or "edge_glass" in rule:
+            for m in {m for m in (ref.data.materials if ref is not None else mats) if m}:
+                _see_through(m, rule.get("see_through"), rule.get("haze"), rule.get("edge_glass"))
+            note(f"materials '{tag}': see-through {rule.get('see_through')}, haze {rule.get('haze')}, edge glass {bool(rule.get('edge_glass'))}")
+        if "layer_separator" in rule:
+            for o in targets:
+                _layer_separator(o, rule.get("layer_separator"))
         note(f"materials '{tag}': {len(targets)} object(s)")
+
+
+def _clear_part_modifiers(obj, cfg):
+    """spec materials[].modifiers: shape a clear part so its edges catch light (the Gnarlybot ramps:
+    Bevel, Solidify, Bevel, Subdivision on rebuilt meshes). VPX ramps import as hard 216-face shells with
+    unmerged vertices and inconsistent normals, so: Weld (weld_mm), consistent outward normals
+    (fix_normals, on the mesh data), Bevel limited by angle (width_mm, angle_deg, segments) and smooth
+    shading. Modifiers are named VLM.*, replaced every run; cfg None/false removes them."""
+    for md in [md for md in obj.modifiers if md.name.startswith("VLM.")]:
+        obj.modifiers.remove(md)
+    if not cfg:
+        return
+    cfg = cfg if isinstance(cfg, dict) else {}
+    if cfg.get("fix_normals", True):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(obj.data)
+        bm.free()
+    if cfg.get("weld_mm"):
+        w = obj.modifiers.new("VLM.Weld", "WELD")
+        w.merge_threshold = cfg["weld_mm"] / 1000.0
+    bv = cfg.get("bevel")
+    if bv:
+        b = obj.modifiers.new("VLM.Bevel", "BEVEL")
+        b.limit_method = "ANGLE"
+        b.angle_limit = math.radians(bv.get("angle_deg", 30))
+        b.width = bv.get("width_mm", 1.5) / 1000.0
+        b.segments = bv.get("segments", 3)
+        b.use_clamp_overlap = True
+    if cfg.get("smooth", True):
+        for p in obj.data.polygons:
+            p.use_smooth = True
+    if cfg.get("weighted_normal"):
+        # face-area weighted normals, as VPW's Spider-Man has on every part: big flat faces stay flat
+        # next to a bevel instead of shading toward it; sharp edges (the ramp shell's corners) kept
+        wn = obj.modifiers.new("VLM.WeightedNormal", "WEIGHTED_NORMAL")
+        wn.mode = "FACE_AREA"
+        wn.weight = 50
+        wn.keep_sharp = True
+    note(f"clear part shape: {obj.name} {cfg}")
+
+
+def _edge_mask_group():
+    """'VLM Clean Edges': 1 where a bevelled shading normal (radius) leaves the surface normal by more
+    than contrast, i.e. on edges and tight bends; 0 on flat or gently curved areas. Our version of the
+    Gnarlybot ramps' 'Clean Edges' group."""
+    ng = bpy.data.node_groups.get("VLM Clean Edges")
+    if ng is not None:
+        return ng
+    ng = bpy.data.node_groups.new("VLM Clean Edges", "ShaderNodeTree")
+    ng.interface.new_socket("Radius", in_out="INPUT", socket_type="NodeSocketFloat")
+    ng.interface.new_socket("Contrast", in_out="INPUT", socket_type="NodeSocketFloat")
+    ng.interface.new_socket("Mask", in_out="OUTPUT", socket_type="NodeSocketFloat")
+    N, L = ng.nodes.new, ng.links.new
+    gi, go = N("NodeGroupInput"), N("NodeGroupOutput")
+    geo = N("ShaderNodeNewGeometry")
+    bev = N("ShaderNodeBevel")
+    cr = N("ShaderNodeVectorMath"); cr.operation = "CROSS_PRODUCT"
+    ln = N("ShaderNodeVectorMath"); ln.operation = "LENGTH"
+    hi = N("ShaderNodeMath"); hi.operation = "ADD"; hi.inputs[1].default_value = 0.001
+    mr = N("ShaderNodeMapRange"); mr.clamp = True
+    L(gi.outputs["Radius"], bev.inputs["Radius"])
+    L(bev.outputs["Normal"], cr.inputs[0]); L(geo.outputs["Normal"], cr.inputs[1])
+    L(cr.outputs["Vector"], ln.inputs[0])
+    L(gi.outputs["Contrast"], hi.inputs[0])
+    L(ln.outputs["Value"], mr.inputs["Value"]); L(gi.outputs["Contrast"], mr.inputs["From Min"]); L(hi.outputs[0], mr.inputs["From Max"])
+    L(mr.outputs["Result"], go.inputs["Mask"])
+    return ng
+
+
+def _see_through(mat, cfg, haze=None, edge=None):
+    """spec materials[].see_through: mix the material toward a Transparent BSDF, so a clear part bakes
+    mostly transparent (real alpha) and not as an opaque picture of what its refraction rays saw
+    (the playfield, which then covered the ball in VPX). Face-on the mix is 'clarity' transparent;
+    toward grazing angles (side walls, bevels, edges) the original glass comes back, by
+    (1 - LayerWeight.Facing ** edge_power). VPX's refraction probe adds the light bending at runtime.
+    Idempotent: nodes are named VLM.See.*; cfg None/empty removes them."""
+    nt = mat.node_tree
+    out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    if out is None or not out.inputs["Surface"].is_linked:
+        note(f"WARNING: see_through {mat.name}: no linked material output")
+        return
+    src = out.inputs["Surface"].links[0].from_socket
+    while src is not None and src.node.name in ("VLM.See.Mix", "VLM.Haze.Mix", "VLM.Edge.Mix"):     # back to the original shader
+        src = src.node.inputs[1].links[0].from_socket if src.node.inputs[1].is_linked else None
+    for n in [n for n in nt.nodes if n.name.startswith(("VLM.See.", "VLM.Haze.", "VLM.Edge."))]:
+        nt.nodes.remove(n)
+    if src is None:
+        note(f"WARNING: see_through {mat.name}: lost the original shader")
+        return
+    if haze:
+        # spec materials[].haze: a grain of white diffuse in the clear plastic (VPW's ramp recipe: "glossy
+        # transparency with a grain of white diffuse"). It is what makes a clear ramp read in VPX: the bake
+        # gets a few % alpha everywhere, lit by the room and every lightmap, like slightly milky acrylic.
+        h = haze if isinstance(haze, dict) else {"amount": float(haze)}
+        # translucent: share of the haze that is a Translucent BSDF (lit by light coming through from the
+        # other side) rather than Diffuse. Plain diffuse haze read as a smoky, darker sheet with the GI on: the
+        # bulbs sit at playfield level, under the ramp, and diffuse only lights from the side facing the light.
+        hd = nt.nodes.new("ShaderNodeBsdfDiffuse"); hd.name = hd.label = "VLM.Haze.Diffuse"
+        c = h.get("color", [1.0, 1.0, 1.0])
+        hd.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+        hshader = hd.outputs[0]
+        tf = h.get("translucent", 0.0)
+        if tf:
+            ht = nt.nodes.new("ShaderNodeBsdfTranslucent"); ht.name = ht.label = "VLM.Haze.Translucent"
+            ht.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+            hx = nt.nodes.new("ShaderNodeMixShader"); hx.name = hx.label = "VLM.Haze.Kind"
+            hx.inputs[0].default_value = tf
+            nt.links.new(hd.outputs[0], hx.inputs[1]); nt.links.new(ht.outputs[0], hx.inputs[2])
+            hshader = hx.outputs[0]
+        hm = nt.nodes.new("ShaderNodeMixShader"); hm.name = hm.label = "VLM.Haze.Mix"
+        hm.inputs[0].default_value = h.get("amount", 0.05)
+        hd.location = (out.location.x - 300, out.location.y - 400); hm.location = (out.location.x - 120, out.location.y - 200)
+        nt.links.new(src, hm.inputs[1]); nt.links.new(hshader, hm.inputs[2])
+        src = hm.outputs[0]
+    if edge:
+        # spec materials[].edge_glass (the Gnarlybot ramps' material): flat areas keep the clear plastic
+        # (+ haze); edges and tight bends ('VLM Clean Edges' mask) get glass with a grain of white diffuse
+        # and a mirror gloss on top, so the outline catches the room light where no lightmap reaches.
+        e = edge if isinstance(edge, dict) else {}
+        pc = next((n for n in nt.nodes if n.type == "GROUP" and n.node_tree and n.node_tree.name.startswith("Plastic - Clear")), None)
+        if pc is not None:
+            for k, sock in (("speckles", "Speckles"), ("scratch", "Scratch")):
+                if k in e and sock in pc.inputs:
+                    pc.inputs[sock].default_value = e[k]
+        x0, y0 = out.location.x, out.location.y
+        def nn(t, name, dx, dy):
+            n = nt.nodes.new(t); n.name = n.label = name; n.location = (x0 + dx, y0 + dy); return n
+        gl = nn("ShaderNodeBsdfGlass", "VLM.Edge.Glass", -700, -500)
+        gl.inputs["Roughness"].default_value = e.get("glass_roughness", 0.01); gl.inputs["IOR"].default_value = e.get("glass_ior", 1.55)
+        di = nn("ShaderNodeBsdfDiffuse", "VLM.Edge.Diffuse", -700, -650); di.inputs["Color"].default_value = (1, 1, 1, 1)
+        m1 = nn("ShaderNodeMixShader", "VLM.Edge.GrainMix", -500, -550); m1.inputs[0].default_value = e.get("diffuse", 0.04)
+        nt.links.new(gl.outputs[0], m1.inputs[1]); nt.links.new(di.outputs[0], m1.inputs[2])
+        go = nn("ShaderNodeBsdfGlossy", "VLM.Edge.Gloss", -500, -700)
+        go.inputs["Color"].default_value = (0.8, 0.8, 0.8, 1); go.inputs["Roughness"].default_value = e.get("gloss_roughness", 0.01)
+        m2 = nn("ShaderNodeMixShader", "VLM.Edge.GlossMix", -320, -600); m2.inputs[0].default_value = e.get("gloss", 0.12)
+        nt.links.new(m1.outputs[0], m2.inputs[1]); nt.links.new(go.outputs[0], m2.inputs[2])
+        mk = nn("ShaderNodeGroup", "VLM.Edge.Mask", -320, -350); mk.node_tree = _edge_mask_group()
+        mk.inputs["Radius"].default_value = e.get("radius_mm", 8.0) / 1000.0; mk.inputs["Contrast"].default_value = e.get("contrast", 0.004)
+        em = nn("ShaderNodeMixShader", "VLM.Edge.Mix", -150, -300)
+        nt.links.new(mk.outputs["Mask"], em.inputs[0]); nt.links.new(src, em.inputs[1]); nt.links.new(m2.outputs[0], em.inputs[2])
+        src = em.outputs[0]
+    if not cfg:
+        nt.links.new(src, out.inputs["Surface"])
+        return
+    def node(t, name, loc):
+        n = nt.nodes.new(t); n.name = n.label = name; n.location = (out.location.x + loc[0], out.location.y + loc[1])
+        return n
+    lw = node("ShaderNodeLayerWeight", "VLM.See.Facing", (-800, -300))
+    lw.inputs["Blend"].default_value = cfg.get("edge_blend", 0.5)
+    pw = node("ShaderNodeMath", "VLM.See.EdgePow", (-600, -300)); pw.operation = "POWER"
+    pw.inputs[1].default_value = cfg.get("edge_power", 3.0)
+    inv = node("ShaderNodeMath", "VLM.See.Inv", (-450, -300)); inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    fac = node("ShaderNodeMath", "VLM.See.Clarity", (-300, -300)); fac.operation = "MULTIPLY"
+    fac.inputs[1].default_value = cfg.get("clarity", 0.9)
+    fac.use_clamp = True
+    tr = node("ShaderNodeBsdfTransparent", "VLM.See.Transparent", (-300, -150))
+    mix = node("ShaderNodeMixShader", "VLM.See.Mix", (-150, 0))
+    nt.links.new(lw.outputs["Facing"], pw.inputs[0])
+    nt.links.new(pw.outputs[0], inv.inputs[1])
+    nt.links.new(inv.outputs[0], fac.inputs[0])
+    nt.links.new(fac.outputs[0], mix.inputs[0])
+    nt.links.new(src, mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+def _layer_separator(obj, cfg):
+    """spec materials[].layer_separator: a VLM 'layer separator' (bake mask) for a clear part.
+    VLM renders a part's bake mask with it, camera-visible, while everything else is indirect only, so
+    light refracted through the clear part used to find the playfield and bake it into the part (opaque in
+    VPX, covering the ball). The separator is the part's faces, each moved offset_mm to the side away from
+    the camera (and enlarged a little so neighbours overlap), with a holdout for every ray except shadow
+    rays: light that went through the glass hits it and becomes alpha; shadow rays pass, so the playfield
+    keeps the ramp's shadow. The part keeps its full glass shading; VPX's refraction probe bends what is
+    behind it. In the excluded 'VLM Setup' collection; rebuilt every run. cfg None/false removes it.
+    Tested 14 Dec 2026 (renders with VLM.Result and VPX.Import.Hidden excluded, as the batch has them):
+    Ramp001 median alpha 0.03 with this holdout. Playfield.Mask's camera-ray-only holdout, and a
+    transmission-ray-only one, caught nothing: with Film Transparent Glass the refracted rays carry other flags."""
+    name = f"{obj.name}.Separator"
+    old = bpy.data.objects.get(name)
+    if old is not None:
+        me_old = old.data
+        bpy.data.objects.remove(old)
+        if me_old.users == 0:
+            bpy.data.meshes.remove(me_old)
+    if not cfg:
+        if obj.vlmSettings.bake_mask and obj.vlmSettings.bake_mask.name == name:
+            obj.vlmSettings.bake_mask = None
+        note(f"layer separator: none on {obj.name}")
+        return
+    cfg = cfg if isinstance(cfg, dict) else {}
+    cam = bpy.context.scene.camera
+    if cam is None:
+        note(f"WARNING: layer separator {obj.name}: no scene camera")
+        return
+    eye = cam.matrix_world.translation
+    setup = col("VLM Setup")
+    lc = bpy.context.view_layer.layer_collection.children.get("VLM Setup")
+    if lc:
+        lc.exclude = True
+    deps = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(deps))   # modifiers applied
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.transform(obj.matrix_world)                                  # world space (metres), whatever the import scale
+    off = cfg.get("offset_mm", 0.3) / 1000.0
+    grow = cfg.get("overlap", 0.04)
+    bm.normal_update()
+    bmesh.ops.split_edges(bm, edges=list(bm.edges))                 # each face moves on its own
+    for f in bm.faces:
+        c = f.calc_center_median()
+        n = f.normal.copy()
+        if n.dot(c - eye) < 0:                                      # point it away from the camera
+            n.negate()
+        for v in f.verts:
+            v.co = c + (v.co - c) * (1.0 + grow) + n * off
+    bm.to_mesh(me)
+    bm.free()
+    me.name = name
+    me.materials.clear()
+
+    # holdout: "transmission" (VPW's Layer Separator, as in the Spider-Man table): a holdout for
+    # transmission rays only, transparent for every other ray. Made for an unwrapped (UV) bake of
+    # the clear part, where the ray leaving the glass toward the separator is a transmission ray:
+    # what the glass would show behind it becomes alpha, while light and shadows pass. With a
+    # camera render the refracted rays carry other flags and it catches nothing (14 Dec 2026).
+    # Otherwise ("all_but_shadow", the earlier default): a holdout for every ray but shadow rays.
+    mode = cfg.get("holdout", "all_but_shadow")
+
+    def build(hm):
+        nt = hm.node_tree
+        nt.nodes.clear()
+        o = nt.nodes.new("ShaderNodeOutputMaterial")
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        mixs = nt.nodes.new("ShaderNodeMixShader")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        ho = nt.nodes.new("ShaderNodeHoldout")
+        if mode == "transmission":                                  # factor 1 = holdout
+            nt.links.new(lp.outputs["Is Transmission Ray"], mixs.inputs[0])
+            nt.links.new(tr.outputs[0], mixs.inputs[1])
+            nt.links.new(ho.outputs[0], mixs.inputs[2])
+        else:                                                       # factor 1 (shadow ray) = transparent
+            nt.links.new(lp.outputs["Is Shadow Ray"], mixs.inputs[0])
+            nt.links.new(ho.outputs[0], mixs.inputs[1])
+            nt.links.new(tr.outputs[0], mixs.inputs[2])
+        nt.links.new(mixs.outputs[0], o.inputs[0])
+    mname = "VLM Glass Separator (transmission)" if mode == "transmission" else "VLM Glass Separator"
+    old_m = bpy.data.materials.get(mname)
+    if old_m is not None and old_m.users == 0:
+        bpy.data.materials.remove(old_m)                            # rebuilt, so a mode change takes
+    me.materials.append(material(mname, build))
+    sep = bpy.data.objects.new(name, me)
+    sep.vlmSettings.vpx_object = ""             # never matched as a table part
+    setup.objects.link(sep)
+    obj.vlmSettings.bake_mask = sep
+    note(f"layer separator: {name} ({cfg.get('offset_mm', 0.3)} mm behind each face from the camera, "
+         f"{'holdout for transmission rays' if mode == 'transmission' else 'holdout except shadow rays'}) as {obj.name}'s bake mask")
+
+
+def setup_bake_collections():
+    """spec blender.bake_collections: VLM settings of bake collections under VLM.Bake (created if
+    missing), e.g. a non-opaque 'Ramp' collection with a refraction probe for a clear ramp.
+    Run after setup_materials, whose 'collection:' rules fill them."""
+    bake_root = col("VLM.Bake")
+    for name, fields in (B.get("bake_collections") or {}).items():
+        c = col(name, bake_root)
+        for k, v in (fields or {}).items():
+            if not hasattr(c.vlmSettings, k):
+                note(f"WARNING: bake_collections {name}: VLM has no setting '{k}'")
+                continue
+            setattr(c.vlmSettings, k, v)
+        note(f"bake collection {name}: {fields} ({len(c.all_objects)} object(s))")
 
 
 def _lib_matrix(o):
@@ -904,7 +1202,9 @@ def _surface_z(vpx_name, xy):
 def setup_ramp_starts():
     """spec blender.ramp_starts: a library ramp-entry flap at the bottom end of each listed ramp,
     facing up the ramp, rivets under the ramp lip. Width scaled to the ramp's bottom width
-    (length and thickness kept)."""
+    (length and thickness kept). On a ramp rebuilt as a shell (ramp_shells) the floor's corners are
+    rounded (fillet_mm), so the flap is as wide as the flat part of the floor where it lies, less
+    fillet_clearance_mm each side: its edges stay clear of the rounded corners."""
     cfg = B.get("ramp_starts")
     if not cfg:
         return
@@ -920,6 +1220,14 @@ def setup_ramp_starts():
         p0 = mathutils.Vector(vpx_xy(dps[0]["center"]))
         p1 = mathutils.Vector(vpx_xy(dps[1]["center"]))
         d = (p1 - p0).normalized()
+        off = item.get("offset_m", cfg.get("offset_m", -0.003))
+        # On a ramp with rows (VPX flat ramp, shelled or not): centre and direction from the ramp's own floor
+        # centre line at the flap, not the straight line between the first two dragpoints. On a smooth
+        # ramp (Ramp009) that line runs off the curve and the flap sat 3.8 mm off centre (16 Dec 2026).
+        frame = _ramp_frame(rname, off)
+        if frame is not None:
+            c_at, d = frame
+            p0 = c_at - d * off
         name = f"RampStart.{rname}"
         o = bpy.data.objects.get(name) or bpy.data.objects.new(name, tpl.data)
         o.data = tpl.data
@@ -929,20 +1237,108 @@ def setup_ramp_starts():
         ang = math.atan2(d.y, d.x) - math.pi / 2          # library +Y (rivet side) points up the ramp, under its lip
         o.rotation_euler = (0, 0, ang)
         width = part.get("width_bottom", 0) * S
-        lib_w = tpl.dimensions.x
-        o.scale = ((width / lib_w) if width and item.get("fit_width", True) else 1.0, 1, 1)
+        tys = [v.co.y for v in tpl.data.vertices]
+        txs = [v.co.x for v in tpl.data.vertices]
+        x_mid = (min(txs) + max(txs)) / 2                 # the library flap's mesh isn't centred on its origin
+        lib_w = max(txs) - min(txs)
+        sx = (width / lib_w) if width and item.get("fit_width", True) else 1.0
+        # Shelled ramp: the widest scale at which every point of the flap stays on the flat part of the floor
+        # where it lies (the ramp narrows and bends going up, and the flap narrows too: 37 mm at the front,
+        # 35 mm at the back), clr inside the rounded corners. Found by bisection on the flap's own outline.
+        clr = cfg.get("fillet_clearance_mm", 0.5) / 1000
+        flat = None
+        if _ramp_floor_span(rname, (p0 + d * off).xy) is not None:
+            side_v = mathutils.Vector((d.y, -d.x))
+            base = (p0 + d * off).xy
+            pts = [(v.co.x - x_mid, v.co.y) for v in tpl.data.vertices]
+
+            def fits(k):
+                for x, y in pts:
+                    sp = _ramp_floor_span(rname, base + side_v * (x * k) + d.xy * y)
+                    if sp is None:
+                        continue
+                    sL, sR, rr = sp
+                    if sL < rr + clr or sR < rr + clr:
+                        return False
+                return True
+            lo_k, hi_k = 0.0, sx
+            if fits(hi_k):
+                lo_k = hi_k
+            else:
+                for _ in range(30):
+                    mid = (lo_k + hi_k) / 2
+                    lo_k, hi_k = (mid, hi_k) if fits(mid) else (lo_k, mid)
+            flat = lo_k
+            sx = lo_k
+        o.scale = (sx, 1, 1)
         # Flap lies ON the ramp lip: front edge on the playfield, rivet edge (+Y ~13 mm) on top of
         # the ramp floor, so it is pitched up by the ramp's height there.
-        off = item.get("offset_m", cfg.get("offset_m", -0.003))
-        loc = p0 + d * off
+        loc = (p0 + d * off).xy
+        side = mathutils.Vector((d.y, -d.x))              # library +X in the world (rotation about Z by ang)
+        loc = loc - side * (x_mid * o.scale.x)
         ymin, ymax = min(v.co.y for v in tpl.data.vertices), max(v.co.y for v in tpl.data.vertices)
-        rivet = loc + d * 0.013
+        rivet = loc + d.xy * 0.013
         zr = _surface_z(rname, rivet) + 0.0003
         pitch = math.atan2(zr, 0.013 - ymin)
         o.rotation_euler = (pitch, 0, ang)
         o.location = (loc.x, loc.y, -math.sin(pitch) * ymin)
         o.vlmSettings.vpx_object = ""
-        note(f"ramp start: {rname} <- {tpl.name.removeprefix('VLM.Lib.')} (width x{o.scale.x:.2f})")
+        note(f"ramp start: {rname} <- {tpl.name.removeprefix('VLM.Lib.')} (width x{o.scale.x:.3f}, "
+             f"{o.scale.x * lib_w * 1000:.1f} mm at its front edge"
+             + (f", {clr * 1000:.1f} mm inside the floor's rounded corners)" if flat is not None else ")"))
+
+
+def _ramp_frame(rname, dist):
+    """Centre point and direction (xy, world) of a VPX flat ramp's floor centre line, dist metres up
+    the ramp from its first row (negative: before it, along the first row's direction). None if the
+    ramp's rows aren't found."""
+    o = next((x for x in bpy.data.objects if x.type == "MESH" and x.vlmSettings.vpx_object == rname
+              and x.vlmSettings.vpx_subpart == ""), None)
+    rows = _shell_rows(o) if o is not None else None
+    if not rows or len(rows) < 2:
+        return None
+    mids = [((r[0] + r[1]) / 2).xy for r in rows]
+    for a, b in zip(mids, mids[1:]):
+        seg = (b - a).length
+        if seg < 1e-9:
+            continue
+        if dist <= seg:
+            dd = (b - a).normalized()
+            return mathutils.Vector((a.x, a.y, 0)) + mathutils.Vector((dd.x, dd.y, 0)) * dist, mathutils.Vector((dd.x, dd.y, 0))
+        dist -= seg
+    a, b = mids[-2], mids[-1]
+    dd = (b - a).normalized()
+    return mathutils.Vector((b.x, b.y, 0)) + mathutils.Vector((dd.x, dd.y, 0)) * dist, mathutils.Vector((dd.x, dd.y, 0))
+
+
+def _ramp_floor_span(rname, at):
+    """Where 'at' (xy, world) lies across a shelled ramp's floor: (distance from the left wall, from the
+    right wall, the rounded corner's radius there, clamped as _shell_profile does), with the rows
+    interpolated. None if the ramp isn't shelled (ramp_shells) or its rows aren't found."""
+    rs = B.get("ramp_shells") or {}
+    if rname not in (rs.get("ramps") or {}):
+        return None
+    rcfg = (rs.get("ramps") or {}).get(rname) or {}
+    r = rcfg.get("fillet_mm", rs.get("fillet_mm", 6.0)) / 1000
+    o = next((x for x in bpy.data.objects if x.type == "MESH" and x.vlmSettings.vpx_object == rname
+              and x.vlmSettings.vpx_subpart == ""), None)
+    rows = _shell_rows(o) if o is not None else None
+    if not rows or len(rows) < 2:
+        return None
+    best = None
+    for i in range(len(rows) - 1):
+        a, b = (rows[i][0] + rows[i][1]) / 2, (rows[i + 1][0] + rows[i + 1][1]) / 2
+        ab = (b - a).xy
+        t = max(0.0, min(1.0, (at - a.xy).dot(ab) / ab.length_squared)) if ab.length_squared else 0.0
+        dist = (at - (a.xy + ab * t)).length
+        if best is None or dist < best[0]:
+            L = rows[i][0].xy.lerp(rows[i + 1][0].xy, t)
+            R = rows[i][1].xy.lerp(rows[i + 1][1].xy, t)
+            W = (R - L).length
+            H = min(rows[i][2].z - rows[i][0].z, rows[i][3].z - rows[i][1].z)
+            sL = (at - L).dot((R - L).normalized())
+            best = (dist, sL, W - sL, max(0.0005, min(r, 0.45 * W, 0.8 * H)))
+    return best[1:]
 
 
 def audit_images():
@@ -1195,6 +1591,538 @@ def setup_assemblies(after_lights=False):
         note(f"assemblies: removed {len(gone)} part(s) no longer in the spec")
 
 
+# ------------------------------------------------------------------ 4d. ramp shells
+
+SHELL_ATTR = "vlm_shell"          # point attribute: the mesh is a shell built by build_ramp_shell
+SHELL_ROWS = "vlm_shell_rows"     # object property: the VPX ramp's rows, kept for later runs
+# face kinds (face attribute vlm_shell_kind = side * 10 + kind; side 0 left, 1 right, 2 middle)
+K_INNER, K_FLANGE, K_WALL, K_FLOOR, K_CAP = 0, 1, 2, 3, 4
+
+
+def _shell_rows(o):
+    """The VPX ramp's rows as [floor left, floor right, top left, top right] in world space. A freshly
+    imported VPX flat ramp has 16 vertices per row: the first 4N are the rows, bottom to top (floor
+    edges, then the wall tops above them); then the same rows 0.5 mm lower (the floor's underside) and
+    the walls' other sides. Kept on the object, because once the mesh is a shell the
+    rows are gone; an Update that re-imports the ramp drops the shell attribute and they are re-read."""
+    me = o.data
+    if SHELL_ATTR in me.attributes and o.get(SHELL_ROWS):
+        flat = list(o[SHELL_ROWS])
+        return [[mathutils.Vector(flat[i + 3 * k:i + 3 * k + 3]) for k in range(4)] for i in range(0, len(flat), 12)]
+    mw = o.matrix_world
+    V = [mw @ v.co for v in me.vertices]
+    rows = [V[4 * i:4 * i + 4] for i in range(len(V) // 16)]
+    # sanity: walls are vertical (top straight above floor) and the rows run in order
+    if not rows or any((r[2].xy - r[0].xy).length > 1e-5 or (r[3].xy - r[1].xy).length > 1e-5 for r in rows):
+        return None
+    o[SHELL_ROWS] = [c for r in rows for v in r for c in v]
+    return rows
+
+
+def _shell_profile(W, HL, HR, p, seg, mode="shell"):
+    """Closed cross-section of a vacuum-formed ramp, counter-clockwise, in (s across from the left
+    floor edge, h up from the floor). The inside stays on the VPX ramp's surface (floor h=0, walls
+    s=0 and s=W) except the rounded floor corners (radius r, inside the channel: a ball against a
+    wall clears the corner by 0.41 x its radius, so r below the ball radius never touches it).
+    Walls tL/tR and floor tF thick, outward; each wall top turns out into a flange fL/fR wide (0:
+    square top). Always the same point count (a zero flange collapses), so rows can be joined.
+    mode "filled": the same outline with the channel filled up to the wall tops (the crop cutter, see
+    setup_ramp_shells); "interior": the channel alone, closed across the wall tops (inside the walls).
+    Returns [(s, h, sharp, kind of the segment to the next point, tag)]; tag marks the flange's outer
+    corners ('R0'/'R1' right top/bottom, 'L1'/'L0' left bottom/top), which _shell_bmesh smooths."""
+    tL, tR, tF, fL, fR, r = p["tL"], p["tR"], p["tF"], p["fL"], p["fR"], p["r"]
+    r = max(0.0005, min(r, 0.45 * W, 0.8 * min(HL, HR)))
+    P = []
+
+    def arc(cx, cy, rx, ry, a0, a1, kinds):
+        for k in range(seg + 1):
+            a = math.radians(a0 + (a1 - a0) * k / seg)
+            P.append((cx + rx * math.cos(a), cy + ry * math.sin(a), False,
+                      kinds[0] if k < seg / 2 else kinds[1]))
+
+    P.append((0.0, HL, True, (0, K_INNER)))
+    arc(r, r, r, r, 180, 270, ((2, K_INNER), (2, K_INNER)))              # inner left fillet
+    arc(W - r, r, r, r, 270, 360, ((2, K_INNER), (2, K_INNER)))          # inner right fillet
+    n_in = len(P)                                                         # P[0:n_in]: the channel's inside
+    P.append((W, HR, True, (1, K_FLANGE)))                                # flange top, right
+    P.append((W + tR + fR, HR, True, (1, K_FLANGE), "R0"))
+    P.append((W + tR + fR, HR - tR, True, (1, K_FLANGE), "R1"))
+    P.append((W + tR, HR - tR, True, (1, K_WALL)))                       # outer wall, right
+    arc(W - r, r, r + tR, r + tF, 0, -90, ((1, K_WALL), (2, K_FLOOR)))  # outer right corner
+    arc(r, r, r + tL, r + tF, 270, 180, ((2, K_FLOOR), (0, K_WALL)))    # floor underside, outer left corner
+    P.append((-tL, HL - tL, True, (0, K_FLANGE)))                        # flange, left
+    P.append((-tL - fL, HL - tL, True, (0, K_FLANGE), "L1"))
+    P.append((-tL - fL, HL, True, (0, K_FLANGE), "L0"))
+    P = [q if len(q) == 5 else q + (None,) for q in P]
+    if mode == "filled":
+        return [P[0]] + P[n_in:]
+    if mode == "interior":
+        return P[:n_in] + [(W, HR, True, (2, K_CAP), None)]
+    return P
+
+
+def _smooth_flange_edges(pts, prof, rows):
+    """The flange's outer edge (and the matching underside corner) follows the ramp in plan. On the inside
+    of a tight bend (Ramp001 before the wire ramp: radius ~25 mm, the edge 24 mm from the centre line) the
+    offset edge folds back over itself and the flange top showed a pinched fan of triangles. Cut every
+    loop out of the edge (its rows meet at the crossing), then round what is left with a few passes of
+    smoothing over the rows around it, as the wall's side already looks. The edge never comes closer to
+    the wall than the wall thickness + 0.5 mm. pts: per row, the world points of the profile (changed)."""
+    tags = {q[4]: k for k, q in enumerate(prof) if q[4]}
+    m = len(pts)
+    if m < 4:
+        return 0
+    moved = 0
+    for top, bot, sgn in (("R0", "R1", 1), ("L0", "L1", -1)):
+        if top not in tags:
+            continue
+        kt, kb = tags[top], tags[bot]
+        kin = tags.get("R0") - 1 if sgn > 0 else 0                    # the wall's inner top (flange starts there)
+        E = [p[kt].xy.copy() for p in pts]
+        E0 = [e.copy() for e in E]
+        T = []
+        for i in range(m):
+            a, b = pts[max(0, i - 1)][kin].xy, pts[min(m - 1, i + 1)][kin].xy
+            T.append((b - a).normalized() if (b - a).length > 1e-9 else mathutils.Vector((0, 0)))
+        changed = set()
+        i = 0
+        while i < m - 2:                                               # loops: the edge crosses itself
+            hit = None
+            for j in range(min(m - 2, i + 25), i + 1, -1):
+                x = mathutils.geometry.intersect_line_line_2d(E[i], E[i + 1], E[j], E[j + 1])
+                if x is not None:
+                    hit = (j, x)
+                    break
+            if hit:
+                j, x = hit
+                for k in range(i + 1, j + 1):
+                    E[k] = x.copy()
+                changed.update(range(i + 1, j + 1))
+                i = j
+            else:
+                i += 1
+        for k in range(m - 1):                                         # no step backward along the ramp
+            if (E[k + 1] - E[k]).dot(T[k]) < 0:
+                E[k + 1] = E[k].copy()
+                changed.add(k + 1)
+        if not changed:
+            continue
+        lo, hi = max(1, min(changed) - 4), min(m - 2, max(changed) + 4)
+        for _ in range(40):
+            E = E[:lo] + [E[k] + ((E[k - 1] + E[k + 1]) / 2 - E[k]) * 0.5 for k in range(lo, hi + 1)] + E[hi + 1:]
+        for k in range(lo, hi + 1):                                    # stay outside the wall
+            w = pts[k][kin].xy
+            a = (pts[k][kt].xy - w)
+            if a.length < 1e-9:
+                continue
+            a.normalize()
+            d = (E[k] - w).dot(a)
+            floor_d = min((E0[k] - w).dot(a), _flange_min_reach(pts[k], prof, kin, a))
+            if d < floor_d:
+                E[k] = E[k] + a * (floor_d - d)
+        for k in range(m):
+            d = E[k] - E0[k]
+            if d.length > 1e-9:
+                for kk in (kt, kb):
+                    pts[k][kk].x += d.x
+                    pts[k][kk].y += d.y
+                moved += 1
+    return moved
+
+
+def _flange_min_reach(row_pts, prof, kin, a):
+    """How far out from the wall's inner top the flange edge must reach at least: the wall's outer face
+    (the most outward non-flange point of the profile on that side) + 0.5 mm."""
+    w = row_pts[kin].xy
+    return max((row_pts[k].xy - w).dot(a) for k, q in enumerate(prof) if not q[4]) + 0.0005
+
+
+def _shell_bmesh(o, rows, params, cfg, mode="shell"):
+    """Sweep the profile along the rows (world space -> object space). Faces carry
+    vlm_shell_kind (side * 10 + kind) and vlm_shell_row. mode: see _shell_profile."""
+    seg = cfg.get("fillet_segments", 4)
+    floor_min = cfg.get("floor_min_z_m", 0.0)
+    up = mathutils.Vector((0, 0, 1))
+    inv = o.matrix_world.inverted()
+    bm = bmesh.new()
+    tag = bm.verts.layers.int.new(SHELL_ATTR)
+    fk = bm.faces.layers.int.new("vlm_shell_kind")
+    fr_ = bm.faces.layers.int.new("vlm_shell_row")
+    uvl = bm.loops.layers.uv.new("UVMap")
+    rings, info, along, prev, dist, profs, allp = [], None, [], None, 0.0, [], []
+    inset = cfg.get("interior_inset_m", 0.0003) if mode == "interior" else 0.0
+    for i, (fl, fr, tl, tr) in enumerate(rows):
+        W = (fr.xy - fl.xy).length
+        a = mathutils.Vector(((fr - fl).x, (fr - fl).y, 0.0)).normalized()
+        HL, HR = tl.z - fl.z, tr.z - fr.z
+        prof = _shell_profile(W - 2 * inset, HL - 2 * inset, HR - 2 * inset, params[i], seg, mode)
+        if inset:                                    # interior: the channel shrunk by inset all round
+            prof = [(q[0] + inset, q[1] + inset) + tuple(q[2:]) for q in prof]
+        info = info or prof
+        profs.append(prof)
+        if len(prof) != len(info):
+            raise RuntimeError(f"ramp shell {o.name}: profile size changed at row {i}")
+        mid = (fl + fr) / 2
+        dist += (mid - prev).length if prev is not None else 0.0
+        prev = mid
+        ring = []
+        for s, h, *_ in prof:
+            p = fl + a * s + up * h
+            if h < 0 and p.z < floor_min:            # floor underside never below the playfield (thin at the entry)
+                p.z = floor_min
+            ring.append(p)
+        allp.append(ring)
+        along.append(dist)
+    if mode != "interior":
+        _smooth_flange_edges(allp, info, rows)
+    for ring_p in allp:
+        ring = []
+        for p in ring_p:
+            v = bm.verts.new(inv @ p)
+            v[tag] = 1
+            ring.append(v)
+        rings.append(ring)
+    n = len(info)
+    for i in range(len(rings) - 1):
+        ra, rb = rings[i], rings[i + 1]
+        for k in range(n):
+            k2 = (k + 1) % n
+            f = bm.faces.new((ra[k], ra[k2], rb[k2], rb[k]))
+            f.smooth = True
+            side, kind = info[k][3]
+            f[fk] = side * 10 + kind
+            f[fr_] = i
+            for lp, uv in zip(f.loops, ((k / n, along[i]), ((k + 1) / n, along[i]), ((k + 1) / n, along[i + 1]), (k / n, along[i + 1]))):
+                lp[uvl].uv = (uv[0], uv[1] * 4.0)
+    caps = []
+    for ring, prof, i, flip in ((rings[0], profs[0], 0, True), (rings[-1], profs[-1], len(rings) - 2, False)):
+        # end cap: the (concave) cross-section, triangulated in 2D without its collapsed points
+        keep = [k for k in range(n) if k == 0 or (ring[k].co - ring[k - 1].co).length > 1e-7]
+        if (ring[keep[-1]].co - ring[keep[0]].co).length <= 1e-7:
+            keep.pop()
+        pts2 = [mathutils.Vector((prof[k][0], prof[k][1], 0.0)) for k in keep]
+        for tri in mathutils.geometry.tessellate_polygon([pts2]):
+            vs = [ring[keep[j]] for j in tri]
+            if flip:
+                vs.reverse()
+            try:
+                f = bm.faces.new(vs)
+            except ValueError:
+                continue
+            f[fk] = 20 + K_CAP
+            f[fr_] = i
+            caps.append(f)
+    for i in range(len(rings) - 1):                  # sharp along the profile's corners
+        for k in range(n):
+            if info[k][2]:
+                e = bm.edges.get((rings[i][k], rings[i + 1][k]))
+                if e:
+                    e.smooth = False
+    for f in caps:                                   # flat end caps, sharp rims
+        f.smooth = False
+    for ring in (rings[0], rings[-1]):
+        for k in range(n):
+            e = bm.edges.get((ring[k], ring[(k + 1) % n]))
+            if e:
+                e.smooth = False
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)   # collapsed (zero) flanges
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def _world_bvh(o):
+    dg = bpy.context.evaluated_depsgraph_get()
+    oe = o.evaluated_get(dg)
+    try:
+        me = oe.to_mesh()
+    except RuntimeError:
+        return None
+    if me is None or not me.polygons:
+        oe.to_mesh_clear()
+        return None
+    mw = o.matrix_world
+    bvh = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons])
+    oe.to_mesh_clear()
+    return bvh
+
+
+def _bbox_world(o):
+    bb = [o.matrix_world @ mathutils.Vector(c) for c in o.bound_box]
+    return (mathutils.Vector([min(v[i] for v in bb) for i in range(3)]),
+            mathutils.Vector([max(v[i] for v in bb) for i in range(3)]))
+
+
+def build_ramp_shell(o, cfg, obstacles):
+    """A VPX flat ramp (zero-thickness floor and walls) as a solid vacuum-formed shell swept along
+    the VPX rows: same inside surface, walls and floor wall_mm thick, floor corners rounded
+    (fillet_mm), out-turned flanges (flange_mm), closed ends. Where the added plastic would run into
+    a neighbour (obstacles: [(name, bvh, bbox)]) the shell gives way locally, in steps: the flange
+    goes, then the wall or floor thins down to min_mm. Returns (mesh written?, notes)."""
+    rows = _shell_rows(o)
+    if not rows or len(rows) < 2:
+        return False, ["not a VPX flat ramp mesh (rows not found)"], None
+    t = cfg.get("wall_mm", 2.0) / 1000
+    tmin = cfg.get("min_mm", 0.5) / 1000
+    base = {"tL": t, "tR": t, "tF": cfg.get("floor_mm", cfg.get("wall_mm", 2.0)) / 1000,
+            "fL": cfg.get("flange_mm", 5.0) / 1000, "fR": cfg.get("flange_mm", 5.0) / 1000,
+            "r": cfg.get("fillet_mm", 6.0) / 1000}
+    params = [dict(base) for _ in rows]
+    for side_key, side_rows in (("no_flange_left", "fL"), ("no_flange_right", "fR")):
+        for a, b in cfg.get(side_key, []):           # spec: row ranges without a flange
+            for i in range(max(0, a), min(len(rows), b + 1)):
+                params[i][side_rows] = 0.0
+    spread = cfg.get("spread_rows", 1)
+    gave = {}
+    for it in range(8):
+        bm = _shell_bmesh(o, rows, params, cfg)
+        bm.transform(o.matrix_world)
+        bm.faces.ensure_lookup_table()
+        fk = bm.faces.layers.int["vlm_shell_kind"]
+        fr_ = bm.faces.layers.int["vlm_shell_row"]
+        lo = mathutils.Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
+        hi = mathutils.Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+        bvh = BVHTree.FromBMesh(bm)
+        changed = False
+        for name, ob, (olo, ohi) in obstacles:
+            if any(olo[i] > hi[i] or ohi[i] < lo[i] for i in range(3)):
+                continue
+            for a_i, _ in bvh.overlap(ob):
+                f = bm.faces[a_i]
+                code = f[fk]
+                side, kind = divmod(code, 10)
+                if kind == K_INNER or kind == K_CAP:
+                    continue
+                row = f[fr_]
+                for j in range(max(0, row - spread), min(len(rows), row + spread + 2)):
+                    p = params[j]
+                    keys = []
+                    if kind == K_FLOOR:
+                        keys = ["tF"]
+                    elif kind == K_FLANGE:
+                        keys = ["fL" if side == 0 else "fR"]
+                    elif kind == K_WALL:
+                        # the wall itself is hit: thin it. Taking the flange off first (as before 16 Dec
+                        # 2026) fixed nothing and cost the flange wherever a part stood next to the wall
+                        # (the mug beside Ramp001: flange off though the mug is 20 mm below it).
+                        keys = ["tL" if side == 0 else "tR"]
+                    for key in keys:
+                        new = 0.0 if key[0] == "f" else min(p[key], tmin)
+                        if new != p[key]:
+                            p[key] = new
+                            changed = True
+                            gave.setdefault(name, set()).add(key)
+        bm.free()
+        if not changed:
+            break
+    # where the shell gave way, ease back to full size along the ramp instead of in a step: no flange or
+    # wall grows faster than taper (mm per mm along the ramp), like a trimmed flange
+    taper = cfg.get("taper", 0.15)
+    mids = [(r[0] + r[1]) / 2 for r in rows]
+    s_along = [0.0]
+    for a, b in zip(mids, mids[1:]):
+        s_along.append(s_along[-1] + (b - a).length)
+    for key in ("fL", "fR", "tL", "tR", "tF"):
+        cut = [p[key] for p in params]
+        for i, p in enumerate(params):
+            p[key] = min(cut[j] + abs(s_along[i] - s_along[j]) * taper for j in range(len(params)))
+    bm = _shell_bmesh(o, rows, params, cfg)
+    me = o.data
+    bm.to_mesh(me)
+    bm.free()
+    notes = [f"{len(rows)} rows, wall {t * 1000:.1f} mm, fillet {base['r'] * 1000:.1f} mm, flange {base['fL'] * 1000:.1f} mm"]
+    for name, keys in sorted(gave.items()):
+        notes.append(f"gives way to {name} ({', '.join(sorted(keys))})")
+    nf = sum(1 for p in params if p["fL"] == 0) + sum(1 for p in params if p["fR"] == 0)
+    notes.append(f"flange kept on {2 * len(rows) - nf} of {2 * len(rows)} row sides")
+    # spec full_flange: the walls are tall enough for the flange to run start to finish; say so if not
+    full = sorted(n for n, keys in gave.items() if keys & {"fL", "fR"})
+    if cfg.get("full_flange") and full:
+        notes.append("WARNING: flange gives way to " + ", ".join(full) + " (full_flange)")
+    return True, notes, params
+
+
+def _bracket_seats(o, rname):
+    """Gate brackets standing on this ramp: the gap between each bracket's feet and the shell under them
+    (the flange top), so a wall-height change that leaves a gate floating or sunk shows in the report."""
+    rows = _shell_rows(o)
+    if not rows:
+        return []
+    bvh = _world_bvh(o)
+    lo, hi = _bbox_world(o)
+    out = []
+    for x in bpy.data.objects:
+        if not (x.name.startswith("AS.gate brackets.") and x.type == "MESH") or x.hide_render:
+            continue
+        blo, bhi = _bbox_world(x)
+        if any(blo[i] > hi[i] or bhi[i] < lo[i] for i in range(2)):
+            continue
+        mw = x.matrix_world
+        zb = blo.z
+        feet = [mw @ v.co for v in x.data.vertices if (mw @ v.co).z < zb + 0.0005]
+        gaps = []
+        for p in feet:
+            hit = bvh.ray_cast(p + mathutils.Vector((0, 0, 0.0001)), mathutils.Vector((0, 0, -1)), 0.05)
+            if hit[0] is not None:
+                gaps.append((p.z - hit[0].z) * 1000)
+        if gaps:   # the lowest feet stand on the flange; the rest of the bottom is over the channel
+            out.append(f"{x.name.split('.')[2]} bracket {min(gaps):+.1f} mm above the shell")
+    return out
+
+
+def _refresh_after_shell(o, rname):
+    """The shell replaced the mesh after setup_materials / setup_unwrapped had used it: rebuild the
+    ramp's layer separator and its unwrap (Ramp001 is a UV bake) from the new mesh."""
+    for rule in B.get("materials", []):
+        if rname in rule.get("objects", []) and rule.get("layer_separator") is not None:
+            _layer_separator(o, rule["layer_separator"])
+    ub = B.get("unwrapped_bake") or {}
+    if rname in ub:
+        opt = ub[rname] or {}
+        me = o.data
+        if ART_UV not in me.uv_layers:                # the shell's own mapping stands in for the VPX one
+            me.uv_layers.active = me.uv_layers["UVMap"]
+            me.uv_layers.new(name=ART_UV, do_init=True)
+        if opt.get("unwrap") == "smart":
+            _smart_unwrap(o)
+        else:
+            _face_unwrap(o)
+        me.uv_layers.active = me.uv_layers["UVMap"]
+        for uv in me.uv_layers:
+            uv.active_render = uv.name == "UVMap"
+        _set_bake_size(o, opt)
+
+
+def _cutter_object(o, rname, rows, params, cfg):
+    """VLM.RampCutter.<ramp>: the ramp's solid outline with the channel filled (wall tops across),
+    grown by crop_clearance_mm all round, in the excluded 'VLM Setup' collection. Parts that reach into
+    the ramp are cut by it (Boolean), so they stop just short of the ramp's plastic."""
+    g = cfg.get("crop_clearance_mm", 0.3) / 1000
+    pc = [dict(p, tL=p["tL"] + g, tR=p["tR"] + g, tF=p["tF"] + g,
+               fL=p["fL"] + g if p["fL"] > 0 else 0.0, fR=p["fR"] + g if p["fR"] > 0 else 0.0) for p in params]
+    rows_g = [[r[0], r[1], r[2] + mathutils.Vector((0, 0, g)), r[3] + mathutils.Vector((0, 0, g))] for r in rows]
+    bm = _shell_bmesh(o, rows_g, pc, cfg, mode="filled")
+    name = f"VLM.RampCutter.{rname}"
+    c = bpy.data.objects.get(name)
+    me = c.data if c is not None else bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    if c is None:
+        c = bpy.data.objects.new(name, me)
+    c.vlmSettings.vpx_object = ""                      # never matched as a table part
+    c.matrix_world = o.matrix_world.copy()
+    c.display_type = "WIRE"
+    c.hide_render = True
+    setup = col("VLM Setup")
+    lc = bpy.context.view_layer.layer_collection.children.get("VLM Setup")
+    if lc:
+        lc.exclude = True
+    if setup not in c.users_collection:
+        for uc in list(c.users_collection):
+            uc.objects.unlink(c)
+        setup.objects.link(c)
+    return c
+
+
+def setup_ramp_shells():
+    """spec blender.ramp_shells: VPX flat ramps rebuilt as solid vacuum-formed plastic, the VPW way (a
+    modelled ramp for the visuals, the VPX ramp kept for collision; finish hides its visual as before).
+    Run late, once the library parts, assemblies and movables it must clear exist. Rebuilt every run
+    from the VPX rows, so spec changes take effect.
+    - crop (16 Dec 2026): a static part that reaches into the ramp's channel (a plastic, a post, a guide
+      through the wall or floor) is cut short of the ramp instead: Boolean modifier VLM.ClipRamp.<ramp>
+      against VLM.RampCutter.<ramp> (the ramp's outline with the channel filled). The shell doesn't give
+      way to it. clip: parts always cut that way (the buildings).
+    - ignore: parts it may overlap (the ramp-start flap under its lip, the playfield).
+    - no_crop (regex on the object name): parts that belong in the channel and are never cut (the ramp
+      diverters, the gate wires) or stand on the flange (the gate brackets).
+    - Everything else (those, wire ramps, parts touching only the outside of the plastic) is an obstacle
+      the shell gives way to (build_ramp_shell)."""
+    cfg_all = B.get("ramp_shells") or {}
+    defaults = {k: v for k, v in cfg_all.items() if k != "ramps"}
+    ramps = cfg_all.get("ramps") or {}
+    bake_root = col("VLM.Bake")
+    # this run decides the cuts again from the parts' own shapes: our cuts off while measuring
+    ours = [(x, md) for x in bpy.data.objects for md in x.modifiers if md.name.startswith("VLM.ClipRamp.")]
+    for x, md in ours:
+        md.show_viewport = False
+        md.show_render = False
+    bpy.context.view_layer.update()
+    keep = set()
+    for rname, rcfg in ramps.items():
+        cfg = dict(defaults)
+        cfg.update(rcfg or {})
+        o = next((x for x in bpy.data.objects if x.type == "MESH" and x.vlmSettings.vpx_object == rname
+                  and x.vlmSettings.vpx_subpart == ""), None)
+        if o is None:
+            note(f"WARNING: ramp shell {rname}: ramp mesh not found")
+            continue
+        clip = set(cfg.get("clip", []))
+        ign = [re.compile(r) for r in cfg.get("ignore", [])]
+        no_crop = [re.compile(r) for r in cfg.get("no_crop", [r"^MV\.(Div|Gate)", r"^AS\.gate brackets\."])]
+        mname = f"VLM.ClipRamp.{rname}"
+        rows = _shell_rows(o)
+        if not rows or len(rows) < 2:
+            note(f"WARNING: ramp shell {rname}: not a VPX flat ramp mesh (rows not found)")
+            continue
+        # the channel, closed across the wall tops and shrunk a little (a part resting on the plastic isn't in it)
+        t = cfg.get("wall_mm", 2.0) / 1000
+        p0 = {"tL": t, "tR": t, "tF": t, "fL": 0.0, "fR": 0.0, "r": cfg.get("fillet_mm", 6.0) / 1000}
+        bmi = _shell_bmesh(o, rows, [dict(p0) for _ in rows], cfg, mode="interior")
+        bmi.transform(o.matrix_world)
+        inside = BVHTree.FromBMesh(bmi)
+        ilo = mathutils.Vector([min(v.co[i] for v in bmi.verts) for i in range(3)])
+        ihi = mathutils.Vector([max(v.co[i] for v in bmi.verts) for i in range(3)])
+        bmi.free()
+        obstacles, crop = [], []
+        for x in bake_root.all_objects:
+            n = x.vlmSettings.vpx_object or x.name
+            if x == o or x.type not in ("MESH", "CURVE") or x.hide_render or n == rname:
+                continue
+            if any(r.search(x.name) or r.search(n) for r in ign):
+                continue
+            croppable = x.type == "MESH" and not any(r.search(x.name) for r in no_crop)
+            if n in clip:
+                if x.type == "MESH":
+                    crop.append(x)
+                continue
+            bvh = _world_bvh(x)
+            if bvh is None:
+                continue
+            lo, hi = _bbox_world(x)
+            near = not any(lo[i] > ihi[i] or hi[i] < ilo[i] for i in range(3))
+            if croppable and near and inside.overlap(bvh):
+                crop.append(x)                         # reaches into the channel: cut it, don't bend the ramp
+                continue
+            obstacles.append((x.name, bvh, (lo, hi)))
+        ok, notes, params = build_ramp_shell(o, cfg, obstacles)
+        if not ok:
+            note(f"WARNING: ramp shell {rname}: {notes[0]}")
+            continue
+        _refresh_after_shell(o, rname)
+        notes += _bracket_seats(o, rname)
+        cutter = _cutter_object(o, rname, rows, params, cfg)
+        slo, shi = _bbox_world(cutter)
+        cut = []
+        for x in crop:
+            xlo, xhi = _bbox_world(x)
+            if any(xlo[i] > shi[i] or xhi[i] < slo[i] for i in range(3)):    # not near this ramp
+                continue
+            md = x.modifiers.get(mname) or x.modifiers.new(mname, "BOOLEAN")
+            md.operation = "DIFFERENCE"
+            md.solver = "EXACT"
+            md.object = cutter
+            md.use_hole_tolerant = True                # the pack's building meshes aren't closed
+            md.show_viewport = True
+            md.show_render = True
+            keep.add((x.name, mname))
+            cut.append(x.name)
+        note(f"ramp shell {o.name}: " + "; ".join(notes) + (f"; cropped at the ramp: {', '.join(sorted(cut))}" if cut else ""))
+    for x, md in ours:                                 # cuts no longer needed come off
+        if (x.name, md.name) not in keep:
+            x.modifiers.remove(md)
+
+
 # ------------------------------------------------------------------ 4c. movables
 
 def purge_movables():
@@ -1391,6 +2319,40 @@ def _mv_fit_library(p, lib, src_me):
     return me, f"rot {k * 90}°{', mirrored' if mirror else ''}, {d * 1000:.1f} mm from the current part"
 
 
+def _keep_components_with(me, pattern):
+    """Keep only the connected pieces of a library part that use a material matching `pattern`
+    (regex on the material name). Used on the library standups from 15 to 16 Dec 2026 to drop their
+    switch blades and rubber pad (as VPW's Spider-Man bakes the bare VPX target mesh); taken off on
+    16 Dec 2026, the blades hold the face up. Kept for any library part that needs it."""
+    rx = re.compile(pattern)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    seen, drop, kept = set(), [], 0
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, comp = [f], []
+        while stack:
+            g = stack.pop()
+            if g.index in seen:
+                continue
+            seen.add(g.index)
+            comp.append(g)
+            for e in g.edges:
+                stack.extend(h for h in e.link_faces if h.index not in seen)
+        mats = {me.materials[x.material_index].name for x in comp if x.material_index < len(me.materials) and me.materials[x.material_index]}
+        if any(rx.search(m) for m in mats):
+            kept += 1
+        else:
+            drop.extend(comp)
+    if drop:
+        bmesh.ops.delete(bm, geom=drop, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    return f"kept {kept} piece(s) with /{pattern}/, dropped {len(drop)} face(s)"
+
+
 def _transfer_art(dst, src, slot, mode="stretch"):
     """Put the current part's art on a library part. On each side of the part's thin axis, the
     current part's flat art face (|normal| > 0.98: not rods or bevels) gives the art rectangle and
@@ -1470,8 +2432,191 @@ def _art_material(smat):
             uv.uv_map = ART_UV
             uv.location = (n.location.x - 200, n.location.y)
             nt.links.new(uv.outputs["UV"], n.inputs["Vector"])
+        for n in list(nt.nodes):
+            if n.bl_idname == "ShaderNodeUVMap" and n.uv_map in ("", "UVMap"):
+                n.uv_map = ART_UV          # e.g. the library Ball Guide's brushed direction
+            elif n.bl_idname == "ShaderNodeTexCoord" and n.outputs["UV"].is_linked:
+                uv = nt.nodes.new("ShaderNodeUVMap")
+                uv.uv_map = ART_UV
+                uv.location = (n.location.x, n.location.y - 220)
+                for l in list(n.outputs["UV"].links):
+                    nt.links.new(uv.outputs["UV"], l.to_socket)
         m.use_fake_user = True
     return m
+
+
+def _reads_default_uv(m):
+    """Does this material read the mesh's default UV layer (an image with no vector input, a
+    UV Map node on '' / 'UVMap', a Texture Coordinate UV link)? Top-level nodes only."""
+    if m is None or not m.use_nodes or m.name.endswith(" - art"):
+        return False
+    for n in m.node_tree.nodes:
+        if n.bl_idname == "ShaderNodeTexImage" and not n.inputs["Vector"].is_linked:
+            return True
+        if n.bl_idname == "ShaderNodeUVMap" and n.uv_map in ("", "UVMap"):
+            return True
+        if n.bl_idname == "ShaderNodeTexCoord" and n.outputs["UV"].is_linked:
+            return True
+    return False
+
+
+def _keep_uvs_on_artuv(o):
+    """Before 'UVMap' is overwritten by a bake unwrap: keep the mapping the materials read on
+    ArtUV (a library part's own UVs, a VPX part's art) and point those materials at ArtUV.
+    Faces whose art was already moved to ArtUV (_transfer_art) keep it."""
+    me = o.data
+    src = me.uv_layers.get("UVMap")
+    if src is None:
+        return
+    if ART_UV not in me.uv_layers:
+        me.uv_layers.active = src
+        me.uv_layers.new(name=ART_UV, do_init=True)
+    else:
+        art, s = me.uv_layers[ART_UV].data, src.data
+        for poly in me.polygons:
+            mat = me.materials[poly.material_index] if poly.material_index < len(me.materials) else None
+            if mat is None or not mat.name.endswith(" - art"):
+                for li in poly.loop_indices:
+                    art[li].uv = s[li].uv
+    for i, sl in enumerate(o.material_slots):
+        if _reads_default_uv(sl.material):
+            am = _art_material(sl.material)
+            if sl.link == "OBJECT":
+                sl.material = am
+            else:
+                me.materials[i] = am
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    for uv in me.uv_layers:
+        uv.active_render = uv.name == "UVMap"
+
+
+def _bake_px_per_m(o):
+    """Texels per metre that VLM's camera render gives a surface facing the camera at this part's
+    place: the render size VLM uses (render height fitted to the playfield, at 100%, since VLM
+    scales unwrapped bake sizes by the render ratio itself) over the camera footprint there."""
+    sc = bpy.context.scene
+    cam, vs = sc.camera, sc.vlmSettings
+    mv = cam.matrix_world.normalized().inverted()
+    cs = math.tan(cam.data.angle / 2.0)
+    pw, ph = vs.playfield_width * 0.0254, vs.playfield_height * 0.0254
+    vv = []
+    for c in ((0.0, -ph, 0.0), (pw, -ph, 0.0), (0.0, 0.0, 0.0), (pw, 0.0, 0.0)):
+        q = mv @ mathutils.Vector(c)
+        vv.append(-q.y * ((1.0 / cs) / (q.z or 1e-5)) / 2.0)
+    rh = vs.render_height / (max(vv) - min(vv))
+    ar = sc.render.resolution_x / sc.render.resolution_y
+    k = rh * ar if ar > 1.0 else rh                # pixels per unit of VLM's projected coordinate (square pixels)
+    bb = [o.matrix_world @ mathutils.Vector(b) for b in o.bound_box]
+    depth = -(mv @ (sum(bb, mathutils.Vector()) / 8)).z
+    return k / (2.0 * cs * max(depth, 1e-3))
+
+
+def _set_bake_size(o, opt):
+    """size: [w, h] as given, or 'auto' (the default): a square texture with the camera's texel
+    density (_bake_px_per_m) on the part's UVMap unwrap, times density (default
+    blender.unwrapped_density, else 1), rounded up to 16 and kept within 64..4096."""
+    st = o.vlmSettings
+    size = (opt or {}).get("size", "auto")
+    if size != "auto":
+        st.bake_width, st.bake_height = size
+        return f"{st.bake_width}x{st.bake_height}"
+    me, mw = o.data, o.matrix_world
+    uvl = me.uv_layers["UVMap"].data
+    aw = au = 0.0
+    for poly in me.polygons:
+        pts = [mw @ me.vertices[i].co for i in poly.vertices]
+        aw += sum(((pts[j] - pts[0]).cross(pts[j + 1] - pts[0])).length / 2 for j in range(1, len(pts) - 1))
+        uv = [uvl[li].uv for li in poly.loop_indices]
+        au += abs(sum(uv[j].x * uv[j - 1].y - uv[j - 1].x * uv[j].y for j in range(len(uv)))) / 2
+    if au <= 0 or aw <= 0:
+        st.bake_width = st.bake_height = 256
+        return "256x256 (auto: empty unwrap)"
+    dens = (opt or {}).get("density", B.get("unwrapped_density", 1.0))
+    px = _bake_px_per_m(o)
+    side = math.sqrt(aw / au) * px * dens
+    side = int(min(4096, max(64, math.ceil(side / 16) * 16)))
+    st.bake_width = st.bake_height = side
+    return f"{side}x{side} (auto: {px / 1000:.1f} px/mm x {dens:g})"
+
+
+def _uv_fill(o, layer="UVMap"):
+    """Share of the 0..1 UV square the unwrap covers."""
+    me = o.data
+    uvl = me.uv_layers[layer].data
+    a = 0.0
+    for poly in me.polygons:
+        uv = [uvl[li].uv for li in poly.loop_indices]
+        a += abs(sum(uv[j].x * uv[j - 1].y - uv[j - 1].x * uv[j].y for j in range(len(uv)))) / 2
+    return a
+
+
+def _grid_cut(o, step_m):
+    """Cut the mesh along planes x, y = k * step_m (world-aligned, the mesh carries no rotation).
+    A curved guide's top is one long bent face: unwrapped whole, its bounding box filled the
+    texture and the part got 6% of it. In pieces it packs tightly. Flat cuts are not beveled by
+    an angle-limited bevel modifier. UVs and ArtUV are interpolated across the cuts. The cut edges
+    are split, so smart project (which ignores seams) makes each piece its own island."""
+    me = o.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    lo = [min(v.co[i] for v in bm.verts) for i in range(2)]
+    hi = [max(v.co[i] for v in bm.verts) for i in range(2)]
+    n = 0
+    for ax in range(2):
+        k = math.floor(lo[ax] / step_m) + 1
+        while k * step_m < hi[ax]:
+            co = mathutils.Vector((0, 0, 0))
+            co[ax] = k * step_m
+            no = mathutils.Vector((0, 0, 0))
+            no[ax] = 1.0
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+            res = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=co, plane_no=no)
+            cut_edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if cut_edges:
+                bmesh.ops.split_edges(bm, edges=cut_edges)
+            k += 1
+            n += 1
+    bm.to_mesh(me)
+    bm.free()
+    me["vlm_cut"] = step_m
+    return n
+
+
+def _curve_to_mesh(o):
+    """Replace a curve object by a mesh of it (other modifiers applied), so it can carry a UV
+    unwrap. Modifiers named *NoExp* (left out of VLM's export) stay live on the mesh."""
+    keep = [m for m in o.modifiers if "NoExp" in m.name]
+    for m in keep:
+        m.show_viewport = m.show_render = False
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    n = bpy.data.objects.new(o.name + ".mesh", me)
+    n.matrix_world = o.matrix_world
+    for c in o.users_collection:
+        c.objects.link(n)
+    for k in o.keys():
+        n[k] = o[k]
+    for pr in o.vlmSettings.bl_rna.properties:
+        if not pr.is_readonly and pr.identifier != "rna_type":
+            try:
+                setattr(n.vlmSettings, pr.identifier, getattr(o.vlmSettings, pr.identifier))
+            except Exception:
+                pass
+    for m in keep:
+        nm = n.modifiers.new(m.name, m.type)
+        for pr in m.bl_rna.properties:
+            if not pr.is_readonly and pr.identifier not in ("rna_type", "name", "type"):
+                try:
+                    setattr(nm, pr.identifier, getattr(m, pr.identifier))
+                except Exception:
+                    pass
+        nm.show_viewport = nm.show_render = True
+    n.hide_render, n.hide_viewport = o.hide_render, o.hide_viewport
+    name = o.name
+    bpy.data.objects.remove(o)
+    n.name = name
+    return n
 
 
 def _smart_unwrap(o, layer="UVMap"):
@@ -1607,6 +2752,8 @@ def setup_movables():
             me, how = _mv_fit_library(p, lib, cur)
             if lib.get("art"):
                 how += "; " + _transfer_art(me, cur, lib["art"]["slot"], lib["art"].get("map", "stretch"))
+            if lib.get("keep_components_with"):
+                how += "; " + _keep_components_with(me, lib["keep_components_with"])
             bpy.data.meshes.remove(cur)
             lib_notes.append(f"{p['name']} <- {lib['part']} ({how})")
         elif lib:
@@ -1652,9 +2799,9 @@ def setup_movables():
             # Camera renders only texture the side the table camera sees: a spinner flap turned
             # over showed its front art mirrored, or nothing. VLM's unwrapped bake textures every
             # face in UV space (size is scaled by the render ratio).
+            _keep_uvs_on_artuv(o)
             _smart_unwrap(o)
-            st.bake_width, st.bake_height = ub.get("size", (1024, 1024))
-            note(f"movable {p['name']}: unwrapped bake {st.bake_width}x{st.bake_height}")
+            note(f"movable {p['name']}: unwrapped bake {_set_bake_size(o, ub)}")
         if o.name != p["name"]:
             raise RuntimeError(f"movable name {p['name']} is taken (got {o.name})")
         if p.get("back_split"):
@@ -1717,6 +2864,11 @@ def _split_back(o, p, mov):
     if so.use_bake:                       # fresh unwraps: the front lost faces, the back is new
         _smart_unwrap(o)
         _smart_unwrap(ob)
+        for x in (o, ob):                 # to_mesh above reset the render layer to the first (ArtUV)
+            for uv in x.data.uv_layers:
+                uv.active_render = uv.name == "UVMap"
+        ub = p.get("unwrapped_bake") or {}
+        note(f"movable {p['name']}: re-unwrapped after the split: {_set_bake_size(o, ub)}, {ob.name} {_set_bake_size(ob, ub)}")
     note(f"movable {p['name']}: {len(mb.polygons)} back face(s) split to {ob.name}, baked turned over (facing the player)")
     return ob
 
@@ -2126,12 +3278,37 @@ def setup_toy_glow():
         note(f"toy glow: {o.name} translucent {cfg.get('translucent', 0.0)}, shadow pass {cfg.get('shadow_pass', 0.0)}")
 
 
-def setup_unwrapped():
+def apply_material_tweaks():
+    """spec blender.material_tweaks: {material name: {Principled input: value}}, applied to every
+    material of that name ('.001' copies and ' - art' copies included), e.g. the library target
+    plastic made opaque. Runs after the library parts and material rules have brought them in."""
+    tw = B.get("material_tweaks") or {}
+    if not tw:
+        return
+    done = []
+    for m in bpy.data.materials:
+        base = re.sub(r"( - art)?(\.\d{3})?( - art)?$", "", m.name)
+        cfg = tw.get(base)
+        if not cfg or not m.use_nodes:
+            continue
+        for n in m.node_tree.nodes:
+            if n.type != "BSDF_PRINCIPLED":
+                continue
+            for k, v in cfg.items():
+                if k in n.inputs and not n.inputs[k].is_linked:
+                    n.inputs[k].default_value = v
+        done.append(m.name)
+    note("material tweaks: " + (", ".join(sorted(done)) or "no material matched"))
+
+
+def setup_unwrapped(late=False):
     """spec blender.unwrapped_bake: static parts baked in UV space (VLM's 'Unwrapped Bake')
     instead of from the camera, for art that the camera sees too small or at a grazing angle.
     The VPX mapping is kept as ArtUV (the material reads it), UVMap gets a fresh unwrap, and the
-    parts go to their own split collection 'Unwrapped' (one baked part each)."""
-    cfg = B.get("unwrapped_bake") or {}
+    parts go to their own split collection 'Unwrapped' (one baked part each).
+    Names starting with FR. (flat rails, rebuilt by setup_flat_rails) are done in the late pass,
+    after they exist; a curve is turned into a mesh first. size: [w, h] or auto (_set_bake_size)."""
+    cfg = {k: v for k, v in (B.get("unwrapped_bake") or {}).items() if k.startswith("FR.") == late}
     if not cfg:
         return
     bake_root = col("VLM.Bake")
@@ -2148,6 +3325,8 @@ def setup_unwrapped():
         opt = opt or {}
         o = next((o for o in bpy.data.objects if o.name == name or (o.type == "MESH" and o.vlmSettings.vpx_object == name
                   and o.vlmSettings.vpx_subpart in ("", "Top"))), None)
+        if o is not None and o.type == "CURVE":
+            o = _curve_to_mesh(o)
         if o is None or o.type != "MESH":
             note(f"WARNING: unwrapped_bake {name}: no mesh found")
             continue
@@ -2160,7 +3339,9 @@ def setup_unwrapped():
             me.uv_layers.active = src
             me.uv_layers.new(name=ART_UV, do_init=True)
         for i, sl in enumerate(o.material_slots):       # every run: setup_materials may have reset them
-            if sl.material and not sl.material.name.endswith(" - art"):
+            # only materials that read the default UVs need the ArtUV copy; others (a clear ramp's
+            # procedural glass) stay the live material, so spec changes to them take effect
+            if sl.material and not sl.material.name.endswith(" - art") and _reads_default_uv(sl.material):
                 am = _art_material(sl.material)
                 if sl.link == "OBJECT":
                     sl.material = am
@@ -2170,20 +3351,31 @@ def setup_unwrapped():
         me = o.data
         if opt.get("bevel") and not me.get("vlm_beveled"):
             _round_edges(o, opt["bevel"])
-        if opt.get("unwrap") == "smart":        # many-faced curved parts: Blender's smart project
-            _smart_unwrap(o)
-        else:                                    # boxes: one flat island per face, at world size
-            _face_unwrap(o)
+        def unwrap():
+            if opt.get("unwrap") == "smart":    # many-faced curved parts: Blender's smart project
+                _smart_unwrap(o)
+            else:                                # boxes: one flat island per face, at world size
+                _face_unwrap(o)
+        unwrap()
+        # long bent parts (guide walls, rails): cut into pieces when the unwrap fills little of
+        # the texture (cut_mm; default 40 with size auto, else only when given; 0 never cuts).
+        # Once per mesh: Update re-imports it.
+        cut = opt.get("cut_mm", 40 if opt.get("size", "auto") == "auto" else 0)
+        fill = _uv_fill(o)
+        if cut and fill < 0.3 and not o.data.get("vlm_cut"):
+            nc = _grid_cut(o, cut / 1000)
+            unwrap()
+            note(f"unwrapped bake {o.name}: UV fill {fill:.0%} -> cut every {cut} mm ({nc} cuts) -> {_uv_fill(o):.0%}")
         me.uv_layers.active = me.uv_layers["UVMap"]
         for uv in me.uv_layers:
             uv.active_render = uv.name == "UVMap"
         st = o.vlmSettings
         st.use_bake = True
-        st.bake_width, st.bake_height = opt.get("size", (1024, 1024))
-        if o.name not in uc.objects:
-            move_to(o, uc)
-        done.append(f"{o.name} {st.bake_width}x{st.bake_height}")
-    note("unwrapped bake: " + (", ".join(done) or "none"))
+        size = _set_bake_size(o, opt)
+        if opt.get("collection") != "keep" and o.name not in uc.objects:
+            move_to(o, uc)                       # collection: keep leaves it where the material rule put it (Ramp)
+        done.append(f"{o.name} {size}")
+    note(("unwrapped bake (late): " if late else "unwrapped bake: ") + (", ".join(done) or "none"))
 
 
 def _band_centerline(pts, n=48):
@@ -2289,8 +3481,8 @@ def setup_flat_rails():
     for o in [o for o in bpy.data.objects if o.name.startswith("FR.")]:
         cu = o.data
         bpy.data.objects.remove(o)
-        if cu is not None and cu.users == 0:
-            bpy.data.curves.remove(cu)
+        if cu is not None and cu.users == 0:        # a curve, or a mesh when unwrapped_bake converted it
+            (bpy.data.meshes if isinstance(cu, bpy.types.Mesh) else bpy.data.curves).remove(cu)
     if not cfg.get("walls"):
         return
     tpl = _library_object(cfg["library"], cfg["part"])
@@ -2602,7 +3794,7 @@ def unhide_parts():
     done = []
     for n in names:
         objs = [o for o in hidden.objects if o.vlmSettings.vpx_object == n and o.type in ("MESH", "CURVE")]
-        if not objs and not any(o.vlmSettings.vpx_object == n for o in parts.all_objects):
+        if not objs and not any(o.vlmSettings.vpx_object == n for o in col("VLM.Bake").all_objects):
             note(f"WARNING: unhide_parts: {n} not found")
         for o in objs:
             move_to(o, parts)
@@ -3677,16 +4869,19 @@ def main():
     setup_fixtures(role_cols)
     setup_movables()
     setup_materials()
+    setup_bake_collections()
     setup_plastic_glow()
     setup_translucent_panels()
     setup_light_boxes()
     setup_toy_glow()
+    apply_material_tweaks()
     setup_unwrapped()
     setup_wire_ramps()
     setup_ramp_starts()
     setup_library_parts()
     setup_wire_guides()
     setup_flat_rails()
+    setup_unwrapped(late=True)
     setup_assemblies()
     setup_sling_switches()
     setup_cutouts()
@@ -3696,6 +4891,7 @@ def main():
     setup_light_exclude()
     setup_gi_bulbs(role_cols)
     setup_inserts(role_cols)
+    setup_ramp_shells()      # late: needs the library parts, assemblies and movables it must clear
     fix_missing_images()
     audit_images()
     setup_playfield()

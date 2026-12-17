@@ -23,7 +23,8 @@ PATTERNS = {
               "tail": (TIME, 0), "fade": (TIME, 0), "count": (REPEAT, 1)},
     "sweep": {"direction": (TEXT, REQUIRED), "anchor": (TEXT, None), "speed": (NUMBER, REQUIRED),
               "width": (NUMBER, 100), "tail": (TIME, 0), "fade": (TIME, 0), "count": (REPEAT, 1),
-              "gap": (TIME, 0)},
+              "gap": (TIME, 0), "from": (NUMBER, 0), "distance": (NUMBER, None),
+              "falloff": (NUMBER, 0)},
     "breathe": {"period": (TIME, REQUIRED), "min": (NUMBER, 0), "max": (NUMBER, None),
                 "cycles": (REPEAT, 1)},
     # tracks: {target: "x...x..."}, one character per tempo step

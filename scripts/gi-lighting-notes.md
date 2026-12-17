@@ -58,7 +58,7 @@ So name the flasher for GLF and still set *Light Map* for the shadows.
 | 1 | Transmission | `transmission_scale = 1.0 / intensity` on every `gi*` light; plastics material opacity `0.9999` | `gi_lighting.py transmission` |
 | 2 | Halo retune | `intensity 3`, `falloff 150`, `power 2`, `modulate 0.9`, outer colour `#ff8c3a`; transmission rescaled so `intensity × transmission` stays 1.0 | `gi_lighting.py halo` |
 | 3 | Plastic halos | One extra bulb light per (bulb, plastic wall within 100 units): `Surface = wall`, outline = wall outline, `intensity 2.5`, `falloff 90`, `modulate 0.9`, halo height 1. Added to the `GI` and `glf_lights` collections with the same tags | `gi_lighting.py plastic-halos` |
-| 4 | Lightmaps | Hidden `GI glow` layer in `playfield.svg` (one radial blob per bulb). Each blob masks the plastics layer, renders to `scripts/lightmaps/LM_giNNN.png`, is cropped to `starshollow/images/LM_giNNN_plastics.webp`, and becomes an additive flasher `LM_giNNN_plastics` at `plastic top + 0.5`, `alpha 100`, `modulate 0.3`, `Light Map = giNNN` | `gi_lightmaps_render.py` then `gi_lighting.py lightmaps` |
+| 4 | Lightmaps | Hidden `GI glow` layer in `playfield.svg` (one radial blob per bulb). Each blob masks the plastics layer, renders to `build/lightmaps/LM_giNNN.png`, is cropped to `starshollow/images/LM_giNNN_plastics.webp`, and becomes an additive flasher `LM_giNNN_plastics` at `plastic top + 0.5`, `alpha 100`, `modulate 0.3`, `Light Map = giNNN` | `gi_lightmaps_render.py` then `gi_lighting.py lightmaps` |
 
 Every command is idempotent and prints what it touched; `gi_lighting.py
 status` shows the current numbers. All of them take `--flag value` overrides
@@ -103,7 +103,7 @@ Mixing is just running the other script on top.
    the bulb name counts). Hide the layer again; the exports use
    show-only anyway.
 3. `npm run gi-lightmaps-render` (Inkscape, same binary as
-   `svg-to-playfield.py`) or `... -- --renderer cairosvg`. Each bulb's blob is
+   `art/playfield_export.py`) or `... -- --renderer cairosvg`. Each bulb's blob is
    copied into an SVG `<mask>` on the plastics layer in a temp copy and
    exported page-size at 96 dpi, the same 1804×4096 as `plastics.webp`.
 4. `npm run gi-lighting lightmaps` crops, writes the webp, its

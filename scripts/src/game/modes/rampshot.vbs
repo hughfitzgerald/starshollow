@@ -101,7 +101,7 @@ Sub CreateRampshotsMode()
             Next
             With .States("completed")
                 .Label = "Ramp Shots Completed"
-                .EventsWhenStarted = Array("eb_now_lit")
+                .EventsWhenStarted = Array("eb_now_lit", "jackpot_sweep")
             End With
 
             'Transitions

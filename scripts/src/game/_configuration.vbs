@@ -287,6 +287,15 @@ Sub ConfigureGlfDevices()
         .Persist = False
     End With
 
+    ' 1 from the drain kicking a ball down the subway to the captive spot until a ball
+    ' arrives there (captive_ball_is_home). In Logan multiball that is a loss: the
+    ' last ball in play can no longer lock Logan in the scoop (ll-multiball).
+    With CreateMachineVar("captive_drain_return_pending")
+        .InitialValue = 0
+        .ValueType = "int"
+        .Persist = False
+    End With
+
     With CreateMachineVar("plunger_has_ball")
         .InitialValue = 0
         .ValueType = "int"
@@ -297,6 +306,7 @@ Sub ConfigureGlfDevices()
 
     Glf_SetInitialPlayerVar "ball_just_started", 1
     Glf_SetInitialPlayerVar "timed_mode_score_at_start", 0   ' see ModeScoredCondition
+    Glf_SetInitialPlayerVar "timed_mode_outro", 0            ' see ModeOutroCondition
     Glf_SetInitialPlayerVar "kims_warning_active", 0  ' Kim's Antiques: a shot is flashing before Miss Kim moves there
     Glf_SetInitialPlayerVar "replay_awarded", 0       ' set once this player has earned the replay this game
     Glf_SetInitialPlayerVar "scoring_multiplier", 1
@@ -806,6 +816,7 @@ Function ResetBallHandlingState(args)
     glf_machine_vars("num_balls_locked").Value = glf_ball_devices("lock1").Balls + glf_ball_devices("lock2").Balls
     captiveFreePending = False
     glf_machine_vars("captive_capture_pending").Value = 0
+    glf_machine_vars("captive_drain_return_pending").Value = 0
     glf_machine_vars("llmb_running").Value = 0
     scoopKickToPlay = False
     captiveCaptureOnRamp = False
@@ -1332,7 +1343,18 @@ End Function
 ' mode earns nothing extra. scoreVar is the mode's score variable, e.g.
 ' "mode_dinner_score". Only one timed mode runs at a time, so one variable does.
 Function ModeScoredCondition(scoreVar)
-    ModeScoredCondition = "{current_player." & scoreVar & " > current_player.timed_mode_score_at_start}"
+    ModeScoredCondition = "{current_player." & scoreVar & " > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}"
+End Function
+
+' A GLF condition, true unless the running timed mode is in its outro: the few
+' seconds after its timer runs out (Dinner, FD Punch, Town Meeting, Luke Breaks
+' the Bells), while the mode is still running for its closing callout. Nothing
+' in a mode should score during it, and its timers must not fire again: a mode
+' timer resumed by the scoop or the hurry-up while it's already at zero
+' completes again straight away. Each timed mode clears timed_mode_outro when it
+' starts and stops, and the four with an outro set it when the outro starts.
+Function ModeOutroCondition()
+    ModeOutroCondition = "{current_player.timed_mode_outro == 0}"
 End Function
 
 Class ShotDef

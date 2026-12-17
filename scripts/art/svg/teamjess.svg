@@ -5,8 +5,8 @@
    viewBox="0 0 270 45"
    version="1.1"
    id="svg1"
-   sodipodi:docname="teamDean.svg"
-   inkscape:export-filename="../starshollow/images/teamdean.webp"
+   sodipodi:docname="teamJess.svg"
+   inkscape:export-filename="../../../starshollow/images/teamjess.webp"
    inkscape:export-xdpi="300"
    inkscape:export-ydpi="300"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -40,7 +40,7 @@
      inkscape:label="background"
      style="opacity:1">
     <rect
-       style="opacity:1;fill:#1f5a2e;fill-opacity:1;stroke:none"
+       style="opacity:1;fill:#7a1420;fill-opacity:1;stroke:none"
        id="rect_bg"
        width="270"
        height="45"
@@ -70,6 +70,6 @@
          sodipodi:role="line"
          id="tspan_name"
          x="80"
-         y="40">Dean</tspan></text>
+         y="40">Jess</tspan></text>
   </g>
 </svg>

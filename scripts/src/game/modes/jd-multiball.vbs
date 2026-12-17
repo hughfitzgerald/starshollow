@@ -38,8 +38,8 @@ Sub CreateJDMultiballMode()
             .Add "initiate_jd_multiball", Array("release_scoop_hold")
             .Add "jd_multiball_end_callout_done", Array("base_music_start")
             .Add "timer_jd_multiball_end_callout_timeout_complete", Array("jd_multiball_end_callout_done")
-            .Add "s_complete_left_ramp_active", Array("jess_ramp")
-            .Add "s_complete_right_ramp_active", Array("dean_ramp")
+            .Add "s_complete_left_ramp_active", Array("jess_ramp", "jackpot_sweep")
+            .Add "s_complete_right_ramp_active", Array("dean_ramp", "jackpot_sweep")
 
             'Scoring. The first hit on each ramp is a jackpot, every hit after
             'that on the same ramp is a super jackpot, and the fourth wins.

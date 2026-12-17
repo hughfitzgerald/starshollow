@@ -81,7 +81,7 @@ DTArray = Array(DT1, DT2, DT3, DT4, DT5, DT6, DT7, DT8)
 'Configure the behavior of Drop Targets.
 Const DTDropSpeed = 80 'in milliseconds
 Const DTDropUpSpeed = 40 'in milliseconds
-Const DTDropUnits = 54 'VP units primitive drops so top of at or below the playfield
+Const DTDropUnits = 43 'VP units primitive drops: 23.1 mm, so the dropped top is flush with the playfield (was 54: 6 mm below)
 Const DTDropUpUnits = 10 'VP units primitive raises above the up position on drops up
 Const DTMaxBend = 8 'max degrees primitive rotates when hit
 Const DTDropDelay = 20 'time in milliseconds before target drops (due to friction/impact of the ball)

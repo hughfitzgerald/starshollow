@@ -85,7 +85,7 @@ b2s/Projects/B2SBackglassDesigner.Settings.xml
 b2s/Changelog.txt
 /starshollow.directb2s
 
-# GI lightmap renders (gi_lightmaps_render.py); the cropped webp lives in starshollow/images
-scripts/lightmaps/
+# Lightmap renders (scripts/art/gi_lightmaps_render.py, backwall_lightmaps.py) go to
+# build/lightmaps/, already ignored by build/; the cropped webps live in starshollow/images
 
 Claude outputs

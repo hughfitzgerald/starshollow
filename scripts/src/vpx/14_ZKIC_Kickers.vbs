@@ -111,6 +111,7 @@ End Function
 
 Sub KickDrainToCaptivity()
 	If Drain.BallCntOver = 1 Then glf_ball_audit_extra_balls = 0
+	glf_machine_vars("captive_drain_return_pending").Value = 1
 	OpenDrainSubwayGate
 	Drain.kick 93, 10
 End Sub
@@ -213,6 +214,14 @@ Sub CaptureCaptiveBall(ball)
 	' and the scoop would keep kicking up to the closed captive diverter, the ball
 	' dropping straight back in each time.
 	If glf_machine_vars("captive_ball_captive").GetValue() = 1 Then
+		glf_ball_holds("scoop_hold").ReleaseAll()
+		Exit Sub
+	End If
+	' A drained ball is already on its way to the captive spot (KickDrainToCaptivity),
+	' and GLF has stopped counting it. The ball in the scoop is the last one in play:
+	' taking it out as well left two balls heading for the captive spot and none in
+	' play, with nothing to drain and end the ball. It goes back into play.
+	If glf_machine_vars("captive_drain_return_pending").GetValue() = 1 Then
 		glf_ball_holds("scoop_hold").ReleaseAll()
 		Exit Sub
 	End If

@@ -1,10 +1,14 @@
 show: psc_mystery
-resolution: 30ms     # coarser timing keeps the step count down with 78 lights
+length: 6s # 8 passes of ~751ms; the 8th loses its last ~12ms (the faint edge)
+resolution: 30ms # coarser timing keeps the step count down with 78 lights
 layers:
   - target: all_lights
     pattern: sweep
     direction: out
     anchor: l58
-    speed: 3000
-    width: 250
+    speed: 930
+    width: 100
+    distance: 600
+    falloff: 150
     tail: 150ms
+    count: fill
