@@ -474,3 +474,14 @@ while that ball is between the captive ramp kicker and the upper kicker; main's
 `captive_drain_return_pending` guard releases B back into play, with no capture and no jackpot.
 `scoop2_lost` now sends ball 3 home itself, not an untracked replacement ball. The lost ball from
 the 2026-12-16 game is still not reproduced by any scenario.
+
+## Drain subway tracer (in the table)
+
+Since the test bed can't reproduce the 2026-12-16 loss, the table now traces the real thing
+(`14_ZKIC_Kickers.vbs`, end of file). `KickDrainToCaptivity` starts it on the ball in the drain;
+every 50 ms it writes `subway_trace` lines to the GLF debug log with that ball's x/y/z, velocity and
+whether `DrainSubwayGate` is collidable; `DrainSubwayKickerEject` stops it with an `arrived ... after
+N ms` line. If the ball isn't at the subway kicker 5 s after the kick, a `LOST:` line lists every
+ball on the table. Only at `glf_debug_level = "Debug"`. Find a loss with `grep "subway_trace" log`,
+or `grep "LOST:"`. Reading the track is the same as in "The logging" above (z far below -120: fell
+out of the subway).
