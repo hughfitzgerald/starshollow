@@ -113,6 +113,7 @@ Sub KickDrainToCaptivity()
 	If Drain.BallCntOver = 1 Then glf_ball_audit_extra_balls = 0
 	glf_machine_vars("captive_drain_return_pending").Value = 1
 	OpenDrainSubwayGate
+	SubwayTraceStart
 	Drain.kick 93, 10
 End Sub
 
@@ -182,6 +183,7 @@ Sub DrainSubwayKickerEject(ball)
 	If IsNull(ball) Then Exit Sub
 	If Not IsObject(ball) Then Exit Sub
 	SoundSaucerKick 1, s_DrainSubwayKicker
+	SubwayTraceArrived
 	CloseDrainSubwayGate Null
 	' 100 and 90 were too hot: the ball flew over s_CaptiveRampKicker and could stall
 	' in the dip short of s_CaptiveRampUpperKicker. At 85 it drops into the kicker.
@@ -461,3 +463,84 @@ Sub SubwayTroughEjectCallback(ball)
 	' KickBall ball, ang, vel, 0, 0
 	s_subway_trough_kicker.Kick ang, vel
 End Sub
+
+' --- Drain subway tracer ---
+' A ball kicked from the drain to the subway was once heard on the subway and never
+' reached s_DrainSubwayKicker (debug log 2026-12-16; docs/captive-return-debugging.md).
+' The test bed never lost one, so this follows the real thing: from the drain kick,
+' the ball's position and velocity every SubwayTraceStepMs, with DrainSubwayGate's
+' state, until it reaches the subway kicker (normally ~0.2 s). If it hasn't after
+' SubwayTraceLostMs, a "LOST" line gives every ball on the table. Writes to the GLF
+' debug log ("subway_trace") only at glf_debug_level "Debug", like the rest of it.
+Const SubwayTraceStepMs = 50
+Const SubwayTraceLostMs = 5000
+Dim subwayTraceBall : Set subwayTraceBall = Nothing
+Dim subwayTraceT0 : subwayTraceT0 = 0
+
+Sub SubwayTraceStart()
+	Dim b, d, best
+	If glf_debug_level <> "Debug" Then Exit Sub
+	Set subwayTraceBall = Nothing
+	best = 50 ^ 2
+	On Error Resume Next
+	For Each b In GetBalls
+		d = (b.x - Drain.x) ^ 2 + (b.y - Drain.y) ^ 2
+		If d < best Then best = d : Set subwayTraceBall = b
+	Next
+	Err.Clear
+	On Error GoTo 0
+	subwayTraceT0 = gametime
+	Glf_WriteDebugLog "subway_trace", "start: drain kick, BIP " & glf_BIP & ", drain " & Drain.BallCntOver & _
+		", ball " & SubwayTraceWhere(subwayTraceBall) & " | all:" & SubwayTraceAll()
+	SetDelay "subway_trace", "SubwayTraceTick", Null, SubwayTraceStepMs
+End Sub
+
+Sub SubwayTraceTick(args)
+	Dim t : t = gametime - subwayTraceT0
+	If subwayTraceBall Is Nothing Then Exit Sub
+	Glf_WriteDebugLog "subway_trace", "t=" & t & " " & SubwayTraceWhere(subwayTraceBall) & " gate " & SubwayTraceGateState()
+	If t >= SubwayTraceLostMs Then
+		Glf_WriteDebugLog "subway_trace", "LOST: not at s_DrainSubwayKicker " & t & " ms after the drain kick; BIP " & glf_BIP & _
+			", drain " & Drain.BallCntOver & ", captive " & glf_machine_vars("captive_ball_captive").GetValue() & " | all:" & SubwayTraceAll()
+		Set subwayTraceBall = Nothing
+		Exit Sub
+	End If
+	SetDelay "subway_trace", "SubwayTraceTick", Null, SubwayTraceStepMs
+End Sub
+
+Sub SubwayTraceArrived()
+	If subwayTraceBall Is Nothing Then Exit Sub
+	RemoveDelay "subway_trace"
+	Glf_WriteDebugLog "subway_trace", "arrived at s_DrainSubwayKicker after " & (gametime - subwayTraceT0) & " ms"
+	Set subwayTraceBall = Nothing
+End Sub
+
+Function SubwayTraceGateState()
+	SubwayTraceGateState = "?"
+	On Error Resume Next
+	SubwayTraceGateState = CStr(DrainSubwayGate.Collidable)
+	Err.Clear
+	On Error GoTo 0
+End Function
+
+Function SubwayTraceWhere(b)
+	SubwayTraceWhere = "none"
+	If b Is Nothing Then Exit Function
+	On Error Resume Next
+	SubwayTraceWhere = "x=" & Round(b.x, 1) & " y=" & Round(b.y, 1) & " z=" & Round(b.z, 1) & _
+		" vx=" & Round(b.velx, 2) & " vy=" & Round(b.vely, 2) & " vz=" & Round(b.velz, 2)
+	If Err.Number <> 0 Then SubwayTraceWhere = "ball gone (" & Err.Description & ")"
+	Err.Clear
+	On Error GoTo 0
+End Function
+
+Function SubwayTraceAll()
+	Dim b, m : m = ""
+	On Error Resume Next
+	For Each b In GetBalls
+		m = m & " [" & Round(b.x) & "," & Round(b.y) & "," & Round(b.z) & "]"
+	Next
+	Err.Clear
+	On Error GoTo 0
+	SubwayTraceAll = m
+End Function

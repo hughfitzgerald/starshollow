@@ -1,0 +1,379 @@
+{
+  "_comment": "Scenarios for npm run captive-testbed. See docs/captive-return-debugging.md, 'Test bed'. A list value in a sweep key (the kick angles and forces, the jitters, drain_gap_ms, balls, ball_mass, ball_radius) makes one scenario per value.",
+  "settings": {
+    "boot_delay_ms": 5000,
+    "settle_ms": 1500,
+    "tick_ms": 10,
+    "dense_tick_ms": 1,
+    "dense_from_ms": 150,
+    "dense_to_ms": 700,
+    "fall_z": -250,
+    "escape_z": -25,
+    "home_radius": 40,
+    "stall_ms": 4000,
+    "stall_speed": 0.3,
+    "allowed_switches": [],
+    "dt2": "down",
+    "max_switch_repeats": 4,
+    "kick_force_jitter": 0,
+    "kick_angle_jitter": 0,
+    "_comment_game": "game_drain: drop_dx/drop_dy/drop_z/drop_vy place a draining ball relative to Drain; park_x/park_y/park_z hold the balls waiting to drain; game_send_wait_ms is how long after the last drain a ball must reach the subway kicker.",
+    "drop_dy": -40,
+    "drop_vy": 3,
+    "queue_dx": -0.454,
+    "queue_dy": -0.891,
+    "queue_spacing": 55,
+    "game_send_wait_ms": 20000,
+    "_comment_llmb_scoop": "llmb_scoop scenarios: scoop_z is where a ball is put to drop into the scoop (ScoopFloor top -85 + 28); llmb_wait_ms waits out the Logan multiball's ball save before the win is lit; observe_ms is how long after ball B the scoop, BIP and captures are checked.",
+    "scoop_z": -57,
+    "llmb_wait_ms": 17000,
+    "observe_ms": 6000,
+    "hold_ms": 20000,
+    "_comment_drop_speed": "drop_speed (per scenario): a draining ball starts drop_back units up the funnel above the drain (along queue_dx/queue_dy) moving towards it at that speed, instead of dropping in at drop_vy.",
+    "drop_back": 40
+  },
+  "scenarios": [
+    {
+      "name": "drain_real",
+      "_comment": "The whole route as the game runs it: ball in the drain, KickDrainToCaptivity, the table's own subway kick.",
+      "start": "drain",
+      "trigger": "kick",
+      "repeat": 25
+    },
+    {
+      "name": "subway_real",
+      "_comment": "Ball dropped straight into s_DrainSubwayKicker; GLF ejects it with DrainSubwayKickerEject.",
+      "start": "subway_kicker",
+      "repeat": 25
+    },
+    {
+      "name": "drain_dt2_up",
+      "_comment": "As drain_real, but with drop target 2 standing (attract mode, or a mode that reset it during Logan multiball).",
+      "start": "drain",
+      "trigger": "kick",
+      "dt2": "up",
+      "repeat": 5
+    },
+    {
+      "name": "drain_no_lid",
+      "_comment": "As drain_real with DrainSubwayLid not colliding: does the hairpin launch come back?",
+      "start": "drain",
+      "trigger": "kick",
+      "disable_parts": [
+        "DrainSubwayLid"
+      ],
+      "repeat": 25
+    },
+    {
+      "name": "drain_no_lid_no_wall",
+      "_comment": "As drain_real with neither fix (the VLM build before vlm_finish copied them).",
+      "start": "drain",
+      "trigger": "kick",
+      "disable_parts": [
+        "DrainSubwayLid",
+        "DrainSubwayOuterWall"
+      ],
+      "repeat": 25
+    },
+    {
+      "name": "subway_force",
+      "_comment": "Subway kick strength. In the first sweep every force from 60 to 90 came home, so this goes lower. Every kick on the route is jittered a little so the repeats differ: the lowest force from which everything up is home 10 out of 10 is the answer, with some margin above it.",
+      "start": "subway_kicker",
+      "subway_kick_angle": 8,
+      "subway_kick_force": [
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "ramp_force",
+      "_comment": "Captive ramp kicker (s_CaptiveRampKicker) strength; the table kicked -167, 30 until the ramp22 change (now 22). In the first sweep 14-30 all came home and 33 and 36 each left the ball short of the upper kicker once.",
+      "start": "subway_kicker",
+      "ramp_kick_force": [
+        6,
+        10,
+        14,
+        18,
+        21,
+        24,
+        27,
+        30,
+        33,
+        36,
+        40
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "ramp22_real",
+      "_comment": "Quick check of the captive ramp kick at 22: the whole route from the drain with the table's own kicks, unchanged.",
+      "start": "drain",
+      "trigger": "kick",
+      "repeat": 20
+    },
+    {
+      "name": "ramp22_jitter",
+      "_comment": "Every kick on the route (subway, ramp, upper) varied around the table's values: force +-2, angle +-1.",
+      "start": "subway_kicker",
+      "kick_force_jitter": 2,
+      "kick_angle_jitter": 1,
+      "repeat": 30
+    },
+    {
+      "name": "ramp22_edges",
+      "_comment": "Ramp kick 4 either side of 22, to confirm the margin on both sides (14-30 all came home in the sweeps).",
+      "start": "subway_kicker",
+      "ramp_kick_force": [
+        18,
+        26
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "ramp22_game",
+      "_comment": "Two-ball multiball drains in a real game, through the ramp kicker at 22: drained together, and 400 ms apart.",
+      "start": "game_drain",
+      "balls": 2,
+      "drain_gap_ms": [
+        0,
+        400
+      ],
+      "timeout_ms": 40000,
+      "repeat": 3
+    },
+    {
+      "name": "knockback",
+      "_comment": "The captive ball reaches home and, before it has settled, the live ball knocks it back up the lane into the captive ramp kicker (the test bed puts it there knockback_ms after arrival). Before the fix the settle ran out while it was away, dt2 came up, and the ball looped in the upper kicker. 300-1300: before the settle ends. 3000: after it, with dt2 already up (the upper kicker's safety net). Outcomes: home (back, settled, dt2 up), early_done (captive_return_done before it was back), dt2_down, loop.",
+      "start": "subway_kicker",
+      "knockback_ms": [
+        300,
+        800,
+        1300,
+        3000
+      ],
+      "timeout_ms": 25000,
+      "repeat": 5
+    },
+    {
+      "name": "scoop2_control",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). No second ball: the win on its own, to check nothing else changed. Expect ok with and without e87e4227.",
+      "start": "llmb_scoop",
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_home",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop second_ms after A reaches the captive spot, while ll_multiball is still stopping (its end callout). Without e87e4227: double_capture (jackpot again), B taken out of BIP and kicked at the closed captive diverter (scoop_loop, pending_stuck). With it: ok, B kicked back into play.",
+      "start": "llmb_scoop",
+      "second_after": "home",
+      "second_ms": [
+        0,
+        1000,
+        3000,
+        6000,
+        9000
+      ],
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_after_mode",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 14 s after A is home, once ll_multiball has stopped: the base game handles it, and starting a lit minigame then is normal play (noted, not a problem). Expect ok.",
+      "start": "llmb_scoop",
+      "second_after": "home",
+      "second_ms": 14000,
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_inflight",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). Ball B into the scoop 100 or 400 ms after logan_ball_captured, while A is still on its way up (captive_capture_pending 1). Before the in-flight guard in CaptureCaptiveBall, B was sent up too (b_captured). With it: ok, B kicked back into play and still counted.",
+      "start": "llmb_scoop",
+      "second_after": "capture",
+      "second_ms": [
+        100,
+        400
+      ],
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_mystery",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with mystery lit when B goes in. ll_multiball counts as inactive while it stops, so mystery collects B (select_random_mystery) and releases it after the award; e87e4227's release line stays out of the way. Expect ok with it; double_capture without.",
+      "start": "llmb_scoop",
+      "second_after": "home",
+      "second_ms": 1000,
+      "mystery": true,
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_minigame",
+      "_comment": "A real game: Logan multiball started, its win lit (logan_totally_bashed), ball A into the scoop: the table captures it and kicks it home, and ll_multiball stops after its end callout (up to 10 s). As scoop2_home at 1000 ms, with the Town Meeting minigame lit when B goes in. GLF reports ll_multiball inactive while it stops, so before machine.llmb_running check_minigame started Town Meeting with the multiball's balls still in play (minigame_started). With it: ok, B kicked back into play and Town Meeting stays lit.",
+      "start": "llmb_scoop",
+      "second_after": "home",
+      "second_ms": 1000,
+      "minigame": "town_meeting",
+      "repeat": 3
+    },
+    {
+      "name": "scoop2_lost",
+      "_comment": "A real game: Logan multiball started and its win lit (logan_totally_bashed), then lost instead: two balls drain, and the table sends the second one home through the drain subway. Ball B, the one left, into the scoop second_ms after that ball is home, while ll_multiball plays its 'lost' end callout. Before the captive_ball_captive conditions in ll-multiball.vbs: bogus_jackpot (logan_ball_captured with the captive ball already home), and with machine.llmb_running alone B stayed in the scoop. With both: ok, B kicked back into play.",
+      "start": "llmb_scoop",
+      "lost": true,
+      "second_after": "home",
+      "second_ms": [
+        1000,
+        4000
+      ],
+      "repeat": 3,
+      "base": "scoop2_lost",
+      "timeout_ms": 15000
+    },
+    {
+      "name": "upper_force",
+      "_comment": "Upper kicker (s_CaptiveRampUpperKicker) strength; the table kicks -160, 45. Too weak and the ball rolls back into the kicker (loop:), too strong and it may bounce off the captive spot.",
+      "start": "subway_kicker",
+      "upper_kick_force": [
+        25,
+        30,
+        34,
+        38,
+        41,
+        45,
+        50,
+        55
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 10
+    },
+    {
+      "name": "home_escape",
+      "_comment": "In the second sweep an upper kick of 34 reached the captive spot and then left it, onto the lower playfield, in 5 runs of 10 (38 and up: 0 of 50). Twenty runs each around that force; the outcome detail says where and how fast the ball left.",
+      "start": "subway_kicker",
+      "upper_kick_force": [
+        32,
+        34,
+        36
+      ],
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "repeat": 20
+    },
+    {
+      "name": "home_escape_old_dt2",
+      "_comment": "As home_escape at 34, with drop target 2 raised the moment the ball arrives, as the table did before the fix (899beee). With InvisibleCaptiveBallCeiling's underside solid, the popped ball should stay in the lane.",
+      "start": "subway_kicker",
+      "upper_kick_force": 34,
+      "kick_force_jitter": 1,
+      "kick_angle_jitter": 0.5,
+      "raise_dt2_on_arrival": true,
+      "repeat": 20
+    },
+    {
+      "name": "subway_angle",
+      "start": "subway_kicker",
+      "subway_kick_angle": [
+        5,
+        8,
+        11
+      ],
+      "subway_kick_force": 85,
+      "repeat": 10
+    },
+    {
+      "name": "drain_recovery",
+      "_comment": "The attract-mode captive recovery path (CaptiveRecoveryStart) instead of the end-of-multiball drain.",
+      "start": "drain",
+      "trigger": "recovery",
+      "repeat": 5
+    },
+    {
+      "name": "game_drain2",
+      "_comment": "A real game, Logan multiball's two balls (the game ball and the freed captive ball) draining drain_gap_ms apart. GLF sends the FIRST drained ball (BIP 2 -> 1) to the subway; the second ends the ball while the first is on its way home. If the second ball is already at the drain when the first is counted, the table sends the first to the trough instead and the captive recovery sends the second home after the ball ends.",
+      "start": "game_drain",
+      "balls": 2,
+      "drain_gap_ms": [
+        0,
+        50,
+        100,
+        200,
+        400,
+        800,
+        1500,
+        3000
+      ],
+      "timeout_ms": 40000,
+      "repeat": 5
+    },
+    {
+      "name": "game_drain3",
+      "_comment": "Three balls in play, two drain drain_gap_ms apart: the SECOND drained ball (BIP 2 -> 1) goes to the subway, perhaps while the first is still in the drain or on its way to the trough.",
+      "start": "game_drain",
+      "balls": 3,
+      "drains": 2,
+      "drain_gap_ms": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        300,
+        500,
+        1000
+      ],
+      "timeout_ms": 40000,
+      "repeat": 5
+    },
+    {
+      "name": "log_drain3",
+      "_comment": "From the 2026-12-16 debug log, where a Logan ball sent home was lost in the drain subway: three balls in play, the second drain (BIP 2 -> 1) 7 s after the first, the ball coming off live play. As game_drain3 with longer gaps and the drained balls arriving at speed down the funnel, not dropped in. A ball lost before the subway kicker ends the run 'fell' or 'out_of_bounds', naming the ball.",
+      "start": "game_drain",
+      "balls": 3,
+      "drains": 2,
+      "drain_gap_ms": [
+        3000,
+        7000
+      ],
+      "drop_speed": [
+        3,
+        10,
+        20
+      ],
+      "timeout_ms": 40000,
+      "repeat": 5
+    },
+    {
+      "name": "log_llmb_lost",
+      "_comment": "The same log through a real Logan multiball: shoot-again waited out, ball 1 drains, ball 3 drains lost_gap_ms later and goes home through the subway, and ball B goes into the scoop second_ms after that, while ball 3 is still on its way (main's captive_drain_return_pending guard should give B back). Problems: fell / out_of_bounds (a ball lost, named), not_home (ball 3 never reached the captive spot), plus the usual scoop2 checks.",
+      "start": "llmb_scoop",
+      "lost": true,
+      "lost_gap_ms": [
+        1500,
+        7000
+      ],
+      "second_after": "drain",
+      "second_ms": 2000,
+      "drop_speed": [
+        3,
+        15
+      ],
+      "timeout_ms": 15000,
+      "repeat": 3
+    }
+  ]
+}
