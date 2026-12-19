@@ -16,6 +16,7 @@
 - let's make it a high priority to make sure multiball progress is maintained if you don't finish... AND allow restarting JD Multiball by shooting the scoop
 - bug where the last players machine variable is set too early... it shouldn't be set until the last scores variables are set, too: after the game is over
 - consider combining the inner profile of Wall007, Wall37, Wall004, and Wall012 into one contiguous orbit wall and getting rid of the rest
+-customize apron sections that refer to status report — make sure we add lane change info like CFTBL
 
 ---
 
