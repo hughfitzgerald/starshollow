@@ -1,6 +1,10 @@
 {
     "VsCodeTaskButtons.tasks": [
         {
+            "label": "$(play) Play Table (VLM)",
+            "task": "vlm-play",
+        },
+        {
             "label": "$(play) Play Table",
             "task": "play",
         },

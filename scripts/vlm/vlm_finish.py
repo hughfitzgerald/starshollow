@@ -49,7 +49,7 @@ from pathlib import Path
 
 import yaml
 
-from vlm_script import arrays_block, concat_script, patch_script_text
+from vlm_script import arrays_block, concat_script, patch_script_text, write_linemap
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
@@ -506,14 +506,22 @@ def main():
         block += "\n' Hidden after the table's own init (vlm_finish.py: finish.script_hide_parts)\n"
         block += "".join(f"{n}.Visible = 0\n" for n in sh)
         log.append("hidden by script after init: " + ", ".join(sh))
-    script.write_text(s.rstrip("\n") + "\n" + block, encoding="utf-8")
+    final = s.rstrip("\n") + "\n" + block
+    script.write_text(final, encoding="utf-8")
+    log.append(write_linemap(final, game_script, spec["pack"], spec.get("runtime_vbs"), script,
+                             ROOT / "scripts" / "dest" / "vlm-script.vbs.linemap.json"))
 
     report = ["# VLM finish report", "", *[f"- {x}" for x in log], ""]
     (build / "finish-report.md").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(log))
 
     if a.play:
-        subprocess.run([exe, "-Play", str(out)])
+        # through scripts/vpinball.js, which rewrites VPX's script errors to point at scripts/src
+        node = shutil.which("node")
+        if node:
+            subprocess.run([node, str(ROOT / "scripts" / "vpinball.js"), "-Play", str(out)], env={**os.environ, "VPINBALL": exe})
+        else:
+            subprocess.run([exe, "-Play", str(out)])
 
 
 if __name__ == "__main__":
