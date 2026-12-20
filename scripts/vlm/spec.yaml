@@ -1423,7 +1423,7 @@ finish:
     # baked table had no ball or flipper reflections on the playfield. Strength as on playfield_mesh.
     "^BM_Playfield$": {
         reflection_probe: "Playfield Reflections",
-        reflection_strength: 0.09,
+        reflection_strength: 0.05,
         # "Hide parts behind" (depth mask): VLM exports it off, so parts under the playfield
         # showed faintly through it (Dec 7). Bias left at 0: -500 broke the plastics and ramp refraction.
         use_depth_mask: true,
