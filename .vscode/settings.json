@@ -5,6 +5,10 @@
             "task": "vlm-play",
         },
         {
+            "label": "$(pencil) Edit Table (VLM)",
+            "task": "vlm-edit",
+        },
+        {
             "label": "$(play) Play Table",
             "task": "play",
         },
@@ -19,6 +23,10 @@
         {
             "label": "$(gear) Build Dev",
             "task": "build-dev"
+        },
+        {
+            "label": "$(gear) Build VLM",
+            "task": "build-vlm"
         },
         {
             "label": "$(megaphone) Sounds to Backglass",

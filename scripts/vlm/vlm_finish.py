@@ -10,6 +10,7 @@ VLM pipeline, step 3: turn VLM's exported table into a playable baked pack.
 
     uv run scripts/vlm/vlm_finish.py            # convert + post-process (or just the script, see below)
     uv run scripts/vlm/vlm_finish.py --play     # ...then launch it in VPinball
+    uv run scripts/vlm/vlm_finish.py --edit     # ...then open it in VPinball with -LiveEdit
     uv run scripts/vlm/vlm_finish.py --full     # always convert again
     uv run scripts/vlm/vlm_finish.py --no-concat  # use starshollow/script.vbs as it is
 
@@ -428,7 +429,9 @@ def copy_physics_only_parts(spec, out, parts):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--play", action="store_true")
+    launch = ap.add_mutually_exclusive_group()
+    launch.add_argument("--play", action="store_true", help="launch the pack in VPinball (-Play)")
+    launch.add_argument("--edit", action="store_true", help="open the pack in VPinball's live editor (-LiveEdit)")
     ap.add_argument("--full", action="store_true", help="convert the VLM export again even if the pack is current")
     ap.add_argument("--no-concat", action="store_true", help="use <pack>/script.vbs as it is (no grunt concat:vpx)")
     a = ap.parse_args()
@@ -554,13 +557,14 @@ def main():
     (build / "finish-report.md").write_text("\n".join(report), encoding="utf-8")
     print("\n".join(log))
 
-    if a.play:
+    if a.play or a.edit:
+        switch = "-Play" if a.play else "-LiveEdit"
         # through scripts/vpinball.js, which rewrites VPX's script errors to point at scripts/src
         node = shutil.which("node")
         if node:
-            subprocess.run([node, str(ROOT / "scripts" / "vpinball.js"), "-Play", str(out)], env={**os.environ, "VPINBALL": exe})
+            subprocess.run([node, str(ROOT / "scripts" / "vpinball.js"), switch, str(out)], env={**os.environ, "VPINBALL": exe})
         else:
-            subprocess.run([exe, "-Play", str(out)])
+            subprocess.run([exe, switch, str(out)])
 
 
 if __name__ == "__main__":

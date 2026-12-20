@@ -81,6 +81,32 @@
 		},
 		{
 			"type": "npm",
+			"script": "vlm-edit",
+			"path": "scripts",
+			"problemMatcher": [
+				{
+					"owner": "vpx-script",
+					"source": "VPX",
+					"fileLocation": [
+						"relative",
+						"${workspaceFolder}"
+					],
+					"severity": "error",
+					"pattern": {
+						"regexp": "^\\[vpx-script\\] (.+?):(\\d+):(\\d+): ((?:Runtime|Compile) error): (.*)$",
+						"file": 1,
+						"line": 2,
+						"column": 3,
+						"code": 4,
+						"message": 5
+					}
+				}
+			],
+			"label": "npm: vlm-edit - scripts",
+			"detail": "uv run vlm/vlm_finish.py --edit (script errors mapped to scripts/src)"
+		},
+		{
+			"type": "npm",
 			"script": "script-watcher",
 			"path": "scripts",
 			"problemMatcher": [],
@@ -103,6 +129,15 @@
 			"problemMatcher": [],
 			"label": "npm: build-dev - scripts",
 			"detail": "node build-dev.js"
+		},
+		{
+			"type": "npm",
+			"script": "build-vlm",
+			"path": "scripts",
+			"group": "build",
+			"problemMatcher": [],
+			"label": "npm: build-vlm - scripts",
+			"detail": "node build-vlm.js"
 		},
 		{
 			"type": "npm",

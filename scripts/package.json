@@ -36,6 +36,7 @@
     "vlm-derive": "uv run vlm/vlm_derive.py",
     "vlm-finish": "uv run vlm/vlm_finish.py",
     "vlm-play": "uv run vlm/vlm_finish.py --play",
+    "vlm-edit": "uv run vlm/vlm_finish.py --edit",
     "captive-testbed": "node captive-testbed.js",
     "captive-report": "uv run testbed/captive_report.py"
   },
