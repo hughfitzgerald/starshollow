@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "script-watcher": "grunt watch:vpx",
     "concat-vpx": "grunt concat:prod",
+    "concat-dev": "grunt script",
     "build-dev": "node build-dev.js",
     "build-vlm": "node build-vlm.js",
     "convert-shows": "node mpf-show-convert.js src/glf/yamlshows",

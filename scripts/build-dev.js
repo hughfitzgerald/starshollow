@@ -50,7 +50,7 @@ function main() {
     const name = `${game}-${build}`;
 
     // Concat the dev-mode script into <game>/script.vbs (no cached functions, glf_production_mode stays False)
-    run('npx', ['grunt', 'concat:vpx'], { cwd: __dirname });
+    run('npx', ['grunt', 'concat:vpx', 'linemap:vpx'], { cwd: __dirname });
     let script = fs.readFileSync(path.join(projectRoot, game, 'script.vbs'), 'utf8');
 
     // Stamp the build id into the score log (see _score_log.vbs), so a log says which build wrote it
