@@ -1417,6 +1417,12 @@ finish:
       - "^UnderPF$" # under the playfield
       - "^MV_Arm[LRT]$" # sling arms, below the playfield
       - "^MV_Ro" # rollover wires, sunk in the lanes
+    # Lightmaps kept out of the reflection, by full LM_ name, even when their bake reflects.
+    # The backwall bulbs' lightmaps on the Parts bake (the lit bulbs themselves) reflected crisp, as if in
+    # front of the frosted backwall instead of behind it (20 Dec 2026). Their glow through the frost
+    # (LM_FL_Light0nn_Overlay) still reflects.
+    disable_lightmaps:
+      - '^LM_FL_Light0\d\d_Parts$'
   # Same, by regex on the part name, applied after part_overrides_after_bake.
   part_overrides_regex_after_bake:
     # The playfield's reflection probe lived on playfield_mesh, which the bake hides: without this the

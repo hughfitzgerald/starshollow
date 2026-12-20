@@ -234,6 +234,7 @@ def convert_steps(spec, resolved, out, parts, log):
                 return True
             return bool(refl.get("default", False))
         state = {b: wanted(b) for b in bakes}
+        r_lm_off = [re.compile(x) for x in refl.get("disable_lightmaps", [])]   # full LM_ names
         n_bm = n_lm = 0
         for n in sorted(parts):
             if n.startswith("BM_"):
@@ -244,13 +245,14 @@ def convert_steps(spec, resolved, out, parts, log):
                     continue
             else:
                 continue
+            want = state[b] and not (n.startswith("LM_") and any(r.search(n) for r in r_lm_off))
             p, d = parts[n]
             if "reflection_enabled" not in d:
                 die(f"{n}: field 'reflection_enabled' not in the pack JSON")
-            if d["reflection_enabled"] != state[b]:
-                d["reflection_enabled"] = state[b]
+            if d["reflection_enabled"] != want:
+                d["reflection_enabled"] = want
                 save_json(p, d)
-            if state[b]:
+            if want:
                 n_bm += n.startswith("BM_")
                 n_lm += n.startswith("LM_")
         off = sorted(b for b, v in state.items() if not v)
