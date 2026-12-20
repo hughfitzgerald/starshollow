@@ -17,6 +17,8 @@
 - bug where the last players machine variable is set too early... it shouldn't be set until the last scores variables are set, too: after the game is over
 - consider combining the inner profile of Wall007, Wall37, Wall004, and Wall012 into one contiguous orbit wall and getting rid of the rest
 -customize apron sections that refer to status report — make sure we add lane change info like CFTBL
+- playfield reflections of back wall lights look like bare bulbs and not bulbs behind frosted glass — so it looks super weird.... either fix that so the reflection is of the frosted glass or turn off the reflections for those lightmaps??? not sure how to proceed with that
+- check which randomeventplayers do force different/force all... roaming jackpot for founders day punch should be force different but not force all... diverter direction should be neither force different nor force all... other examples?
 
 ---
 
