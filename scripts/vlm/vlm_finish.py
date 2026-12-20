@@ -217,6 +217,45 @@ def convert_steps(spec, resolved, out, parts, log):
         save_json(p, d)
         log.append(f"{n}: visual hidden (drawn as a wire guide in the bake)")
 
+    # 1a'. playfield reflections (spec finish.reflections): reflection_enabled on each bake (BM_<bake>)
+    #      and every lightmap of it (LM_<coll>_<light>_<bake>), so the reflection shows the GI-lit part
+    #      and not only its room-lit base. Patterns match the bake name (no BM_ prefix); `disable` wins
+    #      over `enable`; anything unmatched gets `default`. Explicit overrides (1b, 1b') still apply after this.
+    refl = fin.get("reflections")
+    if refl:
+        r_on = [re.compile(x) for x in refl.get("enable", [])]
+        r_off = [re.compile(x) for x in refl.get("disable", [])]
+        bakes = sorted((n[3:] for n in parts if n.startswith("BM_")), key=len, reverse=True)
+        def wanted(b):
+            if any(r.search(b) for r in r_off):
+                return False
+            if any(r.search(b) for r in r_on):
+                return True
+            return bool(refl.get("default", False))
+        state = {b: wanted(b) for b in bakes}
+        n_bm = n_lm = 0
+        for n in sorted(parts):
+            if n.startswith("BM_"):
+                b = n[3:]
+            elif n.startswith("LM_"):
+                b = next((b for b in bakes if n.endswith("_" + b)), None)   # longest bake name first
+                if b is None:
+                    continue
+            else:
+                continue
+            p, d = parts[n]
+            if "reflection_enabled" not in d:
+                die(f"{n}: field 'reflection_enabled' not in the pack JSON")
+            if d["reflection_enabled"] != state[b]:
+                d["reflection_enabled"] = state[b]
+                save_json(p, d)
+            if state[b]:
+                n_bm += n.startswith("BM_")
+                n_lm += n.startswith("LM_")
+        off = sorted(b for b, v in state.items() if not v)
+        log.append(f"reflections: on for {n_bm} of {len(bakes)} bakes and {n_lm} of their lightmaps;"
+                   f" off: {', '.join(off) or 'none'}")
+
     # 1b. field overrides on baked parts (e.g. gates whose bracket is now a baked library part:
     #     show_bracket false, the wire stays a live VPX part until movables are baked)
     for n, fields in (fin.get("part_overrides_after_bake") or {}).items():

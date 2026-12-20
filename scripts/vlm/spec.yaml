@@ -51,7 +51,7 @@ light_roles:
   # Inserts. The standups (Jess l11-14 red, Dean l15-18 green) keep coloured plastic and are baked in their
   # colour (mode 0: GLF's colour only sets brightness). Every other insert is baked white with White Clear
   # plastic and coloured by GLF (mode 1); look-dev previews it in its PSC colour (hardware.yaml, psc_config).
-  - { role: insert, regex: '^l1[1-8]$' }
+  - { role: insert, regex: "^l1[1-8]$" }
   - { role: insert, part_group: Insert_Lights, rgb: true }
   - { role: fixture, names: [FL1, FL2, FL3, FL4, FL5], rgb: true } # GLF drives FL colours (rgb LEDs); mode 0 made them white
   - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
@@ -279,10 +279,20 @@ blender:
     # with the base recessed into the sign.
     light_at_object:
       # Flashers.blend: light 8.7 mm up the bulb's axis, inside its glass (was the bulb mesh's centre, 15.9 mm)
-      - { regex: '^FL(\d+)$', object: "AS.flashers.p_FLbase{0}.Flasher.Bulb.", at: origin, offset_m: 0.0087 }
+      - {
+          regex: '^FL(\d+)$',
+          object: "AS.flashers.p_FLbase{0}.Flasher.Bulb.",
+          at: origin,
+          offset_m: 0.0087,
+        }
       # Bumpers.blend: the bumper bulb light ('Incandescent.Inner') 39.37 mm above the socket's origin, at the top
       # of the bulb glass (was the VPX light height, 30.2 mm, just over the socket's black plastic).
-      - { regex: '^bsl(\d+)$', object: "AS.bumpers.s_Bumper{0}.Bumper Socket & Bulb.001", at: origin, offset_m: 0.03937 }
+      - {
+          regex: '^bsl(\d+)$',
+          object: "AS.bumpers.s_Bumper{0}.Bumper Socket & Bulb.001",
+          at: origin,
+          offset_m: 0.03937,
+        }
       - {
           regex: '^(Jess|Dean)Light\d+$',
           object: "{0}Sign",
@@ -300,8 +310,9 @@ blender:
     # 4 Dec 2026, build/vlm/scratch/bumpers_after_bulbs_only_*W.png): 1 W. Were 6.75 W, the import energy.
     # Jess / Dean sign bulbs: coloured lights (bulb_lights below) at VPW Spider-Man's 0.15 W (its coloured
     # backwall bulbs), toned down from 0.22 W white (import x 0.4) on 15 Dec 2026.
-    energy_w: { '^FL\d+$': 0.75, '^bsl\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.15 }
-    energy_mult: { '^Light0\d\d$': 0.6, '^SSLight$': 0.3 }
+    energy_w:
+      { '^FL\d+$': 0.75, '^bsl\d+$': 1.0, '^(Jess|Dean)Light\d+$': 0.15 }
+    energy_mult: { '^Light0\d\d$': 0.6, "^SSLight$": 0.3 }
     # coloured bulbs: x 1.35 W (intensity 10). Skill shot 0.4 W (about a GI bulb, a first guess); backwall 0.8 W:
     # 0.4 W behind the panel looked dim in look-dev (3 Dec 2026, build/vlm/lookdev/bulbtest/v_compare3.png)
     # Lights inside a coloured library bulb (assembly 'coloured bulbs'): the light itself is a white
@@ -399,10 +410,26 @@ blender:
       # modifiers: Weld the VPX ramp's loose vertices, consistent normals, Bevel by angle, smooth shading.
       # 15 Dec 2026: the ramp is now a 2 mm shell (ramp_shells): bevel 0.6 mm (VPW Spider-Man's plastics 0.635),
       # was 1.5 mm on the zero-thickness VPX ramp; weighted normals (face area, sharp corners kept) as Spider-Man.
-      modifiers: { weld_mm: 0.05, fix_normals: true, bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 }, smooth: true, weighted_normal: true }
+      modifiers:
+        {
+          weld_mm: 0.05,
+          fix_normals: true,
+          bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 },
+          smooth: true,
+          weighted_normal: true,
+        }
       # edge_glass: flat areas stay clear plastic (speckles/scratch on Plastic - Clear); edges get glass + 4% white
       # diffuse + 12% mirror gloss, picked by a bevel-normal edge mask (radius_mm, contrast). Gnarlybot's values.
-      edge_glass: { radius_mm: 8.0, contrast: 0.004, diffuse: 0.04, gloss: 0.12, glass_ior: 1.55, speckles: 0.3, scratch: 0.1 }
+      edge_glass:
+        {
+          radius_mm: 8.0,
+          contrast: 0.004,
+          diffuse: 0.04,
+          gloss: 0.12,
+          glass_ior: 1.55,
+          speckles: 0.3,
+          scratch: 0.1,
+        }
       # Haze on the flat areas (75% Translucent + 25% Diffuse): 6% gives the ramp's body some presence in the dim room
       # (look-dev 14 Dec 2026, build/vlm/lookdev/gnarly/final_*.png: median opacity 0.15 vs 0.13 without it).
       # Was { amount: 0.15, translucent: 0.75 } on its own (14 Dec 2026 bake: invisible where no lightmap reached).
@@ -428,7 +455,13 @@ blender:
       vpx_materials: [ombra] # ramp diverter floor / walls
       collection: Parts # opaque
       # the ramp shell's edges (ramp_shells) rounded as the clear ramp's; no weld (the shell is closed)
-      modifiers: { fix_normals: false, bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 }, smooth: true, weighted_normal: true }
+      modifiers:
+        {
+          fix_normals: false,
+          bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 },
+          smooth: true,
+          weighted_normal: true,
+        }
     - name: scoop
       source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       source_material: drop hole 4
@@ -438,8 +471,7 @@ blender:
   # Overlay. Live (not static) rendering: VPX refraction needs it. Thickness 4: VPW guides find the default
   # 10 too much (4-5 for thin ramps).
   bake_collections:
-    Ramp:
-      {
+    Ramp: {
         is_opaque: false,
         use_static_rendering: false,
         refraction_probe: "", # was "Ramp Refraction" (camera-render ramp); BM_Ramp is additive now (finish overrides)
@@ -486,7 +518,7 @@ blender:
     crop_clearance_mm: 0.3
     no_crop: ['^MV\.(Div|Gate)', '^AS\.gate brackets\.']
     clip: [GilmoreMansion, LukesDiner] # Gazebo: moved clear of Ramp009 on the table (16 Dec 2026), no cut
-    ignore: ['^Playfield$', '^RampStart\.']
+    ignore: ["^Playfield$", '^RampStart\.']
     ramps:
       Ramp001: { fillet_mm: 6.0 } # clear right ramp, walls 62 VPU (33.5 mm)
       Ramp009: { fillet_mm: 4.0 } # pink left ramp, walls 70 VPU (37.8 mm)
@@ -630,7 +662,17 @@ blender:
       parts:
         - { part: Bulb.R555.Sleeved, offset_m: [0, 0, -0.0065] }
       material: { name: Bulb - Sleeve Red, slot: Bulb - Sleeve, color: light }
-      anchors: [JessLight1, JessLight2, JessLight3, JessLight4, DeanLight1, DeanLight2, DeanLight3, DeanLight4]
+      anchors:
+        [
+          JessLight1,
+          JessLight2,
+          JessLight3,
+          JessLight4,
+          DeanLight1,
+          DeanLight2,
+          DeanLight3,
+          DeanLight4,
+        ]
     - name: backwall bulbs # lying down, dome facing the panel 7 mm away (+90 deg X: up -> toward the player)
       library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
       anchor: light
@@ -1276,10 +1318,18 @@ blender:
       - { liner: CutOut - Rect, anchors: '^MV\.DT\d+$', size_mm: [24.4, 11.25] }
       # standup targets: a slot under the target, a bit wider than its face (as on Medieval Madness)
       - { liner: CutOut - Rect, anchors: '^MV\.T1\d$', size_mm: [27, 12] } # Target Rect Thin (red), ~23 mm face
-      - { liner: CutOut - Rect, anchors: '^MV\.T(Hid|Ramp)\d$', size_mm: [21, 10] } # Target Thin (white)
+      - {
+          liner: CutOut - Rect,
+          anchors: '^MV\.T(Hid|Ramp)\d$',
+          size_mm: [21, 10],
+        } # Target Thin (white)
       # wire rollovers: the library's rollover slot, sized to each wire as Switches.blend sizes it to its
       # 30 mm wire (37 x 5.5 mm: +7 mm long, +4.5 mm wide); ours are 43-50 mm long (the library size was too small)
-      - { liner: Cutout - RollOver 2, anchors: '^MV\.Ro', fit_anchor: { margin_mm: [4.5, 7.0] } }
+      - {
+          liner: Cutout - RollOver 2,
+          anchors: '^MV\.Ro',
+          fit_anchor: { margin_mm: [4.5, 7.0] },
+        }
       # sling arms come up through the library's oval (as Switches.blend has PlasticTipSlingArm), its long axis
       # along the kick, across the rubber: our fitted arms' local X runs along the rubber, hence +90 deg
       - { liner: Cutout - Oval, anchors: '^MV\.Arm[LRT]$', rot_deg: 90 }
@@ -1315,7 +1365,13 @@ finish:
   # Invisible physics-only parts (walls, lids) copied from the source pack into the baked pack
   # on every finish, so adding or changing one needs no new derive or bake. They must stay
   # invisible (nothing of them is baked); finish stops if one is visible.
-  physics_only_parts: [DrainSubwayLid, DrainSubwayOuterWall, InvisibleCaptiveBallCeiling, DrainSubwayGate]
+  physics_only_parts:
+    [
+      DrainSubwayLid,
+      DrainSubwayOuterWall,
+      InvisibleCaptiveBallCeiling,
+      DrainSubwayGate,
+    ]
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
@@ -1347,14 +1403,27 @@ finish:
     "Ramp Refraction": { type: 1, roughness: 0 }
   # Visible:false in the baked pack (lightmaps replace their glow / content).
   hide_after_bake_roles: [gi, insert, fixture]
+  # Which bakes show in the playfield's reflection probe ("Playfield Reflections", on BM_Playfield).
+  # Regexes on the bake name (BM_<name> without the prefix); every lightmap of a bake (LM_*_<name>)
+  # follows it, so the reflection shows the GI-lit part. `disable` wins over `enable`; unmatched bakes
+  # get `default`. Picked 20 Dec 2026: everything that stands on the playfield reflects (flippers, targets,
+  # spinners, drop targets, gates, bumper rings, rubbers, diverters, flat rails, signs, the collection
+  # bakes); default on so a new bake reflects without being listed.
+  reflections:
+    default: true
+    enable: []
+    disable:
+      - "^Playfield$" # holds the probe: can't reflect itself
+      - "^UnderPF$" # under the playfield
+      - "^MV_Arm[LRT]$" # sling arms, below the playfield
+      - "^MV_Ro" # rollover wires, sunk in the lanes
   # Same, by regex on the part name, applied after part_overrides_after_bake.
   part_overrides_regex_after_bake:
     # The playfield's reflection probe lived on playfield_mesh, which the bake hides: without this the
     # baked table had no ball or flipper reflections on the playfield. Strength as on playfield_mesh.
-    "^BM_Playfield$":
-      {
+    "^BM_Playfield$": {
         reflection_probe: "Playfield Reflections",
-        reflection_strength: 0.29411765933036804,
+        reflection_strength: 0.09,
         # "Hide parts behind" (depth mask): VLM exports it off, so parts under the playfield
         # showed faintly through it (Dec 7). Bias left at 0: -500 broke the plastics and ramp refraction.
         use_depth_mask: true,
@@ -1367,9 +1436,13 @@ finish:
     # edges and glints add light, and the ball shows through. Alpha-blended it was a dark slab (test
     # renders, build/vlm/debug/ramp-*-cmp). No refraction probe: nothing to bend in an additive part.
     # Was { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, ... } with the camera-render ramp.
-    "^BM_Ramp$": { add_blend: true, refraction_probe: "", use_depth_mask: false, depth_bias: -500.0 }
-    # The baked flipper bats (live flippers are hidden) show in that probe, as the live ones did.
-    '^(BM|LM)_.*MV_[LR]Flip\d*$': { reflection_enabled: true }
+    "^BM_Ramp$":
+      {
+        add_blend: true,
+        refraction_probe: "",
+        use_depth_mask: false,
+        depth_bias: -500.0,
+      }
   part_overrides_after_bake: # bracket baked from the library (the whole gate is hidden anyway once its wire is a movable)
     s_left_ramp_gate: { show_bracket: false }
     s_right_ramp_gate: { show_bracket: false }
@@ -1379,8 +1452,7 @@ finish:
   # library dome) and flare (f_FLn_, a glow card that landed on the scoop) visible at start:
   # hidden again after init. The bake has the dome glow and the light.
   script_hide_parts: ['^p_FL\d+_$', '^f_FL\d+_$']
-  hide_after_bake_parts:
-    [
+  hide_after_bake_parts: [
       "^(Primitive15|Primitive16|Primitive17|Primitive047)$",
       "^(bumperbase|bumpertop|bumperbulb|bumperscrews|bumperdisk)[15]$",
       "^p_FLbase[1-5]$",
