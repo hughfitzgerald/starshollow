@@ -394,7 +394,7 @@ blender:
       # Own non-opaque collection (bake_collections below), not Overlay: VLM put it in Parts (opaque), where it
       # baked as a dark slab (importer bug, see VLM_UPSTREAM_ISSUES.md). In Overlay it baked as an opaque
       # picture of the playfield its glass refracted, which covered the ball in VPX (14 Dec 2026).
-      collection: Ramp
+      collection: ClearRamp
       # Layer separator (VLM bake mask): a holdout 0.3 mm behind each ramp face (seen from the camera) that catches the light refracted
       # through the glass, so the bake gets real alpha there instead of a picture of the playfield. The ramp keeps
       # its full glass shading; VPX's refraction probe bends the light at runtime and the ball shows through.
@@ -447,13 +447,29 @@ blender:
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Rubber - Black
       vpx_materials: [plastic with an image.rubber-post-t1-black]
+    - name: pink ramp diverter # same plastic as the pink ramp, camera-baked in Parts
+      source: ~/Documents/pinball-parts-main/Shared/Materials.blend
+      source_material: Plastic - White Glossy
+      color: [0.8, 0.1, 0.32] # linear RGB (pink)
+      vpx_materials: [ombra] # ramp diverter floor / walls (RampDiverterFloor, RampDiverterWall1/2)
+      collection: Parts # opaque; a separate rule so they stay out of PinkRamp (20 Dec 2026).
+      # Before 'pink ramp': ombra matches Ramp009 too, and the later rule decides its collection
+      # the ramp shell's edges (ramp_shells) rounded as the clear ramp's; no weld (the shell is closed)
+      modifiers:
+        {
+          fix_normals: false,
+          bevel: { width_mm: 0.6, angle_deg: 30, segments: 2 },
+          smooth: true,
+          weighted_normal: true,
+        }
     - name: pink ramp
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Plastic - White Glossy # opaque glossy plastic, base colour set below
       color: [0.8, 0.1, 0.32] # linear RGB (pink)
       objects: [Ramp009] # the left plastic ramp
-      vpx_materials: [ombra] # ramp diverter floor / walls
-      collection: Parts # opaque
+      # Its own collection (20 Dec 2026, was Parts): BM_PinkRamp, an unwrapped bake (unwrapped_bake Ramp009), so the
+      # shell's outer wall faces, which the Parts camera bake dropped (remove_backface), are kept and lit from any view.
+      collection: PinkRamp
       # the ramp shell's edges (ramp_shells) rounded as the clear ramp's; no weld (the shell is closed)
       modifiers:
         {
@@ -466,15 +482,21 @@ blender:
       source: ~/Documents/pinball-parts-main/Kickers/Kickers.blend
       source_material: drop hole 4
       objects: [Scoop]
-  # VLM settings of bake collections (created under VLM.Bake if missing). Ramp: the clear ramp (Ramp001), its
-  # own BM_Ramp so it can carry a refraction probe (finish.render_probes) without refracting the rest of
+  # Bake collections renamed in the .blend on the next prep (old: new); the baked part follows (BM_<new>).
+  # Ramp -> ClearRamp (20 Dec 2026): the ramps are "clear" (Ramp001) and "pink" (Ramp009).
+  bake_collection_renames: { Ramp: ClearRamp }
+  # VLM settings of bake collections (created under VLM.Bake if missing). like: <collection> copies that
+  # collection's settings first. ClearRamp: the clear ramp (Ramp001), its
+  # own BM_ClearRamp so it can carry a refraction probe (finish.render_probes) without refracting the rest of
   # Overlay. Live (not static) rendering: VPX refraction needs it. Thickness 4: VPW guides find the default
   # 10 too much (4-5 for thin ramps).
   bake_collections:
-    Ramp: {
+    # The pink ramp (Ramp009): opaque and static like Parts, its own part so it can be an unwrapped bake.
+    PinkRamp: { like: Parts }
+    ClearRamp: {
         is_opaque: false,
         use_static_rendering: false,
-        refraction_probe: "", # was "Ramp Refraction" (camera-render ramp); BM_Ramp is additive now (finish overrides)
+        refraction_probe: "", # was "Ramp Refraction" (camera-render ramp); BM_ClearRamp is additive now (finish overrides)
         refraction_thickness: 4.0,
         # Drawn after the other see-through parts. At 0, BM_Playfield (see-through pass, 'Hide parts behind' on,
         # finish.part_overrides_regex_after_bake) was drawn over the ramp wherever VPX sorted it later: the ramp
@@ -767,10 +789,13 @@ blender:
     "DropTarget - Circles": { "Transmission Weight": 0.0 } # drop targets: the same glass-like plastic
   unwrapped_bake:
     # The clear ramp as VPW bakes clear ramps (Spider-Man table, 15 Dec 2026): a UV bake in its own
-    # non-opaque collection (collection: keep = stay in 'Ramp', with its refraction probe), with the
+    # non-opaque collection (collection: keep = stay in 'ClearRamp'), with the
     # transmission-ray holdout separator (materials 'clear ramp' layer_separator.holdout). No cuts:
     # seams would show in the glass.
     Ramp001: { size: auto, unwrap: smart, cut_mm: 0, collection: keep }
+    # The pink ramp (20 Dec 2026): a camera bake kept only the faces the cabinet camera sees, so off that view
+    # the shell's walls were see-through from one side. UV bake in its own PinkRamp collection (collection: keep).
+    Ramp009: { size: auto, unwrap: smart, collection: keep }
     # flat-rail metal guides seen mostly from above / edge-on (15 Dec 2026)
     FR.OrbitWall: { size: auto, unwrap: smart }
     FR.Wall012: { size: auto, unwrap: smart }
@@ -1396,8 +1421,8 @@ finish:
     y: 2970
     height: 3000
     light_radius: 2120
-    parts: "^BM_(Playfield|Overlay|Ramp)$" # BM_Parts is static (prerendered without balls): no live shadow there
-  # Render probes added to the baked pack. Ramp Refraction: the clear ramp (blender.bake_collections.Ramp).
+    parts: "^BM_(Playfield|Overlay|ClearRamp)$" # BM_Parts is static (prerendered without balls): no live shadow there
+  # Render probes added to the baked pack. Ramp Refraction: the clear ramp (blender.bake_collections.ClearRamp).
   # Roughness 0: VPW measured up to 40% more FPS, and rough probes flash white in VR.
   render_probes:
     "Ramp Refraction": { type: 1, roughness: 0 }
@@ -1435,14 +1460,14 @@ finish:
         use_depth_mask: true,
       }
     # The clear ramp's refraction (VLM exports the collection's probe; set here too in case it doesn't).
-    # depth_bias: VLM exports the Ramp collection's bias on the next bake; set here too so the current bake gets it.
+    # depth_bias: VLM exports the ClearRamp collection's bias on the next bake; set here too so the current bake gets it.
     # Since 15 Dec 2026 the clear ramp is a UV bake with a transmission-ray separator (VPW, Spider-Man):
     # where it is clear the bake is black with alpha 1 (a bake's alpha is the surface's own; what the glass
     # shows behind it goes to the holdout as black), so it is drawn additively: black adds nothing, the
     # edges and glints add light, and the ball shows through. Alpha-blended it was a dark slab (test
     # renders, build/vlm/debug/ramp-*-cmp). No refraction probe: nothing to bend in an additive part.
     # Was { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, ... } with the camera-render ramp.
-    "^BM_Ramp$":
+    "^BM_ClearRamp$":
       {
         add_blend: true,
         refraction_probe: "",

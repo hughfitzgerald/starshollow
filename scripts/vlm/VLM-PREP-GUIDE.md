@@ -609,11 +609,11 @@ Why the copies: VLM's own primitive objects carry a mesh flip in their rotation 
 
 ### 4.9 Clear ramps **[pipeline]**
 
-Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev/haze/` and `lookdev/gnarly/`). Spec: the `clear ramp` rule in `blender.materials`, `blender.bake_collections.Ramp`, `finish.render_probes` and the `^BM_Ramp$` part override.
+Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev/haze/` and `lookdev/gnarly/`). Spec: the `clear ramp` rule in `blender.materials`, `blender.bake_collections.ClearRamp`, `finish.render_probes` and the `^BM_ClearRamp$` part override.
 
-**Its own see-through collection.** In `Overlay`, the ramp's glass refracted the playfield under it and baked it in: an opaque picture of the playfield that covered the ball in VPX. In its own `Ramp` collection (non-opaque, live rendering) it becomes its own `BM_Ramp`, which can carry a refraction probe and a depth bias without touching the plastics.
+**Its own see-through collection.** In `Overlay`, the ramp's glass refracted the playfield under it and baked it in: an opaque picture of the playfield that covered the ball in VPX. In its own `ClearRamp` collection (named `Ramp` until 20 Dec 2026) (non-opaque, live rendering) it becomes its own `BM_ClearRamp`, which can carry a refraction probe and a depth bias without touching the plastics.
 
-**Draw order: give the ramp a large negative depth bias. This was the main problem.** `BM_Playfield` is drawn in the see-through pass with *Hide parts behind* on (§E.4a). Wherever VPX sorted it after the ramp, it painted over it: the ramp vanished in places, worst at its top end by the wire ramps, and no amount of bake brightness, tint or refraction setting helped. Depth bias −500 on `BM_Ramp` fixed it (the part wanted on top gets the most negative bias; Gnarlybot's ramps use −15). Check draw order before tuning materials.
+**Draw order: give the ramp a large negative depth bias. This was the main problem.** `BM_Playfield` is drawn in the see-through pass with *Hide parts behind* on (§E.4a). Wherever VPX sorted it after the ramp, it painted over it: the ramp vanished in places, worst at its top end by the wire ramps, and no amount of bake brightness, tint or refraction setting helped. Depth bias −500 on `BM_ClearRamp` fixed it (the part wanted on top gets the most negative bias; Gnarlybot's ramps use −15). Check draw order before tuning materials.
 
 **Layer separator (bake mask).** VLM renders a part's bake mask with it, camera-visible, while everything else is indirect only. `Ramp001.Separator` is the ramp's faces, each moved 0.3 mm to the side away from the camera and enlarged 4%, with a holdout for every ray except shadow rays (`VLM Glass Separator`): light that went through the glass ends there as alpha, and the playfield keeps the ramp's shadow. Ramp alone, it bakes at median opacity ~0.03–0.06.
 - `Playfield.Mask`'s camera-ray-only holdout caught nothing behind glass, and neither did a transmission-ray-only holdout in the first tests. VLM's own `Layer Separator` (in Warlok: holdout on transmission rays, gated by `VLM.BakeInfo`) is worth retesting now that the test setup is fixed (below).
@@ -733,7 +733,7 @@ What Beat the Clock (and Stephen's earlier `vlm-again` Stars Hollow `.blend`) us
 | Part | Material | Notes |
 |---|---|---|
 | Plastics (walls) | `Plastic - Print` | `Decal` group: printed image, *Transmission Max* 0.8, UV from an `Attribute`. Modifiers: **Plastic - Extrude** (*Thickness*, *Enlarge Amount*, *Z Offset*), **Plastic - Apply Decal - NoExp**, **Bevel - NoExp**, **WeightedNormal** |
-| Clear ramps | `Plastic - Clear` | group with speckles/scratches and table coordinates; its own non-opaque `Ramp` collection, with a layer separator, edge glass and rounded edges (§4.9). The same material is in `pinball-parts/Shared/Materials.blend` (scratches 0.2 there) |
+| Clear ramps | `Plastic - Clear` | group with speckles/scratches and table coordinates; its own non-opaque `ClearRamp` collection, with a layer separator, edge glass and rounded edges (§4.9). The same material is in `pinball-parts/Shared/Materials.blend` (scratches 0.2 there) |
 | Wireforms, scoop, metal parts | `Metal - Steel with AO dirt` | anisotropic glossy, iron n/k via *Thin Film Interference*, dirt and dust groups (`pinball-parts/Shared/Materials.blend`) |
 | Screws, posts, rubbers | `Screw - Zinc/Nylon with NM`, `Plastic - Peg …`, `Rubber - White/Black` (noise bump) | not yet carried over for Stars Hollow |
 | Bulbs | `Bulb - Glass` (volume scatter), `Bulb - Filament Off` | with the real bulb meshes |
@@ -902,7 +902,7 @@ LMAP drives opacity from the light's **intensity/state** only.
 
 ### E.4a Render probes after import
 
-VLM's baked parts get no render probes. The playfield's reflection probe sits on `playfield_mesh`, which the bake hides, so the baked table had **no playfield reflections** until `finish.part_overrides_regex_after_bake` put *Playfield Reflections* (strength 0.29, as on `playfield_mesh`; roughness 0) on `BM_Playfield` and turned `reflection_enabled` on for the baked flipper bats (`BM_`/`LM_` `MV_*Flip*`). **Unverified:** that the probe works on `BM_Playfield`, which is non-opaque with *Hide parts behind* off. The clear ramp is `BM_Ramp` (§4.9): `finish.render_probes` adds a *Ramp Refraction* probe (roughness 0) and finish sets it on `BM_Ramp` with thickness 4 and depth bias −500. In play the probe made little visible difference (14 Dec 2026); it can go if frame rate matters.
+VLM's baked parts get no render probes. The playfield's reflection probe sits on `playfield_mesh`, which the bake hides, so the baked table had **no playfield reflections** until `finish.part_overrides_regex_after_bake` put *Playfield Reflections* (strength 0.29, as on `playfield_mesh`; roughness 0) on `BM_Playfield` and turned `reflection_enabled` on for the baked flipper bats (`BM_`/`LM_` `MV_*Flip*`). **Unverified:** that the probe works on `BM_Playfield`, which is non-opaque with *Hide parts behind* off. The clear ramp is `BM_ClearRamp` (§4.9): `finish.render_probes` adds a *Ramp Refraction* probe (roughness 0) and finish sets it on `BM_ClearRamp` with thickness 4 and depth bias −500. In play the probe made little visible difference (14 Dec 2026); it can go if frame rate matters.
 
 ### E.5 Tone mapping
 

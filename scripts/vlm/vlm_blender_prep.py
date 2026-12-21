@@ -1042,14 +1042,42 @@ def _layer_separator(obj, cfg):
          f"{'holdout for transmission rays' if mode == 'transmission' else 'holdout except shadow rays'}) as {obj.name}'s bake mask")
 
 
+# VLM settings a bake collection can take over from another one (bake_collections <name>.like).
+BAKE_COL_LIKE_KEYS = ("is_opaque", "use_static_rendering", "depth_bias", "refraction_probe", "reflection_probe",
+                      "reflection_strength", "refraction_thickness")
+
+
+def rename_bake_collections():
+    """spec blender.bake_collection_renames {old: new}: rename a bake collection kept from an earlier
+    run (its objects and VLM settings go with it), so the baked part becomes BM_<new>. Skipped once
+    the new name exists. Run before setup_materials, whose 'collection:' rules name the new one."""
+    for old, new in (B.get("bake_collection_renames") or {}).items():
+        c = bpy.data.collections.get(old)
+        if c is None or bpy.data.collections.get(new) is not None:
+            continue
+        c.name = new
+        note(f"bake collection {old} renamed {new} ({len(c.all_objects)} object(s))")
+
+
 def setup_bake_collections():
     """spec blender.bake_collections: VLM settings of bake collections under VLM.Bake (created if
-    missing), e.g. a non-opaque 'Ramp' collection with a refraction probe for a clear ramp.
+    missing), e.g. a non-opaque 'ClearRamp' collection for the clear ramp. like: <collection>
+    copies that collection's settings first (BAKE_COL_LIKE_KEYS); the listed fields win.
     Run after setup_materials, whose 'collection:' rules fill them."""
     bake_root = col("VLM.Bake")
     for name, fields in (B.get("bake_collections") or {}).items():
         c = col(name, bake_root)
-        for k, v in (fields or {}).items():
+        fields = dict(fields or {})
+        like = fields.pop("like", None)
+        if like:
+            src = bpy.data.collections.get(like)
+            if src is None:
+                note(f"WARNING: bake_collections {name}: like '{like}' not found")
+            else:
+                for k in BAKE_COL_LIKE_KEYS:
+                    if hasattr(src.vlmSettings, k):
+                        setattr(c.vlmSettings, k, getattr(src.vlmSettings, k))
+        for k, v in fields.items():
             if not hasattr(c.vlmSettings, k):
                 note(f"WARNING: bake_collections {name}: VLM has no setting '{k}'")
                 continue
@@ -3390,7 +3418,7 @@ def setup_unwrapped(late=False):
         st.use_bake = True
         size = _set_bake_size(o, opt)
         if opt.get("collection") != "keep" and o.name not in uc.objects:
-            move_to(o, uc)                       # collection: keep leaves it where the material rule put it (Ramp)
+            move_to(o, uc)                       # collection: keep leaves it where the material rule put it (ClearRamp, PinkRamp)
         done.append(f"{o.name} {size}")
     note(("unwrapped bake (late): " if late else "unwrapped bake: ") + (", ".join(done) or "none"))
 
@@ -4885,6 +4913,7 @@ def main():
     setup_gi(role_cols)
     setup_fixtures(role_cols)
     setup_movables()
+    rename_bake_collections()
     setup_materials()
     setup_bake_collections()
     setup_plastic_glow()
