@@ -1,15 +1,27 @@
-
-
-' Flipper presses in the plunger lane change the lit minigame. Both flippers pressed in the
-' same frame used to post select_minigame twice; GLF queues events and their handlers, so the
-' second random pick ran before the first pick's shot was lit, and ForceDifferent then lit a
-' second minigame. A VBScript listener runs in order, so a gametime debounce here sees the
-' first press and drops the second.
+' Flipper presses in the plunger lane change the lit minigame. A pick takes several queued
+' GLF events, so a second select_minigame posted before the first pick's shot is lit finds
+' nothing to clear, and ForceDifferent then lights a second minigame. A VBScript listener runs
+' in order, so a flipper press is checked here before it becomes select_minigame:
+'  - it needs a minigame already lit, so it can't race the automatic pick at mode start (or
+'    the one after a mode or multiball ends);
+'  - the gametime debounce drops the second of two presses while the old minigame is still lit.
 Dim Minigame_LastFlipperSelect : Minigame_LastFlipperSelect = -100000
-Const MINIGAME_FLIPPER_SELECT_DEBOUNCE_MS = 150
+Const MINIGAME_FLIPPER_SELECT_DEBOUNCE_MS = 250
+
+Function Minigame_AnyLit()
+    Dim minigame
+    Minigame_AnyLit = False
+    For Each minigame In minigames
+        If GetPlayerState("shot_" & minigame.ModeName & "_minigame") = 1 Then
+            Minigame_AnyLit = True
+            Exit Function
+        End If
+    Next
+End Function
 
 Sub Minigame_OnFlipperSelect(args)
     If gametime - Minigame_LastFlipperSelect < MINIGAME_FLIPPER_SELECT_DEBOUNCE_MS Then Exit Sub
+    If Not Minigame_AnyLit() Then Exit Sub
     Minigame_LastFlipperSelect = gametime
     DispatchPinEvent "select_minigame", Null
 End Sub
