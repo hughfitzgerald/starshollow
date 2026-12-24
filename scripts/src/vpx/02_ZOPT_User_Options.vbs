@@ -8,7 +8,7 @@ Const UseFlexDMD = 1				'0 = no FlexDMD, 1 = enable FlexDMD
 Const FlexONPlayfield = False	   'False = off, True=DMD on playfield ( vrroom overrides this )
 
 '----- VR Room -----
-Const VRRoomChoice = 0			  ' 1 - Minimal Room, 2 - Ultra Minimal Room
+Const VRRoomChoice = 1			  ' 1 - Minimal Room, 2 - Ultra Minimal Room (backglass and DMD only). Only used in VR
 
 ' Set in Table1_OptionEvent below. Each option's default is the 5th argument
 ' of its Table1.Option(...) call and nowhere else; the player's saved value

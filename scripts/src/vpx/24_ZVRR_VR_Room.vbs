@@ -2,27 +2,38 @@
 '*******************************************
 '   ZVRR: VR Room / VR Cabinet
 '*******************************************
-' VR is not being used yet but is deliberately left wired so it is not
-' foreclosed. FlexDMD is gone, so the DMD flasher lines that referenced it
-' are removed - re-add them if you ever bring a DMD back.
+' VRRoom is VRRoomChoice (ZOPT) when VPX renders in VR, else 0 - see ZCON.
+' To see it without a headset, make VPX report VR to the script: turn on
+' "Force VR Rendering Mode" in the mobile app, or on desktop put this in
+' starshollow.ini next to the table (macOS/Linux builds only):
+'
+'     [Standalone]
+'     RenderingModeOverride = 2
+'
+' The backbox shows two live things in VR:
+'   DMDbackbox           flasher in DMD mode; FlexFlasher (ZDMD) feeds it
+'                        the FlexDMD frame.
+'   PinCab_Backglass001  flasher in "external render" mode; VPX draws the
+'                        B2S backglass on it. It replaces PinCab_Backglass
+'                        (VPW's static example art), which is still in the
+'                        VR_Cab collection, so it is hidden here again.
 
 Dim VRThings
 Sub InitVR()
-	If VRRoom <> 0 Then
-		If VRRoom = 1 Then
-			For Each VRThings In VR_Cab
-				VRThings.visible = 1
-			Next
-		End If
-		If VRRoom = 2 Then
-			For Each VRThings In VR_Cab
-				VRThings.visible = 0
-			Next
-			PinCab_Backglass.visible = 1
-		End If
-	Else
-		For Each VRThings In VR_Cab
-			VRThings.visible = 0
-		Next
-	End If
+	For Each VRThings In VR_Cab
+		VRThings.visible = (VRRoom = 1)
+	Next
+	PinCab_Backglass.visible = False
+	' The board on the right wall. A plain white rectangle until it is given
+	' an image, so it only shows once it has one.
+	If VR_Logo.ImageA = "" Then VR_Logo.visible = False
+
+	' The DMD: on the backbox in VR, on the playfield if FlexONPlayfield
+	' asks for it, otherwise FlexDMD shows its own window.
+	DMDbackbox.visible = (UseFlexDMD = 1 And VRRoom > 0)
+	DMDPlayfield.visible = (UseFlexDMD = 1 And VRRoom = 0 And FlexONPlayfield)
+
+	' The VR cabinet always has its rails, whatever the Side Rails option
+	' says (that one is for real cabinets).
+	If VRRoom = 1 Then PinCab_Rails.visible = True
 End Sub

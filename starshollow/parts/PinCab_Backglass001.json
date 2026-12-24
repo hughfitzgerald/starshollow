@@ -11,7 +11,7 @@
     {
       "center": {
         "x": -136.35121154785156,
-        "y": -421.2863464355469
+        "y": -302.98374076342736
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -24,7 +24,7 @@
     {
       "center": {
         "x": -136.35121154785156,
-        "y": 487.221923828125
+        "y": 382.5806522800907
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -37,7 +37,7 @@
     {
       "center": {
         "x": 1082.429931640625,
-        "y": 487.221923828125
+        "y": 382.5806522800907
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -50,7 +50,7 @@
     {
       "center": {
         "x": 1082.429931640625,
-        "y": -421.2863464355469
+        "y": -302.98374076342736
       },
       "ui_locked": false,
       "ui_visible": true,
@@ -67,7 +67,7 @@
   "color": 3328050,
   "ui_show_texture": false,
   "alpha": 100,
-  "height": 1215.564453125,
+  "height": 1104.301992766727,
   "filter_amount": 100,
   "filter_type": 2,
   "depth_bias": 0.0,

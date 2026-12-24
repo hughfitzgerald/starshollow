@@ -36,7 +36,7 @@
 '    every scene lives in and can animate the change - push, fade and so
 '    on. DMDBigText's text sits on the Stage above that group, so a scene
 '    change no longer wipes it; ZFBC clears it when its slide leaves.
-'    FlexFlasher is untouched from the VPW original.
+'    FlexFlasher also handles DMD_GRAY scenes (see its comment).
 
 
 Dim FlexDMD	 'This is the FlexDMD object
@@ -91,6 +91,8 @@ Sub Flex_Init
 		.Clear = True
 		.Run = True
 	End With
+	DMDbackbox.Color = FlexDMD.Color
+	DMDPlayfield.Color = FlexDMD.Color
 
 	' The group every scene is shown in. It has to be the Stage's first
 	' child, so that DMDBigText's text is always drawn on top of it.
@@ -315,13 +317,19 @@ Sub DMDBigTextClear()
 	FlexDMD.UnlockRenderThread
 End Sub
 
+' Copies the FlexDMD frame to the DMD flashers (DMDbackbox in VR, or
+' DMDPlayfield). FlexDMD tints a DMD_GRAY scene with its .Color only on its
+' own display: DMDColoredPixels would come out white. So those scenes are
+' copied as brightness (DMDPixels) and tinted by the flasher's color, which
+' Flex_Init sets to the same .Color.
 Sub FlexFlasher 'Flex on vrroom and playfield runs this one
-	Dim DMDp
-	DMDp = FlexDMD.DMDColoredPixels
+	Dim DMDp, isRGB
+	isRGB = (FlexDMD.RenderMode = FlexDMD_RenderMode_DMD_RGB)
+	If isRGB Then DMDp = FlexDMD.DMDColoredPixels Else DMDp = FlexDMD.DMDPixels
 	If Not IsEmpty(DMDp) Then
 		DMDWidth = FlexDMD.Width
 		DMDHeight = FlexDMD.Height
-		DMDColoredPixels = DMDp
+		If isRGB Then DMDColoredPixels = DMDp Else DMDPixels = DMDp
 	End If
 End Sub
 
