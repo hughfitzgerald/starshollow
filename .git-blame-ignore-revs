@@ -1,0 +1,5 @@
+# Commits for git blame to skip. GitHub reads this file automatically.
+# Locally, run once per clone: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Normalize CRLF line endings to LF
+82e1ff2150b78de0e6fe47b89e6f13c45b425a2c
