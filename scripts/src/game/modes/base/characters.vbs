@@ -64,7 +64,7 @@ Sub CreateCharactersMode()
     Dim x, y
     With CreateGlfMode("characters", 230)
         .StartEvents = Array("mode_base_started")
-        .StopEvents = Array("mode_base_stopped")
+        .StopEvents = Array("mode_base_stopped", "mode_wizard_started")
         With .EventPlayer()
             For x = 0 To UBound(characters)
                 For y = 0 To UBound(characters(x).Lights)

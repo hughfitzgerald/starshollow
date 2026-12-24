@@ -46,7 +46,7 @@ Sub CreateMiniGameMode
 
     With CreateGlfMode("minigame", 500)
         .StartEvents = Array("mode_base_started{machine.game_modes_enabled == 1}")
-        .StopEvents = Array("mode_base_stopping")
+        .StopEvents = Array("mode_base_stopping", "mode_wizard_started")
         With .EventPlayer()
             .Add "logan_qualify_complete", Array("clear_selected_minigame")
             .Add "bonus_start", Array("clear_selected_minigame")

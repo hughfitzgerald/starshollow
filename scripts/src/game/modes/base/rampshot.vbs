@@ -16,7 +16,7 @@ Sub CreateRampshotsMode()
 
         'Define the events that start and stop this mode
         .StartEvents = Array("ball_started{machine.game_modes_enabled == 1}", "mode_jd_multiball_stopped", "start_rampshot")
-        .StopEvents = Array("mode_base_stopping", "mode_jd_multiball_started", "stop_rampshot")
+        .StopEvents = Array("mode_base_stopping", "mode_jd_multiball_started", "stop_rampshot", "mode_wizard_started")
 
 
         'The event player will respond to events during this mode

@@ -35,6 +35,7 @@ Sub CreateBaseMode()
 
         '--- Event routing -------------------------------------------------
         With .EventPlayer()
+            ' .Add "check_start_wizard", Array("start_wizard")
 
             .Add "mode_base_started", Array("new_ball_started", "base_music_start", "backglass_on", "open_orbit_gate2", "close_orbit_gate")
             .Add "mode_base_stopping", Array("base_music_stop", "backglass_off")
@@ -65,7 +66,7 @@ Sub CreateBaseMode()
             .Add "drop_target_drop1_down{modes.fd_punch.active==False}", Array(ScoreEvent(DinerDropTargetScore, WithMultiplier))
 
             'Kickers
-            .Add "s_DropTargetKicker_active", Array("diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier))
+            .Add "s_DropTargetKicker_active", Array("check_start_wizard", "diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier))
             .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier), "jackpot_sweep")
 
             'Bumpers

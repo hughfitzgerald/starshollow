@@ -402,7 +402,10 @@ Sub ConfigureGlfDevices()
     CreateHurryupMode()        ' priority 1100
     CreateMysteryMode()       ' priority 1200
 
+    CreateWizardMode()        ' priority 1500
+
     CreateScoreMode()        ' priority 2000
+    
     CreateTiltMode()         ' priority 10000
 
 
@@ -641,8 +644,8 @@ Sub ConfigureGlfDevices()
 
     ' Magnet
     With CreateGlfMagnet("mag1")
-        .EnableEvents = Array("none")
-        .DisableEvents = Array("ball_ended")
+        .EnableEvents = Array("magnet_enable")
+        .DisableEvents = Array("magnet_disable", "ball_ended")
         .GrabSwitch = "s_TriggerLF2"
         .GrabTime = 2000
         .ActionCallback = "GrabMagnetAction"

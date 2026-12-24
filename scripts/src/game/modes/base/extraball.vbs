@@ -18,7 +18,7 @@ Sub CreateExtraBallMode()
 
         'Define the events that start and stop this mode
         .StartEvents = Array("ball_started")
-        .StopEvents = Array("mode_base_stopping") 
+        .StopEvents = Array("mode_base_stopping", "mode_wizard_started") 
         
 
         'The event player will respond to events during this mode

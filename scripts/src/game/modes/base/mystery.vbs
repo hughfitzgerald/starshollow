@@ -5,7 +5,7 @@ Sub CreateMysteryMode()
 
     With CreateGlfMode("mystery", 1200)
         .StartEvents = Array("mode_base_started{machine.game_modes_enabled == 1}")
-        .StopEvents = Array("mode_base_stopping")
+        .StopEvents = Array("mode_base_stopping", "mode_wizard_started")
 
         With .EventPlayer()
             .Add "mode_mystery_started", Array("light_inlanes")

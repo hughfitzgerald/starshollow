@@ -16,7 +16,7 @@ Sub CreateSkillshotsMode()
 
         'Define the events that start and stop this mode
         .StartEvents = Array("new_ball_started{machine.game_modes_enabled == 1}")
-        .StopEvents = Array("mode_base_stopping","stop_skillshots")
+        .StopEvents = Array("mode_base_stopping","stop_skillshots", "mode_wizard_started")
 
 
         'The event player will respond to events during this mode
