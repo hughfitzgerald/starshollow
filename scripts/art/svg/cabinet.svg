@@ -25,9 +25,9 @@
      inkscape:deskcolor="#505050"
      inkscape:document-units="px"
      inkscape:zoom="0.22"
-     inkscape:cx="1350"
-     inkscape:cy="1809.0909"
-     inkscape:current-layer="backbox_fills"
+     inkscape:cx="2802.2727"
+     inkscape:cy="281.81818"
+     inkscape:current-layer="cabinet_fills"
      inkscape:window-width="1597"
      inkscape:window-height="899"
      inkscape:window-x="0"
@@ -52,6 +52,18 @@
   </sodipodi:namedview>
   <defs
      id="defs1">
+    <linearGradient
+       id="linearGradient7"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop7" />
+      <stop
+         style="stop-color:#3a1846;stop-opacity:1;"
+         offset="1"
+         id="stop8" />
+    </linearGradient>
     <linearGradient
        id="linearGradient5"
        inkscape:collect="always">
@@ -154,6 +166,15 @@
        y2="1227.905"
        gradientUnits="userSpaceOnUse"
        gradientTransform="translate(1403.89,10.23)" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient7"
+       id="linearGradient8"
+       x1="1016"
+       y1="-100.68002"
+       x2="1016"
+       y2="768.40002"
+       gradientUnits="userSpaceOnUse" />
   </defs>
   <g
      inkscape:groupmode="layer"
@@ -348,7 +369,7 @@
       <path
          inkscape:label="front panel"
          id="cabinet_front_panel"
-         style="fill:none;fill-rule:evenodd;stroke:none"
+         style="fill:url(#linearGradient8);fill-rule:evenodd;stroke:none"
          d="m 596.15,19.44 -1.59,-4.08 -6.32,4.09 h -5.55 v 6.9 l -1.23,5.69 1.22,0.56 -0.51,619.76 868.37,-0.52 L 1450.12,19 Z m 614.21,457.46 -391.62,3.68 7.15,-341.83 378.74,0.22 z m -544.94,-318.8 5.91,-1.97 1.14,-0.5 0.05,0.04 3.45,3.56 4.34,5.04 5.81,3.11 4.22,2.67 0.1,0.06 -0.3,1.52 -0.41,6.24 -0.26,3.2 -2.35,2.91 -2.09,2.86 -2.99,0.98 -5.81,1.83 -1.92,0.81 -1.06,-0.76 -4.6,-3.09 -4.83,-3.43 -6.17,-3.31 -0.05,-1.95 -0.76,-6.24 -0.42,-2.72 1.64,-2.39 4.64,-7.65 z" />
       <path
          inkscape:label="coin reject buttons"
