@@ -30,7 +30,7 @@
 ' Kinds:
 '   game_start  detail = wall-clock date and time; source = the .vpx file name
 '               (Table1.FileName, no extension), blank on a VPX without it
-'   score       an award through the score mode (modes/score.vbs)
+'   score       an award through the score mode (modes/base/score.vbs)
 '   deferred    timed-mode points held for the end-of-ball bonus (DeferModeScoring)
 '   mystery     the mystery award picked; detail = its short name and text
 '   mode_total  at ball end, each mode_<name>_score that isn't zero

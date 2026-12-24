@@ -12,7 +12,7 @@
 ' Awarding points
 '
 ' Every change to the player's score goes through the score mode
-' (modes/score.vbs). Nothing else adds to the "score" player variable. Every
+' (modes/base/score.vbs). Nothing else adds to the "score" player variable. Every
 ' award says explicitly whether the playfield multiplier
 ' (current_player.scoring_multiplier) applies, so turning that multiplier on
 ' later can't silently change an award that was never meant to be multiplied:
