@@ -27,6 +27,8 @@ Output: build/vlm/out/<pack>/            (baked pack; the source pack is untouch
 
 Every run (script-only runs too): spec finish.physics_only_parts (invisible walls and
 lids) are copied from the source pack, so a new or changed one needs no new bake.
+So are the parts of finish.unbaked_parts (VR cabinet, room, DMD) with their meshes,
+images and materials: new cabinet art needs no new derive or export.
 
 Post-processing on the converted pack:
   - baked lights (spec finish.hide_after_bake_roles) and replaced hand lightmaps
@@ -429,6 +431,97 @@ def copy_physics_only_parts(spec, out, parts):
     return log
 
 
+def copy_unbaked_parts(spec, out, parts):
+    """Copy the parts of spec finish.unbaked_parts from the source pack into the baked pack (every run),
+    with the meshes, images and materials they use, and the listed collections.
+
+    The VR cabinet and room are live VPX parts that Blender leaves out, so the export holds only an old
+    copy of them. Every part copied here must be left out of the bake (blender.exclude_objects), or this
+    would draw it a second time over its baked version. Files are compared by content. table.json keeps
+    its mtime: it marks when the pack was converted (see main).
+    """
+    cfg = (spec.get("finish") or {}).get("unbaked_parts") or {}
+    if not cfg:
+        return []
+    src = ROOT / spec["pack"]
+    rx = [re.compile(x) for x in cfg["parts"]]
+    excluded = [re.compile(x) for x in spec["blender"]["exclude_objects"]]
+    names = sorted(p.stem for p in (src / "parts").glob("*.json") if any(r.search(p.stem) for r in rx))
+    tp = out / "table.json"
+    td = load_json(tp)
+    changed, listed = [], False
+
+    def sync(sp, dp):
+        if dp.exists() and dp.read_bytes() == sp.read_bytes():
+            return
+        dp.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(sp, dp)
+        changed.append(f"{dp.parent.name}/{dp.name}")
+
+    def asset(folder, name, user):
+        """An image or material: <name>.json + data file. VPX names ignore case, files on disk may not."""
+        found = [p for p in (src / folder).iterdir() if p.stem.lower() == name.lower()]
+        if not found:
+            die(f"finish.unbaked_parts: {user} uses {folder}/{name}, which is not in the source pack")
+        # the same image in another format (say .webp redone as .png) replaces the old file
+        for old in (out / folder).iterdir():
+            if old.stem.lower() == name.lower() and old.name not in {p.name for p in found}:
+                old.unlink()
+                changed.append(f"{folder}/{old.name} (removed)")
+        for p in found:
+            sync(p, out / folder / p.name)
+
+    images, materials = {}, {}
+    for name in names:
+        sp = src / "parts" / f"{name}.json"
+        d = load_json(sp)
+        if d["$type"] != "partgroup" and not any(r.search(name) for r in excluded):
+            die(f"finish.unbaked_parts: {name} is not in blender.exclude_objects, so it may be baked")
+        group = d.get("part_group")
+        if group and group not in names and not (out / "parts" / f"{group}.json").exists():
+            die(f"finish.unbaked_parts: {name}'s part group {group} is not in the baked pack")
+        dp = out / "parts" / f"{name}.json"
+        # compare the values: the exporter may write the same part with another layout
+        if not dp.exists() or load_json(dp) != d:
+            shutil.copyfile(sp, dp)
+            changed.append(f"parts/{name}.json")
+        parts[name] = (dp, d)
+        if d.get("mesh"):
+            sync(src / d["mesh"], out / d["mesh"])
+        for k in ("image", "image_b", "normal_map"):
+            if d.get(k):
+                images.setdefault(d[k], name)
+        if d.get("material"):
+            materials.setdefault(d["material"], name)
+        if name not in td["parts"]:
+            td["parts"].append(name)
+            listed = True
+    for n, user in sorted(images.items()):
+        asset("images", n, user)
+    for n, user in sorted(materials.items()):
+        asset("materials", n, user)
+        if n.lower() not in {m.lower() for m in td["materials"]}:
+            td["materials"].append(n)
+            listed = True
+    for n in cfg.get("collections", []):
+        cp = src / "collections" / f"{n}.json"
+        gone = [x for x in load_json(cp)["parts"] if not (out / "parts" / f"{x}.json").exists()]
+        if gone:
+            die(f"finish.unbaked_parts: collection {n} holds parts that are not in the baked pack: {', '.join(gone)}")
+        sync(cp, out / "collections" / cp.name)
+    if listed:
+        st = tp.stat()
+        save_json(tp, td)
+        os.utime(tp, (st.st_atime, st.st_mtime))
+
+    log = [f"unbaked parts (VR cabinet, room, DMD): {len(names)} checked, "
+           + (f"updated from the source pack: {', '.join(changed)}" if changed else "all current")]
+    stale = sorted(n for n in parts if any(r.search(n) for r in rx) and n not in names)
+    if stale:
+        log.append("WARNING: no longer in the source pack, still in the baked one until the next derive: " + ", ".join(stale))
+    return log
+
+
 def main():
     ap = argparse.ArgumentParser()
     launch = ap.add_mutually_exclusive_group()
@@ -485,6 +578,7 @@ def main():
     if convert:
         convert_steps(spec, resolved, out, parts, log)
     log += copy_physics_only_parts(spec, out, parts)
+    log += copy_unbaked_parts(spec, out, parts)
 
     fin = spec.get("finish", {})
 

@@ -1446,6 +1446,13 @@ finish:
       InvisibleCaptiveBallCeiling,
       DrainSubwayGate,
     ]
+  # Live parts Blender leaves out (blender.exclude_objects), copied from the source pack into the baked
+  # pack on every finish with the meshes, images and materials they use: the VR cabinet and room, and
+  # the DMD. So new cabinet art or a moved part needs no new derive or bake. Finish stops if a part
+  # listed here is not excluded from the bake.
+  unbaked_parts:
+    parts: ["^(PinCab_|VR_|DMD)", "^VR$"]
+    collections: [VR_Cab]
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
