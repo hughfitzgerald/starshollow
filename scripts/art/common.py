@@ -14,6 +14,7 @@ REPO_ROOT = os.path.dirname(SCRIPTS_DIR)
 SVG_DIR = os.path.join(ART_DIR, "svg")
 PLAYFIELD_SVG = os.path.join(SVG_DIR, "playfield.svg")
 BACKWALL_SVG = os.path.join(SVG_DIR, "backwall.svg")
+CABINET_SVG = os.path.join(SVG_DIR, "cabinet.svg")
 
 TABLE_DIR = os.path.join(REPO_ROOT, "starshollow")
 TABLE_IMAGES_DIR = os.path.join(TABLE_DIR, "images")

@@ -8,6 +8,7 @@
 # ///
 
 import argparse
+import copy
 import json
 import os
 import shutil
@@ -18,7 +19,7 @@ import tempfile
 from lxml import etree
 from PIL import Image, ImageChops
 
-from common import NS, PLAYFIELD_SVG, REPO_ROOT, TABLE_IMAGES_DIR, find_inkscape
+from common import NS, PLAYFIELD_SVG, REPO_ROOT, SVG_DIR, TABLE_IMAGES_DIR, absolutize_image_hrefs, find_inkscape
 
 filename = PLAYFIELD_SVG
 output_path = os.path.join(TABLE_IMAGES_DIR, "playfield.webp")
@@ -26,6 +27,7 @@ insert_overlay_output_path = os.path.join(TABLE_IMAGES_DIR, "playfield-insert-ov
 plastics_output_path = os.path.join(TABLE_IMAGES_DIR, "plastics.webp")
 apron_output_path = os.path.join(TABLE_IMAGES_DIR, "ApronStarsHollow.webp")
 instruction_card_output_path = os.path.join(TABLE_IMAGES_DIR, "InstructionCardStarsHollow.webp")
+plunger_cover_output_path = os.path.join(TABLE_IMAGES_DIR, "PlungerCover.webp")
 # For the modelled apron of the VLM bake (spec.yaml blender.apron), not the pack: git-ignored, like build/lightmaps
 APRON_DECALS_DIR = os.path.join(REPO_ROOT, "build", "art")
 
@@ -193,13 +195,13 @@ APRON_PIXELS = 1024
 PX_PER_MM = 96 / 25.4  # --export-area takes px at 96 dpi, not document mm
 
 
-def export_area(actions, area, width, height):
+def export_area(actions, area, width, height, svg=filename):
     """Render a page area (x0, y0, x1, y1 in document mm) to an RGBA image."""
     with tempfile.TemporaryDirectory() as tmp:
         raw = os.path.join(tmp, "area.png")
         inkscape(
-            filename,
-            f"--actions={actions}",
+            svg,
+            *([f"--actions={actions}"] if actions else []),
             "--export-type=png",
             f"--export-filename={raw}",
             "--export-area=" + ":".join(str(v * PX_PER_MM) for v in area),
@@ -327,13 +329,97 @@ def export_apron_decals():
         json.dump({"page": [page_w, page_h], "print": {"image": "apron_print.png", "area": area}, "cards": cards}, f, indent=2)
 
 
+# The plunger cover (VPX part Primitive4). Only the "plunger cover graphics" sublayer is art; everything else on the
+# texture is added here from two bitmaps in svg/images/playfield/, laid out like the texture:
+#   plunger-cover-shading.png   bevel highlights, slot rim and screw, composited over the graphics
+#   plunger-cover-original.png  the original texture, for what the graphics don't cover (side faces, margins)
+# The matrix takes texture pixels (on a 512 px texture, y down) to SVG units. It is Primitive4's top face: mesh UVs
+# against its position on the table, which turn the art half a turn. The images in the layer use the same matrix, so if
+# the part is moved or resized on the table, both need the new one.
+PLUNGER_COVER_GRAPHICS_LABEL = "plunger cover graphics"
+PLUNGER_COVER_SHADING = os.path.join(SVG_DIR, "images", "playfield", "plunger-cover-shading.png")
+PLUNGER_COVER_ORIGINAL = os.path.join(SVG_DIR, "images", "playfield", "plunger-cover-original.png")
+PLUNGER_COVER_MATRIX = (-0.24592377, 0.00075440075, 482.00254, -0.00065442007, -0.21339648, 1077.7052)
+PLUNGER_COVER_AREA = (425, 970, 479, 1078)  # SVG units, a little more than the cover
+PLUNGER_COVER_PIXELS = 1024  # also in starshollow/images/PlungerCover.json
+# Texture columns (512 px) of the top face and of the underside, which is the top face flipped: x + 200.3, 499.4 - y
+PLUNGER_COVER_TOP = (0, 221.25)
+PLUNGER_COVER_UNDERSIDE = (221.25, 421.5)
+PLUNGER_COVER_UNDERSIDE_FLIP = (200.3, 499.4)
+
+
+def only_layer_svg(label, path):
+    """Write a copy of the SVG holding just this layer (shown), wherever it is nested."""
+    root = copy.deepcopy(tree.getroot())
+    layer = root.xpath(f'//svg:g[@inkscape:groupmode="layer"][@inkscape:label="{label}"]', namespaces=NS)[0]
+    keep = {layer, *layer.iterancestors()}
+    for element in [layer, *layer.iterancestors()]:
+        if element is not root:
+            style = [p for p in (element.get("style") or "").split(";") if p and not p.strip().startswith("display")]
+            element.set("style", ";".join([*style, "display:inline"]))
+    for parent in layer.iterancestors():
+        for child in list(parent):
+            if child not in keep and etree.QName(child).localname not in ("defs", "namedview"):
+                parent.remove(child)
+    svg = etree.ElementTree(root)
+    absolutize_image_hrefs(svg, SVG_DIR)
+    svg.write(path, encoding="utf-8", xml_declaration=True)
+
+
+def export_plunger_cover(output_path):
+    layer_id(tree, PLUNGER_COVER_GRAPHICS_LABEL)  # a clear error if it was renamed
+    size = PLUNGER_COVER_PIXELS
+    oversample = 2
+    x0, y0, x1, y1 = PLUNGER_COVER_AREA
+    scale = 16  # render px per SVG unit, about the oversampled texture's density
+    with tempfile.TemporaryDirectory() as tmp:
+        svg = os.path.join(tmp, "plunger-cover.svg")
+        only_layer_svg(PLUNGER_COVER_GRAPHICS_LABEL, svg)
+        art = export_area(None, PLUNGER_COVER_AREA, (x1 - x0) * scale, (y1 - y0) * scale, svg=svg)
+    page = Image.new("RGBA", art.size, (0, 0, 0, 255))  # bare black plastic where nothing is drawn
+    page.alpha_composite(art)
+
+    # Table view -> texture
+    a, b, c, d, e, f = PLUNGER_COVER_MATRIX
+    k = scale * 512 / (size * oversample)
+    face = page.convert("RGB").transform(
+        (size * oversample, size * oversample),
+        Image.Transform.AFFINE,
+        (a * k, b * k, (c - x0) * scale, d * k, e * k, (f - y0) * scale),
+        Image.Resampling.BICUBIC,
+    )
+    face = face.resize((size, size), Image.Resampling.BOX).convert("RGBA")
+    face.alpha_composite(Image.open(PLUNGER_COVER_SHADING).convert("RGBA").resize((size, size), Image.Resampling.LANCZOS))
+
+    px = size / 512
+    dx, dy = PLUNGER_COVER_UNDERSIDE_FLIP
+    underside = face.transform(face.size, Image.Transform.AFFINE, (1, 0, -dx * px, 0, -1, dy * px), Image.Resampling.BICUBIC)
+
+    original = Image.open(PLUNGER_COVER_ORIGINAL).convert("RGBA").resize((size, size), Image.Resampling.BICUBIC)
+    result = original.convert("RGB")
+    for image, columns in ((face, PLUNGER_COVER_TOP), (underside, PLUNGER_COVER_UNDERSIDE)):
+        left, right = (round(v * px) for v in columns)
+        result.paste(image.convert("RGB").crop((left, 0, right, size)), (left, 0))
+    result.putalpha(original.getchannel("A"))
+    result.save(output_path, lossless=True)
+
+
 parser_cli = argparse.ArgumentParser()
 parser_cli.add_argument(
     "--no-mask",
     action="store_true",
     help="export playfield.webp without clipping targets to the masks layer",
 )
+parser_cli.add_argument(
+    "--plunger-cover-only",
+    action="store_true",
+    help="only export PlungerCover.webp",
+)
 args = parser_cli.parse_args()
+
+if args.plunger_cover_only:
+    export_plunger_cover(plunger_cover_output_path)
+    raise SystemExit
 
 masks_id = layer_id(tree, "masks")
 targets_id = layer_id(tree, "targets")
@@ -368,6 +454,8 @@ export(
 )
 
 export_apron(apron_output_path)
+
+export_plunger_cover(plunger_cover_output_path)
 
 export_instruction_card(instruction_card_output_path)
 
