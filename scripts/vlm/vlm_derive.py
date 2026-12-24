@@ -429,6 +429,7 @@ def main():
     if nocolor:
         die(f"rgb inserts with no PSC colour (add them to hardware.yaml): {', '.join(nocolor)}")
     resolved = {
+        "repo": str(ROOT),
         "pack_dir": str(der),
         "vpx": str(build / f"{spec['vpx_name']}.vpx"),
         "blend": str(build / f"{spec['vpx_name']}.blend"),

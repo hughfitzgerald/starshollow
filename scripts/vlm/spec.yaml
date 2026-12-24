@@ -439,6 +439,13 @@ blender:
       source_material: Metal - Steel with AO dirt
       vpx_materials: [metal, metal0.2, metal0.8, metalshiny]
       allow_images: [metal3] # generic metal texture only; parts with real art (apron, plunger cover, ramp helpers, sling kickers) keep it
+    - name: painted wood # side rails, back rail and the shooter lane's divider: wood painted black, as VPW's Spider-Man (were glossy plastic)
+      source: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
+      source_material: Wood - Painted Black 1
+      objects: [Wall3, Wall350, Wall4, Wall5top, Wall5bottom]
+      # box-mapped UVs, grain along the rail: texture repeats per metre [along, across] (Spider-Man's Wood1: 0.184 over
+      # 1124 mm, 0.092 over 27 mm)
+      uv_box: [0.164, 3.4]
     - name: rubber white
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Rubber - White
@@ -552,6 +559,37 @@ blender:
     ramps:
       - { ramp: Ramp001 }
       - { ramp: Ramp009 }
+  # The apron the way VPW's Spider-Man has it: one black plastic shell with grain and rounded edges, the cards in
+  # recesses with their own images, the rest of the print on the shell's top. Built from the VPX parts' own top
+  # outlines (AP.*, rebuilt every run); the VPX parts stay for collision and are hidden after the bake.
+  # Print and cards come from playfield.svg's apron layer: `npm run svg-to-playfield` writes decals_dir.
+  apron:
+    decals_dir: build/art
+    shells:
+      # raise_mm: shell top above the VPX top (35.3 mm). 3.3 puts the recessed cards at the VPX apron's own height,
+      # clear of the metal walls under it (Wall78 / Wall001: at 0 they came up through the recesses).
+      # skirt_mm: shell height. 9 keeps its underside above the 27 mm ball.
+      - { part: pApron, raise_mm: 3.3, skirt_mm: 9, bevel_mm: 1.2, print: apron, cards: [instruction card, price card] }
+      # the plunger cover (30.8 mm high) with its own VPX art and slot
+      - { part: Primitive4, skirt_mm: 4, bevel_mm: 0.8, print: vpx }
+    card_recess_mm: 3.3 # Spider-Man's cards sit 3.3 mm down
+    card_corner_mm: 2.5 # cut corners
+    plastic: { color: 0.019, roughness: 0.2, specular: 0.36, grain: 0.12, grain_scale: 1400 }
+  # The ramp out of the shooter lane, shaped as VPW's Spider-Man has it: one steel sheet with a pointed slot cut up the
+  # middle of its low end (the lane's wood shows through), sloping up to a flat landing with folded-down edges.
+  # Slope, height and landing outline come from the VPX parts, which stay for collision (hidden after the bake).
+  # Material: the 'steel' rule's, polished like the other metal (it reflects the dark room; Stephen's choice, 23 Dec 2026).
+  shooter_ramp:
+    ramp: Ramp008
+    landing: Wall011 # its far (upper) point and height
+    # The landing's orbit side (VPU, from the ramp up): carried past Wall011's own edge over the orbit rail beside it
+    # (Wall012, 0.3 mm lower) to that rail's inner face, up to where OrbitWall starts, so no rail shows at the end of the ramp
+    # (23 Dec 2026). No fold on this side: the rail stands under the edge.
+    landing_edge: [[860.3, 752.5], [876.3, 700.0], [891.0, 650.0], [902.2, 610.1], [908.9, 585.0], [913.8, 565.0], [917.5, 548.0], [920.7, 530.0], [923.0, 509.9], [924.4, 490.0], [925.3, 470.0], [925.6, 465.6], [931.0, 463.0]]
+    lane_walls: [Wall5top, Wall3] # the slot is centred between them
+    slot_mm: [15.3, 86.4] # width at the mouth, length. Spider-Man's is 18.8 x 86.4 in a 36 mm lane; ours is 29.4 mm wide
+    sheet_mm: 1.24
+    fold_gap_mm: 1.6 # the landing's edges stop this far above the playfield
   library_parts: # table parts replaced by library meshes (unscaled, fitted to the VPX outline)
     - part: Bottom Lane Guide - Metal 2 Holes # Williams inlane metal guide plate
       library: ~/Documents/pinball-parts-main/Lane Guides/Guides.blend
@@ -1342,12 +1380,8 @@ blender:
       # drop-target rects have no black stroke and corners rx 1.71 / ry 1.6 (the liner's, scaled) since 3 Dec 2026.
       - { liner: CutOut - Rect, anchors: '^MV\.DT\d+$', size_mm: [24.4, 11.25] }
       # standup targets: a slot under the target, a bit wider than its face (as on Medieval Madness)
-      - { liner: CutOut - Rect, anchors: '^MV\.T1\d$', size_mm: [27, 12] } # Target Rect Thin (red), ~23 mm face
-      - {
-          liner: CutOut - Rect,
-          anchors: '^MV\.T(Hid|Ramp)\d$',
-          size_mm: [21, 10],
-        } # Target Thin (white)
+      # Target Thin (white) on their own; the banks are below
+      - { liner: CutOut - Rect, anchors: '^MV\.THid\d$', size_mm: [21, 10] }
       # wire rollovers: the library's rollover slot, sized to each wire as Switches.blend sizes it to its
       # 30 mm wire (37 x 5.5 mm: +7 mm long, +4.5 mm wide); ours are 43-50 mm long (the library size was too small)
       - {
@@ -1367,7 +1401,22 @@ blender:
           anchors: '^AS\.kickers\.s_DropTargetKicker\.Kicker - Williams - Seat$',
           layout_from: Kicker - Williams - Seat,
         }
+    # Banks of standups: one long cutout per bank (23 Dec 2026, was one per target), the straight outline round every
+    # target's slot. slot_mm: length per target, then how far the slot reaches in front of and behind the target
+    # (its local -y / +y; it swings back when hit). The letter banks reach only 4.3 mm forward: at 6 the straight slot
+    # cut into the N insert. The liner's walls are built to the outline in the library liner's wood.
+    # playfield.svg's "bare wood" strips are these outlines + 2.15 mm.
+    banks:
+      JESS: { targets: [MV.T11, MV.T12, MV.T13, MV.T14], slot_mm: [27, 4.3, 6.5] }
+      DEAN: { targets: [MV.T15, MV.T16, MV.T17, MV.T18], slot_mm: [27, 4.3, 6.5] }
+      # TRamp1 stands across the end of the row, 0.6 mm from the next slot: joined into one L-shaped cutout
+      Stars: { targets: [MV.TRamp2, MV.TRamp3, MV.TRamp4], slot_mm: [21, 5, 5], join: MV.TRamp1, overlap_mm: 5 }
+    bank_corner_mm: 1.7
+    bank_liner: CutOut - Rect
   exclude_objects:
+    - "^(pApron|Primitive4)$" # modelled apron and plunger cover instead (apron)
+    - "^(Ramp008|Wall011)$" # modelled shooter ramp (shooter_ramp)
+    - "^ShooterFloor$" # black sheet over the shooter lane: the lane is bare wood in playfield.svg now
     - "^(PinCab_|VR_|DMD)"
     - "^InstructionCard$"
     - '^(BallShadow\d+|FlipperLSh|FlipperRSh|PFShadowsGION|bumpershadow\d+)$'
@@ -1484,6 +1533,8 @@ finish:
   # hidden again after init. The bake has the dome glow and the light.
   script_hide_parts: ['^p_FL\d+_$', '^f_FL\d+_$']
   hide_after_bake_parts: [
+      "^(pApron|Primitive4)$", # modelled apron (blender.apron)
+      "^(Ramp008|Wall011)$", # modelled shooter ramp (blender.shooter_ramp)
       "^(Primitive15|Primitive16|Primitive17|Primitive047)$",
       "^(bumperbase|bumpertop|bumperbulb|bumperscrews|bumperdisk)[15]$",
       "^p_FLbase[1-5]$",

@@ -769,6 +769,9 @@ def setup_materials():
                 c = col(rule.get("collection", "Parts"), bake_root)
                 if o.name not in c.objects:
                     move_to(o, c)
+        if rule.get("uv_box"):
+            for o in targets:
+                _box_uv(o, *rule["uv_box"])
         if "modifiers" in rule:
             for o in targets:
                 _clear_part_modifiers(o, rule.get("modifiers"))
@@ -780,6 +783,25 @@ def setup_materials():
             for o in targets:
                 _layer_separator(o, rule.get("layer_separator"))
         note(f"materials '{tag}': {len(targets)} object(s)")
+
+
+def _box_uv(o, along, across):
+    """Box-mapped UVs in table space, the texture's U along the part's longer horizontal side:
+    `along` / `across` texture repeats per metre. Overwrites the active UV layer (what the library
+    materials' Texture Coordinate node reads)."""
+    me, M = o.data, o.matrix_world
+    pts = [M @ v.co for v in me.vertices]
+    ext = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in (0, 1)]
+    L, C = (0, 1) if ext[0] >= ext[1] else (1, 0)
+    uvl = next((u for u in me.uv_layers if u.active_render), None) or me.uv_layers.new(name="UVMap")
+    N = M.to_3x3().inverted().transposed()
+    for f in me.polygons:
+        n = N @ f.normal
+        k = max(range(3), key=lambda i: abs(n[i]))
+        a, b = {2: (L, C), C: (L, 2), L: (C, 2)}[k]          # top, long side, end
+        for li in f.loop_indices:
+            p = pts[me.loops[li].vertex_index]
+            uvl.data[li].uv = (p[a] * along if a == L else p[a] * across, p[b] * across)
 
 
 def _clear_part_modifiers(obj, cfg):
@@ -3186,6 +3208,317 @@ def setup_translucent_panels():
         note(f"translucent panels: {', '.join(done)}")
 
 
+def _top_loops(o):
+    """Outlines of a flat part's top, table space, largest first (the outer one, then its holes)."""
+    from collections import Counter
+    me, M = o.data, o.matrix_world
+    P = [M @ v.co for v in me.vertices]
+    zt = max(p.z for p in P)
+    key = [(round(p.x, 5), round(p.y, 5)) for p in P]
+    edges = Counter()
+    for f in me.polygons:
+        vs = list(f.vertices)
+        if all(P[i].z > zt - 0.0008 for i in vs):
+            for a, b in zip(vs, vs[1:] + vs[:1]):
+                if key[a] != key[b]:
+                    edges[frozenset((key[a], key[b]))] += 1
+    adj = {}
+    for e, n in edges.items():
+        if n == 1:
+            a, b = e
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+    loops, seen = [], set()
+    for s0 in adj:
+        if s0 in seen:
+            continue
+        lp, c = [s0], s0
+        seen.add(s0)
+        while True:
+            nx = [q for q in adj[c] if q not in seen]
+            if not nx:
+                break
+            c = nx[0]
+            seen.add(c)
+            lp.append(c)
+        if len(lp) > 2:
+            loops.append(lp)
+    def area(lp):
+        return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(lp, lp[1:] + lp[:1]))) / 2
+    return sorted(loops, key=area, reverse=True), zt
+
+
+def _apron_plastic(cfg):
+    """Black moulded plastic with a fine grain (Spider-Man's apron_plastic: base 0.019, bump on the grain)."""
+    m = bpy.data.materials.get("VLM Apron Plastic") or bpy.data.materials.new("VLM Apron Plastic")
+    m.use_nodes = True
+    _apron_nodes(m, cfg, None)
+    return m
+
+
+def _apron_nodes(m, cfg, img, uv="ArtUV", card=False):
+    nt = m.node_tree
+    nt.nodes.clear()
+    N, Lk = nt.nodes.new, nt.links.new
+    out, p = N("ShaderNodeOutputMaterial"), N("ShaderNodeBsdfPrincipled")
+    Lk(p.outputs[0], out.inputs[0])
+    k = cfg.get("color", 0.019)
+    p.inputs["Base Color"].default_value = (k, k, k, 1)
+    p.inputs["Roughness"].default_value = 0.45 if card else cfg.get("roughness", 0.2)
+    p.inputs["Specular IOR Level"].default_value = cfg.get("specular", 0.36)
+    if img is not None:
+        t, u = N("ShaderNodeTexImage"), N("ShaderNodeUVMap")
+        u.uv_map = uv
+        t.image, t.interpolation, t.extension = img, "Cubic", "EXTEND"
+        Lk(u.outputs[0], t.inputs[0])
+        if card:                                          # paper: just the image
+            Lk(t.outputs["Color"], p.inputs["Base Color"])
+            return
+        # ink on black plastic: wherever the art is black the plastic itself shows
+        sep, m1, m2 = N("ShaderNodeSeparateColor"), N("ShaderNodeMath"), N("ShaderNodeMath")
+        m1.operation = m2.operation = "MAXIMUM"
+        Lk(t.outputs["Color"], sep.inputs[0])
+        Lk(sep.outputs[0], m1.inputs[0]); Lk(sep.outputs[1], m1.inputs[1])
+        Lk(m1.outputs[0], m2.inputs[0]); Lk(sep.outputs[2], m2.inputs[1])
+        r = N("ShaderNodeMapRange")
+        r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = 0.02, 0.12
+        Lk(m2.outputs[0], r.inputs["Value"])
+        mx = N("ShaderNodeMix"); mx.data_type = "RGBA"
+        Lk(r.outputs[0], mx.inputs["Factor"])
+        mx.inputs[6].default_value = (k, k, k, 1)
+        Lk(t.outputs["Color"], mx.inputs[7]); Lk(mx.outputs[2], p.inputs["Base Color"])
+    g, no, bu = N("ShaderNodeNewGeometry"), N("ShaderNodeTexNoise"), N("ShaderNodeBump")
+    no.inputs["Scale"].default_value = cfg.get("grain_scale", 1400)
+    no.inputs["Detail"].default_value = 2
+    bu.inputs["Strength"].default_value = cfg.get("grain", 0.12)
+    bu.inputs["Distance"].default_value = 0.0002
+    Lk(g.outputs["Position"], no.inputs["Vector"]); Lk(no.outputs[0], bu.inputs["Height"])
+    Lk(bu.outputs[0], p.inputs["Normal"])
+
+
+def setup_apron():
+    """spec blender.apron: the apron and plunger cover modelled as moulded plastic shells with the
+    cards in recesses (after VPW's Spider-Man), from the VPX parts' top outlines. AP.*, rebuilt every run."""
+    for o in [o for o in bpy.data.objects if o.name.startswith("AP.")]:
+        me = o.data
+        bpy.data.objects.remove(o)
+        if me and me.users == 0:
+            bpy.data.meshes.remove(me)
+    cfg = B.get("apron")
+    if not cfg:
+        return
+    ddir = os.path.join(R["repo"], cfg.get("decals_dir", "build/art"))
+    jpath = os.path.join(ddir, "apron.json")
+    if not os.path.exists(jpath):
+        note(f"WARNING: apron: {jpath} missing, run `npm run svg-to-playfield`; the VPX apron is NOT in the bake")
+        return
+    J = json.load(open(jpath))
+    t = R["table"]
+    def to_m(x, y):                                       # SVG page units -> table metres
+        return ((t["left"] + x / J["page"][0] * (t["right"] - t["left"])) * S,
+                -(t["top"] + y / J["page"][1] * (t["bottom"] - t["top"])) * S)
+    def load(path):
+        img = bpy.data.images.load(path, check_existing=True)
+        img.reload()
+        return img
+    def mat(name, img, card=False):
+        m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        m.use_nodes = True
+        _apron_nodes(m, pl, img, card=card)
+        return m
+    pl = cfg.get("plastic", {})
+    plastic = _apron_plastic(pl)
+    scene, parts = bpy.context.scene.collection, col("Parts", col("VLM.Bake"))
+    rec, cut = cfg.get("card_recess_mm", 3.3) / 1000, cfg.get("card_corner_mm", 2.5) / 1000
+    for sh in cfg["shells"]:
+        src = next((o for o in bpy.data.objects if o.type == "MESH" and o.vlmSettings.vpx_object == sh["part"]
+                    and o.vlmSettings.vpx_subpart == ""), None)
+        if src is None:
+            note(f"WARNING: apron: no object for {sh['part']}")
+            continue
+        loops, z_vpx = _top_loops(src)
+        zt = z_vpx + sh.get("raise_mm", 0) / 1000
+        skirt = sh.get("skirt_mm", 6) / 1000
+        tmp = []
+        def prism(name, poly, z1, z0):
+            o = bpy.data.objects.new(name, build_prism(name, poly, z1, z1 - z0, plastic))
+            scene.objects.link(o)
+            tmp.append(o)
+            return o
+        body = prism("AP.tmp.body", loops[0], zt, zt - skirt)
+        rects = {}
+        cutters = [prism(f"AP.tmp.hole{i}", lp, zt + 0.01, zt - skirt - 0.01) for i, lp in enumerate(loops[1:])]
+        for c in sh.get("cards", []):
+            x0, y0, x1, y1 = J["cards"][c]["area"]
+            (l, tp), (r_, bt) = to_m(x0, y0), to_m(x1, y1)
+            rects[c] = (l, bt, r_, tp)
+            cutters.append(prism(f"AP.tmp.{c}", [(l + cut, bt), (r_ - cut, bt), (r_, bt + cut), (r_, tp - cut),
+                                                 (r_ - cut, tp), (l + cut, tp), (l, tp - cut), (l, bt + cut)], zt + 0.01, zt - rec))
+        for k in cutters:
+            md = body.modifiers.new("cut", "BOOLEAN")
+            md.operation, md.solver, md.object = "DIFFERENCE", "EXACT", k
+        md = body.modifiers.new("bevel", "BEVEL")
+        md.width, md.segments, md.limit_method, md.angle_limit = sh.get("bevel_mm", 1.2) / 1000, 3, "ANGLE", math.radians(40)
+        md.use_clamp_overlap = True
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(body.evaluated_get(dg), depsgraph=dg)
+        for o in tmp:
+            m0 = o.data
+            bpy.data.objects.remove(o)
+            bpy.data.meshes.remove(m0)
+        me.name = f"AP.{sh['part']}"
+        # materials + ArtUV (planar)
+        me.materials.clear()
+        me.materials.append(plastic)
+        if sh.get("print") == "vpx":                      # the VPX part's own image and UVs (affine in x, y)
+            import numpy as np
+            sm, suv, SM = src.data, src.data.uv_layers[0].data, src.matrix_world
+            A, V = [], []
+            for f in sm.polygons:
+                for li in f.loop_indices:
+                    q = SM @ sm.vertices[sm.loops[li].vertex_index].co
+                    if q.z > z_vpx - 0.0008 and (SM.to_3x3() @ f.normal).normalized().z > 0.9:
+                        A.append((q.x, q.y, 1.0)); V.append(tuple(suv[li].uv))
+            K = np.linalg.lstsq(np.array(A), np.array(V), rcond=None)[0]
+            uv_print = lambda x, y: tuple(float(v) for v in np.array((x, y, 1.0)) @ K)
+            iname = pack_part(sh["part"]).get("image")
+            files = [os.path.join(R["pack_dir"], "images", iname + e) for e in (".webp", ".png", ".jpg")]
+            img = next((load(p) for p in files if os.path.exists(p)), None)
+            if img is None:
+                note(f"WARNING: apron: no image for {sh['part']}")
+        else:
+            ax0, ay0, ax1, ay1 = J["print"]["area"]
+            (l, tp), (r_, bt) = to_m(ax0, ay0), to_m(ax1, ay1)
+            uv_print = lambda x, y, l=l, r_=r_, bt=bt, tp=tp: ((x - l) / (r_ - l), (y - bt) / (tp - bt))
+            img = load(os.path.join(ddir, J["print"]["image"]))
+        me.materials.append(mat(f"VLM Apron Print - {sh['part']}", img))
+        for c in rects:
+            me.materials.append(mat(f"VLM Apron Card - {c}", load(os.path.join(ddir, J["cards"][c]["image"])), card=True))
+        while me.uv_layers:
+            me.uv_layers.remove(me.uv_layers[0])
+        me.uv_layers.new(name="UVMap")
+        art = me.uv_layers.new(name="ArtUV").data
+        n_card = 0
+        for f in me.polygons:
+            f.use_smooth = True
+            f.material_index = 0
+            fn = uv_print
+            if f.normal.z > 0.99:
+                if f.center.z > zt - 0.0003:
+                    f.material_index = 1
+                else:
+                    for i, (c, (a, b, d, e)) in enumerate(rects.items()):
+                        if a <= f.center.x <= d and b <= f.center.y <= e and abs(f.center.z - (zt - rec)) < 0.0003:
+                            f.material_index = 2 + i
+                            fn = lambda x, y, a=a, b=b, d=d, e=e: ((x - a) / (d - a), (y - b) / (e - b))
+                            n_card += 1
+            for li in f.loop_indices:
+                v = me.vertices[me.loops[li].vertex_index].co
+                art[li].uv = fn(v.x, v.y)
+        me.uv_layers.active = me.uv_layers["UVMap"]
+        o = bpy.data.objects.new(me.name, me)
+        parts.objects.link(o)
+        o.vlmSettings.vpx_object = ""
+        md = o.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+        md.keep_sharp = True
+        if rects and n_card < len(rects):
+            note(f"WARNING: apron: {o.name}: {n_card} card face(s) for {len(rects)} cards")
+        note(f"apron: {o.name} ({len(me.polygons)} faces, top {zt * 1000:.1f} mm, skirt {skirt * 1000:.0f} mm, "
+             f"{len(rects)} recessed card(s), {len(loops) - 1} slot(s))")
+
+
+# Spider-Man's ramp slot, as fractions: (distance from the mouth / length, half width / mouth's half width)
+_RAMP_SLOT = [(0, 1), (0.186, 0.949), (0.257, 0.925), (0.588, 0.805), (0.634, 0.786), (0.677, 0.765), (0.716, 0.738),
+              (0.754, 0.706), (0.821, 0.625), (0.882, 0.526), (0.913, 0.456), (0.943, 0.357), (0.957, 0.312), (0.968, 0.266),
+              (0.979, 0.219), (0.987, 0.171), (0.994, 0.122), (0.997, 0.073), (1, 0.024)]
+
+
+def setup_shooter_ramp():
+    """spec blender.shooter_ramp: the steel ramp out of the shooter lane, shaped like VPW's Spider-Man's
+    (pointed slot up the low end, slope, flat landing with folded edges), on the VPX parts' own slope,
+    height and landing outline. SR.ShooterRamp, rebuilt every run."""
+    for o in [o for o in bpy.data.objects if o.name.startswith("SR.")]:
+        me = o.data
+        bpy.data.objects.remove(o)
+        if me and me.users == 0:
+            bpy.data.meshes.remove(me)
+    cfg = B.get("shooter_ramp")
+    if not cfg:
+        return
+    rp, lp = pack_part(cfg["ramp"]), pack_part(cfg["landing"])
+    steel = next((m for m in bpy.data.materials if m.get("vlm_rule") == "steel"), None)
+    if not rp or not lp or steel is None:
+        note(f"WARNING: shooter_ramp: {cfg['ramp']} / {cfg['landing']} or the 'steel' material rule not found; no ramp in the bake")
+        return
+    dps = [d["center"] for d in rp["dragpoints"]]
+    xc, w = dps[0]["x"] * S, rp["width_bottom"] / 2 * S
+    xl, xr = xc - w, xc + w
+    y0, y1 = -dps[0]["y"] * S, -dps[-1]["y"] * S            # low end, crease
+    z0, z1 = rp["height_bottom"] * S, rp["height_top"] * S
+    def z_at(y):
+        return z0 + (z1 - z0) * min(max((y - y0) / (y1 - y0), 0.0), 1.0)
+    a, b = (pack_part(n)["dragpoints"] for n in cfg["lane_walls"])
+    cx = (max(d["center"]["x"] for d in a) + min(d["center"]["x"] for d in b)) / 2 * S
+    hw, ln = cfg["slot_mm"][0] / 2000, cfg["slot_mm"][1] / 1000
+    left = [(cx - hw * k, y0 + ln * d) for d, k in _RAMP_SLOT]
+    right = [(cx + hw * k, y0 + ln * d) for d, k in reversed(_RAMP_SLOT)]
+    slope = [(xl, y1), (xl, y0)] + left + right + [(xr, y0), (xr, y1)]
+    # landing: the wall's left side as a smooth curve from the crease to its far point
+    pts = sorted(((d["center"]["x"] * S, -d["center"]["y"] * S) for d in lp["dragpoints"]), key=lambda p: (p[1], p[0]))
+    far = pts[-1]
+    side = [p for p in pts if p[1] > y1 + 0.002 and p != far]
+    P = [(xl, y1)] + side + [far]
+    curve = []
+    for i in range(len(P) - 1):                              # Catmull-Rom through the wall's own points
+        q0, q1, q2, q3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for k in range(6):
+            t = k / 6
+            curve.append(tuple(0.5 * (2 * q1[c] + (q2[c] - q0[c]) * t + (2 * q0[c] - 5 * q1[c] + 4 * q2[c] - q3[c]) * t * t
+                                      + (3 * q1[c] - q0[c] - 3 * q2[c] + q3[c]) * t ** 3) for c in (0, 1)))
+    curve.append(far)
+    over = cfg.get("landing_edge")
+    if over:                                                 # drawn edge: over the rail beside the landing
+        curve = [(xl, y1)] + [(x * S, -y * S) for x, y in over]
+        far = curve[-1]
+    sheet, gap = cfg.get("sheet_mm", 1.24) / 1000, cfg.get("fold_gap_mm", 1.6) / 1000
+    bm = bmesh.new()
+    top = [bm.verts.new((x, y, z_at(y))) for x, y in slope]
+    bot = [bm.verts.new((x, y, max(z_at(y) - sheet, 0.00005))) for x, y in slope]
+    n = len(slope)
+    bm.faces.new(top)
+    for i in range(n - 1):                                   # sheet edges all round except the crease
+        bm.faces.new((top[i], bot[i], bot[i + 1], top[i + 1]))
+    n_edge = len(curve) if over else 0                       # vertices along the drawn edge: sheet thickness only, no fold
+    lt = [top[0]] + [bm.verts.new((x, y, z1)) for x, y in curve[1:]] + ([] if far[0] >= xr - 0.0005 else [bm.verts.new((xr, far[1], z1))]) + [top[-1]]
+    bm.faces.new(lt)
+    lb = [bm.verts.new((v.co.x, v.co.y, z1 - sheet if i < n_edge else gap)) for i, v in enumerate(lt)]
+    for i in range(len(lt) - 1):                             # folded edges
+        bm.faces.new((lt[i], lb[i], lb[i + 1], lt[i + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum(f.normal.z for f in bm.faces if abs(f.normal.z) > 0.5) < 0:
+        for f in bm.faces:
+            f.normal_flip()
+    me = bpy.data.meshes.new("SR.ShooterRamp")
+    uvl = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        f.smooth = True
+        for l in f.loops:
+            l[uvl].uv = (l.vert.co.x * 4, l.vert.co.y * 4)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(steel)
+    o = bpy.data.objects.new("SR.ShooterRamp", me)
+    col("Parts", col("VLM.Bake")).objects.link(o)
+    o.vlmSettings.vpx_object = ""
+    md = o.modifiers.new("Bevel", "BEVEL")                    # Spider-Man's metal: 0.127 mm, 30 deg
+    md.width, md.segments, md.limit_method, md.angle_limit = 0.000127, 1, "ANGLE", math.radians(30)
+    md = o.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+    md.keep_sharp = True
+    note(f"shooter ramp: {(y1 - y0) * 1000:.0f} mm slope to {z1 * 1000:.1f} mm, landing {(far[1] - y1) * 1000:.0f} mm, "
+         f"slot {hw * 2000:.1f} x {ln * 1000:.0f} mm, {steel.name}")
+
+
 def setup_light_boxes():
     """spec blender.light_boxes: a box behind a translucent panel, around the bulbs that light it,
     as in a real backbox: matte white inside (light that misses the panel bounces back onto it),
@@ -3681,6 +4014,102 @@ def setup_sling_switches():
     note("sling leaf switches: 2 at each of " + ", ".join(done))
 
 
+def _slot_outline(o, length, front, back, corner, seg=6, grow=(0.0, 0.0)):
+    """Rounded rectangle round a target's origin in table space (metres): `length` along its local x
+    (+ grow at the -x / +x end), from -front to +back along its local y."""
+    x0, x1, y0, y1 = -length / 2 - grow[0], length / 2 + grow[1], -front, back
+    r = min(corner, (x1 - x0) / 2, (y1 - y0) / 2)
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)):
+        for k in range(seg + 1):
+            a = math.radians(a0 + 90 * k / seg)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    rot = mathutils.Matrix.Rotation(o.matrix_world.to_euler().z, 2)
+    c = o.matrix_world.translation.xy
+    return [tuple(c + rot @ mathutils.Vector(p)) for p in pts]
+
+
+def _union_outline(a, b):
+    """Outline of the union of two overlapping polygons (table space)."""
+    tmp = []
+    for i, poly in enumerate((a, b)):
+        o = bpy.data.objects.new(f"CO.tmp{i}", build_prism(f"CO.tmp{i}", poly, 0.01, 0.02, None))
+        bpy.context.scene.collection.objects.link(o)
+        tmp.append(o)
+    md = tmp[0].modifiers.new("u", "BOOLEAN")
+    md.operation, md.solver, md.object = "UNION", "EXACT", tmp[1]
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(tmp[0].evaluated_get(dg), depsgraph=dg)
+    u = bpy.data.objects.new("CO.tmpu", me)
+    loops, _ = _top_loops(u)
+    bpy.data.objects.remove(u)
+    bpy.data.meshes.remove(me)
+    for o in tmp:
+        m = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(m)
+    return loops
+
+
+def _bank_cutouts(cfg, under, back_mat, depth):
+    """spec cutouts.banks: one long cutout per bank of targets, walls in the library liner's wood."""
+    banks = cfg.get("banks") or {}
+    if not banks:
+        return
+    lib_me, _ = _liner_mesh(cfg.get("library"), cfg.get("bank_liner", "CutOut - Rect"))
+    wall_mat = next(m for m in lib_me.materials if m)
+    corner = cfg.get("bank_corner_mm", 1.7) / 1000
+    done = []
+    for name, b in banks.items():
+        objs = [bpy.data.objects.get(n) for n in b["targets"]]
+        j = bpy.data.objects.get(b["join"]) if b.get("join") else None
+        if None in objs or (b.get("join") and j is None):
+            note(f"WARNING: cutouts: bank {name}: target(s) not found, no cutout")
+            continue
+        L, fr, bk = (v / 1000 for v in b["slot_mm"])
+        near = min(objs, key=lambda o: (o.matrix_world.translation - j.matrix_world.translation).length) if j else None
+        pts = []
+        for o in objs:
+            grow = (0.0, 0.0)
+            if o is near:                                  # reach into the joined target's slot
+                ax = mathutils.Matrix.Rotation(o.matrix_world.to_euler().z, 2) @ mathutils.Vector((1, 0))
+                e = b.get("overlap_mm", 5) / 1000
+                grow = (0.0, e) if ax.dot((j.matrix_world.translation - o.matrix_world.translation).xy) > 0 else (e, 0.0)
+            pts += _slot_outline(o, L, fr, bk, corner, grow=grow)
+        poly = [tuple(p) for p in _hull([mathutils.Vector(p) for p in pts])]
+        if j is not None:
+            loops = _union_outline(poly, _slot_outline(j, L, fr, bk, corner))
+            if len(loops) != 1:
+                note(f"WARNING: cutouts: bank {name}: the joined slot gave {len(loops)} outlines, expected 1")
+            poly = loops[0]
+        _CUTOUT_POLYS.append(poly)
+        me = build_prism(f"CO.bank.{name}", poly, -0.00005, 0.0127, wall_mat, walls_only=True, cap_bottom=False)
+        uv = (me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")).data
+        run, acc = {}, 0.0                                 # library liner's layout: u = depth, v along the wall
+        for i, p in enumerate(poly):
+            run[i] = acc
+            q = poly[(i + 1) % len(poly)]
+            acc += math.hypot(q[0] - p[0], q[1] - p[1])
+        n = len(poly)
+        for f in me.polygons:
+            for li in f.loop_indices:
+                v = me.loops[li].vertex_index
+                uv[li].uv = (0.607 if v < n else 0.375, run[v % n] * 6.0)
+        o = bpy.data.objects.new(f"CO.bank.{name}", me)
+        bx = [p[0] for p in poly]; by = [p[1] for p in poly]
+        pad = 0.002
+        bme = bpy.data.meshes.new(f"CO.bank.{name}.Back")
+        bme.from_pydata([(min(bx) - pad, min(by) - pad, -depth), (max(bx) + pad, min(by) - pad, -depth),
+                         (max(bx) + pad, max(by) + pad, -depth), (min(bx) - pad, max(by) + pad, -depth)], [], [(0, 1, 2, 3)])
+        bme.materials.append(back_mat)
+        for x in (o, bpy.data.objects.new(f"CO.bank.{name}.Back", bme)):
+            under.objects.link(x)
+            x.vlmSettings.vpx_object = ""
+        done.append(f"{name} ({len(objs) + bool(j)} targets, {acc * 500:.0f} mm half round)")
+    note("bank cutouts: " + ", ".join(done))
+
+
 def setup_cutouts():
     """spec blender.cutouts: wood-grain library liners in real playfield holes under drop targets, standup
     targets, rollovers, sling arms and kickers (Switches.blend / Kickers.blend 'Cutout - *').
@@ -3780,6 +4209,7 @@ def setup_cutouts():
         counts.append(f"{g['liner']} x{n}" + (f" ({g['size_mm'][0]} x {g['size_mm'][1]} mm)" if g.get("size_mm") else
                                               " (fitted to each part)" if fit else f" ({w0 * 1000:.1f} x {d0 * 1000:.1f} mm)"))
     note("playfield cutouts: " + ", ".join(counts))
+    _bank_cutouts(cfg, under, back_mat, depth)
 
 
 def _cutout_mask_image():
@@ -4919,6 +5349,8 @@ def main():
     setup_plastic_glow()
     setup_translucent_panels()
     setup_light_boxes()
+    setup_apron()
+    setup_shooter_ramp()
     setup_toy_glow()
     apply_material_tweaks()
     setup_unwrapped()

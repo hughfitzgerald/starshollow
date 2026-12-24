@@ -53,7 +53,7 @@
   "reflection_enabled": true,
   "friction": 0.30000001192092896,
   "scatter": 0.0,
-  "visible": true,
+  "visible": false,
   "threshold": 2.0,
   "type": 0,
   "width_bottom": 68.0,

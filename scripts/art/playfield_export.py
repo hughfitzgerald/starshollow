@@ -8,6 +8,7 @@
 # ///
 
 import argparse
+import json
 import os
 import shutil
 import struct
@@ -15,9 +16,9 @@ import subprocess
 import tempfile
 
 from lxml import etree
-from PIL import Image
+from PIL import Image, ImageChops
 
-from common import NS, PLAYFIELD_SVG, TABLE_IMAGES_DIR, find_inkscape
+from common import NS, PLAYFIELD_SVG, REPO_ROOT, TABLE_IMAGES_DIR, find_inkscape
 
 filename = PLAYFIELD_SVG
 output_path = os.path.join(TABLE_IMAGES_DIR, "playfield.webp")
@@ -25,6 +26,8 @@ insert_overlay_output_path = os.path.join(TABLE_IMAGES_DIR, "playfield-insert-ov
 plastics_output_path = os.path.join(TABLE_IMAGES_DIR, "plastics.webp")
 apron_output_path = os.path.join(TABLE_IMAGES_DIR, "ApronStarsHollow.webp")
 instruction_card_output_path = os.path.join(TABLE_IMAGES_DIR, "InstructionCardStarsHollow.webp")
+# For the modelled apron of the VLM bake (spec.yaml blender.apron), not the pack: git-ignored, like build/lightmaps
+APRON_DECALS_DIR = os.path.join(REPO_ROOT, "build", "art")
 
 parser = etree.XMLParser(huge_tree=True)
 tree = etree.parse(filename, parser=parser)
@@ -75,6 +78,47 @@ def export(actions, output_path, grain_aging=False):
         if grain_aging:
             apply_grain_aging(png_path)
         Image.open(png_path).save(output_path, lossless=True)
+
+
+def render_layer(label):
+    """Render one layer over the whole page to an RGBA image."""
+    with tempfile.TemporaryDirectory() as tmp:
+        png_path = os.path.join(tmp, "layer.png")
+        inkscape(
+            filename,
+            f"--actions={show_only_actions(label)}",
+            "--export-type=png",
+            f"--export-filename={png_path}",
+            "--export-area-page",
+            "--export-overwrite",
+        )
+        image = Image.open(png_path).convert("RGBA")
+        image.load()
+        return image
+
+
+def knock_out(image, *covers):
+    """Erase image wherever the covers are opaque."""
+    alpha = image.getchannel("A")
+    for cover in covers:
+        alpha = ImageChops.multiply(alpha, ImageChops.invert(cover.getchannel("A")))
+    image.putalpha(alpha)
+    return image
+
+
+def export_insert_overlay(output_path):
+    """Insert outlines, stars and text, in print order.
+
+    The overlay is laid over the finished playfield, so what should cover it has to be knocked out of it:
+    bare wood carries no ink at all, and the table decals are printed over the outlines and stars (not over the text).
+    The wood is the uncut one, so no outline is left on an insert where it reaches into the wood.
+    """
+    wood = render_layer("bare wood")
+    overlay = render_layer("masks")
+    overlay.alpha_composite(render_layer("insert stars"))
+    knock_out(overlay, wood, render_layer("table decals"))
+    overlay.alpha_composite(knock_out(render_layer("insert text"), wood))
+    overlay.save(output_path, lossless=True)
 
 
 def png_size(path):
@@ -192,27 +236,28 @@ def export_apron(output_path):
 # rectangle (the same gray as the card printed on the apron) instead of the
 # soft, upscaled bitmap with its cut corners.
 INSTRUCTION_CARD_LABEL = "instruction card"
+PRICE_CARD_LABEL = "price card"  # the right card (FOR AMUSEMENT ONLY)
 INSTRUCTION_CARD_PIXELS_WIDE = 2048
 INSTRUCTION_CARD_GRAY = (159, 159, 159, 255)  # #9f9f9f, sampled from the apron card
 APRON_BITMAP_LABEL = "original apron masked"
 
 
-def instruction_card_area():
+def card_area(label):
     xpath = (
         f'//svg:g[@inkscape:groupmode="layer"][@inkscape:label="apron"]'
-        f'//svg:rect[@inkscape:label="{INSTRUCTION_CARD_LABEL}"]'
+        f'//svg:rect[@inkscape:label="{label}"]'
     )
     matches = tree.xpath(xpath, namespaces=NS)
     if len(matches) != 1:
         raise ValueError(
-            f"expected one rect labeled {INSTRUCTION_CARD_LABEL!r} in the apron "
+            f"expected one rect labeled {label!r} in the apron "
             f"layer, found {len(matches)}"
         )
     rect = matches[0]
     for element in [rect, *rect.iterancestors()]:
         if element.get("transform"):
             raise ValueError(
-                f"{INSTRUCTION_CARD_LABEL!r} rect (or a parent) has a transform; "
+                f"{label!r} rect (or a parent) has a transform; "
                 "apply it (Object > Transform, or ungroup) so x/y/width/height "
                 "are page coordinates"
             )
@@ -221,8 +266,9 @@ def instruction_card_area():
     return (x, y, x + w, y + h)
 
 
-def export_instruction_card(output_path):
-    area = instruction_card_area()
+def render_card(label):
+    """A card as plain text on its gray, without the apron bitmap."""
+    area = card_area(label)
     width = INSTRUCTION_CARD_PIXELS_WIDE
     height = round(width * (area[3] - area[1]) / (area[2] - area[0]))
     bitmap = tree.xpath(
@@ -239,7 +285,46 @@ def export_instruction_card(output_path):
     text = export_area(actions, area, width, height)
     card = Image.new("RGBA", text.size, INSTRUCTION_CARD_GRAY)
     card.alpha_composite(text)
-    card.convert("RGB").save(output_path, lossless=True)
+    return card.convert("RGB")
+
+
+def export_instruction_card(output_path):
+    render_card(INSTRUCTION_CARD_LABEL).save(output_path, lossless=True)
+
+
+# The VLM bake models the apron (black plastic shell, cards in recesses) the way
+# VPW's Spider-Man does, and needs its print upright and sharper than the 1024 px
+# VPX texture: apron_print.png (the apron layer over black, cards blanked: they
+# are separate images), one image per card, and apron.json with where they go
+# (SVG units, y down).
+APRON_PRINT_PIXELS_WIDE = 4096
+APRON_PRINT_TOP = 840  # SVG y; the apron's side arms start at about 867
+
+
+def export_apron_decals():
+    os.makedirs(APRON_DECALS_DIR, exist_ok=True)
+    root = tree.getroot()
+    page_w, page_h = (float(v) for v in root.get("viewBox").split()[2:])
+    area = (0, APRON_PRINT_TOP, page_w, page_h)
+    scale = APRON_PRINT_PIXELS_WIDE / page_w
+    size = (APRON_PRINT_PIXELS_WIDE, round((page_h - APRON_PRINT_TOP) * scale))
+    image = Image.new("RGBA", size, (0, 0, 0, 255))
+    image.alpha_composite(export_area(show_only_actions("apron"), area, *size))
+    cards = {}
+    for label, name in (
+        (INSTRUCTION_CARD_LABEL, "apron_instruction_card.png"),
+        (PRICE_CARD_LABEL, "apron_price_card.png"),
+    ):
+        x0, y0, x1, y1 = card_area(label)
+        pad = 4
+        box = [(x0 - pad), (y0 - pad - APRON_PRINT_TOP), (x1 + pad), (y1 + pad - APRON_PRINT_TOP)]
+        box = [round(v * scale) for v in box]
+        image.paste((0, 0, 0, 255), (max(box[0], 0), max(box[1], 0), min(box[2], size[0]), min(box[3], size[1])))
+        render_card(label).save(os.path.join(APRON_DECALS_DIR, name))
+        cards[label] = {"image": name, "area": [x0, y0, x1, y1]}
+    image.convert("RGB").save(os.path.join(APRON_DECALS_DIR, "apron_print.png"))
+    with open(os.path.join(APRON_DECALS_DIR, "apron.json"), "w") as f:
+        json.dump({"page": [page_w, page_h], "print": {"image": "apron_print.png", "area": area}, "cards": cards}, f, indent=2)
 
 
 parser_cli = argparse.ArgumentParser()
@@ -252,25 +337,30 @@ args = parser_cli.parse_args()
 
 masks_id = layer_id(tree, "masks")
 targets_id = layer_id(tree, "targets")
+bare_wood_id = layer_id(tree, "bare wood")
+# Drop-target slots are cutouts, not inserts: solid wood in this image, so they don't cut anything
+drop_target_ids = ",".join(
+    tree.xpath(f'//svg:g[@id="{masks_id}"]/*[@inkscape:label="drop target"]/@id', namespaces=NS)
+)
 
 masking_actions = (
+    f"select-clear;select-by-id:{drop_target_ids};delete-selection;"
     f"select-clear;select-by-id:{masks_id};duplicate;"
     f"select-clear;select-by-id:{masks_id};object-to-path;"
     f"select-clear;select-by-selector:#{masks_id} > *;path-union;"
     f"object-set-attribute:inkscape:label,masks;object-set-attribute:id,masks_path;"
-    f"select-clear;select-by-id:masks_path,{targets_id};object-set-inverse-clip"
+    f"select-clear;select-by-id:masks_path,{targets_id},{bare_wood_id};object-set-inverse-clip"
 )
 
-playfield_actions = show_only_actions("table decals", "targets")
+# The masks cut the insert holes through "bare wood" too, so an insert that reaches into it still shows its light.
+# The cutouts themselves stay solid wood here: the real holes are cut in the VLM bake.
+playfield_actions = show_only_actions("bare wood", "table decals", "targets")
 if not args.no_mask:
     playfield_actions = f"{masking_actions};{playfield_actions}"
 
 export(playfield_actions, output_path, grain_aging=True)
 
-export(
-    show_only_actions("insert text", "masks"),
-    insert_overlay_output_path,
-)
+export_insert_overlay(insert_overlay_output_path)
 
 export(
     show_only_actions("plastics"),
@@ -280,3 +370,5 @@ export(
 export_apron(apron_output_path)
 
 export_instruction_card(instruction_card_output_path)
+
+export_apron_decals()

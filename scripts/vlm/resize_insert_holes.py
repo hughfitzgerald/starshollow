@@ -21,7 +21,7 @@ For every insert in spec.yaml `insert_holes.groups`:
     tracing as vlm_derive.py: centre, orientation, long/short size;
   - find the SVG elements that belong to it with Inkscape's --query-all bounding
     boxes: the hole shape (masks layer), the outline art (targets layer) and the
-    insert's text/graphics (insert text layer) centred on the hole;
+    insert's text/graphics (insert text and insert stars layers) centred on the hole;
   - scale all of them about the hole centre, along the hole's own axes, so the hole
     becomes library top size - margin. One affine transform per element, prepended
     to its own transform, so nothing else about the element changes.
@@ -54,7 +54,8 @@ NS = {"svg": "http://www.w3.org/2000/svg", "inkscape": "http://www.inkscape.org/
 LABEL = "{http://www.inkscape.org/namespaces/inkscape}label"
 GROUPMODE = "{http://www.inkscape.org/namespaces/inkscape}groupmode"
 VPU_MM = 0.0254 * 1.0625 / 50 * 1000     # real mm per VPX unit
-ART_LAYERS = ("masks", "targets", "insert text")
+DECAL_LAYERS = ("insert stars", "insert text")
+ART_LAYERS = ("masks", "targets", *DECAL_LAYERS)
 
 
 def die(msg):
@@ -204,7 +205,7 @@ def main():
             if lay not in ART_LAYERS:
                 continue
             ex, ey = x + bw / 2, y + bh / 2
-            lo, hi = (0.5, 2.2) if lay != "insert text" else (0.15, 2.5)   # insert decals can surround a small insert
+            lo, hi = (0.5, 2.2) if lay not in DECAL_LAYERS else (0.15, 2.5)   # insert decals can surround a small insert
             if abs(ex - cx) < max(6, 0.2 * size) and abs(ey - cy) < max(6, 0.2 * size) and lo * size < max(bw, bh) < hi * size:
                 # skip elements nested inside another matched element (transform the outer one only)
                 els.append(e)
