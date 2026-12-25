@@ -36,6 +36,14 @@ Sub CreateJDMultiballMode()
         With .EventPlayer()
             .Add "mode_jd_multiball_started", Array("base_music_stop", ModeSlideEvent("play_jdmb_mode_slide", "JESS VS. DEAN: TO THE DEATH", "SHOOT RAMPS TO SCORE"))
             .Add "initiate_jd_multiball", Array("release_scoop_hold")
+
+            ' The intro callout starts the multiball when it stops. This uses the sound's own
+            ' _stopped event, because GLF skips a sound player's EventsWhenStopped when a higher
+            ' priority sound cuts it off, and the multiball then never started.
+            ' jdmb_intro is 1 from the mode's start until then; mystery can't be collected
+            ' while it is (mystery.vbs).
+            .Add "voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1}", Array("initiate_jd_multiball")
+
             .Add "jd_multiball_end_callout_done", Array("base_music_start")
             .Add "timer_jd_multiball_end_callout_timeout_complete", Array("jd_multiball_end_callout_done")
             .Add "s_complete_left_ramp_active", Array("jess_ramp", "jackpot_sweep")
@@ -54,8 +62,14 @@ Sub CreateJDMultiballMode()
             .Add "jess_hit3_hit", Array(ScoreEvent(JDSuperJackpotScore, NoMultiplier), ScoreEvent(JDWinScore, NoMultiplier), "jess_lit:{light:4}", "jd_super_jackpot", "jd_win_score", "jess_wins")
             .Add "dean_hit3_hit", Array(ScoreEvent(JDSuperJackpotScore, NoMultiplier), ScoreEvent(JDWinScore, NoMultiplier), "dean_lit:{light:4}", "jd_super_jackpot", "jd_win_score", "dean_wins")
 
-            ' With mystery lit the mystery mode holds the ball for the award and releases it after.
-            .Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
+            ' Only there in case the intro callout never plays (the voc bus drops it if a higher
+            ' priority callout is on), as the scoop holds the ball until the multiball starts.
+            .Add "timer_jd_multiball_intro_timeout_complete{current_player.jdmb_intro==1}", Array("initiate_jd_multiball")
+
+            ' During the intro the scoop holds the ball; initiate_jd_multiball releases it.
+            ' After that, with mystery lit the mystery mode holds the ball for the award and
+            ' releases it after.
+            .Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1 and current_player.jdmb_intro==0}", Array("release_scoop_hold")
         End With
 
         With .QueueRelayPlayer()
@@ -66,6 +80,19 @@ Sub CreateJDMultiballMode()
             With .EventName("ball_ending")
                 .Post    = "jd_multiball_stop_for_drain"
                 .WaitFor = "mode_jd_multiball_stopped"
+            End With
+        End With
+
+        'Longer than the intro callout (voc_rory_deanmeetjess, 4.8s).
+        With .Timers("jd_multiball_intro_timeout")
+            .StartRunning = False
+            .Direction = "down"
+            .StartValue = 7
+            .EndValue = 0
+            .TickInterval = 1000
+            With .ControlEvents()
+                .EventName = "mode_jd_multiball_started"
+                .Action = "restart"
             End With
         End With
 
@@ -149,7 +176,6 @@ Sub CreateJDMultiballMode()
             With .EventName("mode_jd_multiball_started")
                 .Key = "key_voc_rory_deanmeetjess"
                 .Sound = "voc_rory_deanmeetjess"
-                .EventsWhenStopped = Array("initiate_jd_multiball")
             End With
             With .EventName("dean_ramp_callout1")
                 .Key = "key_voc_tall"
@@ -311,6 +337,16 @@ Sub CreateJDMultiballMode()
                     .String = """"""
                 End With
                 With .Variable("jd_winner")
+                    .Action = "set"
+                    .Int = 0
+                End With
+                With .Variable("jdmb_intro")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("initiate_jd_multiball")
+                With .Variable("jdmb_intro")
                     .Action = "set"
                     .Int = 0
                 End With

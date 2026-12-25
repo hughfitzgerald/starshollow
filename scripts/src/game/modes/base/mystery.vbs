@@ -21,14 +21,19 @@ Sub CreateMysteryMode()
             ' Mystery is collected in Jess/Dean and Logan multiball too: the scoop holds the ball
             ' for the award, and those modes keep running (nothing in them pauses). The one
             ' exception is Logan's win light, when the scoop is the lock-away shot instead.
-            .Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1)}", Array("select_random_mystery")
+            ' The ball that starts Jess/Dean multiball drops from the lock into the scoop: during
+            ' that intro mystery is skipped and stays lit, and the scoop holds the ball until the
+            ' multiball starts.
+            .Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1) and (modes.jd_multiball.active==False or current_player.jdmb_intro==0)}", Array("select_random_mystery")
 
             .Add "timer_mystery_show_tick{devices.timers.mystery_show.ticks == 1}", Array("award_mystery")
             .Add "timer_mystery_show_complete", Array("restart_qualify_mystery", "remove_mystery_show")
 
             ' In a multiball the scoop can't start a minigame or Logan multiball, so just kick the ball out.
             .Add "restart_qualify_mystery{modes.jd_multiball.active==False and machine.llmb_running==0}", Array("check_minigame")
-            .Add "restart_qualify_mystery{modes.jd_multiball.active==True or machine.llmb_running==1}", Array("release_scoop_hold")
+            ' Until the Jess/Dean intro is over, that mode keeps the ball and releases it when its
+            ' multiball (and ball save) starts.
+            .Add "restart_qualify_mystery{(modes.jd_multiball.active==True and current_player.jdmb_intro==0) or machine.llmb_running==1}", Array("release_scoop_hold")
 
             .Add "inlane_1_lit_hit", Array("mystery_is_ready")
             .Add "inlane_2_lit_hit", Array("mystery_is_ready")
