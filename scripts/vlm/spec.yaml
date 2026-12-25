@@ -572,12 +572,28 @@ blender:
       # straighten: from one point to the other (VPU, nearest outline points) the edge runs straight. The VPX edge left up to
       # 5 mm of the top of Wall001 (the drain's right wall) bare; Spider-Man's apron covers its walls too (24 Dec 2026).
       # right_to: its right side moved out to this x (VPU), over the 1 mm of Wall78 that showed beside the plunger cover.
-      - { part: pApron, straighten: [[850, 1744], [512, 1978]], right_to: 875.6, raise_mm: 3.3, skirt_mm: 9, bevel_mm: 1.2, print: apron, cards: [instruction card, price card] }
+      - {
+          part: pApron,
+          straighten: [[850, 1744], [512, 1978]],
+          right_to: 875.6,
+          raise_mm: 3.3,
+          skirt_mm: 9,
+          bevel_mm: 1.2,
+          print: apron,
+          cards: [instruction card, price card],
+        }
       # the plunger cover (30.8 mm high) with its own VPX art and slot
       - { part: Primitive4, skirt_mm: 4, bevel_mm: 0.8, print: vpx }
     card_recess_mm: 3.3 # Spider-Man's cards sit 3.3 mm down
     card_corner_mm: 2.5 # cut corners
-    plastic: { color: 0.019, roughness: 0.2, specular: 0.36, grain: 0.12, grain_scale: 1400 }
+    plastic:
+      {
+        color: 0.019,
+        roughness: 0.2,
+        specular: 0.36,
+        grain: 0.12,
+        grain_scale: 1400,
+      }
   # The ramp out of the shooter lane, shaped as VPW's Spider-Man has it: one steel sheet with a pointed slot cut up the
   # middle of its low end (the lane's wood shows through), sloping up to a flat landing with folded-down edges.
   # Slope, height and landing outline come from the VPX parts, which stay for collision (hidden after the bake).
@@ -588,7 +604,22 @@ blender:
     # The landing's orbit side (VPU, from the ramp up): carried past Wall011's own edge over the orbit rail beside it
     # (Wall012, 0.3 mm lower) to that rail's inner face, up to where OrbitWall starts, so no rail shows at the end of the ramp
     # (23 Dec 2026). No fold on this side: the rail stands under the edge.
-    landing_edge: [[860.3, 752.5], [876.3, 700.0], [891.0, 650.0], [902.2, 610.1], [908.9, 585.0], [913.8, 565.0], [917.5, 548.0], [920.7, 530.0], [923.0, 509.9], [924.4, 490.0], [925.3, 470.0], [925.6, 465.6], [931.0, 463.0]]
+    landing_edge:
+      [
+        [860.3, 752.5],
+        [876.3, 700.0],
+        [891.0, 650.0],
+        [902.2, 610.1],
+        [908.9, 585.0],
+        [913.8, 565.0],
+        [917.5, 548.0],
+        [920.7, 530.0],
+        [923.0, 509.9],
+        [924.4, 490.0],
+        [925.3, 470.0],
+        [925.6, 465.6],
+        [931.0, 463.0],
+      ]
     lane_walls: [Wall5top, Wall3] # the slot is centred between them
     slot_mm: [15.3, 86.4] # width at the mouth, length. Spider-Man's is 18.8 x 86.4 in a 36 mm lane; ours is 29.4 mm wide
     sheet_mm: 1.24
@@ -1410,10 +1441,18 @@ blender:
     # cut into the N insert. The liner's walls are built to the outline in the library liner's wood.
     # playfield.svg's "bare wood" strips are these outlines + 2.15 mm.
     banks:
-      JESS: { targets: [MV.T11, MV.T12, MV.T13, MV.T14], slot_mm: [27, 4.3, 6.5] }
-      DEAN: { targets: [MV.T15, MV.T16, MV.T17, MV.T18], slot_mm: [27, 4.3, 6.5] }
+      JESS:
+        { targets: [MV.T11, MV.T12, MV.T13, MV.T14], slot_mm: [27, 4.3, 6.5] }
+      DEAN:
+        { targets: [MV.T15, MV.T16, MV.T17, MV.T18], slot_mm: [27, 4.3, 6.5] }
       # TRamp1 stands across the end of the row, 0.6 mm from the next slot: joined into one L-shaped cutout
-      Stars: { targets: [MV.TRamp2, MV.TRamp3, MV.TRamp4], slot_mm: [21, 5, 5], join: MV.TRamp1, overlap_mm: 5 }
+      Stars:
+        {
+          targets: [MV.TRamp2, MV.TRamp3, MV.TRamp4],
+          slot_mm: [21, 5, 5],
+          join: MV.TRamp1,
+          overlap_mm: 5,
+        }
     bank_corner_mm: 1.7
     bank_liner: CutOut - Rect
   exclude_objects:
@@ -1459,7 +1498,7 @@ finish:
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
-  table_overrides: { tonemapper: 1, global_emission_scale: 0.35 }
+  table_overrides: { tonemapper: 1, global_emission_scale: 0.2 }
   # Lightmap colour of RGB lights (regex on the light name): this much of the way from the light's
   # colour toward white at the same brightness. A flasher dome is coloured plastic over a white
   # bulb: the light it throws is less saturated than the dome looks.
