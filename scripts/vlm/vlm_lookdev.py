@@ -216,6 +216,7 @@ def setup_view(st, height_px, samples, cabinet=True, view="top"):
                 o = trimmed_cabinet(o)
             cab.objects.link(o)
             st.set(o, "hide_render", False)
+            tint_as_in_vpx(st, o, n)
     cam_data = bpy.data.cameras.new("Lookdev.Cam")
     cam = bpy.data.objects.new("Lookdev.Cam", cam_data)
     cab.objects.link(cam)
@@ -254,6 +255,30 @@ def setup_view(st, height_px, samples, cabinet=True, view="top"):
     return cab, cam, cam_data
 
 
+def tint_as_in_vpx(st, o, part):
+    """VPX multiplies a primitive's material by the part's own colour (the purple rails and lockbar), which VLM's
+    importer ignores. Colour bytes / 255 are linear, as in the material. The coloured copy goes in teardown_view."""
+    p = os.path.join(repo_root(), "starshollow", "parts", f"{part}.json")
+    if not os.path.exists(p):
+        return
+    with open(p) as f:
+        c = json.load(f).get("color", 0xFFFFFF)
+    if c == 0xFFFFFF:
+        return
+    rgb = [(c >> shift & 255) / 255 for shift in (0, 8, 16)]
+    for slot in o.material_slots:
+        if slot.material is None or not slot.material.use_nodes:
+            continue
+        m = slot.material.copy()
+        m.name = f"Lookdev.Tint.{part}"
+        for n in m.node_tree.nodes:
+            i = n.inputs.get("Base - Color") if n.type == "GROUP" else None
+            if i:
+                i.default_value = (*(a * b for a, b in zip(i.default_value, rgb)), 1.0)
+        st.set(slot, "link", "OBJECT")
+        st.set(slot, "material", m)
+
+
 def trimmed_cabinet(src):
     """Copy of the cabinet without the lid over the top of the playfield (where the backbox
     sits on a real machine), so the top-down camera sees the whole playfield."""
@@ -281,6 +306,8 @@ def teardown_view(cab, cam, cam_data):
     bpy.data.objects.remove(cam)
     bpy.data.cameras.remove(cam_data)
     bpy.data.collections.remove(cab)      # cabinet objects stay in VPX.Import.Hidden
+    for m in [m for m in bpy.data.materials if m.name.startswith("Lookdev.Tint.")]:
+        bpy.data.materials.remove(m)
 
 
 def set_scene(st, spec, inserts):
