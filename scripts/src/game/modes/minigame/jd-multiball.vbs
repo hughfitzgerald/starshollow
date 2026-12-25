@@ -36,6 +36,16 @@ Sub CreateJDMultiballMode()
         With .EventPlayer()
             .Add "mode_jd_multiball_started", Array("base_music_stop", ModeSlideEvent("play_jdmb_mode_slide", "JESS VS. DEAN: TO THE DEATH", "SHOOT RAMPS TO SCORE"))
             .Add "initiate_jd_multiball", Array("release_scoop_hold")
+
+            ' The intro callout starts the multiball when it stops. This uses the sound's own
+            ' _stopped event, because GLF skips a sound player's EventsWhenStopped when a higher
+            ' priority sound cuts it off, as the mystery callout does when mystery is lit: the
+            ' multiball then never started. While mystery holds the scoop the start waits for
+            ' the award to finish, so the ball save isn't spent on a held ball.
+            ' jdmb_intro: 1 = callout playing, 2 = callout over but waiting for mystery, 0 = done.
+            .Add "voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1 and current_player.mystery_running!=1}", Array("initiate_jd_multiball")
+            .Add "restart_qualify_mystery{current_player.jdmb_intro==2}", Array("initiate_jd_multiball")
+
             .Add "jd_multiball_end_callout_done", Array("base_music_start")
             .Add "timer_jd_multiball_end_callout_timeout_complete", Array("jd_multiball_end_callout_done")
             .Add "s_complete_left_ramp_active", Array("jess_ramp", "jackpot_sweep")
@@ -149,7 +159,6 @@ Sub CreateJDMultiballMode()
             With .EventName("mode_jd_multiball_started")
                 .Key = "key_voc_rory_deanmeetjess"
                 .Sound = "voc_rory_deanmeetjess"
-                .EventsWhenStopped = Array("initiate_jd_multiball")
             End With
             With .EventName("dean_ramp_callout1")
                 .Key = "key_voc_tall"
@@ -311,6 +320,22 @@ Sub CreateJDMultiballMode()
                     .String = """"""
                 End With
                 With .Variable("jd_winner")
+                    .Action = "set"
+                    .Int = 0
+                End With
+                With .Variable("jdmb_intro")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1 and current_player.mystery_running==1}")
+                With .Variable("jdmb_intro")
+                    .Action = "set"
+                    .Int = 2
+                End With
+            End With
+            With .EventName("initiate_jd_multiball")
+                With .Variable("jdmb_intro")
                     .Action = "set"
                     .Int = 0
                 End With

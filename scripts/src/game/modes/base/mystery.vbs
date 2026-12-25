@@ -28,7 +28,9 @@ Sub CreateMysteryMode()
 
             ' In a multiball the scoop can't start a minigame or Logan multiball, so just kick the ball out.
             .Add "restart_qualify_mystery{modes.jd_multiball.active==False and machine.llmb_running==0}", Array("check_minigame")
-            .Add "restart_qualify_mystery{modes.jd_multiball.active==True or machine.llmb_running==1}", Array("release_scoop_hold")
+            ' Until the Jess/Dean intro is over, that mode keeps the ball and releases it when its
+            ' multiball (and ball save) starts.
+            .Add "restart_qualify_mystery{(modes.jd_multiball.active==True and current_player.jdmb_intro==0) or machine.llmb_running==1}", Array("release_scoop_hold")
 
             .Add "inlane_1_lit_hit", Array("mystery_is_ready")
             .Add "inlane_2_lit_hit", Array("mystery_is_ready")
@@ -70,6 +72,25 @@ Sub CreateMysteryMode()
         End With
 
         With .VariablePlayer()
+            ' mystery_running is 1 while the scoop holds the ball for the award
+            With .EventName("mode_mystery_started")
+                With .Variable("mystery_running")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+            With .EventName("select_random_mystery")
+                With .Variable("mystery_running")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("timer_mystery_show_complete")
+                With .Variable("mystery_running")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
             For x = 0 to UBound(mysteryAwards)
                 With .EventName("mystery_" & mysteryAwards(x).Short)
                     With .Variable("mystery_award")
