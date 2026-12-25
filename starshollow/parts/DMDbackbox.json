@@ -87,6 +87,6 @@
   "lightmap": "",
   "modulate_vs_add": 1.0,
   "render_mode": 1,
-  "render_style": 0,
+  "render_style": 1,
   "state_src_link": ""
 }
