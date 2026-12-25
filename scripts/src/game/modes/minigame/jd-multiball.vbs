@@ -39,12 +39,10 @@ Sub CreateJDMultiballMode()
 
             ' The intro callout starts the multiball when it stops. This uses the sound's own
             ' _stopped event, because GLF skips a sound player's EventsWhenStopped when a higher
-            ' priority sound cuts it off, as the mystery callout does when mystery is lit: the
-            ' multiball then never started. While mystery holds the scoop the start waits for
-            ' the award to finish, so the ball save isn't spent on a held ball.
-            ' jdmb_intro: 1 = callout playing, 2 = callout over but waiting for mystery, 0 = done.
-            .Add "voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1 and current_player.mystery_running!=1}", Array("initiate_jd_multiball")
-            .Add "restart_qualify_mystery{current_player.jdmb_intro==2}", Array("initiate_jd_multiball")
+            ' priority sound cuts it off, and the multiball then never started.
+            ' jdmb_intro is 1 from the mode's start until then; mystery can't be collected
+            ' while it is (mystery.vbs).
+            .Add "voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1}", Array("initiate_jd_multiball")
 
             .Add "jd_multiball_end_callout_done", Array("base_music_start")
             .Add "timer_jd_multiball_end_callout_timeout_complete", Array("jd_multiball_end_callout_done")
@@ -326,12 +324,6 @@ Sub CreateJDMultiballMode()
                 With .Variable("jdmb_intro")
                     .Action = "set"
                     .Int = 1
-                End With
-            End With
-            With .EventName("voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1 and current_player.mystery_running==1}")
-                With .Variable("jdmb_intro")
-                    .Action = "set"
-                    .Int = 2
                 End With
             End With
             With .EventName("initiate_jd_multiball")

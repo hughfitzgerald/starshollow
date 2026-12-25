@@ -21,7 +21,10 @@ Sub CreateMysteryMode()
             ' Mystery is collected in Jess/Dean and Logan multiball too: the scoop holds the ball
             ' for the award, and those modes keep running (nothing in them pauses). The one
             ' exception is Logan's win light, when the scoop is the lock-away shot instead.
-            .Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1)}", Array("select_random_mystery")
+            ' The ball that starts Jess/Dean multiball drops from the lock into the scoop: during
+            ' that intro mystery is skipped and stays lit, and the scoop holds the ball until the
+            ' multiball starts.
+            .Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1) and (modes.jd_multiball.active==False or current_player.jdmb_intro==0)}", Array("select_random_mystery")
 
             .Add "timer_mystery_show_tick{devices.timers.mystery_show.ticks == 1}", Array("award_mystery")
             .Add "timer_mystery_show_complete", Array("restart_qualify_mystery", "remove_mystery_show")
@@ -72,25 +75,6 @@ Sub CreateMysteryMode()
         End With
 
         With .VariablePlayer()
-            ' mystery_running is 1 while the scoop holds the ball for the award
-            With .EventName("mode_mystery_started")
-                With .Variable("mystery_running")
-                    .Action = "set"
-                    .Int = 0
-                End With
-            End With
-            With .EventName("select_random_mystery")
-                With .Variable("mystery_running")
-                    .Action = "set"
-                    .Int = 1
-                End With
-            End With
-            With .EventName("timer_mystery_show_complete")
-                With .Variable("mystery_running")
-                    .Action = "set"
-                    .Int = 0
-                End With
-            End With
             For x = 0 to UBound(mysteryAwards)
                 With .EventName("mystery_" & mysteryAwards(x).Short)
                     With .Variable("mystery_award")
