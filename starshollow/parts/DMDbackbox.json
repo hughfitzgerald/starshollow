@@ -78,7 +78,7 @@
   "glass_ambient": 0,
   "glass_pad_bottom": 0.0,
   "glass_pad_left": 0.0,
-  "glass_roughness": 0.0,
+  "glass_roughness": 0.3,
   "glass_pad_right": 0.0,
   "glass_pad_top": 0.0,
   "image_b": "",

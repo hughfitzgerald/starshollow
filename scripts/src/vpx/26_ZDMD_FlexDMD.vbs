@@ -91,7 +91,8 @@ Sub Flex_Init
 		.Clear = True
 		.Run = True
 	End With
-	DMDbackbox.Color = FlexDMD.Color
+	DMDbackbox.Color = vbWhite
+	' DMDbackbox.Color = FlexDMD.Color
 	DMDPlayfield.Color = FlexDMD.Color
 
 	' The group every scene is shown in. It has to be the Stage's first
