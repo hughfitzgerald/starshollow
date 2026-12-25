@@ -62,8 +62,14 @@ Sub CreateJDMultiballMode()
             .Add "jess_hit3_hit", Array(ScoreEvent(JDSuperJackpotScore, NoMultiplier), ScoreEvent(JDWinScore, NoMultiplier), "jess_lit:{light:4}", "jd_super_jackpot", "jd_win_score", "jess_wins")
             .Add "dean_hit3_hit", Array(ScoreEvent(JDSuperJackpotScore, NoMultiplier), ScoreEvent(JDWinScore, NoMultiplier), "dean_lit:{light:4}", "jd_super_jackpot", "jd_win_score", "dean_wins")
 
-            ' With mystery lit the mystery mode holds the ball for the award and releases it after.
-            .Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1}", Array("release_scoop_hold")
+            ' Only there in case the intro callout never plays (the voc bus drops it if a higher
+            ' priority callout is on), as the scoop holds the ball until the multiball starts.
+            .Add "timer_jd_multiball_intro_timeout_complete{current_player.jdmb_intro==1}", Array("initiate_jd_multiball")
+
+            ' During the intro the scoop holds the ball; initiate_jd_multiball releases it.
+            ' After that, with mystery lit the mystery mode holds the ball for the award and
+            ' releases it after.
+            .Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1 and current_player.jdmb_intro==0}", Array("release_scoop_hold")
         End With
 
         With .QueueRelayPlayer()
@@ -74,6 +80,19 @@ Sub CreateJDMultiballMode()
             With .EventName("ball_ending")
                 .Post    = "jd_multiball_stop_for_drain"
                 .WaitFor = "mode_jd_multiball_stopped"
+            End With
+        End With
+
+        'Longer than the intro callout (voc_rory_deanmeetjess, 4.8s).
+        With .Timers("jd_multiball_intro_timeout")
+            .StartRunning = False
+            .Direction = "down"
+            .StartValue = 7
+            .EndValue = 0
+            .TickInterval = 1000
+            With .ControlEvents()
+                .EventName = "mode_jd_multiball_started"
+                .Action = "restart"
             End With
         End With
 
