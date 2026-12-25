@@ -20,6 +20,7 @@
 - playfield reflections of back wall lights look like bare bulbs and not bulbs behind frosted glass — so it looks super weird.... either fix that so the reflection is of the frosted glass or turn off the reflections for those lightmaps??? not sure how to proceed with that
 - check which randomeventplayers do force different/force all... roaming jackpot for founders day punch should be force different but not force all... diverter direction should be neither force different nor force all... other examples?
 - add those images from I23 as posters on the wall of the VR Room!!
+- the GI that's underneath the clear ramp needs a bulb (and a fixture, too? not sure what it should look like exactly)
 
 ---
 
