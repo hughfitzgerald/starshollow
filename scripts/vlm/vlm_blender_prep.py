@@ -3248,6 +3248,15 @@ def _top_loops(o):
     return sorted(loops, key=area, reverse=True), zt
 
 
+def _straighten(loop, a, b):
+    """The outline with the shorter way round between its points nearest a and b replaced by a straight edge."""
+    i, j = sorted(min(range(len(loop)), key=lambda k: (loop[k][0] - x) ** 2 + (loop[k][1] - y) ** 2) for x, y in (a, b))
+    def length(pts):
+        return sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+    inner, outer = loop[i:j + 1], loop[j:] + loop[:i + 1]
+    return outer if length(inner) < length(outer) else inner
+
+
 def _apron_plastic(cfg):
     """Black moulded plastic with a fine grain (Spider-Man's apron_plastic: base 0.019, bump on the grain)."""
     m = bpy.data.materials.get("VLM Apron Plastic") or bpy.data.materials.new("VLM Apron Plastic")
@@ -3345,6 +3354,11 @@ def setup_apron():
             scene.objects.link(o)
             tmp.append(o)
             return o
+        if sh.get("straighten"):
+            loops[0] = _straighten(loops[0], *[(x * S, -y * S) for x, y in sh["straighten"]])
+        if sh.get("right_to"):                            # only the straight side: points within 1 mm of the outermost
+            xm = max(x for x, _ in loops[0])
+            loops[0] = [(sh["right_to"] * S if x > xm - 0.001 else x, y) for x, y in loops[0]]
         body = prism("AP.tmp.body", loops[0], zt, zt - skirt)
         rects = {}
         cutters = [prism(f"AP.tmp.hole{i}", lp, zt + 0.01, zt - skirt - 0.01) for i, lp in enumerate(loops[1:])]

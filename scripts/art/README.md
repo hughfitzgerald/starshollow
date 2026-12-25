@@ -14,6 +14,7 @@ common.py             shared paths, namespaces, Inkscape lookup
 playfield_export.py   playfield.svg -> playfield / insert overlay / plastics / apron / instruction card / plunger cover webps,
                       and build/art/ (print + cards for the VLM bake's modelled apron)
 cabinet_export.py     cabinet.svg -> Pincab_Backbox.webp, Pincab_Cabinet.webp
+apron_guides.py       apron edge, card cutouts and safe areas -> locked "apron guides" layer in playfield.svg
 plastics_to_svg.py    VPX plastics -> outline + fill layers in playfield.svg
 gi_lightmaps_render.py  GI glow blobs -> build/lightmaps/LM_giNNN.png (then ../gi_lighting.py lightmaps)
 backwall_lightmaps.py   backwall glow blobs -> build/lightmaps -> backwall flashers
@@ -21,7 +22,7 @@ set_light_radius.py   insert hole sizes in playfield.svg -> light_radius on the 
 unembed.py            move embedded bitmaps out to svg/images/; --check for CI / pre-commit
 ```
 
-npm scripts (run from `scripts/`): `svg-to-playfield`, `svg-to-cabinet`, `plastics-to-svg`,
+npm scripts (run from `scripts/`): `svg-to-playfield`, `svg-to-cabinet`, `apron-guides`, `plastics-to-svg`,
 `gi-lightmaps-init`, `gi-lightmaps-render`, `backwall-lightmaps`,
 `svg-unembed`, `svg-check`.
 
@@ -82,12 +83,38 @@ Wood texture: *Natural-Maple* from the
 Blender Pinball Parts library (`pinball-parts-main/Shared/textures`,
 CC BY-SA 4.0), cropped and brightened; the library's cutout liners use it too.
 
+## Apron (playfield.svg, layers "apron" and "apron guides")
+
+Draw in "apron". The locked "apron guides" layer over it is never exported; hide it with its eye icon to see the art bare.
+
+- Red, "cut off": past the apron's edge, or in the band round a card (2.5 units) that the export blanks for the bake's
+  card recesses. A card's own corners are cut too.
+- Amber, "rounded edge": on the apron, but on the baked shell's bevel.
+- Dashed green, "safe areas": left triangle, logo, right triangle. Keep art inside them.
+
+The art on the cards is not cut by the band: each card is its own image, the size of its rect.
+
+`npm run svg-to-playfield -- --apron-only` exports just the apron images. Every export prints a warning when something
+drawn on the apron (cards aside) reaches the red.
+Everything on the apron is shapes and text; the generic Williams art it started from is hidden ("original apron masked").
+Colors: #5a2380 panels and #cd23be stripes, on the plunger cover too, and #d8b4ff text. The bake shows ink as bare
+black plastic when its brightest channel is below about #62 (`_apron_nodes`), so #3a1846 came out nearly black.
+The side rail covers the apron's first 4 units on the left: the left card and triangle start at x 10, for the same
+6 units of visible margin as on the right. The black band between triangles and cards is 10.4 units (11 mm; VPW's
+Spider-Man has 12).
+The guides come from `pApron`, the "instruction card" and "price card" rects and `blender.apron` in
+`scripts/vlm/spec.yaml`: run `npm run apron-guides` after changing any of them.
+
+VPX's own apron (not the bake's) shows the art about 9 units nearer the player than it lies in the SVG, because of
+the mesh's UVs. The guides use whichever edge is stricter.
+
 ## Plunger cover (playfield.svg, layer "plunger cover")
 
 Shown where the cover (`Primitive4`) sits on the table. Its sublayers:
 
 - "plunger cover graphics": the only one to edit. What runs past the cover's edge is
-  cut off, and where nothing is drawn the cover is black.
+  cut off, and where nothing is drawn the cover is black. Keep the art between x 438 and 473:
+  the apron covers what is left of that and the side rail what is right of it.
 - "bevel and cutout (added by export)": locked preview of the bevel, slot rim and
   screw (`plunger-cover-shading.png`). The export lays the same bitmap over the graphics.
 - "original PlungerCover art": hidden and locked, the texture the graphics were traced from.

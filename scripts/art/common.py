@@ -28,6 +28,13 @@ INK_NS = "http://www.inkscape.org/namespaces/inkscape"
 XLINK_NS = "http://www.w3.org/1999/xlink"
 NS = {"svg": SVG_NS, "inkscape": INK_NS}
 
+# The apron layer of playfield.svg, in SVG units: the square that becomes ApronStarsHollow.webp, and how far round
+# each card the export blanks the print for the VLM bake (the recess's rounded rim is 1.1, the bitmap's gray 0.5)
+APRON_ART_X = -7.7104774
+APRON_ART_Y = 841
+APRON_ART_SIZE = 446.35031
+APRON_CARD_CLEARANCE = 2.5
+
 INKSCAPE_APP = "/Applications/Inkscape.app/Contents/MacOS/inkscape"
 
 

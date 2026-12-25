@@ -569,7 +569,10 @@ blender:
       # raise_mm: shell top above the VPX top (35.3 mm). 3.3 puts the recessed cards at the VPX apron's own height,
       # clear of the metal walls under it (Wall78 / Wall001: at 0 they came up through the recesses).
       # skirt_mm: shell height. 9 keeps its underside above the 27 mm ball.
-      - { part: pApron, raise_mm: 3.3, skirt_mm: 9, bevel_mm: 1.2, print: apron, cards: [instruction card, price card] }
+      # straighten: from one point to the other (VPU, nearest outline points) the edge runs straight. The VPX edge left up to
+      # 5 mm of the top of Wall001 (the drain's right wall) bare; Spider-Man's apron covers its walls too (24 Dec 2026).
+      # right_to: its right side moved out to this x (VPU), over the 1 mm of Wall78 that showed beside the plunger cover.
+      - { part: pApron, straighten: [[850, 1744], [512, 1978]], right_to: 875.6, raise_mm: 3.3, skirt_mm: 9, bevel_mm: 1.2, print: apron, cards: [instruction card, price card] }
       # the plunger cover (30.8 mm high) with its own VPX art and slot
       - { part: Primitive4, skirt_mm: 4, bevel_mm: 0.8, print: vpx }
     card_recess_mm: 3.3 # Spider-Man's cards sit 3.3 mm down

@@ -19,7 +19,19 @@ import tempfile
 from lxml import etree
 from PIL import Image, ImageChops
 
-from common import NS, PLAYFIELD_SVG, REPO_ROOT, SVG_DIR, TABLE_IMAGES_DIR, absolutize_image_hrefs, find_inkscape
+from common import (
+    APRON_ART_SIZE,
+    APRON_ART_X,
+    APRON_ART_Y,
+    APRON_CARD_CLEARANCE,
+    NS,
+    PLAYFIELD_SVG,
+    REPO_ROOT,
+    SVG_DIR,
+    TABLE_IMAGES_DIR,
+    absolutize_image_hrefs,
+    find_inkscape,
+)
 
 filename = PLAYFIELD_SVG
 output_path = os.path.join(TABLE_IMAGES_DIR, "playfield.webp")
@@ -184,13 +196,10 @@ def apply_grain_aging(png_path):
         )
 
 
-# The apron layer holds ApronGenericWilliams.webp (1024x1024) placed as
-# <image x=APRON_X y=APRON_Y width=height=APRON_SIZE transform="rotate(-90)">,
-# i.e. turned 90 degrees counter-clockwise onto the page. Exporting that square
+# The apron layer holds (hidden) ApronGenericWilliams.webp (1024x1024), the
+# original art, as an <image> turned 90 degrees counter-clockwise onto the page, over the square
+# APRON_ART_X, APRON_ART_Y, APRON_ART_SIZE (common.py). Exporting that square
 # and turning it back clockwise reproduces the texture layout VPX expects.
-APRON_X = -1287.3503
-APRON_Y = -7.7104774
-APRON_SIZE = 446.35031
 APRON_PIXELS = 1024
 PX_PER_MM = 96 / 25.4  # --export-area takes px at 96 dpi, not document mm
 
@@ -215,12 +224,7 @@ def export_area(actions, area, width, height, svg=filename):
 
 
 def export_apron(output_path):
-    area = (
-        APRON_Y,
-        -APRON_X - APRON_SIZE,
-        APRON_Y + APRON_SIZE,
-        -APRON_X,
-    )
+    area = (APRON_ART_X, APRON_ART_Y, APRON_ART_X + APRON_ART_SIZE, APRON_ART_Y + APRON_ART_SIZE)
     art = export_area(
         show_only_actions("apron"), area, APRON_PIXELS, APRON_PIXELS
     ).transpose(Image.Transpose.ROTATE_270)
@@ -234,14 +238,13 @@ def export_apron(output_path):
 # area of the apron layer rendered at a higher resolution, so every bit of
 # card text drawn on the apron lands in both images with no second copy to
 # keep in sync. Unlike the apron texture, the card is upright (not rotated),
-# and the apron bitmap is hidden so the text sits on a plain, full-bleed gray
-# rectangle (the same gray as the card printed on the apron) instead of the
-# soft, upscaled bitmap with its cut corners.
+# and its gray (the same as the "... paper" shapes in the apron layer) runs
+# full-bleed under their cut corners.
 INSTRUCTION_CARD_LABEL = "instruction card"
 PRICE_CARD_LABEL = "price card"  # the right card (FOR AMUSEMENT ONLY)
+APRON_BLACK_LABEL = "black apron"
 INSTRUCTION_CARD_PIXELS_WIDE = 2048
-INSTRUCTION_CARD_GRAY = (159, 159, 159, 255)  # #9f9f9f, sampled from the apron card
-APRON_BITMAP_LABEL = "original apron masked"
+INSTRUCTION_CARD_GRAY = (159, 159, 159, 255)  # #9f9f9f
 
 
 def card_area(label):
@@ -269,21 +272,14 @@ def card_area(label):
 
 
 def render_card(label):
-    """A card as plain text on its gray, without the apron bitmap."""
+    """A card as plain text on its gray, without the cut corners."""
     area = card_area(label)
     width = INSTRUCTION_CARD_PIXELS_WIDE
     height = round(width * (area[3] - area[1]) / (area[2] - area[0]))
-    bitmap = tree.xpath(
-        f'//svg:image[@inkscape:label="{APRON_BITMAP_LABEL}"]', namespaces=NS
-    )
-    if len(bitmap) != 1:
-        raise ValueError(
-            f"expected one image labeled {APRON_BITMAP_LABEL!r}, found {len(bitmap)}"
-        )
-    actions = (
-        f"{show_only_actions('apron')};"
-        f"select-clear;select-by-id:{bitmap[0].get('id')};selection-hide"
-    )
+    black = tree.xpath(f'//svg:path[@inkscape:label="{APRON_BLACK_LABEL}"]/@id', namespaces=NS)
+    actions = show_only_actions("apron")
+    if black:  # or it shows in the card's cut corners
+        actions += f";select-clear;select-by-id:{','.join(black)};selection-hide"
     text = export_area(actions, area, width, height)
     card = Image.new("RGBA", text.size, INSTRUCTION_CARD_GRAY)
     card.alpha_composite(text)
@@ -318,7 +314,7 @@ def export_apron_decals():
         (PRICE_CARD_LABEL, "apron_price_card.png"),
     ):
         x0, y0, x1, y1 = card_area(label)
-        pad = 4
+        pad = APRON_CARD_CLEARANCE  # shown red in the SVG's "apron guides" layer
         box = [(x0 - pad), (y0 - pad - APRON_PRINT_TOP), (x1 + pad), (y1 + pad - APRON_PRINT_TOP)]
         box = [round(v * scale) for v in box]
         image.paste((0, 0, 0, 255), (max(box[0], 0), max(box[1], 0), min(box[2], size[0]), min(box[3], size[1])))
@@ -327,6 +323,30 @@ def export_apron_decals():
     image.convert("RGB").save(os.path.join(APRON_DECALS_DIR, "apron_print.png"))
     with open(os.path.join(APRON_DECALS_DIR, "apron.json"), "w") as f:
         json.dump({"page": [page_w, page_h], "print": {"image": "apron_print.png", "area": area}, "cards": cards}, f, indent=2)
+
+
+def warn_about_cut_off_apron_art():
+    """Say so if anything drawn on the apron, cards aside, reaches into the red of the "apron guides" layer."""
+    with tempfile.TemporaryDirectory() as tmp:
+        svg = os.path.join(tmp, "cut-off.svg")
+        only_layer_svg("cut off", svg)
+        area = (APRON_ART_X, APRON_PRINT_TOP, APRON_ART_X + APRON_ART_SIZE, float(tree.getroot().get("viewBox").split()[3]))
+        size = [round((area[2] - area[0]) * 4), round((area[3] - area[1]) * 4)]
+        red = export_area(None, area, *size, svg=svg).getchannel("A").point(lambda a: 255 if a > 90 else 0)
+    art = export_area(show_only_actions("apron"), area, *size)
+    r, g, b, alpha = art.split()
+    ink = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 40 else 0)
+    ink = ImageChops.multiply(ink, alpha.point(lambda a: 255 if a > 128 else 0))
+    for label in (INSTRUCTION_CARD_LABEL, PRICE_CARD_LABEL):  # separate images in the bake
+        x0, y0, x1, y1 = card_area(label)
+        ink.paste(0, tuple(round(v * 4) for v in (x0 - area[0], y0 - area[1], x1 - area[0], y1 - area[1])))
+    found = ImageChops.multiply(ink, red).getbbox()
+    if found:
+        x0, y0, x1, y1 = (v / 4 for v in found)
+        print(
+            f"WARNING: apron art is cut off between x {area[0] + x0:.1f} and {area[0] + x1:.1f}, "
+            f"y {area[1] + y0:.1f} and {area[1] + y1:.1f}: see the red in the \"apron guides\" layer"
+        )
 
 
 # The plunger cover (VPX part Primitive4). Only the "plunger cover graphics" sublayer is art; everything else on the
@@ -415,10 +435,27 @@ parser_cli.add_argument(
     action="store_true",
     help="only export PlungerCover.webp",
 )
+parser_cli.add_argument(
+    "--apron-only",
+    action="store_true",
+    help="only export the apron: ApronStarsHollow.webp, the instruction card and build/art/",
+)
 args = parser_cli.parse_args()
+
+
+def export_apron_images():
+    export_apron(apron_output_path)
+    export_instruction_card(instruction_card_output_path)
+    export_apron_decals()
+    warn_about_cut_off_apron_art()
+
 
 if args.plunger_cover_only:
     export_plunger_cover(plunger_cover_output_path)
+    raise SystemExit
+
+if args.apron_only:
+    export_apron_images()
     raise SystemExit
 
 masks_id = layer_id(tree, "masks")
@@ -453,10 +490,6 @@ export(
     plastics_output_path,
 )
 
-export_apron(apron_output_path)
+export_apron_images()
 
 export_plunger_cover(plunger_cover_output_path)
-
-export_instruction_card(instruction_card_output_path)
-
-export_apron_decals()
