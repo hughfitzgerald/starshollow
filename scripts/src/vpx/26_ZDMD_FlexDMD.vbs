@@ -36,7 +36,8 @@
 '    every scene lives in and can animate the change - push, fade and so
 '    on. DMDBigText's text sits on the Stage above that group, so a scene
 '    change no longer wipes it; ZFBC clears it when its slide leaves.
-'    FlexFlasher also handles DMD_GRAY scenes (see its comment).
+'    VPW's FlexFlasher is gone: the DMD flashers take the frame straight
+'    from the FlexDMD plugin (see ShowScene), not through DMDPixels.
 
 
 Dim FlexDMD	 'This is the FlexDMD object
@@ -107,13 +108,15 @@ Sub Flex_Init
     Set smallFont = FlexDMD.NewFont("FlexDMD.Resources.udmd-f4by5.fnt", vbWhite, vbWhite, 0)
     Set tinyFont = FlexDMD.NewFont("FlexDMD.Resources.teeny_tiny_pixls-5.fnt", vbWhite, vbWhite, 0)
 
-    Set hugeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f14by26.fnt", RGB(120, 120, 120), vbWhite, 0)
-    Set biggerFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f12by24.fnt", RGB(120, 120, 120), vbWhite, 0)
-	Set bigFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f7by13.fnt", RGB(120, 120, 120), vbWhite, 0)
-    Set largeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f6by12.fnt", RGB(120, 120, 120), vbWhite, 0)
-    Set mediumFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f5by7.fnt", RGB(120, 120, 120), vbWhite, 0)
-    Set smallFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f4by5.fnt", RGB(120, 120, 120), vbWhite, 0)
-    Set tinyFontDim = FlexDMD.NewFont("FlexDMD.Resources.teeny_tiny_pixls-5.fnt", RGB(120, 120, 120), vbWhite, 0)
+    ' VPX treats these greys as sRGB, so 184 is about half the light of white
+    ' (120 is under a fifth, and hard to tell from an unlit dot).
+    Set hugeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f14by26.fnt", RGB(184, 184, 184), vbWhite, 0)
+    Set biggerFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f12by24.fnt", RGB(184, 184, 184), vbWhite, 0)
+	Set bigFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f7by13.fnt", RGB(184, 184, 184), vbWhite, 0)
+    Set largeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f6by12.fnt", RGB(184, 184, 184), vbWhite, 0)
+    Set mediumFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f5by7.fnt", RGB(184, 184, 184), vbWhite, 0)
+    Set smallFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f4by5.fnt", RGB(184, 184, 184), vbWhite, 0)
+    Set tinyFontDim = FlexDMD.NewFont("FlexDMD.Resources.teeny_tiny_pixls-5.fnt", RGB(184, 184, 184), vbWhite, 0)
 	
 	' Build everything the config asked for. CreateFlexDmdDisplay is the
 	' list itself (src/game/dmd/display_config.vbs); FlexDmd_BuildScenes
@@ -150,7 +153,10 @@ Sub ShowScene(flexScene, render, transition) 'Easy wrapper to play a FlexDMD sce
 	' different modes runs in the new scene's mode from the start.
 	FlexDMD.LockRenderThread
 	FlexDMD.RenderMode = render
-	If VRroom > 0 Or FlexONPlayfield Then FlexDMD.Show = False Else FlexDMD.Show = True
+	' Always shown, in VR too: DMDbackbox and DMDPlayfield have no link or
+	' pixels of their own, so VPX draws the default DMD on them, and FlexDMD
+	' is only that while it is shown.
+	FlexDMD.Show = True
 	FlexDMD.UnlockRenderThread
 
 	' ZDTX takes the lock itself.
@@ -318,22 +324,6 @@ Sub DMDBigTextClear()
 	FlexDMD.UnlockRenderThread
 End Sub
 
-' Copies the FlexDMD frame to the DMD flashers (DMDbackbox in VR, or
-' DMDPlayfield). FlexDMD tints a DMD_GRAY scene with its .Color only on its
-' own display: DMDColoredPixels would come out white. So those scenes are
-' copied as brightness (DMDPixels) and tinted by the flasher's color, which
-' Flex_Init sets to the same .Color.
-Sub FlexFlasher 'Flex on vrroom and playfield runs this one
-	Dim DMDp, isRGB
-	isRGB = (FlexDMD.RenderMode = FlexDMD_RenderMode_DMD_RGB)
-	If isRGB Then DMDp = FlexDMD.DMDColoredPixels Else DMDp = FlexDMD.DMDPixels
-	If Not IsEmpty(DMDp) Then
-		DMDWidth = FlexDMD.Width
-		DMDHeight = FlexDMD.Height
-		If isRGB Then DMDColoredPixels = DMDp Else DMDPixels = DMDp
-	End If
-End Sub
-
 ' GLF: GetPlayerStateForPlayer / GetPlayerState return False (not 0)
 ' until something has actually set the key - which won't happen until
 ' you have a score mode. Score2Num keeps the DMD showing "0" instead of
@@ -350,8 +340,6 @@ Dim DMDFire
 ' Dim DMDBGFlash
 Sub DMDTimer_Timer 'Main FlexDMD Timer
 	If UseFlexDMD = 0 Then Exit Sub
-	If VRroom > 0 Or FlexONPlayfield Then FlexFlasher
-	
 	FlexFrame = FlexFrame + 1
 	FlexDMD.LockRenderThread
 

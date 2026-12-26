@@ -74,7 +74,7 @@ Sub DmdBuild_Score(entry)
     Set frame = FlexDMD.NewFrame("Border")
     frame.SetBounds 0, 0, 128, 32
     frame.Thickness = 1
-    frame.BorderColor = RGB(90, 90, 90)
+    frame.BorderColor = RGB(152, 152, 152)
     scene.AddActor frame
 
     Dim scoreDisplay
@@ -472,7 +472,7 @@ Sub DmdBuild_Initials(entry)
   Set frame = FlexDMD.NewFrame("Letter Border")
   frame.SetBounds 22, -2, 8, 9
   frame.Thickness = 1
-  frame.BorderColor = RGB(90, 90, 90)
+  frame.BorderColor = RGB(152, 152, 152)
   letters.AddActor frame
 
   scene.AddActor letters
@@ -995,7 +995,7 @@ Sub DmdBuild_Match(entry)
     Set frame = FlexDMD.NewFrame("Border")
     frame.SetBounds 0, 0, 128, 32
     frame.Thickness = 1
-    frame.BorderColor = RGB(90, 90, 90)
+    frame.BorderColor = RGB(152, 152, 152)
     scene.AddActor frame
 
     ' One group inset from the border; each score label fills it and is
