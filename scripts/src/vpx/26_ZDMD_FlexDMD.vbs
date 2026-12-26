@@ -108,15 +108,15 @@ Sub Flex_Init
     Set smallFont = FlexDMD.NewFont("FlexDMD.Resources.udmd-f4by5.fnt", vbWhite, vbWhite, 0)
     Set tinyFont = FlexDMD.NewFont("FlexDMD.Resources.teeny_tiny_pixls-5.fnt", vbWhite, vbWhite, 0)
 
-    ' VPX treats these greys as sRGB, so 184 is about half the light of white
+    ' VPX treats these greys as sRGB, so 184 is about half the light of white -- 160 looks good
     ' (120 is under a fifth, and hard to tell from an unlit dot).
-    Set hugeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f14by26.fnt", RGB(184, 184, 184), vbWhite, 0)
-    Set biggerFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f12by24.fnt", RGB(184, 184, 184), vbWhite, 0)
-	Set bigFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f7by13.fnt", RGB(184, 184, 184), vbWhite, 0)
-    Set largeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f6by12.fnt", RGB(184, 184, 184), vbWhite, 0)
-    Set mediumFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f5by7.fnt", RGB(184, 184, 184), vbWhite, 0)
-    Set smallFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f4by5.fnt", RGB(184, 184, 184), vbWhite, 0)
-    Set tinyFontDim = FlexDMD.NewFont("FlexDMD.Resources.teeny_tiny_pixls-5.fnt", RGB(184, 184, 184), vbWhite, 0)
+    Set hugeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f14by26.fnt", RGB(160, 160, 160), vbWhite, 0)
+    Set biggerFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f12by24.fnt", RGB(160, 160, 160), vbWhite, 0)
+	Set bigFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f7by13.fnt", RGB(160, 160, 160), vbWhite, 0)
+    Set largeFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f6by12.fnt", RGB(160, 160, 160), vbWhite, 0)
+    Set mediumFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f5by7.fnt", RGB(160, 160, 160), vbWhite, 0)
+    Set smallFontDim = FlexDMD.NewFont("FlexDMD.Resources.udmd-f4by5.fnt", RGB(160, 160, 160), vbWhite, 0)
+    Set tinyFontDim = FlexDMD.NewFont("FlexDMD.Resources.teeny_tiny_pixls-5.fnt", RGB(160, 160, 160), vbWhite, 0)
 	
 	' Build everything the config asked for. CreateFlexDmdDisplay is the
 	' list itself (src/game/dmd/display_config.vbs); FlexDmd_BuildScenes
