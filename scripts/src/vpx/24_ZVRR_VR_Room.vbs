@@ -11,8 +11,8 @@
 '     RenderingModeOverride = 2
 '
 ' The backbox shows two live things in VR:
-'   DMDbackbox           flasher in DMD mode; FlexFlasher (ZDMD) feeds it
-'                        the FlexDMD frame.
+'   DMDbackbox           flasher in DMD mode; VPX draws the default DMD
+'                        on it, which is FlexDMD (see ShowScene, ZDMD).
 '   PinCab_Backglass001  flasher in "external render" mode; VPX draws the
 '                        B2S backglass on it. It replaces PinCab_Backglass
 '                        (VPW's static example art), which is still in the
@@ -28,10 +28,8 @@ Sub InitVR()
 	' an image, so it only shows once it has one.
 	If VR_Logo.ImageA = "" Then VR_Logo.visible = False
 
-	' The DMD: on the backbox in VR, on the playfield if FlexONPlayfield
-	' asks for it, otherwise FlexDMD shows its own window.
+	' The DMD: on the backbox in VR, otherwise only in the DMD window.
 	DMDbackbox.visible = (UseFlexDMD = 1 And VRRoom > 0)
-	DMDPlayfield.visible = (UseFlexDMD = 1 And VRRoom = 0 And FlexONPlayfield)
 
 	' The VR cabinet always has its rails, whatever the Side Rails option
 	' says (that one is for real cabinets).
