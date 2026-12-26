@@ -43,15 +43,6 @@ Sub CreateMysteryMode()
             Next
         End With
 
-        With .Multiballs("add_a_ball")
-            .StartEvents = Array("add_a_ball")
-            .BallCount = 1
-            .BallCountType = "add"
-            .ShootAgain = 5000
-            .HurryUp = 3000
-            .GracePeriod = 2000
-        End With
-
         With .Timers("mystery_show")
             .StartRunning = False
             .Direction = "down"      ' Count down

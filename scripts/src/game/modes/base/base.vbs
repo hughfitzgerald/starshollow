@@ -142,6 +142,8 @@ Sub CreateBaseMode()
             ' Never multiplied, so it can't outpay a mode's own jackpot under Kim's 3x.
             .Add "lukes_mansion_hit{modes.fd_punch.active == False and (modes.dinner.active == False or current_player.shot_dinner_jackpot == 0)}", Array(ScoreEvent(LukesMansionHitScore, NoMultiplier))
 
+            .Add "scoop_eject_show_complete{current_player.add_a_ball == 1}", Array("add_a_ball")
+
             For Each bm in baseMusicArray
                 .Add bm.Name & "_start", Array("base_music_start_at_new_duration")
             Next
@@ -191,6 +193,14 @@ Sub CreateBaseMode()
             Next
         End With
 
+        With .Multiballs("add_a_ball")
+            .StartEvents = Array("add_a_ball")
+            .BallCount = 1
+            .BallCountType = "add"
+            .ShootAgain = 5000
+            .HurryUp = 3000
+            .GracePeriod = 2000
+        End With
 
         '--- Player variables ----------------------------------------------
         With .VariablePlayer()
@@ -258,6 +268,22 @@ Sub CreateBaseMode()
                     .Int = 0
                 End With
                 With .Variable("mode_lbtb_score")
+                    .Action = "set"
+                    .Int = 0
+                End With
+                With .Variable("add_a_ball")
+                    .Action = "set"
+                    .Int = 0
+                End With
+            End With
+            With .EventName("queue_add_a_ball")
+                With .Variable("add_a_ball")
+                    .Action = "set"
+                    .Int = 1
+                End With
+            End With
+            With .EventName("add_a_ball")
+                With .Variable("add_a_ball")
                     .Action = "set"
                     .Int = 0
                 End With
