@@ -28,10 +28,8 @@ Sub InitVR()
 	' an image, so it only shows once it has one.
 	If VR_Logo.ImageA = "" Then VR_Logo.visible = False
 
-	' The DMD: on the backbox in VR, on the playfield if FlexONPlayfield
-	' asks for it, otherwise only in the DMD window.
+	' The DMD: on the backbox in VR, otherwise only in the DMD window.
 	DMDbackbox.visible = (UseFlexDMD = 1 And VRRoom > 0)
-	DMDPlayfield.visible = (UseFlexDMD = 1 And VRRoom = 0 And FlexONPlayfield)
 
 	' The VR cabinet always has its rails, whatever the Side Rails option
 	' says (that one is for real cabinets).

@@ -94,7 +94,6 @@ Sub Flex_Init
 	End With
 	DMDbackbox.Color = vbWhite
 	' DMDbackbox.Color = FlexDMD.Color
-	DMDPlayfield.Color = FlexDMD.Color
 
 	' The group every scene is shown in. It has to be the Stage's first
 	' child, so that DMDBigText's text is always drawn on top of it.
@@ -153,8 +152,8 @@ Sub ShowScene(flexScene, render, transition) 'Easy wrapper to play a FlexDMD sce
 	' different modes runs in the new scene's mode from the start.
 	FlexDMD.LockRenderThread
 	FlexDMD.RenderMode = render
-	' Always shown, in VR too: DMDbackbox and DMDPlayfield have no link or
-	' pixels of their own, so VPX draws the default DMD on them, and FlexDMD
+	' Always shown, in VR too: DMDbackbox has no link or pixels of
+	' its own, so VPX draws the default DMD on it, and FlexDMD
 	' is only that while it is shown.
 	FlexDMD.Show = True
 	FlexDMD.UnlockRenderThread

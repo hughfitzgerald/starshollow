@@ -318,7 +318,6 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 - `f_FL1_`–`f_FL5_` (duplicates of `FL1`–`FL5`)
 - `bumperhighlight1/5` (alpha 10000, so ≈ 13.5 W each)
 - `Flasherbloom4`
-- `DMDPlayfield`
 - the 33 hand lightmaps `LM_Light001_backwall`…`LM_Light012_backwall` and `LM_gi006_plastics`…`LM_gi050_plastics`
 
 **Hand lightmaps.** The 21 `LM_gi*_plastics` flashers duplicate what the GI bake will produce. Set them to `visible: false` in the baked pack (§E.2). Keep the 12 `LM_Light*_backwall` as long as the backwall lights stay live.
@@ -783,7 +782,7 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
   - `GI`: `gi006`–`gi027`, `gi050`.
   - `L`: the 46 insert lights.
   - `FL`: `FL1`–`FL5`, `bbl1/5`, `bsl1/5`.
-- **Delete these lights:** `f_FL1_`–`f_FL5_`, `bumperhighlight1/5`, `Flasherbloom4`, `DMDPlayfield`, all 33 `LM_*` flasher lights, `bg_flash_*`, `bg_logo`.
+- **Delete these lights:** `f_FL1_`–`f_FL5_`, `bumperhighlight1/5`, `Flasherbloom4`, all 33 `LM_*` flasher lights, `bg_flash_*`, `bg_logo`.
 - **Hidden:** the parts listed in Phase A. (`Light001`–`012`, `SkillshotLight` and the sign lights were hidden in the first pass; all are baked in `FL` now.)
 - `bsl1/5` and `bbl1/5` → **RGB Led** on.
 - **Plastics:** keep the custom `Plastic - Print.001` (HASHED) material and the `Extrude Plastic` Geometry Nodes modifier. `Wall30` / `Wall31` look more translucent than `Wall009` / `Wall010`. They are ≈35% thicker (0.0046 vs 0.0034 m) and closer to a GI bulb. Unresolved (§9).
