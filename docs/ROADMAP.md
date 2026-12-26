@@ -21,6 +21,7 @@
 - check which randomeventplayers do force different/force all... roaming jackpot for founders day punch should be force different but not force all... diverter direction should be neither force different nor force all... other examples?
 - add those images from I23 as posters on the wall of the VR Room!!
 - the GI that's underneath the clear ramp needs a bulb (and a fixture, too? not sure what it should look like exactly)
+- additional top P0 priorities: outlanes ideas (maybe outlanes save and/or special), move add a ball so it doesn't start until the ball ejects from scoop, add short shoot again period to add a ball (especially test this on founders day punch), add 20 second restart period to Jess/Dean multiball if you shoot Luke's (you can't restart the restarted multiball, though), add 20 second restart period to Logan multiball if you shoot Logan ball (can't restart restarted multiball, and also we need to not re-raise the Logan ball drop target until the restart expires)
 
 ---
 
