@@ -51,8 +51,6 @@ Sub CreateTownMeetingMode()
             For Each shot In tm_shots
                 .Add shot.Name & "_lit_hit" & ModeOutroCondition(), Array("tm_shot_hit")
             Next
-
-            .Add "tm_reset_shots", Array("tm_shots_off","tm_start_shots")
         End With
 
         With .Timers("onestepbeyond")

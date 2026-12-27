@@ -478,6 +478,7 @@ Sub CreateFdPunchMode()
                 .Add "fd_punch_voc_12", 1
                 .Add "fd_punch_voc_13", 1
                 .Add "fd_punch_voc_14", 1
+                .Add "fd_punch_voc_15", 1
                 .ForceAll = True
                 .ForceDifferent = True
             End With
