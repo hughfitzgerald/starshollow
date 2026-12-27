@@ -15,11 +15,11 @@ RomRunning = False : RomSpoke = False
 
 ' ---- what GLF code reads directly
 Dim glf_BIP, glf_ball_audit_extra_balls, glf_gameStarted, glf_gameTilted, glf_plunger, glf_credits, glf_currentPlayer, glf_playerState
-Dim glf_ball_devices, glf_ball_holds, glf_multiball_locks, glf_modes, glf_lightNames, glf_debug_level, glf_lastEventExecutionTime, bcpController, useBCP
+Dim glf_ball_devices, glf_ball_holds, glf_multiball_locks, glf_modes, glf_lightNames, glf_lightMaps, glf_debug_level, glf_lastEventExecutionTime, bcpController, useBCP
 glf_BIP = 0 : glf_ball_audit_extra_balls = 0 : glf_gameStarted = False : glf_gameTilted = False : glf_credits = Null : glf_currentPlayer = Null
 glf_debug_level = "Info" : glf_lastEventExecutionTime = 0 : bcpController = Null : useBCP = False : glf_plunger = Null
 Set glf_ball_devices = CreateObject("Scripting.Dictionary") : Set glf_ball_holds = CreateObject("Scripting.Dictionary")
-Set glf_multiball_locks = CreateObject("Scripting.Dictionary") : Set glf_modes = CreateObject("Scripting.Dictionary") : Set glf_lightNames = CreateObject("Scripting.Dictionary")
+Set glf_multiball_locks = CreateObject("Scripting.Dictionary") : Set glf_modes = CreateObject("Scripting.Dictionary") : Set glf_lightMaps = CreateObject("Scripting.Dictionary") : Set glf_lightNames = CreateObject("Scripting.Dictionary")
 
 Class RomPlayers
 	Public Count
@@ -139,6 +139,18 @@ Sub RomSwitchUnhit(name, ball)
 	If SwLevelNames.Exists(name) Then SwSet name, False
 	If RomDeviceAt.Exists(name) Then RomDeviceAt(name).BallOut
 	If Not glf_gameTilted Then RomLocal name & "_inactive", ball
+End Sub
+' Drop and standup targets tell of a hit by dispatching <switch>_active and _inactive themselves (DTAction, STAction); every dispatched event passes here
+Sub RomSwitchEvent(evt)
+	Dim name, closed
+	If Right(evt, 7) = "_active" Then
+		name = Left(evt, Len(evt) - 7) : closed = True
+	ElseIf Right(evt, 9) = "_inactive" Then
+		name = Left(evt, Len(evt) - 9) : closed = False
+	Else
+		Exit Sub
+	End If
+	If RomSwitch.Exists(name) Then SwSet name, closed
 End Sub
 Sub RomTargetHit(name, id, drop)
 	If glf_gameTilted Then Exit Sub
