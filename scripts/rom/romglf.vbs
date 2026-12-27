@@ -171,7 +171,10 @@ Class RomBallDevice
 		If IsObject(b) Then Set Ball = b
 		Full = True
 	End Sub
-	Public Sub BallOut() : Full = False : Ball = Null : End Sub
+	Public Sub BallOut()
+		Full = False : Ball = Null
+		RomLocal "balldevice_" & Name & "_ball_exiting", Null
+	End Sub
 	Public Function HasBall() : HasBall = Full : End Function
 	Public Property Get Balls() : Balls = 0 : If Full Then Balls = 1
 	End Property

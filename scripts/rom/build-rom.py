@@ -67,6 +67,16 @@ switches = "\n".join(f"RomSwitch({q(n)}) = {v}" for n, v in m["switches"].items(
 everything = "\n".join(t for _, t in parts + front); code = re.sub(r'"[^"\n]*"', '""', everything); code = re.sub(r"'.*", "", code)
 defined = {n.lower() for n in re.findall(r"(?:^|:)[ \t]*(?:Public |Private )?(?:Default )?(?:Sub|Function|Class)[ \t]+(\w+)", code, re.I | re.M)}
 for d in re.findall(r"^\s*(?:Dim|Const|Public|Private)\s+(.*)$", code, re.M | re.I): defined |= {x.lower() for x in re.findall(r"\b(\w+)\b", d)}
+# helpers that live next to a mode or show but serve the display too (AZLookup)
+helpers = {}
+for p in glob.glob(f"{src}/game/modes/**/*.vbs", recursive=True) + [f"{src}/game/shows/general_shows.vbs", f"{src}/game/shows/backglass_shows.vbs"]:
+    text_ = read(p)
+    for x in re.finditer(r"^(?:Public |Private )?(Sub|Function)[ \t]+(\w+).*?^End \1", text_, re.M | re.S | re.I): helpers[x[2].lower()] = (p, x[0])
+while True:
+    used = {n.lower() for n in re.findall(r"(?<![.\w])([A-Za-z_]\w*)", code)}
+    want = [n for n in helpers if n in used and n not in defined and not re.fullmatch(r"create\w+(mode|shows)", n)]
+    if not want: break
+    for n in want: front.append((f"{os.path.relpath(helpers[n][0], src)}: {n}", helpers[n][1])); defined.add(n); code += "\n" + re.sub(r"'.*", "", re.sub(r'"[^"\n]*"', '""', helpers[n][1])); print("kept", n)
 # modes and shows that ConfigureGlfDevices asks for: the ROM has them
 stubs = sorted({n for n in re.findall(r"\b(Create\w+(?:Mode|Shows))\b", code) if n.lower() not in defined})
 front.append(("modes and shows are in the ROM", "\n".join(f"Sub {n}() : End Sub" for n in stubs)))
