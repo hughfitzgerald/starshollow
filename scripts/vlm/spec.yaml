@@ -418,14 +418,16 @@ blender:
           smooth: true,
           weighted_normal: true,
         }
-      # edge_glass: flat areas stay clear plastic (speckles/scratch on Plastic - Clear); edges get glass + white
-      # diffuse + 12% mirror gloss, picked by a bevel-normal edge mask (radius_mm, contrast). Gnarlybot's values were
-      # radius 8 mm, diffuse 4%; narrower and whiter since 26 Dec 2026 (the "version 3" half of lit_glass's blend).
+      # edge_glass: flat areas stay clear plastic (speckles/scratch on Plastic - Clear); edges get glass + 4% white
+      # diffuse + 12% mirror gloss, picked by a bevel-normal edge mask (radius_mm, contrast). Gnarlybot's values.
+      # Tried 26 Dec 2026 and dropped: the pinball-preservation-toolkit's glass + lit body, alpha-blended with VPX
+      # refraction (commit 727c5514). In game the outline vanished, the ramp read as a dull film, and the refraction
+      # broke up the playfield text and the wire ramps behind it. This additive recipe was preferred by everyone.
       edge_glass:
         {
-          radius_mm: 1.5,
+          radius_mm: 8.0,
           contrast: 0.004,
-          diffuse: 0.20,
+          diffuse: 0.04,
           gloss: 0.12,
           glass_ior: 1.55,
           speckles: 0.3,
@@ -435,25 +437,6 @@ blender:
       # (look-dev 14 Dec 2026, build/vlm/lookdev/gnarly/final_*.png: median opacity 0.15 vs 0.13 without it).
       # Was { amount: 0.15, translucent: 0.75 } on its own (14 Dec 2026 bake: invisible where no lightmap reached).
       haze: { amount: 0.06, translucent: 0.75 }
-      # lit_glass (26 Dec 2026): the clear-ramp recipe of dcbenji/pinball-preservation-toolkit (clear-ramp-look.md),
-      # blended with the clear plastic + edge_glass above. Glass mixed with a lit body (half Diffuse, half
-      # Translucent): body_flat on the flat areas, body_edge on edges and bends (radius_mm, contrast). The body isn't
-      # held out by the layer separator, so the bake gets a real, partial alpha and the ramp can be drawn
-      # alpha-blended with VPX's refraction (finish: material VLM.ClearRamp + the ^BM_ClearRamp$ override).
-      # blend: 0 = all toolkit, 1 = all edge_glass (heavier white edges, less visible bending). 0.25 picked from
-      # renders of 0 / 0.25 / 0.5 / 1. null turns it off. Changing any of this needs the Ramp001 renders redone.
-      lit_glass:
-        {
-          blend: 0.25,
-          body_flat: 0.07,
-          body_edge: 0.20,
-          translucent: 0.5,
-          color: 0.8,
-          radius_mm: 8.0,
-          contrast: 0.004,
-          glass_ior: 1.49,
-          glass_roughness: 0.02,
-        }
     - name: steel
       source: ~/Documents/pinball-parts-main/Shared/Materials.blend
       source_material: Metal - Steel with AO dirt
@@ -523,7 +506,7 @@ blender:
     ClearRamp: {
         is_opaque: false,
         use_static_rendering: false,
-        refraction_probe: "Ramp Refraction", # drawn alpha-blended with refraction again since 26 Dec 2026 (finish overrides)
+        refraction_probe: "", # was "Ramp Refraction" (camera-render ramp); BM_ClearRamp is additive now (finish overrides)
         refraction_thickness: 4.0,
         # Drawn after the other see-through parts. At 0, BM_Playfield (see-through pass, 'Hide parts behind' on,
         # finish.part_overrides_regex_after_bake) was drawn over the ramp wherever VPX sorted it later: the ramp
@@ -1566,11 +1549,13 @@ finish:
     # (LM_FL_Light0nn_Overlay) still reflects.
     disable_lightmaps:
       - '^LM_FL_Light0\d\d_Parts$'
-  # VPX materials added to the baked pack: a copy of an existing one (like) with fields changed.
+  # VPX materials added to the baked pack: a copy of an existing one (like), with fields changed. brightness scales
+  # its base colour (0 to 2; 1 = as `like`).
   materials:
-    # How solid the clear ramp is drawn. Multiplies the bake's own alpha; VPX shows the refracted view behind the ramp
-    # for the rest. Higher = more visible, milkier. No new bake needed: change it and run vlm-finish.
-    "VLM.ClearRamp": { like: "VLM.Bake.Active", opacity: 0.25 }
+    # The clear ramp's own material, so its room-lit outline can be made brighter or dimmer than the other bakes
+    # without a new bake: change brightness and run vlm-finish. Its lightmaps (the bulbs' light on it) don't change.
+    # It follows the room brightness like the VLM materials (VLM_RoomMtls in vlm_runtime.vbs).
+    "VLM.ClearRamp": { like: "VLM.Bake.Active", brightness: 1.0 }
   # Same, by regex on the part name, applied after part_overrides_after_bake.
   part_overrides_regex_after_bake:
     # The playfield's reflection probe lived on playfield_mesh, which the bake hides: without this the
@@ -1589,17 +1574,12 @@ finish:
     # shows behind it goes to the holdout as black), so it is drawn additively: black adds nothing, the
     # edges and glints add light, and the ball shows through. Alpha-blended it was a dark slab (test
     # renders, build/vlm/debug/ramp-*-cmp). No refraction probe: nothing to bend in an additive part.
-    # Since 26 Dec 2026 (lit_glass in the clear ramp's material) the bake has a real, partial alpha, so it is
-    # alpha-blended at the VLM.ClearRamp material's opacity, over VPX's refracted view of what is behind it (ball
-    # included). refraction_thickness (VPU) = how far that view shifts; change it and run vlm-finish, no new bake.
-    # Depth mask off, or the ramp's near faces hide its far ones. A bake from before lit_glass needs the old values:
-    # { add_blend: true, refraction_probe: "", use_depth_mask: false, depth_bias: -500.0 }.
+    # Was { refraction_probe: "Ramp Refraction", refraction_thickness: 4.0, ... } with the camera-render ramp.
     "^BM_ClearRamp$":
       {
-        add_blend: false,
+        add_blend: true,
         material: "VLM.ClearRamp",
-        refraction_probe: "Ramp Refraction",
-        refraction_thickness: 4.0,
+        refraction_probe: "",
         use_depth_mask: false,
         depth_bias: -500.0,
       }

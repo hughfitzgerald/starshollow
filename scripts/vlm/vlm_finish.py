@@ -275,8 +275,9 @@ def convert_steps(spec, resolved, out, parts, log):
         save_json(p, d)
         log.append(f"{n}: {fields}")
 
-    # 1b-mat. VPX materials added to the pack (spec finish.materials): a copy of `like` with fields changed, e.g. the
-    #      clear ramp's opacity. Before the overrides that assign them.
+    # 1b-mat. VPX materials added to the pack (spec finish.materials): a copy of `like` with fields changed;
+    #      brightness scales its base colour (an unlit bake is drawn at 2 x base colour, so 0x7F7F7F is 1 and
+    #      0xFFFFFF is 2). E.g. the clear ramp's own brightness. Before the overrides that assign them.
     for name, fields in (fin.get("materials") or {}).items():
         fields = dict(fields)
         base = fields.pop("like")
@@ -284,6 +285,13 @@ def convert_steps(spec, resolved, out, parts, log):
         if not bp.exists():
             die(f"finish.materials: {name}: no material {base} in the baked pack")
         d = load_json(bp)
+        if "brightness" in fields:
+            f = float(fields.pop("brightness"))
+            if not 0 <= f <= 2:
+                die(f"finish.materials: {name}: brightness {f} is outside 0 to 2")
+            c = d["base_color"]
+            rgb = [min(255, round(((c >> s) & 255) * f)) for s in (0, 8, 16)]
+            fields["base_color"] = rgb[0] | rgb[1] << 8 | rgb[2] << 16
         for k, v in fields.items():
             if k not in d:
                 die(f"finish.materials: {name}: field '{k}' not in the pack JSON")

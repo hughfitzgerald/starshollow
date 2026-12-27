@@ -620,9 +620,10 @@ Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev
 
 **Make the edges catch light (after the Gnarlybot ramps).** A clear ramp reads by its edges. The base bake only sees the room, and Stars Hollow's room is dim (0.3 diffuse, desaturated): a plain clear ramp bakes as a dark grey film that disappears wherever no lightmap reaches.
 - `modifiers`: Weld (0.05 mm; VPX ramps have loose vertices), consistent normals, Bevel limited to 30° edges (1.5 mm, 3 segments), smooth shading. Without rounded edges the edge material has nothing to catch.
-- `edge_glass`: a bevel-normal edge mask (`VLM Clean Edges`) picks the edges; they get Glass + white Diffuse + 12% mirror Glossy, and the flat areas keep `Plastic - Clear` (speckles 0.3, scratch 0.1). Gnarlybot's values were radius 8 mm and 4% diffuse; 1.5 mm and 20% since 26 Dec 2026, as one half of `lit_glass`.
-- `lit_glass` (26 Dec 2026, from `dcbenji/pinball-preservation-toolkit`, `clear-ramp-look.md`): glass mixed with a lit body (half Diffuse, half Translucent; 7% on flats, 20% on edges), blended with the material above. `blend` 0 is all toolkit, 1 is all `edge_glass`; 0.25 was picked from renders. The separator doesn't hold the body out, so the bake has a real partial alpha and `BM_ClearRamp` is drawn alpha-blended with VPX's refraction (`finish.materials` *VLM.ClearRamp* = how solid, `refraction_thickness` = how far the view behind shifts; both change with `vlm-finish` alone). It replaced the additive ramp of 15 Dec. The finish settings and the bake go together: finishing a bake from before `lit_glass` needs the old override (in the spec's comment).
-- The bevels only reach an unwrapped bake with the add-on fix in `VLM_UPSTREAM_ISSUES.md` #20.
+- `edge_glass`: a bevel-normal edge mask (`VLM Clean Edges`, radius 8 mm) picks the edges; they get Glass + 4% white Diffuse + 12% mirror Glossy, and the flat areas keep `Plastic - Clear` (speckles 0.3, scratch 0.1). Gnarlybot's values.
+- The bevels only reach an unwrapped bake with the add-on fix in `VLM_UPSTREAM_ISSUES.md` #20 (26 Dec 2026).
+- **Brighter or dimmer without a bake:** `finish.materials` *VLM.ClearRamp* `brightness` (0 to 2) scales the room-lit part of the ramp; run `vlm-finish`.
+- **Tried and dropped (26 Dec 2026, commit `727c5514`):** the pinball-preservation-toolkit's glass + lit body, alpha-blended at 25% opacity with VPX's refraction. In game the outline vanished, the ramp read as a dull film, and the refraction broke up the playfield text and the wire ramps behind it. Test renders had flattered it: judge ramp looks in VPX.
 - `haze`: 6% (75% Translucent, 25% Diffuse) on the flat areas gives the body some presence. Plain diffuse haze read as a smoky, darker sheet with the GI on; translucent haze glows from the GI below but stays dark where only the room lights it. 15% haze alone (no edge work) was still invisible between lightmaps.
 - Not yet needed, if the ramp still reads too dark: a larger white-diffuse share on the edges (30% made the whole outline read under room light alone, at opacity 0.27 instead of 0.15). Avoid emission for this: VLM renders every lighting scenario with it, so it would add up in every lightmap.
 - Refraction tint and `global_emission_scale` changed little; the probe changed little either way.
@@ -862,7 +863,7 @@ Also set `visible: false` on (or delete) any hand lightmaps and flashers that th
 Baked parts ignore VPX's room light, so day/night has to modulate the bake materials. The routine below dims the bake materials' base colour (`VLM.Lightmap` is unused). Call `SaveMtlColors` from `Table1_Init`, **not at global scope**; `GetMaterial` fails there with E_FAIL.
 
 ```vbscript
-Dim RoomMtls: RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active")
+Dim RoomMtls: RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active")  ' plus any material finish.materials adds
 Dim RoomBase(1)
 
 Sub SaveMtlColors()

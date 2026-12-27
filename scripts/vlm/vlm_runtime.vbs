@@ -71,8 +71,9 @@ End Sub
 ' Called from Table1_OptionEvent. Base colours are captured on first call
 ' (GetMaterial fails at global scope). Silently does nothing before a bake
 ' (the VLM materials don't exist yet).
-Dim VLM_RoomMtls : VLM_RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active")
-Dim VLM_RoomBase(1)
+' VLM.ClearRamp: the clear ramp's own material (spec finish.materials); keep it last.
+Dim VLM_RoomMtls : VLM_RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active", "VLM.ClearRamp")
+Dim VLM_RoomBase(2)
 Dim VLM_RoomSaved : VLM_RoomSaved = False
 Const VLM_RoomMin = 0.15   ' darkest night level, so the table never goes fully black
 

@@ -775,11 +775,10 @@ def setup_materials():
         if "modifiers" in rule:
             for o in targets:
                 _clear_part_modifiers(o, rule.get("modifiers"))
-        if any(k in rule for k in ("see_through", "haze", "edge_glass", "lit_glass")):
+        if "see_through" in rule or "haze" in rule or "edge_glass" in rule:
             for m in {m for m in (ref.data.materials if ref is not None else mats) if m}:
-                _see_through(m, rule.get("see_through"), rule.get("haze"), rule.get("edge_glass"), rule.get("lit_glass"))
-            note(f"materials '{tag}': see-through {rule.get('see_through')}, haze {rule.get('haze')}, edge glass {bool(rule.get('edge_glass'))}, "
-                 f"lit glass {rule.get('lit_glass')}")
+                _see_through(m, rule.get("see_through"), rule.get("haze"), rule.get("edge_glass"))
+            note(f"materials '{tag}': see-through {rule.get('see_through')}, haze {rule.get('haze')}, edge glass {bool(rule.get('edge_glass'))}")
         if "layer_separator" in rule:
             for o in targets:
                 _layer_separator(o, rule.get("layer_separator"))
@@ -874,7 +873,7 @@ def _edge_mask_group():
     return ng
 
 
-def _see_through(mat, cfg, haze=None, edge=None, lit=None):
+def _see_through(mat, cfg, haze=None, edge=None):
     """spec materials[].see_through: mix the material toward a Transparent BSDF, so a clear part bakes
     mostly transparent (real alpha) and not as an opaque picture of what its refraction rays saw
     (the playfield, which then covered the ball in VPX). Face-on the mix is 'clarity' transparent;
@@ -891,6 +890,7 @@ def _see_through(mat, cfg, haze=None, edge=None, lit=None):
         src = src.node.inputs[1].links[0].from_socket if src.node.inputs[1].is_linked else None
     for n in [n for n in nt.nodes if n.name.startswith(("VLM.See.", "VLM.Haze.", "VLM.Edge.", "VLM.Lit."))]:
         nt.nodes.remove(n)
+    # (VLM.Lit.*: the lit_glass try of 26 Dec 2026, dropped; still cleaned out of a .blend that has it)
     if src is None:
         note(f"WARNING: see_through {mat.name}: lost the original shader")
         return
@@ -946,33 +946,6 @@ def _see_through(mat, cfg, haze=None, edge=None, lit=None):
         em = nn("ShaderNodeMixShader", "VLM.Edge.Mix", -150, -300)
         nt.links.new(mk.outputs["Mask"], em.inputs[0]); nt.links.new(src, em.inputs[1]); nt.links.new(m2.outputs[0], em.inputs[2])
         src = em.outputs[0]
-    if lit:
-        # spec materials[].lit_glass (dcbenji/pinball-preservation-toolkit, clear-ramp-look.md): glass mixed with
-        # a lit body, half Diffuse and half Translucent, a little on the flat areas and more on edges. The layer
-        # separator holds out only what the glass shows, so the body gives the bake a real partial alpha and its
-        # own lightmaps, and the part can be alpha-blended with a refraction probe in VPX. blend: share of the
-        # shader built above (clear plastic + haze + edge_glass) kept in the mix.
-        x0, y0 = out.location.x, out.location.y - 900
-        def ln(t, name, dx, dy):
-            n = nt.nodes.new(t); n.name = n.label = "VLM.Lit." + name; n.location = (x0 + dx, y0 + dy); return n
-        g = lit.get("color", 0.8)
-        gl = ln("ShaderNodeBsdfPrincipled", "Glass", -900, 0)
-        gl.inputs["Base Color"].default_value = (1, 1, 1, 1); gl.inputs["Transmission Weight"].default_value = 1.0
-        gl.inputs["Roughness"].default_value = lit.get("glass_roughness", 0.02); gl.inputs["IOR"].default_value = lit.get("glass_ior", 1.49)
-        di = ln("ShaderNodeBsdfDiffuse", "Diffuse", -900, -400); di.inputs["Color"].default_value = (g, g, g, 1)
-        tr = ln("ShaderNodeBsdfTranslucent", "Translucent", -900, -550); tr.inputs["Color"].default_value = (g, g, g, 1)
-        bd = ln("ShaderNodeMixShader", "Body", -650, -450); bd.inputs[0].default_value = lit.get("translucent", 0.5)
-        mk = ln("ShaderNodeGroup", "Mask", -900, 200); mk.node_tree = _edge_mask_group()
-        mk.inputs["Radius"].default_value = lit.get("radius_mm", 8.0) / 1000.0; mk.inputs["Contrast"].default_value = lit.get("contrast", 0.004)
-        am = ln("ShaderNodeMapRange", "Amount", -650, 200)
-        am.inputs["To Min"].default_value = lit.get("body_flat", 0.07); am.inputs["To Max"].default_value = lit.get("body_edge", 0.20)
-        gm = ln("ShaderNodeMixShader", "GlassBody", -400, 0)
-        lm = ln("ShaderNodeMixShader", "Mix", -150, 0); lm.inputs[0].default_value = 1.0 - lit.get("blend", 0.25)
-        nt.links.new(di.outputs[0], bd.inputs[1]); nt.links.new(tr.outputs[0], bd.inputs[2])
-        nt.links.new(mk.outputs["Mask"], am.inputs["Value"]); nt.links.new(am.outputs["Result"], gm.inputs[0])
-        nt.links.new(gl.outputs[0], gm.inputs[1]); nt.links.new(bd.outputs[0], gm.inputs[2])
-        nt.links.new(src, lm.inputs[1]); nt.links.new(gm.outputs[0], lm.inputs[2])
-        src = lm.outputs[0]
     if not cfg:
         nt.links.new(src, out.inputs["Surface"])
         return
