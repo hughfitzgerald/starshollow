@@ -900,6 +900,8 @@ LMAP drives opacity from the light's **intensity/state** only.
 
   `vlm_finish.py` writes the `VLM_Add` lines after VLM's arrays.
 
+  GLF colours lightmaps too: it lists every primitive with `_<light>_` in its name and writes the light's raw colour to them on each `Glf_SetLight`. When a show or mode ended on the colour a light already had, that replaced the corrected colour (mode 0, desaturated flashers) and `VLM_Update` saw no change. `VLM_ReleaseFromGlf` takes VLM's lightmaps out of GLF's lists on the first frame (27 Dec 2026).
+
   **Not yet tested in-game.**
 
 ### E.4a Render probes after import

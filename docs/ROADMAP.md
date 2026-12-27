@@ -11,7 +11,12 @@
 
 ## Inbox
 
-*(empty)*
+*VLM follow-ups for the next bake (Dec 27; from Stephen's comparison of two outside VLM guides, per Stephen: "let's not lose track of" these):*
+
+- **Smooth shading on imported parts.** VLM's importer drops VPX's normals on Blender 4.1+, so imported primitives bake with flat, faceted shading. Confirmed in the .blend (0% smooth faces, no custom normals): 41 listed parts and a few dozen more, mostly 8 mm screws, nuts and posts; the Gazebo and the yellow mug are the biggest. Fix: a prep step after `import_or_update()` that puts the pack's normals back, matching by position and nearest face normal so hard edges stay hard; later bmesh steps drop them again. Needs the camera group renders redone (about 1 h 20 min on Dec 24), not the unwrapped parts. Also add it to `VLM_UPSTREAM_ISSUES.md`.
+- **Finer lightmap mesh cutting, for VR speed.** `opt_cut_threshold` 0.1 → 0.02 in the add-on's `vlm_meshes_baker.py`, so more unlit area is dropped. Reuses the renders; Meshes, Nestmaps and Export run again. Measure frame rate first, and watch memory.
+- **Transparent bounces 16 vs 32.** Render a look-dev close-up through the clear ramp at both; raise `blender.render.transparent_bounces` only if they differ. The 16 was tested before the ramps became 2 mm shells.
+- **Boxed-in GI bulb check.** Prep casts about 200 rays from each `gi*` light and reports the share blocked within 16 mm in `blender-report.md`. Report only, never move bulbs (`gi017`–`gi020` sit in library bulb holes on purpose).
 
 ---
 
