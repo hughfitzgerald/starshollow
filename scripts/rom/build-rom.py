@@ -35,14 +35,27 @@ swap("04_ZINI_Table_Initialization_and_Exiting.vbs", r"^Sub Table1_UnPaused$", "
 # link.vbs and glf_shim.vbs, with names that do not clash with the table's (DOF has a Controller of its own)
 link = re.sub(r"\bController\b", "RomCtl", read(f"{mpfrom}/vpx/link.vbs")); link = link[:link.index("Sub ShowLight(i)")]
 link += """Sub ShowLight(i)		' as GLF does it: only the colour changes, and the inserts' and bulbs' primitives follow it
-	Dim v : v = LkLamp(LightLamp(i)) * 256 + LkLamp(LightLamp(i) + 1)
-	LightObj(i).Color = RGB(((v \\ 2048) * 255) \\ 31, (((v \\ 32) Mod 64) * 255) \\ 63, ((v Mod 32) * 255) \\ 31)
+	Dim v, m : v = LkLamp(LightLamp(i)) * 256 + LkLamp(LightLamp(i) + 1)
+	v = RGB(((v \\ 2048) * 255) \\ 31, (((v \\ 32) Mod 64) * 255) \\ 63, ((v Mod 32) * 255) \\ 31)
+	LightObj(i).Color = v
+	If IsArray(LightMaps(i)) Then
+		For Each m In LightMaps(i) : m.Color = v : Next
+	End If
 End Sub
 """
 assert m["link"]["packed"]
 has = lambda n: os.path.exists(f"{repo}/starshollow/parts/{n}.json"); lights = [n for n in m["lights"] if has(n)]
 missing = [n for n in m["lights"] if not has(n)]
 tables = script_tables(m, lights, shim=True).replace("Const cGameName =", "Const cRomName =")
+
+# lightmaps, found as GLF does: primitives and flashers with the light's name between underscores
+maps = {}
+for p in sorted(glob.glob(f"{repo}/starshollow/parts/*.json")):
+    n = os.path.basename(p)[:-5]
+    if "_" in n and json.load(open(p))["$type"] in ("primitive", "flasher"):
+        for l in lights:
+            if f"_{l.lower()}_" in f"_{n.lower()}_": maps.setdefault(l, []).append(n)
+tables += f"\nDim LightMaps({len(lights)})"
 
 # more about the messages than link.vbs needs
 seconds = lambda s: (lambda x: x and (float(x[1]) / 1000 if x[2] == "ms" else float(x[1])))(re.fullmatch(r"([\d.]+)(ms|s|)", str(s))) or 0
@@ -58,7 +71,7 @@ kinds = {}
 for n in m["switches"]:
     if has(n): kinds[n] = json.load(open(f"{repo}/starshollow/parts/{n}.json"))["$type"]
 level = [n for n in m["switches"] if kinds.get(n) in ("trigger", "kicker") or (n not in kinds and n != "s_tilt_warning") or n.startswith("s_DT") or n.startswith("s_ST") or n.startswith("s_slim_target")]
-tables += "\nSub RomTables()\n\tTablesInit : ShimTables\n" + "\n".join(extra) + "\n" + "\n".join(f"\tSwLevelNames({q(n)}) = True" for n in level) + "\nEnd Sub"
+tables += "\nSub RomTables()\n\tTablesInit : ShimTables\n" + "".join(f"\tLightMaps({lights.index(l)}) = Array({', '.join(v)})\n" for l, v in maps.items()) + "\n".join(extra) + "\n" + "\n".join(f"\tSwLevelNames({q(n)}) = True" for n in level) + "\nEnd Sub"
 # these are needed before Table1_Init, while the settings are read
 tables += "\nDim RomCoils : Set RomCoils = CreateObject(\"Scripting.Dictionary\")\n" + "\n".join(f"RomCoils({q(n)}) = {v}" for n, v in m["coils"].items())
 front = [("rom tables", tables), ("rom/link.vbs", link), ("rom/glf_shim.vbs", read(f"{mpfrom}/vpx/glf_shim.vbs")), ("rom/romglf.vbs", read(f"{here}/romglf.vbs").replace("'@SWITCHES@", ""))]
@@ -89,4 +102,4 @@ if lost: print("still needed from GLF:", *lost)
 front = [(n, re.sub(r"\bKeyName\b", "RomKeyName", t)) for n, t in front]             # core.vbs has a KeyName
 text = parts[0][1] + "\n" + "\n".join(f"\n'==== {n} ====\n{t}" for n, t in front) + "\n" + "\n".join(f"\n'==== {n} ====\n{t}" for n, t in parts[1:])
 open(out, "w", newline="\r\n").write(text)
-print(f"{out}: {text.count(chr(10))} lines, {len(lights)} lights, {len(m['messages'])} messages, {len(stubs)} modes and shows left to the ROM", f"(no such light: {missing})" if missing else "")
+print(f"{out}: {text.count(chr(10))} lines, {len(lights)} lights with {sum(map(len, maps.values()))} lightmaps, {len(m['messages'])} messages, {len(stubs)} modes and shows left to the ROM", f"(no such light: {missing})" if missing else "")

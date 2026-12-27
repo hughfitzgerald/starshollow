@@ -162,14 +162,14 @@ End Sub
 Function RomDeviceEvent(args) : args(0)(0).Happened args(0)(1) : RomDeviceEvent = Null : End Function
 
 Class RomBallDevice
-	Public Name, Ball, Full, EjectCallback, EjectTimeout, MechanicalEject, AutoFireOnUnexpectedBall, EjectAllEvents, Debug
-	Private Sub Class_Initialize() : Full = False : Ball = Null : EjectCallback = "" : End Sub
+	Public Name, Ball, Full, Since, EjectCallback, EjectTimeout, MechanicalEject, AutoFireOnUnexpectedBall, EjectAllEvents, Debug
+	Private Sub Class_Initialize() : Full = False : Since = 0 : Ball = Null : EjectCallback = "" : End Sub
 	Public Property Let BallSwitches(v) : Set RomDeviceAt(v(0)) = Me : End Property
 	Public Property Let DefaultDevice(v) : If v Then Set glf_plunger = Me
 	End Property
 	Public Sub BallIn(b)
 		If IsObject(b) Then Set Ball = b
-		Full = True
+		Full = True : Since = GameTime
 	End Sub
 	Public Sub BallOut()
 		Full = False : Ball = Null
@@ -178,7 +178,9 @@ Class RomBallDevice
 	Public Function HasBall() : HasBall = Full : End Function
 	Public Property Get Balls() : Balls = 0 : If Full Then Balls = 1
 	End Property
-	Public Sub Eject() : If Full And EjectCallback <> "" Then GetRef(EjectCallback)(Ball)
+	Public Sub Eject()		' not before the ROM has seen the ball: it needs 100 ms (entrance_count_delay)
+		If Not Full Or EjectCallback = "" Then Exit Sub
+		If GameTime - Since < 200 Then SetDelay "romeject_" & Name, "RomEjectLater", Name, 200 Else GetRef(EjectCallback)(Ball)
 	End Sub
 	Public Sub EjectAll() : RomAsk "script_eject_" & Name : End Sub
 End Class
@@ -187,6 +189,7 @@ Function CreateGlfBallDevice(n)
 	If RomCoils.Exists("c_balldevice_" & n & "_eject") Then Set RomDeviceForCoil(RomCoils("c_balldevice_" & n & "_eject")) = d
 	Set CreateGlfBallDevice = d
 End Function
+Function RomEjectLater(n) : glf_ball_devices(n).Eject : RomEjectLater = Null : End Function
 Class RomHold
 	Public Name
 	Public Sub ReleaseAll() : RomAsk "script_release_" & Name : End Sub
@@ -389,6 +392,7 @@ Sub Glf_Init(table)
 	For Each x In Glf_Lights
 		x.Color = 0 : x.State = 1 : glf_lightNames.Add x.Name, x
 	Next
+	For i = 0 To LastLight : ShowLight i : Next		' dark, and their lightmaps with them
 	For Each name In Array("scoop_hold", "captive_ramp_kicker_hold") : Set x = New RomHold : x.Name = name : glf_ball_holds.Add name, x : Next
 	Set x = New RomLock : x.Name = "multiball_lock" : glf_multiball_locks.Add "multiball_lock", x
 	Set x = New RomMode : x.Active = False : glf_modes.Add "fd_punch", x
