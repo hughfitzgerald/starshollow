@@ -25,7 +25,7 @@
 				}
 			],
 			"label": "npm: play - scripts",
-			"detail": "node vpinball.js -Play ../starshollow (script errors mapped to scripts/src)"
+			"detail": "node vpinball.js -Play ../table (script errors mapped to scripts/src)"
 		},
 		{
 			"type": "npm",
@@ -51,7 +51,7 @@
 				}
 			],
 			"label": "npm: edit - scripts",
-			"detail": "node vpinball.js -LiveEdit ../starshollow (script errors mapped to scripts/src)"
+			"detail": "node vpinball.js -LiveEdit ../table (script errors mapped to scripts/src)"
 		},
 		{
 			"type": "npm",
@@ -128,7 +128,7 @@
 			"group": "build",
 			"problemMatcher": [],
 			"label": "npm: build-dev - scripts",
-			"detail": "node build-dev.js"
+			"detail": "node build-dev.js (.vpz)"
 		},
 		{
 			"type": "npm",
@@ -137,7 +137,7 @@
 			"group": "build",
 			"problemMatcher": [],
 			"label": "npm: build-vlm - scripts",
-			"detail": "node build-vlm.js"
+			"detail": "node build-vlm.js (.vpz)"
 		},
 		{
 			"type": "npm",

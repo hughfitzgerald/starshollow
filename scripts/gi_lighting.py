@@ -6,7 +6,7 @@
 # ]
 # ///
 """
-GI lighting experiments for the vpinball table pack in ../starshollow.
+GI lighting experiments for the vpinball table pack in ../table.
 
 Each subcommand rewrites the pack's JSON in place; reload the table in
 vpinball to pick the change up (and don't save over it from a session opened
@@ -38,7 +38,7 @@ import sys
 from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_TABLE = os.path.normpath(os.path.join(HERE, "..", "starshollow"))
+DEFAULT_TABLE = os.path.normpath(os.path.join(HERE, "..", "table"))
 
 TABLE_W = 952.0  # table right  (table.json)
 TABLE_H = 2162.0  # table bottom (table.json)

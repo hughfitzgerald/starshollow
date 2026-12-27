@@ -11,7 +11,7 @@ The box is given in table space, Blender-style millimetres (x right, y up-table,
 (x, y, z) metres map to (x, -z, y) - true for a pack primitive at the origin with size 1 and no rotation,
 as VPX writes them (check the part's JSON). Box sides: u along --tangent, d along --normal (both in the
 x/y plane), z up:
-    uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \\
+    uv run scripts/vlm/cut_glb_box.py table/meshes/LukesDiner.glb \\
         --normal 0.69 -0.73 --u -50.6 -2.3 --d 243 256 --z -1e9 26.2 [--write]
 Without --write it only reports.
 """

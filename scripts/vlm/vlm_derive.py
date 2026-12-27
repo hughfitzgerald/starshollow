@@ -13,11 +13,11 @@
 VLM pipeline, step 1: derive the VLM source table from the pack.
 
     uv run scripts/vlm/vlm_derive.py              # full run
-    uv run scripts/vlm/vlm_derive.py --no-concat  # reuse starshollow/script.vbs as is
+    uv run scripts/vlm/vlm_derive.py --no-concat  # reuse table/script.vbs as is
     uv run scripts/vlm/vlm_derive.py --no-convert # skip VPinball -Convert
 
 Reads scripts/vlm/spec.yaml. Never writes the source pack (except the usual
-generated starshollow/script.vbs, via `grunt concat:vpx`, like build-dev.js).
+generated table/script.vbs, via `grunt concat:vpx`, like build-dev.js).
 
 Writes, under build/vlm/:
     src/<pack>/          the derived pack (renames, light overrides, hidden parts,

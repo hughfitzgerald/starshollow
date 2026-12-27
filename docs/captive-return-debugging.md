@@ -58,7 +58,7 @@ decides it:
 
 ## Fixes in place, and the VLM catch
 
-Source pack (`starshollow/parts/`), on main since 86be57e:
+Source pack (`table/parts/`), on main since 86be57e:
 - `DrainSubwayOuterWall`: thin invisible wall just outside the ramp's outer edge (38–40 from the
   centerline), along the hairpin and the left leg down to y≈423, z -125 to -5 (stays under the playfield).
 - `DrainSubwayLid`: invisible box x 680–945, y 45–425, z -30 to -2, `is_bottom_solid: true`. Caps the
@@ -109,7 +109,7 @@ prints the failing line and stops.
 cd scripts
 npm run captive-testbed                                   # every scenario in testbed/captive-scenarios.json
 npm run captive-testbed -- --only subway_real --repeat 50
-npm run captive-testbed -- --vlm                          # the baked VLM pack, build/vlm/out/starshollow
+npm run captive-testbed -- --vlm                          # the baked VLM pack, build/vlm/out/table
 npm run captive-report -- ../build/captive-testbed/<time> # plots and per-run analysis
 ```
 

@@ -84,7 +84,7 @@ upstream `glf.vbs` anyway).
 ### VPX table-level settings
 
 Difficulty, exposure, tone mapper and similar are stored in the table itself
-(`starshollow/table.json`, set in the VPX editor). Your local `starshollow.ini`
+(`table/table.json`, set in the VPX editor). Your local `table.ini`
 may have a `[TableOverride]` section that replaces them for you only, so what
 you play locally can differ from what players get.
 
@@ -96,7 +96,7 @@ npm run reset-local-state -- --dry-run   # show what would be removed
 npm run reset-local-state
 ```
 
-This removes `[TableOption]` and `[TableOverride]` from `starshollow.ini` (it
+This removes `[TableOption]` and `[TableOverride]` from `table.ini` (it
 keeps window placement and plugin settings) and `[HighScores]`/`[MachineVars]`
 from `starshollow_glf.ini`. It also deletes any `*_glf.ini` left over from an old
 game name. Changed files are backed up to `.bak` first.

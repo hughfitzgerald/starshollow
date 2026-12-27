@@ -12,7 +12,7 @@ VLM pipeline, step 3: turn VLM's exported table into a playable baked pack.
     uv run scripts/vlm/vlm_finish.py --play     # ...then launch it in VPinball
     uv run scripts/vlm/vlm_finish.py --edit     # ...then open it in VPinball with -LiveEdit
     uv run scripts/vlm/vlm_finish.py --full     # always convert again
-    uv run scripts/vlm/vlm_finish.py --no-concat  # use starshollow/script.vbs as it is
+    uv run scripts/vlm/vlm_finish.py --no-concat  # use table/script.vbs as it is
 
 The baked pack's script is always rebuilt from the current game script: grunt
 concat:vpx, spec.script_patches and vlm_runtime.vbs (as derive does), then the

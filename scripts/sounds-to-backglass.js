@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Sets "output_target" to "backglass" for every voc_, mus_ and sfx_ sound JSON
-// in starshollow/sounds that currently targets "playfield".
+// in table/sounds that currently targets "playfield".
 // Usage: npm run sounds-to-backglass [-- --dry-run]
 
 const fs = require('fs');
 const path = require('path');
 
-const soundsDir = path.resolve(__dirname, '../starshollow/sounds');
+const soundsDir = path.resolve(__dirname, '../table/sounds');
 const dryRun = process.argv.includes('--dry-run');
 const pattern = /("output_target"\s*:\s*)"playfield"/g;
 

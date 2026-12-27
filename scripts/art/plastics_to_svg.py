@@ -49,7 +49,7 @@ from shapely.affinity import scale, translate
 from shapely.geometry import MultiPolygon, Polygon
 
 from common import PLAYFIELD_SVG as SVG_PATH
-from common import REPO_ROOT as PROJECT_ROOT
+from common import REPO_ROOT as PROJECT_ROOT, TABLE_DIR
 
 PART_GROUP = "Plastics"
 PLASTICS_IMAGE = "plastics"
@@ -57,11 +57,6 @@ FILL_LAYER_ID = "vpx_plastic_fills"
 OUTLINE_LAYER_ID = "vpx_plastic_outlines"
 FILL_STYLE = "fill:#3a1846;fill-opacity:1;stroke:none"
 OUTLINE_STYLE = "fill:none;stroke:#ff00ff;stroke-width:0.25;stroke-opacity:1"
-
-
-def read_game_name():
-    with open(os.path.join(PROJECT_ROOT, "gamename.txt")) as f:
-        return f.readline().strip()
 
 
 def read_table(table_dir):
@@ -419,7 +414,7 @@ def page_size(svg):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--bleed", type=float, default=1.0, help="fill outset in mm (default 1.0)")
-    parser.add_argument("--table", default=os.path.join(PROJECT_ROOT, read_game_name()), help="vpinball table pack folder")
+    parser.add_argument("--table", default=TABLE_DIR, help="vpinball table pack folder")
     parser.add_argument("--svg", default=SVG_PATH)
     parser.add_argument("-o", "--output", help="write here instead of overwriting --svg")
     args = parser.parse_args()

@@ -7,7 +7,7 @@
 # Colors: 6 hex digits. Quote them or not; PSC reads every value as text.
 
 paths:
-  table: ../../../starshollow # vpinball table pack folder
+  table: ../../../table # vpinball table pack folder
   shows: shows # show YAML files
   output: ../game/shows/psc_shows.vbs # generated, concatenated by Grunt
   script_src: .. # scanned for show-name collisions
@@ -198,7 +198,7 @@ dof_pulses:
     FL5: 129 # yellow, 5 Flasher Center
 
 backglass:
-  source: ../../../starshollow.directb2s # gitignored; positions come from here
+  source: ../../../table.directb2s # gitignored; positions come from here
   template: FL1 # light JSON cloned for proxies
   # Bulbs are on/off. A bulb is on while its proxy's brightest channel is
   # above `threshold` (0-254). 127 = above half brightness, so dim baselines
