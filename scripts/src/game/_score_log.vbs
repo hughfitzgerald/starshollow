@@ -53,7 +53,7 @@ Dim ScoreLog_Players : ScoreLog_Players = 0
 
 Const ScoreLog_Folder = "score_logs"
 ' Stamped by the builds: dev-<commit count>-<sha>[-dirty] by build-dev.js (as in
-' the zip's name), <run number>-<sha> by CI. "local" when played from the source.
+' the zip's name), ci-<commit count>-<sha> or <tag>-<count>-<sha> by CI. "local" when played from the source.
 ' Keep this line exactly as it is: both builds find and replace it whole.
 Const ScoreLog_Build = "local"
 Dim ScoreLog_Header : ScoreLog_Header = Join(Array("build", "time", "game", "player", "ball", "kind", "source", "detail", "base", "mult", "points", "score"), vbTab)

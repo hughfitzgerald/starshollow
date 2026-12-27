@@ -6,6 +6,7 @@
 // names what ships and what VPX/GLF/DOF store under it (cGameName).
 //
 //   node project.js zip-pack <pack folder> <out.vpz>
+//   node project.js build-id [commit]     e.g. 1207-6fb83284, as in the build names
 
 const fs = require('fs');
 const os = require('os');
@@ -35,12 +36,13 @@ function run(cmd, args, options = {}) {
 }
 
 // <commit count, zero-padded so filenames sort in order>-<short sha>[-dirty]
-function gitBuildId() {
+// Given a commit, that commit's id, whatever the working tree looks like
+function gitBuildId(commit) {
     const git = (...args) => spawnSync('git', args, { cwd: projectRoot, encoding: 'utf8' });
-    const sha = git('rev-parse', '--short', 'HEAD');
-    const count = git('rev-list', '--count', 'HEAD');
+    const sha = git('rev-parse', '--short=8', commit || 'HEAD');
+    const count = git('rev-list', '--count', commit || 'HEAD');
     if (sha.status !== 0 || count.status !== 0) return 'local';
-    const dirty = git('status', '--porcelain').stdout.trim();
+    const dirty = !commit && git('status', '--porcelain').stdout.trim();
     return `${count.stdout.trim().padStart(4, '0')}-${sha.stdout.trim()}${dirty ? '-dirty' : ''}`;
 }
 
@@ -100,6 +102,12 @@ module.exports = { projectRoot, PACK, packDir, game, backglass, die, run, gitBui
 
 if (require.main === module) {
     const [cmd, pack, out] = process.argv.slice(2);
+    if (cmd === 'build-id') {
+        const id = gitBuildId(pack);
+        if (id === 'local') die(`no such commit: ${pack || 'HEAD'}`);
+        console.log(id);
+        process.exit(0);
+    }
     if (cmd !== 'zip-pack' || !pack || !out) die('usage: node project.js zip-pack <pack folder> <out.vpz>');
     zipPack(path.resolve(pack), path.resolve(out));
     console.log(`Wrote ${out} (${(fs.statSync(out).size / 1e6).toFixed(0)} MB)`);

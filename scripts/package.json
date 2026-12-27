@@ -27,6 +27,7 @@
     "svg-unembed": "python3 art/unembed.py",
     "svg-check": "python3 art/unembed.py --check",
     "validate-pack": "node validate-pack.js",
+    "check-cached-functions": "node check-cached-functions.js",
     "vpx-version": "node vpx-version.js",
     "migrate-table-folder": "node migrate-table-folder.js",
     "rename-project": "node rename-reset-project.js",

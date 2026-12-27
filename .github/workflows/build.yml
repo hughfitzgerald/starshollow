@@ -41,41 +41,43 @@ jobs:
           game_name=$(head -n 1 gamename.txt | tr -d '\r' | xargs)
           echo "game_name=$game_name" >> "$GITHUB_OUTPUT"
 
-      # starshollow123 for run 123, starshollow-v0.3.0 for the tag v0.3.0
-      - name: Set Build Number and File Name
-        id: version
-        env:
-          GAME: ${{ steps.gamename.outputs.game_name }}
-        run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            echo "build_number=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-            echo "name=$GAME-$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-          else
-            echo "build_number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
-            echo "name=$GAME$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # Named like the local builds: starshollow-ci-1207-6fb83284 (commit count, commit), or
+      # starshollow-v0.3.0 for the tag v0.3.0. A pull request is named after its own last
+      # commit, not the temporary merge commit GitHub builds.
+      - name: Set Build ID and File Name
+        id: version
+        env:
+          GAME: ${{ steps.gamename.outputs.game_name }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          id=$(node scripts/project.js build-id "$COMMIT")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "build=$GITHUB_REF_NAME-$id" >> "$GITHUB_OUTPUT"
+            echo "name=$GAME-$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=ci-$id" >> "$GITHUB_OUTPUT"
+            echo "name=$GAME-ci-$id" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Validate Table Pack
         run: node scripts/validate-pack.js
+
+      # Production mode relies on the functions glf cached during a local dev-mode run
+      - name: Check Cached Functions
+        run: node scripts/check-cached-functions.js
 
       - name: Install Grunt CLI
         run: npm install -g grunt-cli
 
       - name: Run Grunt to Concat VPX Files and Set Production Mode
         env:
-          BUILD: ${{ steps.version.outputs.build_number }}
+          BUILD: ${{ steps.version.outputs.build }}
         run: |
-          # Production mode relies on the functions glf cached during a local dev-mode run
-          if [ ! -f cached-functions.vbs ]; then
-            echo "::error::cached-functions.vbs is missing. Run the table locally in dev mode and commit it."
-            exit 1
-          fi
-
           cd scripts
           npm install
           grunt concat:prod
@@ -85,14 +87,14 @@ jobs:
           sed -e 's/\r$//' \
               -e 's/^Dim glf_production_mode : glf_production_mode = False$/Dim glf_production_mode : glf_production_mode = True/' \
               -e 's/^Dim glf_FuncCount : glf_FuncCount = 0$/Dim glf_FuncCount : glf_FuncCount = 9999/' \
-              -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD-${GITHUB_SHA::7}\"/" \
+              -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD\"/" \
               -e 's/$/\r/' \
               scripts/dest/script.prod.vbs > "$PACK/script.vbs"
 
           # Fail rather than ship a dev-mode table if glf's lines ever change
           grep -q '^Dim glf_production_mode : glf_production_mode = True' "$PACK/script.vbs" || { echo "::error::Could not enable glf_production_mode"; exit 1; }
           grep -q '^Dim glf_FuncCount : glf_FuncCount = 9999' "$PACK/script.vbs" || { echo "::error::Could not set glf_FuncCount"; exit 1; }
-          grep -q "^Const ScoreLog_Build = \"$BUILD-" "$PACK/script.vbs" || { echo "::error::Could not stamp ScoreLog_Build"; exit 1; }
+          grep -q "^Const ScoreLog_Build = \"$BUILD\"" "$PACK/script.vbs" || { echo "::error::Could not stamp ScoreLog_Build"; exit 1; }
 
       - name: Package Release Files
         env:
