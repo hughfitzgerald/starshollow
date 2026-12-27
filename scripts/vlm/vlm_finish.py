@@ -275,6 +275,27 @@ def convert_steps(spec, resolved, out, parts, log):
         save_json(p, d)
         log.append(f"{n}: {fields}")
 
+    # 1b-mat. VPX materials added to the pack (spec finish.materials): a copy of `like` with fields changed, e.g. the
+    #      clear ramp's opacity. Before the overrides that assign them.
+    for name, fields in (fin.get("materials") or {}).items():
+        fields = dict(fields)
+        base = fields.pop("like")
+        bp = out / "materials" / f"{base}.json"
+        if not bp.exists():
+            die(f"finish.materials: {name}: no material {base} in the baked pack")
+        d = load_json(bp)
+        for k, v in fields.items():
+            if k not in d:
+                die(f"finish.materials: {name}: field '{k}' not in the pack JSON")
+            d[k] = v
+        save_json(out / "materials" / f"{name}.json", d)
+        tp = out / "table.json"
+        td = load_json(tp)
+        if name not in td["materials"]:
+            td["materials"].append(name)
+            save_json(tp, td)
+        log.append(f"material {name}: {base} with {fields}")
+
     # 1b'. the same, by regex on the part name (e.g. the playfield reflection probe on BM_Playfield)
     for pat, fields in (fin.get("part_overrides_regex_after_bake") or {}).items():
         rx_o = re.compile(pat)

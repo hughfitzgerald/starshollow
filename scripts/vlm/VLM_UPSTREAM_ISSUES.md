@@ -147,3 +147,9 @@ Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `
 - **Symptom.** Meshes grew 5-7 GB per lighting scenario while building lightmaps (to 239 GB) and none of it came back in Nestmaps.
 - **Code.** `vlm_meshes_baker.build_influence_map` loads each group render (2083x4369 float) and uploads it with `gpu.texture.from_image`; the image is removed but Metal frees GPU resources only at the end of a drawn frame, and the batch operator draws none. `offscreen3` was never freed at all. Nestmap rendering has the same pattern.
 - **Fix.** Patched in the perf-prs build: `image.gpu_free()` before removing, `offscreen3.free()`, and `vlm_utils.release_gpu_memory()` (one `wm.redraw_timer` DRAW_WIN_SWAP, ~16 ms) after each lighting scenario and each nestmap page. `vlm_utils._process_memory_mb` now uses psutil (installed in Blender's `scripts/modules`), so every MEMORY line in the session log has `process_ram`.
+
+## 20. Unwrapped bakes ignore modifiers
+
+- **Symptom.** Stars Hollow, 26 Dec 2026: the clear and pink ramps' bevels were in the exported meshes but not in their baked textures (same for the shaped rails and the left spinner's cut-out). No error.
+- **Code.** `vlm_render_baker.py`, `use_bake` parts: `context.temp_override(active_object=dup, selected_objects=[dup])` around `bpy.ops.object.modifier_apply`. That operator acts on the context's `object`, which the override leaves alone, so it returns `{'CANCELLED'}` (no exception, nothing logged), or applies the modifier to whatever object is active. The loop also walks `dup.modifiers` while removing from it.
+- **Fix.** Add `object=dup, selected_editable_objects=[dup]`, loop over `list(dup.modifiers)`, and log anything that doesn't return `{'FINISHED'}`. Patched in the perf-prs build.
