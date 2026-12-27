@@ -16,7 +16,7 @@ PLAYFIELD_SVG = os.path.join(SVG_DIR, "playfield.svg")
 BACKWALL_SVG = os.path.join(SVG_DIR, "backwall.svg")
 CABINET_SVG = os.path.join(SVG_DIR, "cabinet.svg")
 
-TABLE_DIR = os.path.join(REPO_ROOT, "starshollow")
+TABLE_DIR = os.path.join(REPO_ROOT, "table")
 TABLE_IMAGES_DIR = os.path.join(TABLE_DIR, "images")
 
 # Intermediate lightmap renders (gitignored via build/); the cropped webps

@@ -1,7 +1,7 @@
 // vpinball.js
 // Single source of truth for the VPinball executable. Override with the VPINBALL env var.
 //   require('./vpinball').VPINBALL      -> path, for use from other scripts
-//   node vpinball.js -Play ../starshollow -> launches VPinball with the given args
+//   node vpinball.js -Play ../table -> launches VPinball with the given args
 //
 // When launched this way, VPinball's output is passed through, and each script error
 //   "... Runtime error on line 41234, col 8: Type mismatch: 'foo'"
@@ -9,11 +9,16 @@
 //   [vpx-script] scripts/src/game/modes/logan.vbs:212:9: Runtime error: Type mismatch: 'foo'
 // using the map that `grunt linemap:vpx` writes next to the concat (scripts/dest/script.vbs.linemap.json).
 // The "vpx-script" problem matcher in .vscode/tasks.json picks those lines up.
+//
+// When VPX saves the source pack, the build that saved it is noted in vpx-version.txt
+// (from the "Starting VPX" line of its output, see vpx-version.js).
 
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { spawn } = require('child_process');
+const { packDir } = require('./project');
+const { parseVersion, writeVersion } = require('./vpx-version');
 
 const VPINBALL = process.env.VPINBALL
     || '/Applications/VPinballX_BGFX.app/Contents/MacOS/VPinballX_BGFX';
@@ -76,15 +81,16 @@ function rewrite(text, linemap) {
     const hit = linemap.lookup(Number(line));
     const where = hit
         ? `${hit.file}:${hit.line}:${column}`
-        : `${linemap.script || 'starshollow/script.vbs'}:${line}:${column}`;
+        : `${linemap.script || 'table/script.vbs'}:${line}:${column}`;
     const note = linemap.stale ? ' (line map is older than the script; run the Script Watcher or vlm-finish again)' : '';
     return `[vpx-script] ${where}: ${kind} error: ${desc}${note}`;
 }
 
-function pipeLines(stream, out, linemap) {
+function pipeLines(stream, out, linemap, onLine) {
     const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
     rl.on('line', (text) => {
         out.write(text + '\n');
+        onLine(text);
         const mapped = rewrite(text, linemap);
         if (mapped) out.write(mapped + '\n');
     });
@@ -95,12 +101,19 @@ module.exports = { VPINBALL };
 if (require.main === module) {
     const linemap = loadLinemap(process.argv.slice(2));
     const child = spawn(VPINBALL, process.argv.slice(2), { stdio: ['inherit', 'pipe', 'pipe'] });
-    pipeLines(child.stdout, process.stdout, linemap);
-    pipeLines(child.stderr, process.stderr, linemap);
+    let version = null;
+    const onLine = (text) => { version = version || parseVersion(text); };
+    pipeLines(child.stdout, process.stdout, linemap, onLine);
+    pipeLines(child.stderr, process.stderr, linemap, onLine);
+    const savedAt = () => { try { return fs.statSync(path.join(packDir, 'manifest.json')).mtimeMs; } catch { return 0; } };
+    const savedBefore = savedAt();
     child.on('error', (err) => {
         console.error(`Failed to launch ${VPINBALL}: ${err.message}`);
         process.exit(1);
     });
     for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
-    child.on('close', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
+    child.on('close', (code, signal) => {
+        if (version && savedAt() !== savedBefore) writeVersion(version);
+        process.exit(code ?? (signal ? 1 : 0));
+    });
 }

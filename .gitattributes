@@ -6,3 +6,16 @@
 *.png binary
 *.jpg binary
 *.webp binary
+# Meshes, sounds, fonts and backglasses: never diff, merge or convert line endings
+*.glb binary
+*.opus binary
+*.ogg binary
+*.wav binary
+*.flac binary
+*.gif binary
+*.exr binary
+*.hdr binary
+*.ttf binary
+*.otf binary
+*.directb2s binary
+*.b2s binary

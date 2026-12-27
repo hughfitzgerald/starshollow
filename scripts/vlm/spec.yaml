@@ -5,10 +5,10 @@
 #   scripts/vlm/vlm_blender_prep.py      run inside Blender (MCP or Text Editor)
 #   uv run scripts/vlm/vlm_finish.py     "<..> - VLM.vpx" -> build/vlm/out (playable baked pack)
 #
-# The source pack (starshollow/) is never written by these steps.
+# The source pack (table/) is never written by these steps.
 # Names below are VPX part names as they appear in the SOURCE pack.
 
-pack: starshollow # pack folder, relative to the repo root
+pack: table # pack folder, relative to the repo root
 build_dir: build/vlm # everything generated goes here (git-ignored)
 psc_config: scripts/src/psc/hardware.yaml # PSC light colours (play colours for look-dev), relative to the repo
 vpx_name: starshollow_vlm # build/vlm/<vpx_name>.vpx, .blend uses the same stem
@@ -1480,7 +1480,7 @@ blender:
 finish:
   # Copied next to the baked pack (and the derived one) so the table finds them:
   # FlexDMD loads ./StarsHollowDMD/ relative to the pack's parent folder.
-  companion_files: [StarsHollowDMD, starshollow.directb2s, starshollow.ini]
+  companion_files: [StarsHollowDMD, table.directb2s, table.ini]
   # Invisible physics-only parts (walls, lids) copied from the source pack into the baked pack
   # on every finish, so adding or changing one needs no new derive or bake. They must stay
   # invisible (nothing of them is baked); finish stops if one is visible.

@@ -18,14 +18,18 @@
     "psc-edit": "uv run --project psc psc edit",
     "psc-midi": "uv run --project psc psc midi",
     "psc-test": "uv run --project psc pytest psc/tests -q",
-    "play": "node vpinball.js -Play ../starshollow",
-    "edit": "node vpinball.js -LiveEdit ../starshollow",
+    "play": "node vpinball.js -Play ../table",
+    "edit": "node vpinball.js -LiveEdit ../table",
     "svg-to-playfield": "uv run art/playfield_export.py",
     "apron-guides": "uv run art/apron_guides.py",
     "svg-to-cabinet": "uv run art/cabinet_export.py",
     "plastics-to-svg": "uv run art/plastics_to_svg.py",
     "svg-unembed": "python3 art/unembed.py",
     "svg-check": "python3 art/unembed.py --check",
+    "validate-pack": "node validate-pack.js",
+    "check-cached-functions": "node check-cached-functions.js",
+    "vpx-version": "node vpx-version.js",
+    "migrate-table-folder": "node migrate-table-folder.js",
     "rename-project": "node rename-reset-project.js",
     "update-glf": "node update-glf.js",
     "gi-lighting": "uv run gi_lighting.py",
@@ -52,10 +56,8 @@
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {
-    "fs-extra": "^11.3.0",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-mkdir": "^1.1.0",
-    "replace-in-file": "^8.3.0",
     "shx": "^0.3.4"
   }
 }

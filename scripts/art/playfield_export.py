@@ -361,7 +361,7 @@ PLUNGER_COVER_SHADING = os.path.join(SVG_DIR, "images", "playfield", "plunger-co
 PLUNGER_COVER_ORIGINAL = os.path.join(SVG_DIR, "images", "playfield", "plunger-cover-original.png")
 PLUNGER_COVER_MATRIX = (-0.24592377, 0.00075440075, 482.00254, -0.00065442007, -0.21339648, 1077.7052)
 PLUNGER_COVER_AREA = (425, 970, 479, 1078)  # SVG units, a little more than the cover
-PLUNGER_COVER_PIXELS = 1024  # also in starshollow/images/PlungerCover.json
+PLUNGER_COVER_PIXELS = 1024  # also in table/images/PlungerCover.json
 # Texture columns (512 px) of the top face and of the underside, which is the top face flipped: x + 200.3, 499.4 - y
 PLUNGER_COVER_TOP = (0, 221.25)
 PLUNGER_COVER_UNDERSIDE = (221.25, 421.5)

@@ -43,6 +43,7 @@
 - **T14** (raised from P3, Dec 11) **Kim's Antiques**: callouts for Lane, plus Mrs. Kim lines when you run into her (per Stephen); the doc also wants Rory and Lane calling for each other, and Mrs. Kim's "half-boy" line (Dec 7 triage; "demon boy" is in, D103).
 - **T31** (was I1, and the rest of T26) **Wizard mode** (per Stephen, Dec 11). Emily vs. Trix, or some kind of Luke/Lorelai mode; completing all modes starts a **6-ball multiball**. The hardware allows it: the trough holds 5 balls (`_configuration.vbs` line 6) and LoganBall is the 6th (in gBOT since D71), so the wizard must end by getting LoganBall home the way Logan MB does. Begun @ 243deadd: a `wizard` mode shell that turns off the GI, kills the flippers and enables the magnet, but nothing starts it yet (`check_start_wizard` is commented out, `base.vbs` line 38) @ 8512806b (`WizardShotScore` in `_scores.vbs` line 204 is a placeholder). Minor: the apron rules card already promises "Complete all modes for 6-ball multiball"; building this makes it true.
 - **T11** (raised from P2, Dec 11) **More mystery awards**: video mode, hold bonus X. Done: extra ball, add-a-ball, Jess/Dean MB, advance Logan, bonus X, scores, with conditions on the random pick @ a317590 (`mystery.vbs` line 99; verify, part of T32). Dropped: Grandparents' hurry-up, quick 2-ball, Super Jets (per Stephen). See also I30 (tiers by game state). **New ideas** (Inbox, Dec 7): *Lite J-E-S-S* if you have JESS letters ≥ DEAN, *Lite D-E-A-N* if DEAN ≥ JESS, *Lite Lock* if all of JESS or all of DEAN is lit. Today the lock lights only when all eight are lit (`jess_and_dean_targets_lit_complete` → `lock_qualified`, `base.vbs` line 125; banks `jess_targets` `jd_target_11`–`14`, `dean_targets` `15`–`18`, line 967) @ a8e8041. Each fits as a `NewMysteryAward` with a condition on the `shot_jd_target_*` states (`_scores.vbs` line 225); "Lite Lock" can post `lock_qualified`.
+- **T66** **Credits and licensing** (per Stephen, Dec 27: "an important project"). Needed before a public release. First pass is in `CREDITS.md`: table scripts, VPW, GLF and most models are listed. Its "Still to find out" list is what's left: authors for the diner (ShareAlike), gazebo and orange mug, the pinball-parts library's license, Dark Chaos permission, DMD art, backglass and font sources, thanks to playtesters, and a license for Stephen's own art.
 - **T24** (raised from P3, Dec 11) **Blink the pending initial and its selection rectangle** (Nov 27). Both still static @ 5a6f6b4 (`display_scenes.vbs` `Letter Border` frame and `DmdTick_Initials`). Alternative (Inbox, Dec 10): leave the letter steady and blink a blank/underline bar beneath it instead, as some 90s game did.
 
 ### P2 — finish the core rules
@@ -285,7 +286,7 @@
 
 ## 6. Sound inventory: registered but unused
 
-*Checked @ 7147986. Every `voc_`/`sfx_`/`mus_` file in `starshollow/sounds` is registered in `_configuration.vbs`, and every registration has a file (256 of each). Of those, 21 are never played by any mode. Each one either gets a home or gets removed (T6).*
+*Checked @ 7147986. Every `voc_`/`sfx_`/`mus_` file in `table/sounds` is registered in `_configuration.vbs`, and every registration has a file (256 of each). Of those, 21 are never played by any mode. Each one either gets a home or gets removed (T6).*
 
 | Sound | Notes |
 |---|---|

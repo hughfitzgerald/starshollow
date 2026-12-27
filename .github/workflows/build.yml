@@ -1,8 +1,12 @@
+# Every push to main and pull request: check the pack, build the table as a .vpz and
+# upload it as an artifact. A version tag (v0.3.0) also makes a draft GitHub release,
+# with a .vpx next to the .vpz for players whose VPX can't open packs.
 name: CI
 
 on:
   push:
     branches: ["main"]
+    tags: ["v*"]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
@@ -13,11 +17,17 @@ on:
       - "**/*.md"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  PACK: table # the table's pack folder
+
 jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      build_number: ${{ steps.version.outputs.build_number }}
+      name: ${{ steps.version.outputs.name }}
 
     steps:
       - name: Checkout Repository
@@ -31,30 +41,43 @@ jobs:
           game_name=$(head -n 1 gamename.txt | tr -d '\r' | xargs)
           echo "game_name=$game_name" >> "$GITHUB_OUTPUT"
 
-      - name: Set Build Number from GitHub Run
-        id: version
-        run: |
-          echo "build_number=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # Named like the local builds: starshollow-ci-1207-6fb83284 (commit count, commit), or
+      # starshollow-v0.3.0 for the tag v0.3.0. A pull request is named after its own last
+      # commit, not the temporary merge commit GitHub builds.
+      - name: Set Build ID and File Name
+        id: version
+        env:
+          GAME: ${{ steps.gamename.outputs.game_name }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          id=$(node scripts/project.js build-id "$COMMIT")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "build=$GITHUB_REF_NAME-$id" >> "$GITHUB_OUTPUT"
+            echo "name=$GAME-$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=ci-$id" >> "$GITHUB_OUTPUT"
+            echo "name=$GAME-ci-$id" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate Table Pack
+        run: node scripts/validate-pack.js
+
+      # Production mode relies on the functions glf cached during a local dev-mode run
+      - name: Check Cached Functions
+        run: node scripts/check-cached-functions.js
 
       - name: Install Grunt CLI
         run: npm install -g grunt-cli
 
       - name: Run Grunt to Concat VPX Files and Set Production Mode
         env:
-          GAME: ${{ steps.gamename.outputs.game_name }}
-          BUILD: ${{ steps.version.outputs.build_number }}
+          BUILD: ${{ steps.version.outputs.build }}
         run: |
-          # Production mode relies on the functions glf cached during a local dev-mode run
-          if [ ! -f cached-functions.vbs ]; then
-            echo "::error::cached-functions.vbs is missing. Run the table locally in dev mode and commit it."
-            exit 1
-          fi
-
           cd scripts
           npm install
           grunt concat:prod
@@ -64,53 +87,92 @@ jobs:
           sed -e 's/\r$//' \
               -e 's/^Dim glf_production_mode : glf_production_mode = False$/Dim glf_production_mode : glf_production_mode = True/' \
               -e 's/^Dim glf_FuncCount : glf_FuncCount = 0$/Dim glf_FuncCount : glf_FuncCount = 9999/' \
-              -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD-${GITHUB_SHA::7}\"/" \
+              -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD\"/" \
               -e 's/$/\r/' \
-              "$GAME.vbs" > "$GAME/script.vbs"
-          rm "$GAME.vbs"
+              scripts/dest/script.prod.vbs > "$PACK/script.vbs"
 
           # Fail rather than ship a dev-mode table if glf's lines ever change
-          grep -q '^Dim glf_production_mode : glf_production_mode = True' "$GAME/script.vbs" || { echo "::error::Could not enable glf_production_mode"; exit 1; }
-          grep -q '^Dim glf_FuncCount : glf_FuncCount = 9999' "$GAME/script.vbs" || { echo "::error::Could not set glf_FuncCount"; exit 1; }
-          grep -q "^Const ScoreLog_Build = \"$BUILD-" "$GAME/script.vbs" || { echo "::error::Could not stamp ScoreLog_Build"; exit 1; }
-
-      - name: Download vpxtool
-        run: |
-          mkdir vpxtool
-          curl -sSL https://github.com/francisdb/vpxtool/releases/download/v0.40.3/vpxtool-Linux-x86_64-v0.40.3.tar.gz | tar -xz -C vpxtool
-          echo "$PWD/vpxtool" >> "$GITHUB_PATH"
-
-      - name: Convert Table Pack to VPX File
-        env:
-          GAME: ${{ steps.gamename.outputs.game_name }}
-          BUILD: ${{ steps.version.outputs.build_number }}
-        run: |
-          # Copyrighted sounds aren't in the repo; the pack simply has no files for them
-          vpxtool convert --force "$GAME" "$GAME$BUILD.vpx"
-          vpxtool lock "$GAME$BUILD.vpx"
+          grep -q '^Dim glf_production_mode : glf_production_mode = True' "$PACK/script.vbs" || { echo "::error::Could not enable glf_production_mode"; exit 1; }
+          grep -q '^Dim glf_FuncCount : glf_FuncCount = 9999' "$PACK/script.vbs" || { echo "::error::Could not set glf_FuncCount"; exit 1; }
+          grep -q "^Const ScoreLog_Build = \"$BUILD\"" "$PACK/script.vbs" || { echo "::error::Could not stamp ScoreLog_Build"; exit 1; }
 
       - name: Package Release Files
         env:
           GAME: ${{ steps.gamename.outputs.game_name }}
-          BUILD: ${{ steps.version.outputs.build_number }}
+          NAME: ${{ steps.version.outputs.name }}
         run: |
           mkdir release
-          cp "$GAME$BUILD.vpx" release/
 
-          # Add backglass, named to match the .vpx so B2S finds it
+          # The table: the pack, zipped. Copyrighted sounds aren't in the repo; the pack
+          # simply has no files for them
+          node scripts/project.js zip-pack "$PACK" "release/$NAME.vpz"
+
+          # Add backglass, named to match the table so B2S finds it
           b2s="b2s/Projects/Stars Hollow Showdown/$GAME.directb2s"
           [ -f "$b2s" ] || { echo "::error::Backglass not found at $b2s"; exit 1; }
-          cp "$b2s" "release/$GAME$BUILD.directb2s"
+          cp "$b2s" "release/$NAME.directb2s"
 
           # Add an ini only if release_ini_overrides.txt has entries; otherwise the
           # Table1.Option defaults in the script apply. Also fails on a bad override.
-          node scripts/table-options.js --out "release/$GAME$BUILD.ini"
+          node scripts/table-options.js --out "release/$NAME.ini"
 
-          # Add DMD assets
-          cp -r StarsHollowDMD release/
+          # Add DMD assets, credits and license
+          cp -r StarsHollowDMD CREDITS.md LICENSE release/
 
       - name: Upload Game Bundle
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.gamename.outputs.game_name }}_${{ steps.version.outputs.build_number }}
+          name: ${{ steps.version.outputs.name }}
           path: release/
+
+      # vpxtool has its own copy of the .vpx format, so it must know every field VPX
+      # writes to the pack: 0.40.3 silently dropped the lights' light_radius. Bump it
+      # when the pack is saved with a newer VPX (vpx-version.txt).
+      - name: Convert to VPX File (releases only)
+        if: github.ref_type == 'tag'
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          VPXTOOL: v0.40.7
+        run: |
+          mkdir vpxtool vpx
+          curl -fsSL "https://github.com/francisdb/vpxtool/releases/download/$VPXTOOL/vpxtool-Linux-x86_64-$VPXTOOL.tar.gz" | tar -xz -C vpxtool
+          vpxtool/vpxtool convert "$PACK" "vpx/$NAME.vpx"
+
+      - name: Upload VPX File (releases only)
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vpx
+          path: vpx/
+
+  # A draft: nothing is public until you publish it on the Releases page
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.name }}
+          path: bundle
+      - uses: actions/download-artifact@v4
+        with:
+          name: vpx
+          path: vpx
+
+      - name: Create Draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ needs.build.outputs.name }}
+        run: |
+          (cd bundle && zip -rq "../$NAME.zip" .)
+          cat > notes.md <<EOF
+          Unzip \`$NAME.zip\` into its own folder in your tables folder and open the \`.vpz\`. It needs VPX 10.9.
+
+          If your frontend can't open \`.vpz\` files yet, also download \`$NAME.vpx\` into the same folder and use that instead.
+          EOF
+          gh release create "$GITHUB_REF_NAME" "$NAME.zip" "vpx/$NAME.vpx" \
+            --draft --title "Stars Hollow Showdown $GITHUB_REF_NAME" --notes-file notes.md --generate-notes

@@ -6,7 +6,7 @@
 #   "pillow",
 # ]
 # ///
-"""Export the VR cabinet textures from cabinet.svg to starshollow/images/.
+"""Export the VR cabinet textures from cabinet.svg to table/images/.
 
     cabinet_export.py                     # both textures
     cabinet_export.py --only backbox      # or: --only cabinet

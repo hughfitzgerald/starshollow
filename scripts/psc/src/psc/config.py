@@ -13,7 +13,7 @@ from .yamlio import load_yaml
 CONFIG_SEARCH = [Path("scripts/src/psc/hardware.yaml"), Path("src/psc/hardware.yaml")]
 
 DEFAULT_PATHS = {
-    "table": "../../../starshollow",
+    "table": "../../../table",
     "shows": "shows",
     "output": "../game/shows/psc_shows.vbs",
     "script_src": "..",

@@ -39,9 +39,9 @@ Backglass bulbs are first-class: they can be put in groups with playfield lights
 | `scripts/psc/` | Tool source, tests | PSC code |
 | `scripts/src/psc/hardware.yaml` | Groups, colors, backglass bulbs, anchors, DOF pulses (source of truth) | Hand-edited |
 | `scripts/src/psc/shows/*.yaml` | Show choreography | Hand-edited |
-| `starshollow/parts/*.json` (`"$type": "light"`) | Light positions, colors, applied tags | VPX, plus PSC (`blink_pattern` only) |
-| `starshollow/collections/glf_lights.json` | The set of lights GLF drives | VPX, plus PSC (proxy membership) |
-| `starshollow.directb2s` | Backglass bulb IDs and positions | B2S Designer (read-only for PSC) |
+| `table/parts/*.json` (`"$type": "light"`) | Light positions, colors, applied tags | VPX, plus PSC (`blink_pattern` only) |
+| `table/collections/glf_lights.json` | The set of lights GLF drives | VPX, plus PSC (proxy membership) |
+| `table.directb2s` | Backglass bulb IDs and positions | B2S Designer (read-only for PSC) |
 | `scripts/src/game/shows/psc_shows.vbs` | Compiled output: `Sub CreatePscShows()` | Generated. Never edit. |
 | `scripts/src/game/psc_backglass_mirror.vbs` | Proxy-to-DOF mirror (section 5), called from `FrameTimer_Timer` | Hand-written, once |
 
@@ -76,7 +76,7 @@ groups:
     members: ["@slim_inserts", "@lukes"]  # group composition
 
 backglass:
-  source: ../../starshollow.directb2s
+  source: ../../table.directb2s
   bulbs:                  # threshold: on while the proxy's brightest channel is above it (0-254)
     bg_logo:              { b2s_id: 1, threshold: 127 }
     bg_flash_lower_left:  { b2s_id: 2, color: ffffff }
@@ -432,7 +432,7 @@ From `scripts/`, the same commands run as `npm run psc-sync`, `psc-map`, `psc-co
 
 Typical loop:
 1. Edit `hardware.yaml`, then run `psc sync` and reload the table in vpinball.
-2. Edit the show YAML, then run `psc compile`. Grunt concatenates the result into `starshollow/script.vbs`.
+2. Edit the show YAML, then run `psc compile`. Grunt concatenates the result into `table/script.vbs`.
 3. Test in VPX.
 
 ---

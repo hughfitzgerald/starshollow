@@ -5,7 +5,7 @@
 ' VRRoom is VRRoomChoice (ZOPT) when VPX renders in VR, else 0 - see ZCON.
 ' To see it without a headset, make VPX report VR to the script: turn on
 ' "Force VR Rendering Mode" in the mobile app, or on desktop put this in
-' starshollow.ini next to the table (macOS/Linux builds only):
+' table.ini next to the table (macOS/Linux builds only):
 '
 '     [Standalone]
 '     RenderingModeOverride = 2

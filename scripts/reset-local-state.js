@@ -1,7 +1,7 @@
 // reset-local-state.js
 // Puts your local copy back to what a new player gets, so the defaults in the
 // script are what you actually see:
-//   starshollow.ini      drops [TableOption] (your option menu choices) and
+//   table.ini            drops [TableOption] (your option menu choices) and
 //                        [TableOverride] (your difficulty/exposure/tone mapper);
 //                        window placement, plugins, etc. are kept
 //   starshollow_glf.ini  drops [HighScores] and [MachineVars] (high scores,
@@ -14,8 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const projectRoot = path.join(__dirname, '..');
-const game = fs.readFileSync(path.join(projectRoot, 'gamename.txt'), 'utf8').split(/\r?\n/)[0].trim();
+const { projectRoot, PACK, game } = require('./project');
 const dryRun = process.argv.includes('--dry-run');
 
 function removeSections(file, sections) {
@@ -49,7 +48,7 @@ function removeSections(file, sections) {
     else fs.rmSync(file);
 }
 
-removeSections(path.join(projectRoot, `${game}.ini`), ['TableOption', 'TableOverride']);
+removeSections(path.join(projectRoot, `${PACK}.ini`), ['TableOption', 'TableOverride']);
 removeSections(path.join(projectRoot, `${game}_glf.ini`), ['HighScores', 'MachineVars']);
 
 // glf names its ini after cGameName; any other *_glf.ini is from an old name

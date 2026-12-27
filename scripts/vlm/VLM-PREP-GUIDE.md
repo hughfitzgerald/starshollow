@@ -36,7 +36,7 @@ How to prepare a Visual Pinball X table for baking with **VPX Light Mapper (VLM)
 
 ```
 pack folder (git)                                  Blender (.blend, persistent)
-  starshollow/  ──(1) VPinballX -Convert──►  table_src.vpx ──(2) VLM Import / Update──► scene
+  table/  ──(1) VPinballX -Convert──►  table_src.vpx ──(2) VLM Import / Update──► scene
        ▲                                                                                  │
        │                                                                (3) prep in Blender
        │                                                                (4) Batch: Groups→Render→Meshes→Nestmaps→Export
@@ -337,7 +337,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 **Other exclusions:** `BallShadow0`–`4`, `FlipperLSh`, `FlipperRSh`, `PFShadowsGION`, `bumpershadow1/5`, `PinCab_*`, `VR_*`, `DMD*`, `InstructionCard`, `debug_*`, `debugKickAim`.
 
 **Script.**
-- `script.vbs` in the pack is **untracked** and **generated** by `scripts/Gruntfile.js` (`concat:vpx` → `../starshollow/script.vbs`) from `scripts/src/vpx/**`, `src/game/**` and `src/glf/**`.
+- `script.vbs` in the pack is **untracked** and **generated** by `scripts/Gruntfile.js` (`concat:vpx` → `../table/script.vbs`) from `scripts/src/vpx/**`, `src/game/**` and `src/glf/**`.
 - `SetRoomBrightness LightLevel` is already stubbed (commented out) in `02_ZOPT_User_Options.vbs` L57, and `LightLevel = NightDay/100` is computed on L56.
 - **[pipeline]** No source-script changes. The derive step patches the *copy*:
   - the bumper `Eval`s (renames);
@@ -927,7 +927,7 @@ With the derived build: change the source table, then run derive → prep → Ba
 
 `npm run vlm-finish` (from `scripts/`) does the following:
 
-1. Converts `build/vlm/starshollow_vlm - VLM.vpx` into a fresh folder, `build/vlm/out/starshollow/` (created empty first, as `-Convert` requires).
+1. Converts `build/vlm/starshollow_vlm - VLM.vpx` into a fresh folder, `build/vlm/out/table/` (created empty first, as `-Convert` requires).
 2. Sets `visible: false` on every light with role gi / insert / fixture and on the 21 `LM_gi*_plastics`.
 3. Warns about any `LM_` part without a `lightmap` binding.
 4. Appends one `VLM_Add` line per baked light.

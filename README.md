@@ -10,8 +10,34 @@ Flip your way through Stars Hollow — chase multiball at Luke's, rack up jackpo
 
 Built by Stephen Jones (aka [hughfitzgerald/bass2496](mailto:immobilesteelrims@gmail.com)) using the [GLF](https://github.com/mpcarr/vpx-glf) framework and the [VPW Example Table](https://vpuniverse.com/files/file/7787-vpin-workshop-example-resource-table/). Lots of work adapted from examples in [vpx-example-glf](https://github.com/mpcarr/vpx-example-glf) and [darkchaos](https://github.com/apophis79/darkchaos).
 
+[CREDITS.md](CREDITS.md) lists everyone whose work is in the table, and which license covers what. The [MIT license](LICENSE) covers the scripts only, not the sounds, images and models.
+
 ---
 
 ## Development
+
+| Path | What it is |
+| --- | --- |
+| `table/` | The table, as a VPX pack folder. Open this folder in VPX. |
+| `scripts/src/` | The game script. Grunt joins it into `table/script.vbs`, which Git ignores. |
+| `scripts/` | Build, art and maintenance tools. Run them with `npm run` from here. |
+| `StarsHollowDMD/` | DMD images. Must sit next to the table. |
+| `b2s/`, `dof/` | Backglass project and DOF config. |
+| `gamename.txt` | The game's name: names the builds, high scores and logs. |
+| `vpx-version.txt` | The VPX build the pack was last saved with. |
+
+Playing or editing the table needs VPX 10.9.
+
+**Builds.** `npm run build-dev` and `npm run build-vlm` make a zip in `build/` with the table as a `.vpz`, which is the pack folder zipped. CI does the same on every push to `main` and every pull request, after checking the pack (`npm run validate-pack`).
+
+CI builds run GLF in production mode, which needs an up-to-date `cached-functions.vbs`. Playing the table with `npm run play` rewrites it, so commit it whenever it changes. CI fails if conditions are missing from it.
+
+Builds are named by commit count and commit: `starshollow-dev-…`, `starshollow-vlm-…` and `starshollow-ci-1207-6fb83284`. Releases are named by their tag.
+
+**Releases.** Push a version tag, such as `v0.3.0`. CI builds a `.vpz` and a `.vpx` and puts them in a draft release for you to check and publish.
+
+**VPX version.** `npm run edit` updates `vpx-version.txt` when you save the table. `npm run vpx-version -- --check` says whether your VPX matches it.
+
+**Older clones.** The pack folder used to be `starshollow/`. After pulling the rename, close VPX and run `npm run migrate-table-folder` once, to move the files Git ignores (game audio, `.ini`, backglass).
 
 See [docs/settings-and-defaults.md](docs/settings-and-defaults.md) for where table options, GLF machine vars and high scores get their defaults, and how to reset your local copy to what a new player sees.

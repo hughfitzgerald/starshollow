@@ -258,7 +258,7 @@ def setup_view(st, height_px, samples, cabinet=True, view="top"):
 def tint_as_in_vpx(st, o, part):
     """VPX multiplies a primitive's material by the part's own colour (the purple rails and lockbar), which VLM's
     importer ignores. Colour bytes / 255 are linear, as in the material. The coloured copy goes in teardown_view."""
-    p = os.path.join(repo_root(), "starshollow", "parts", f"{part}.json")
+    p = os.path.join(repo_root(), "table", "parts", f"{part}.json")
     if not os.path.exists(p):
         return
     with open(p) as f:
