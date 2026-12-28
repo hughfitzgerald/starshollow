@@ -58,6 +58,7 @@ log.txt
 scripts/dest/
 glf_mpf/
 glf_logs/
+score_logs/
 *_play/
 *_work/
 *_export/
