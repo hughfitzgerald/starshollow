@@ -113,7 +113,7 @@ Sub CreateSkillshotsMode()
         With .Shots("ss1")
             .Profile = "ss_ready"
             With .Tokens()
-                .Add "lights", "SkillshotLight"
+                .Add "lights", "SSLight"
             End With
             With .ControlEvents()
                 .Events = Array("stop_skillshots","clear_skillshots")

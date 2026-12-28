@@ -3416,8 +3416,8 @@ Dim glf_FL4_lmarr : glf_FL4_lmarr = Array(f_fl4_,p_fl4_)
 glf_lightMaps.Add "FL4", glf_FL4_lmarr
 Dim glf_FL5_lmarr : glf_FL5_lmarr = Array(f_fl5_,p_fl5_)
 glf_lightMaps.Add "FL5", glf_FL5_lmarr
-Dim glf_SkillshotLight_lmarr : glf_SkillshotLight_lmarr = Array()
-glf_lightMaps.Add "SkillshotLight", glf_SkillshotLight_lmarr
+Dim glf_SSLight_lmarr : glf_SSLight_lmarr = Array()
+glf_lightMaps.Add "SSLight", glf_SSLight_lmarr
 Dim glf_DeanLight1_lmarr : glf_DeanLight1_lmarr = Array()
 glf_lightMaps.Add "DeanLight1", glf_DeanLight1_lmarr
 Dim glf_DeanLight2_lmarr : glf_DeanLight2_lmarr = Array()

@@ -42,7 +42,7 @@ BUMPER_CAP_RADIUS = 20.0 # the lit bumper cap
 DEFAULT_RADIUS = 9.0     # everything else (signs, backglass lights, bumper base lights)
 
 PLAYFIELD_FLASHERS = {"FL1", "FL2", "FL3", "FL4", "FL5"}
-BUMPER_CAP_LIGHTS = {"bumpersmalllight1", "bumpersmalllight5"}
+BUMPER_CAP_LIGHTS = {"bsl1", "bsl5"}
 
 
 def svg_layer_ids(path, label):

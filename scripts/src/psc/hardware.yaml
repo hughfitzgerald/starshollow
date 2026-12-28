@@ -39,7 +39,7 @@ lights:
   l7: a020f0 # bonus lanes: purple (BonusLaneColor)
   l8: a020f0
   l9: a020f0
-  SkillshotLight: fc7703 # SkillshotColor
+  SSLight: fc7703 # SkillshotColor
 
   DeanLight1: 00ff00
   DeanLight2: 00ff00
