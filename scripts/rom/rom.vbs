@@ -321,7 +321,7 @@ Sub RomOptions()
 	Dim v
 	RomSetVar True, varBallsPerGame, 1 + 2 * Table1.Option("Balls Per Game", 1, 2, 1, 1, 0, Array("3 Balls", "5 Balls"))
 	RomTiltSensitivity = Table1.Option("Tilt Sensitivity (digital nudge)", 1, 10, 1, 5, 0, Array("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"))
-	v = Table1.Option("Free Play", 0, 1, 1, 1, 0, Array("Off (coins)", "On"))
+	v = Table1.Option("Free Play", 0, 1, 1, 0, 0, Array("Off (coins)", "On"))
 	If v <> RomFreePlay Then RomFreePlay = v : If v = 1 Then RomPost evFreePlay Else RomPost evCreditPlay
 End Sub
 
