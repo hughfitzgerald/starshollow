@@ -1,25 +1,51 @@
 # VLM pipeline
 
-This folder builds a VLM-baked version of the table without touching `table/`. Every decision lives in [`spec.yaml`](spec.yaml). Everything generated goes to `build/vlm/`, which git ignores.
+The table is kept once, in `table/`. The VLM bake (baked lighting) adds a layer on top of it, `table-vlm/`, which is committed too:
 
 ```
-table/ ──1 derive──► build/vlm/src/table ──► starshollow_vlm.vpx
-                                                             │ 2 prep (in Blender)
-                                                             ▼
-                              build/vlm/starshollow_vlm.blend ──3 Batch All (you)──► "starshollow_vlm - VLM.vpx"
-                                                                                         │ 4 finish
-                                                                                         ▼
-                                                                       build/vlm/out/table  (playable)
+table/        the table: edit this (npm run edit). Playable as it is: npm run play, npm run build-dev
+table-vlm/    what the bake adds: baked meshes, lightmaps, a few materials, and
+                overrides.json   fields changed on the table's own parts (mostly visible: false)
+                vlm.vbs          appended to the game script: VLM's arrays, light sync, moving parts
+      │
+      └─ vlm_assemble.py puts it on top of table/ ──► build/vlm/out/table (generated, not committed)
+                                                      npm run vlm-play, npm run build-vlm
+```
+
+**Changes to the table or the script need no bake.** Every `vlm-play` and `build-vlm` assembles again from the current `table/` and `scripts/src`: physics, new parts, sounds, the VR cabinet and script changes are in both versions. Only what the bake draws needs a new bake. Assembling lists the baked parts that changed since (`WARNING: changed since the bake`) and those that were deleted. It doesn't notice changes of a light's colour or intensity, or in `spec.yaml`.
+
+`npm run vlm-edit` opens the generated copy: useful to look at, but changes saved there are lost.
+
+`table-vlm/`'s meshes and lightmaps are in **Git LFS**. Install it once per computer (`git lfs install`), then `git lfs pull` if the files are missing. The non-VLM table doesn't need it.
+
+## Baking
+
+Every decision lives in [`spec.yaml`](spec.yaml). Working files go to `build/vlm/`, which git ignores.
+
+```
+table/ ──1 derive──► build/vlm/src/table
+                           │ 2 prep (in Blender)
+                           ▼
+            build/vlm/starshollow_vlm.blend ──3 Batch All (you)──► "build/vlm/table - VLM"
+                                                                          │ 4 finish
+                                                                          ▼
+                                                                    table-vlm/  (commit it)
 ```
 
 | Step | Run | Checkpoint |
 |---|---|---|
-| 1. derive | `npm run vlm-derive` (from `scripts/`) | Read `build/vlm/derive-report.md`. Problems make the step exit with status 2. |
+| 1. derive | `npm run vlm-derive` (from `scripts/`) | Read `build/vlm/derive-report.md`. |
 | 2. prep | In Blender (or via the Blender MCP): `import runpy; runpy.run_path("<repo>/scripts/vlm/vlm_blender_prep.py", init_globals={"RESOLVED": "<repo>/build/vlm/resolved.json"})` | Read `build/vlm/blender-report.md` and look at `build/vlm/preview.png` (all lights on). |
 | 3. bake | Open `build/vlm/starshollow_vlm.blend` and click VLM → **Batch All** | Inspect the result with *Load Renders*. |
-| 4. finish | `npm run vlm-finish` (or `npm run vlm-play` to launch it) | Read `build/vlm/finish-report.md`, then play-test. |
+| 4. finish | `npm run vlm-finish`, then `npm run vlm-play` | Read `build/vlm/finish-report.md`, play-test, commit `table-vlm/`. |
 
-**Script-only changes.** A change to the game script (`scripts/src`) needs no new derive or bake: `npm run vlm-play`, `npm run vlm-finish` and `npm run build-vlm` all rebuild the baked pack's script from the current game script. Finish runs `grunt concat:vpx` (as `build-dev` does; `--no-concat` uses `table/script.vbs` as it is), applies `script_patches` and `vlm_runtime.vbs` as derive does, then adds the arrays from VLM's export and its own code. It converts VLM's export again only when the export, `spec.yaml`, `resolved.json` or `vlm_finish.py` is newer than `build/vlm/out/table/table.json`; otherwise it rewrites only `script.vbs` (`--full` forces the conversion). A new `script_patches` entry that no longer matches the script stops the step, as it does in derive. A script change that adds, removes or renames a table object still needs the full run, because the bake only knows the objects it had.
+Everything stays a table pack, with no `.vpx` files or VPX conversions: it needs the perf-prs VLM build, which reads and writes packs.
+
+**Finish settings only** (the `finish` section of `spec.yaml`: reflections, clear ramp brightness, tone mapper...): change them and run step 4 again, no bake. It uses the last derive and export in `build/vlm/`, so don't run derive again unless you go on to prep and export: finish stops if the two don't match.
+
+**Script hooks.** The game script has what the layer needs, in `scripts/src/vpx/30_ZVLM_Baked_Lighting.vbs`; without the layer it does nothing. Two rules when changing the script, which finish checks: show and hide a part that has a baked version with `VLM_SetVisible part, 1` instead of `part.Visible = 1`, and if a baked moving part's object has an `_Animate` sub in the script, call its hook there (see `LeftFlipper_Animate`).
+
+**Names.** VPX limits part names to 31 characters, and a baked part is named `LM_<collection>_<light>_<bake>`. VLM shortens longer ones by itself (`LM_FL_SomeVeryLongLightN_a1b2`), so lights can have any name VPX accepts.
 
 **Re-running.** Every step can be run again. After you change the table, run 1 → 2 → 3 → 4 again. Step 2 runs VLM *Update* against the same `.blend`, and only rebuilds what it owns:
 - light collections;
@@ -35,13 +61,10 @@ Hand edits to anything else in the `.blend` survive.
 **What each step changes.**
 
 - **derive**, in the copy only:
-  - bumper lights and `SkillshotLight` (→ `SSLight`) renamed (31-character limit);
   - lights on a wall or plastic (`surface_lights_to_halo`: the backwall bulbs, `SSLight`) get the surface's height folded into their halo, so VLM imports them at their real height;
   - insert lights set to halo 5 (they import as a point light above the insert, not through VLM's insert path);
   - `p<n>` / `p<n>off` and `PlayfieldInsertOutline` hidden;
   - the outline overlay flattened into `playfield.webp`;
-  - script patched: bumper `Eval`s, `SetRoomBrightness` enabled, `VLM_Update` added to `FrameTimer`;
-  - `vlm_runtime.vbs` appended.
 - **prep:**
   - lights sorted into `GI` / `L` / `FL` (Split);
   - excluded lights, flasher-made lights and VR/cabinet/shadow/debug parts moved to Hidden;
@@ -81,14 +104,14 @@ Hand edits to anything else in the `.blend` survive.
   - `VPX.Import.Hidden` hidden in the viewport;
   - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.
 - **finish:**
-  - the script rebuilt from the current game script (see *Script-only changes* above), with VLM's arrays;
+  - what VLM's export changed (parts hidden, bakes added) and derive's own changes written as the layer;
   - baked lights, the `LM_gi*_plastics` and `LM_Light0*_backwall` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
   - field overrides (`part_overrides_after_bake`, and `part_overrides_regex_after_bake` by regex): `show_bracket: false` on gates whose bracket is now baked; the *Playfield Reflections* probe on `BM_Playfield` (it was on the hidden `playfield_mesh`, so the baked table had no playfield reflections); reflections on for the baked flipper bats;
   - every `LM_` part checked for a `lightmap` binding;
   - **pink ramp as a UV bake** (20 Dec 2026): `Ramp009` is in its own `PinkRamp` collection (`bake_collections.PinkRamp: {like: Parts}`, opaque and static like Parts) and an `unwrapped_bake` with `collection: keep`, so it bakes as `BM_PinkRamp`. In the Parts camera bake VLM dropped the shell faces turned away from the cabinet camera, so its walls were see-through from one side off that view. `bake_collection_renames` renames a collection kept in the `.blend` (`Ramp` -> `ClearRamp`, so the clear ramp is `BM_ClearRamp`);
   - render probes added to the pack (`render_probes`): *Ramp Refraction*, set on `BM_ClearRamp` with its depth bias (`part_overrides_regex_after_bake`);
   - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity;
-  - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (appended to the existing `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.
+  - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (through the `VLM_On_…` hooks in the game script's `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.
 
 **Diverters:** `LeftOrbitDiverter`, `RightOrbitDiverter`, `SkillshotDiverter`, `RampDiverter` and `RampDiverter2` are VPX flippers, which VLM doesn't import, so there is no mesh to copy. Prep builds each as a movable `blade` (`MV.Div*`) from the flipper's own pivot, length, height and surface, with the flipper's VPX material: the orbit and skillshot ones become steel like the metal wall guides, the ramp ones pink like the ramp. Finish drives them like the flipper bats (`RotZ = CurrentAngle` from `<diverter>_Animate`) and hides the VPX flippers (collision unchanged). The two orbit blades are not *Hide from others*: they bake a shadow in their closed position (the rest pose), which stays put while they are open. **Not yet baked or play-tested.**
 

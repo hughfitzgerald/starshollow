@@ -19,3 +19,7 @@
 *.otf binary
 *.directb2s binary
 *.b2s binary
+# The VLM bake's meshes and lightmaps (table-vlm/) are large and all change with each bake: Git LFS
+table-vlm/meshes/*.glb filter=lfs diff=lfs merge=lfs -text
+table-vlm/images/*.webp filter=lfs diff=lfs merge=lfs -text
+table-vlm/images/*.exr filter=lfs diff=lfs merge=lfs -text

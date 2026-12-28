@@ -38,6 +38,7 @@ Sub FrameTimer_Timer()
 	UpdateGlfInserts   ' insert primitives follow GLF light colour
 	UpdateGlfBulbs   ' sign bulb overlays follow GLF light colour
 	PscBackglassMirror ' backglass bulbs follow their PSC proxy lights
+	VLM_Update        ' baked lightmaps follow their light colour (30_ZVLM_Baked_Lighting.vbs)
 
 	If Not glf_pump_checked And GameTime > 2000 Then
 		glf_pump_checked = True

@@ -73,7 +73,7 @@ def emit_colors(hw: HardwareMap) -> list[str]:
         light = hw.light(name)
         if light.color:
             # the name keeps its case (LCase at run time), so a whole-word rename of the light in the
-            # script (e.g. the VLM build's SkillshotLight -> SSLight) renames its entry here too
+            # script renames its entry here too
             out.append(f'        Case LCase("{light.name}"): PscColor = "{light.color.lower()}"')
     out.append('        Case Else: Err.Raise 5, "PscColor", "no PSC color for light " & name')
     out.append("    End Select")

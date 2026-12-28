@@ -64,11 +64,10 @@ Source pack (`table/parts/`), on main since 86be57e:
 - `DrainSubwayLid`: invisible box x 680–945, y 45–425, z -30 to -2, `is_bottom_solid: true`. Caps the
   ball's center at -55, below the playfield kickers' reach.
 
-They held in the dev build. **The VLM build did not have them**: it takes parts from the last Blender
-bake, and `vlm_finish` only refreshes the script (log said `NOT IN TABLE`). `vlm_finish` now copies
-`finish.physics_only_parts` (spec.yaml) into the baked pack on every run. Other physics changes to
-source parts still need a re-derive and re-bake to reach the VLM build. **First check, always: which
-build produced the log, and are the parts in it.** Not yet confirmed working in a VLM build.
+They held in the dev build. **The VLM build did not have them** at first: it took its parts from the last
+Blender bake. Since 28 Dec 2026 it is put together from `table/` on every `vlm-play` and `build-vlm`
+(see `scripts/vlm/README.md`), so physics changes are always in both builds. **First check, always: which
+build produced the log, and are the parts in it.**
 
 ## The logging (temporary, `captive_debug` in the GLF debug log)
 
@@ -208,8 +207,7 @@ the raise branch). A slow ball is still over the target when the switch fires, w
 upper kicks escape more often. Fix: `dt2_enable_keepup` now comes with `captive_return_done`, once
 the ball has settled at the captive spot, instead of on `captive_ball_is_home` (basement mode). And
 `InvisibleCaptiveBallCeiling`, which covers the lane from below the upper kicker to the captive spot
-at z 68–70, now has `is_bottom_solid` on, so it holds a ball down from below. It is in
-`finish.physics_only_parts`, so the VLM build gets it without a re-bake. `home_escape_old_dt2` runs
+at z 68–70, now has `is_bottom_solid` on, so it holds a ball down from below. `home_escape_old_dt2` runs
 the old drop target timing (`"raise_dt2_on_arrival": true`) to test the ceiling on its own. Result: `home_escape`
 came home in every run that got past the upper kicker (0 escapes in 60, against 16 of 20 at 34
 before). `home_escape_old_dt2` came home in 18 of 20, 2 looped in the upper kicker: the popped
@@ -278,7 +276,7 @@ for the hole. The trough's lower wall then runs from (555, 2051) to (471.3, 2098
 standard table's drain and trough, 32 from the drain's centre. (A first version ran to (468, 2117),
 46 from the drain's centre: that left a gap beside a ball in the drain.) `KickDrainToCaptivity` (and the test bed's own drain kicks)
 call `OpenDrainSubwayGate`, which makes it non-collidable; `DrainSubwayKickerEject` closes it again,
-or a 2 s delay does. It's in `finish.physics_only_parts`, so a VLM build picks it up without a bake.
+or a 2 s delay does.
 
 Result (6813b13a): `game_drain2` and `game_drain3`, every gap, 80 runs: all `home`, no `two_sent`.
 In `game_drain2` at gap 0 and 50, the first drained ball goes to the trough, the second is counted

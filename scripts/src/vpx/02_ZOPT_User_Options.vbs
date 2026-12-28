@@ -53,7 +53,7 @@ Sub Table1_OptionEvent(ByVal eventId)
 
 	' Room brightness
 	LightLevel = NightDay/100
-'	SetRoomBrightness LightLevel   'Uncomment this line for lightmapped tables.
+	SetRoomBrightness LightLevel   ' baked parts only (30_ZVLM_Baked_Lighting.vbs)
 
     ' Staged Flippers
     StagedFlippers = Table1.Option("Staged Flippers", 0, 1, 1, 0, 0, Array("Disabled", "Enabled"))

@@ -19,6 +19,7 @@ Built by Stephen Jones (aka [hughfitzgerald/bass2496](mailto:immobilesteelrims@g
 | Path | What it is |
 | --- | --- |
 | `table/` | The table, as a VPX pack folder. Open this folder in VPX. |
+| `table-vlm/` | The baked lighting (VLM): meshes, lightmaps and settings that go on top of `table/`. Git LFS. See [scripts/vlm/README.md](scripts/vlm/README.md). |
 | `scripts/src/` | The game script. Grunt joins it into `table/script.vbs`, which Git ignores. |
 | `scripts/` | Build, art and maintenance tools. Run them with `npm run` from here. |
 | `StarsHollowDMD/` | DMD images. Must sit next to the table. |
@@ -28,13 +29,15 @@ Built by Stephen Jones (aka [hughfitzgerald/bass2496](mailto:immobilesteelrims@g
 
 Playing or editing the table needs VPX 10.9.
 
-**Builds.** `npm run build-dev` and `npm run build-vlm` make a zip in `build/` with the table as a `.vpz`, which is the pack folder zipped. CI does the same on every push to `main` and every pull request, after checking the pack (`npm run validate-pack`).
+**Builds.** `npm run build-dev` and `npm run build-vlm` make a zip in `build/` with the table as a `.vpz`, which is the pack folder zipped. `build-dev` is the plain table, `build-vlm` the one with baked lighting. CI does the same as `build-dev` on every push to `main` and every pull request, after checking the pack (`npm run validate-pack`).
 
 CI builds run GLF in production mode, which needs an up-to-date `cached-functions.vbs`. Playing the table with `npm run play` rewrites it, so commit it whenever it changes. CI fails if conditions are missing from it.
 
 Builds are named by commit count and commit: `starshollow-dev-…`, `starshollow-vlm-…` and `starshollow-ci-1207-6fb83284`. Releases are named by their tag.
 
 **Releases.** Push a version tag, such as `v0.3.0`. CI builds a `.vpz` and a `.vpx` and puts them in a draft release for you to check and publish.
+
+**Baked lighting.** `npm run play` plays the plain table and `npm run vlm-play` the one with baked lighting. Edit `table/` either way: the VLM version is put together from it each time. It needs [Git LFS](https://git-lfs.com) (`git lfs install` once, then `git lfs pull`).
 
 **VPX version.** `npm run edit` updates `vpx-version.txt` when you save the table. `npm run vpx-version -- --check` says whether your VPX matches it.
 

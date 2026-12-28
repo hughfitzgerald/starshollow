@@ -4,7 +4,7 @@
 //
 //   npm run captive-testbed                       all scenarios in testbed/captive-scenarios.json
 //   npm run captive-testbed -- --only subway_real --repeat 50
-//   npm run captive-testbed -- --vlm              the baked VLM pack (build/vlm/out/table) instead
+//   npm run captive-testbed -- --vlm              the VLM table (build/vlm/out/table, from npm run vlm-assemble) instead
 //   npm run captive-testbed -- --dry-run          stage the pack and stop (no VPinball)
 //   npm run captive-testbed -- --only 'scoop2*' --revert e87e4227   the same runs without that commit
 //

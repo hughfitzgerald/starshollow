@@ -57,26 +57,28 @@ pack folder (git)                                  Blender (.blend, persistent)
 
 ## 1A. Derived build (source pack never edited)
 
-The source pack is the table you keep editing. Each VLM round builds a throwaway copy, applies the prep to it, bakes it, and produces a **separate** baked pack. Nothing goes back into the source. One spec file holds every prep decision, so a re-run needs no new choices.
+The source pack is the table you keep editing. Each VLM round builds a throwaway copy, applies the prep to it, bakes it, and produces a **separate** baked pack. Nothing goes back into the source. Since 28 Dec 2026 what the bake adds is kept as a layer (`table-vlm/`) that is put on top of the table when playing or building, instead of as a second full pack: see [README.md](README.md). One spec file holds every prep decision, so a re-run needs no new choices.
 
 ```
-<pack>/ ──derive──► build/vlm/src/<pack> ──► <name>.vpx ──Blender prep (rerunnable)──► <name>.blend
-                                                                          │ Batch All (manual)
-                                                                          ▼
-                                  build/vlm/out/<pack> ◄──finish── "<name> - VLM.vpx"
+<pack>/ ──derive──► build/vlm/src/<pack> ──Blender prep (rerunnable)──► <name>.blend
+                                                                  │ Batch All (manual)
+                                                                  ▼
+       <pack>-vlm/ (the layer, committed) ◄──finish── "build/vlm/<pack> - VLM"
+             │ assemble (on top of <pack>/)
+             ▼
+       build/vlm/out/<pack>
 ```
 
 | Step | Who | Checkpoint |
 |---|---|---|
-| **derive**: copy the pack; apply renames, light overrides, hidden parts, the image composite and script text patches; trace the insert outlines; write `resolved.json` and a report; `-Convert` | script (Python via `uv`) | the report: classification per light, lightmap name lengths, additive flashers |
+| **derive**: copy the pack; apply light overrides, hidden parts and the image composite; trace the insert outlines; write `resolved.json` and a report | script (Python via `uv`) | the report: classification per light, lightmap name lengths, additive flashers |
 | **prep**: Import or Update; cleanup; sort lights; build the inserts; playfield, world, camera; preview render | script run inside Blender (MCP or Text Editor) | the report plus `preview.png` |
 | **bake**: *Batch All* | you, in the Blender window | the bake itself |
-| **finish**: `-Convert` the VLM output into a new pack; hide the baked lights; check lightmap bindings; bind lightmaps to colour | script | the report, then play-test |
+| **finish**: write what the VLM output adds and changes as the layer; hide the baked lights; check lightmap bindings; bind lightmaps to colour | script | the report, then play-test |
 
 **Design rules the build depends on** (all **[pipeline]**):
 
 - **The derive step must fail loudly.**
-  - Every script patch states how many times its anchor must match.
   - Every light needs a role.
   - Overrides must name fields that exist.
   - If the source changes, the build stops instead of producing a quietly wrong table.
@@ -87,8 +89,8 @@ The source pack is the table you keep editing. Each VLM round builds a throwaway
 - **Script-driven Blender can't use anything that needs a 3D viewport.** VLM's playfield translucency map calls `render_mask()`, which looks for a `VIEW_3D` area. With the paired method it isn't needed: set *Translucency Map* off. The *Batch* steps may need the viewport too; bakes stay manual.
 - **VLM sends its log through Python logging on stdout.** An import prints megabytes of `… unread octets` lines. When you drive Blender over MCP, don't return stdout; read the step's report file.
 - **Calling VLM's operators from a script:** `bpy.ops.vlm.new_from_vpx_operator("EXEC_DEFAULT", filepath=…)` (the `.blend` must already be saved), `bpy.ops.vlm.update_operator("EXEC_DEFAULT")` (uses `vlmSettings.table_file`), `bpy.ops.vlm.fitcamera(inclination=15)`.
-- **A derived or baked pack in another folder loses whatever the table loads relative to its own location.** Stars Hollow's FlexDMD uses `ProjectFolder = "./StarsHollowDMD/"`, resolved from the pack's parent folder. Without that folder, `FlexDMD.NewImage` returns Nothing and the script stops with "Object required" (first seen at `DmdBuild_Title1`). The derive and finish steps copy `finish.companion_files` (DMD folder, `.directb2s`, `.ini`) next to the pack.
-- **`Me` is a reserved word in VBScript**, in any case, so `Dim … me …` is a compile error. The first version of the room-brightness code used `me` for GetMaterial's *isMetal* argument and broke the baked table. The guide and runtime now use `mt`. The finish step re-applies `vlm_runtime.vbs` to the baked script on every run, so a runtime fix doesn't need a new bake.
+- **A derived or baked pack in another folder loses whatever the table loads relative to its own location.** Stars Hollow's FlexDMD uses `ProjectFolder = "./StarsHollowDMD/"`, resolved from the pack's parent folder. Without that folder, `FlexDMD.NewImage` returns Nothing and the script stops with "Object required" (first seen at `DmdBuild_Title1`). The derive and assemble steps copy `finish.companion_files` (DMD folder, `.directb2s`, `.ini`) next to the pack.
+- **`Me` is a reserved word in VBScript**, in any case, so `Dim … me …` is a compile error. The first version of the room-brightness code used `me` for GetMaterial's *isMetal* argument and broke the baked table. The guide and runtime now use `mt`. The runtime is part of the game script (`30_ZVLM_Baked_Lighting.vbs`), so a fix doesn't need a new bake.
 - **A VBScript statement allows at most 24 `_` line continuations.** Generated code that could be long (e.g. one entry per light) must be written as separate statements (`VLM_Add …` lines), not one `Array( _ … )`.
 
 ---
@@ -312,7 +314,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 | `Bumpers` | `bumperbiglight1/5`, `bumpersmalllight1/5` | bulb, halo 46/56, intensity 10/50 | bulb ✓ | **Rename** (A.2 names): `bumpersmalllight1` + `_s_Bumper1_Ring` is too long. Suggested: `bbl1/5`, `bsl1/5`. Update `scripts/src/vpx/23_ZFLB_Flupper_Bumpers.vbs` lines 88–89 (`Eval("bumpersmalllight" & nr)`, `Eval("bumperbiglight" & nr)`). Colours change in script → RGB (§5.5, §E.4). |
 | `GI_Layer` backwall | `Light001`–`Light012` | bulb, halo 0, surface `WallLightSurfaceHigh` (130 VPU) / `Low` (109 VPU), coloured, fader 2 | bulb → POINT **at the playfield** (surface ignored) | ~~Leave live and exclude from the bake (first pass).~~ **Baked since 3 Dec 2026** (§4.7, *Coloured bulbs and the backwall*): derive folds the surface into the halo (`surface_lights_to_halo`), the hand lightmaps `LM_Light001_backwall`…`012` are hidden after the bake. |
 | Sign lights | `DeanLight1`–`4`, `JessLight1`–`4` | bulb, halo 8, surface `DeanSign` / `JessSign` (115 VPU) | bulb → POINT at 8 VPU (wrong Z) | Exclude (first pass). Their lit overlays `DeanBulbNLit` / `JessBulbNLit` are script-driven (`GlfBulbPrims`). |
-| `SkillshotLight` | 1 | bulb, halo 28, surface `Wall010` (58 VPU), visible false | bulb → POINT at 28 VPU (wrong Z) | **Baked since 3 Dec 2026**, renamed `SSLight` (`LM_FL_SkillshotLight_MV_RoROrbHi` was 32 chars), Z from the surface fold: 46.4 mm, on the Wall027 plastic. |
+| `SSLight` | 1 | bulb, halo 28, surface `Wall010` (58 VPU), visible false | bulb → POINT at 28 VPU (wrong Z) | **Baked since 3 Dec 2026**, renamed `SSLight` (`LM_FL_SSLight_MV_RoROrbHi` was 32 chars), Z from the surface fold: 46.4 mm, on the Wall027 plastic. |
 
 **Additive flashers** that will create Blender lights (delete those lights after import, §5.3):
 - `f_FL1_`–`f_FL5_` (duplicates of `FL1`–`FL5`)
@@ -338,12 +340,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 
 **Script.**
 - `script.vbs` in the pack is **untracked** and **generated** by `scripts/Gruntfile.js` (`concat:vpx` → `../table/script.vbs`) from `scripts/src/vpx/**`, `src/game/**` and `src/glf/**`.
-- `SetRoomBrightness LightLevel` is already stubbed (commented out) in `02_ZOPT_User_Options.vbs` L57, and `LightLevel = NightDay/100` is computed on L56.
-- **[pipeline]** No source-script changes. The derive step patches the *copy*:
-  - the bumper `Eval`s (renames);
-  - uncomments `SetRoomBrightness`;
-  - adds `VLM_Update` to `FrameTimer_Timer` (`03_ZTIM_Timers.vbs`);
-  - appends `scripts/vlm/vlm_runtime.vbs` (room brightness that captures base colours lazily, plus the colour sync of §E.4).
+- **[pipeline]** What the bake needs is in the game script, and does nothing without the baked layer: `30_ZVLM_Baked_Lighting.vbs` (room brightness that captures base colours lazily, plus the colour sync of §E.4), the `SetRoomBrightness LightLevel` call in `02_ZOPT_User_Options.vbs`, `VLM_Update` in `FrameTimer_Timer` (`03_ZTIM_Timers.vbs`), and the hooks of §4.8.
 - **[pipeline]** The `p<n>` insert primitives stay in `GlfInsertPrims` (07_ZANI L122). That array is **index-paired** with `GlfInsertLights`, so removing entries would misalign the two. Updating hidden primitives does no harm.
 
 ---
@@ -590,7 +587,7 @@ Every moving part is listed in the spec (`blender.movables.parts`), because VLM'
 
 Why the copies: VLM's own primitive objects carry a mesh flip in their rotation (e.g. Euler (0, 180°, θ) or (180°, 0, θ)), which the exporter writes as `RotX`/`RotY` = 180. With that, `RotZ = CurrentAngle` turns the wrong way (`LFLogo` would need `RotZ = 62 − angle`). Using the gate's *ObjRotZ* for the yaw matters too: a primitive applies `RotZ` before `RotX`, the gate applies its swing before its yaw.
 
-**Script hooks (`vlm_finish.py`).** Flippers, gates, spinners, triggers and bumpers raise `<name>_Animate` while they move, even when invisible. The finish step writes `VLM_Mv_<part>` subs and either appends a call to an existing `_Animate` sub (`Sub LeftFlipper_Animate : VLM_Mv_MV_LFlip`) or writes a new one. Primitives the script moves itself (Roth's `DoSTAnim`, the sling timers) are polled from `VLM_Update` in `FrameTimer`, which runs after `DoSTAnim`.
+**Script hooks (`vlm_finish.py`).** Flippers, gates, spinners, triggers and bumpers raise `<name>_Animate` while they move, even when invisible. The finish step writes `VLM_Mv_<part>` subs and writes the `_Animate` sub that calls it, or sets the `VLM_On_<name>` hook which the game script's own `_Animate` calls (flippers). Primitives the script moves itself (Roth's `DoSTAnim`, the sling timers) are polled from `VLM_Update` in `FrameTimer`, which runs after `DoSTAnim`.
 
 **Hide from others** is on for flippers, gate wires, spinner plates and the stretched rubbers: their rest-pose shadows would otherwise be baked into the static parts.
 
@@ -786,7 +783,7 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
   - `L`: the 46 insert lights.
   - `FL`: `FL1`–`FL5`, `bbl1/5`, `bsl1/5`.
 - **Delete these lights:** `f_FL1_`–`f_FL5_`, `bumperhighlight1/5`, `Flasherbloom4`, all 33 `LM_*` flasher lights, `bg_flash_*`, `bg_logo`.
-- **Hidden:** the parts listed in Phase A. (`Light001`–`012`, `SkillshotLight` and the sign lights were hidden in the first pass; all are baked in `FL` now.)
+- **Hidden:** the parts listed in Phase A. (`Light001`–`012`, `SSLight` and the sign lights were hidden in the first pass; all are baked in `FL` now.)
 - `bsl1/5` and `bbl1/5` → **RGB Led** on.
 - **Plastics:** keep the custom `Plastic - Print.001` (HASHED) material and the `Extrude Plastic` Geometry Nodes modifier. `Wall30` / `Wall31` look more translucent than `Wall009` / `Wall010`. They are ≈35% thicker (0.0046 vs 0.0034 m) and closer to a GI bulb. Unresolved (§9).
 - **Metal-like materials** to swap: `Metal`, `Metal0.2`, `Metal0.8`, `MetalShiny`, maybe `bumpermetal`. **Not** `Peg`, `Plastic Cobalt Blue`, `zCol_*`, `bumperscrew*`.
@@ -894,11 +891,11 @@ LMAP drives opacity from the light's **intensity/state** only.
 
 - **For RGB fixtures:** for lights recoloured by the script, set the **colour of their lightmap primitives** whenever the light's colour changes, e.g. `For Each x in BL_FL_bsl1: x.Color = c: Next`. The array name comes from the generated arrays. A primitive's `Color` tints it and is premultiplied for additive blending; a colour of 0 skips rendering **[code: `primitive.cpp` ~L954, L1051]**.
 - **GLF tables need this for every baked light, not just RGB fixtures.** GLF pins `State = 1` and drives lights by **writing `Color`** (black = off, darker = dimmer). Stars Hollow's `UpdateGlfInserts` (07_ZANI) also toggles `State` off at black, which gives on/off through LMAP, but dimming and colour changes would be lost. **[pipeline]**
-- **The fix in the pipeline:** `vlm_runtime.vbs` keeps a `VLM_Sync` list (`VLM_Add light, BL_<col>_<light>, mode`). `VLM_Update` runs from `FrameTimer` and, when a light's colour changes, sets every lightmap primitive's `Color`:
+- **The fix in the pipeline:** `30_ZVLM_Baked_Lighting.vbs` keeps a `VLM_Sync` list (`VLM_Add light, BL_<col>_<light>, mode`). `VLM_Update` runs from `FrameTimer` and, when a light's colour changes, sets every lightmap primitive's `Color`:
   - mode 0: grey level = the brightest channel, which keeps the baked colour;
   - mode 1: the light's colour, for lights baked white ("RGB Led").
 
-  `vlm_finish.py` writes the `VLM_Add` lines after VLM's arrays.
+  `vlm_finish.py` writes the `VLM_Add` lines after VLM's arrays, in the layer's `vlm.vbs`.
 
   GLF colours lightmaps too: it lists every primitive with `_<light>_` in its name and writes the light's raw colour to them on each `Glf_SetLight`. When a show or mode ended on the colour a light already had, that replaced the corrected colour (mode 0, desaturated flashers) and `VLM_Update` saw no change. `VLM_ReleaseFromGlf` takes VLM's lightmaps out of GLF's lists on the first frame (27 Dec 2026).
 
@@ -927,13 +924,13 @@ With the derived build: change the source table, then run derive → prep → Ba
 
 `npm run vlm-finish` (from `scripts/`) does the following:
 
-1. Converts `build/vlm/starshollow_vlm - VLM.vpx` into a fresh folder, `build/vlm/out/table/` (created empty first, as `-Convert` requires).
-2. Sets `visible: false` on every light with role gi / insert / fixture and on the 21 `LM_gi*_plastics`.
+1. Compares VLM's export (`build/vlm/table - VLM`) with the pack VLM imported (`build/vlm/src/table`): the baked parts, meshes, lightmaps and materials, and the parts it hid.
+2. Sets `visible: false` on every light with role gi / insert / fixture and on the `finish.hide_after_bake_parts`, and applies the rest of the spec's `finish` section.
 3. Warns about any `LM_` part without a `lightmap` binding.
-4. Appends one `VLM_Add` line per baked light.
-5. Writes the movables code (§4.8): `VLM_Mv_*` subs hooked to `_Animate` events, `VLM_MvPollSub` for `TransY`, `VLM_SetVis` for the sling rubbers; hides the stretched-rubber parts at rest.
+4. Writes `vlm.vbs`: VLM's arrays, one `VLM_Add` line per baked light, and the movables code (§4.8).
+5. Writes all of it to `table-vlm/`, which is committed (Git LFS).
 
-The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime code exist only in the baked pack. `npm run vlm-play` launches it. Keep `build/` out of git and copy the baked pack out when releasing.
+`table/` stays untouched. `npm run vlm-play` puts the layer on top of it in `build/vlm/out/table/` and launches it; `npm run build-vlm` packages it.
 
 ---
 
@@ -956,7 +953,6 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | Clear ramp (§4.9) | Depth bias −500 verified in VPX (14 Dec 2026). Bake with rounded edges + edge glass + 6% haze: in play with the bias, check the dark stretches and the ball under the ramp. VLM's own transmission-ray `Layer Separator` not retested. |
 | Library two-material plastics (`Plastic with decal`) | Tested 14 Dec 2026: clear bodies and edges better, prints washed out. Warlok's decal settings (*Transmission Max* 1.0, *Transmission Gamma* 0, *Scatter Power* 1000) not yet tried. `plastic_glow` only finds `Plastic - Print` materials. |
 | AgX Punchy enum value | Read from a saved `table.json`. |
-| Pipeline finish step + `vlm_runtime.vbs` in game | Written, not yet run (no bake yet). |
 | VR (a later target) | Not yet addressed. VPW: flat toolkit inserts look flat in VR (cups/trays, or Space Station's two-layer insert with a non-opaque top in `layer0`); camera-baked (POV-dependent) glossy reflections and the clear ramp break off-axis; render-probe roughness must be 0; static rendering on semi-transparent parts makes lights swim; normal maps on additive parts break `UpdateMaterial`. |
 | Moving parts | Baked (§4.8). Script code written by the finish step; **not yet play-tested**. The plunger stays live; the diverters are baked blades (not yet baked). |
 | Custom plastics from the earlier Stars Hollow `.blend` | Not carried into the pipeline's `.blend` yet. |

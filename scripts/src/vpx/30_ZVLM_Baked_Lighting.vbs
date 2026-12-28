@@ -1,11 +1,11 @@
-
 '*******************************************
-'  ZVLM: VPX Light Mapper runtime (appended by scripts/vlm/vlm_derive.py)
+'  ZVLM: Baked lighting (VPX Light Mapper) runtime
 '*******************************************
-' Not part of scripts/src: this file only goes into the VLM build.
+' The table plays with or without its baked layer (table-vlm/, see scripts/vlm/README.md).
+' The VLM build appends table-vlm/vlm.vbs to this script: it lists the baked parts and fills
+' the hooks below. Without it they stay empty, and everything here does nothing.
 '
-' VLM_Sync is filled by vlm_finish.py after a bake: one VLM_Add line per light,
-' appended after VLM's generated arrays. Each entry: Array(light, lightmapArray, mode)
+' VLM_Sync: one VLM_Add line per light in vlm.vbs. Each entry: Array(light, lightmapArray, mode)
 '   mode 0: lightmap colour = grey level of the light colour (keeps baked colour)
 '   mode 1: lightmap colour = light colour (light baked white, "RGB Led")
 '   mode 1 < m <= 2: as 1, moved (m - 1) of the way toward white at the same brightness
@@ -17,17 +17,28 @@ Dim VLM_LastColor()
 Dim VLM_Ready : VLM_Ready = False
 Dim VLM_GlfReleased : VLM_GlfReleased = False
 
-' Movables: vlm_finish.py writes one VLM_Mv_<part> sub per baked moving part,
-' called from the VPX object's _Animate event (flippers, gates, spinners,
-' rollovers, bumper rings), plus VLM_MvPollSub for primitives the script moves
-' itself (Roth targets, sling arms: TransY copied every frame), and rewrites
-' "<rubber>.Visible = v" as "VLM_SetVis BP_<part>, v" for the sling rubber
-' states (the hidden VPX rubber must stay hidden).
+' Movables: vlm.vbs has one VLM_Mv_<part> sub per baked moving part, called from the VPX
+' object's _Animate event (gates, spinners, rollovers, bumper rings, diverters), plus
+' VLM_MvPollSub for primitives the script moves itself (Roth targets, sling arms: TransY
+' copied every frame).
 Dim VLM_MvPoll : Set VLM_MvPoll = Nothing
 
-Sub VLM_SetVis(parts, v)
-	Dim x
-	For Each x In parts : x.Visible = v : Next
+' Objects which already have an _Animate sub in this script call their baked part's sub
+' through a VLM_On_<object> hook, set by vlm.vbs.
+Dim VLM_On_LeftFlipper : Set VLM_On_LeftFlipper = Nothing
+Dim VLM_On_RightFlipper : Set VLM_On_RightFlipper = Nothing
+
+' Parts the script shows and hides (sling rubbers): use VLM_SetVisible instead of .Visible, so the
+' baked version, if there is one, is switched instead (the VPX part must then stay hidden).
+Dim VLM_BakedAs : Set VLM_BakedAs = CreateObject("Scripting.Dictionary")   ' part name (lower case) -> baked parts
+
+Sub VLM_SetVisible(part, v)
+	Dim x, k : k = LCase(part.Name)
+	If VLM_BakedAs.Exists(k) Then
+		For Each x In VLM_BakedAs(k) : x.Visible = v : Next
+	Else
+		part.Visible = v
+	End If
 End Sub
 
 Sub VLM_Add(lgt, lightmaps, mode)
@@ -95,8 +106,7 @@ End Sub
 ' Room brightness: baked parts ignore VPX's room light (VLM sets
 ' DisableLighting), so day/night scales the bake materials' base colour.
 ' Called from Table1_OptionEvent. Base colours are captured on first call
-' (GetMaterial fails at global scope). Silently does nothing before a bake
-' (the VLM materials don't exist yet).
+' (GetMaterial fails at global scope). Does nothing without the baked layer.
 ' VLM.ClearRamp: the clear ramp's own material (spec finish.materials); keep it last.
 Dim VLM_RoomMtls : VLM_RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active", "VLM.ClearRamp")
 Dim VLM_RoomBase(2)
@@ -105,6 +115,7 @@ Const VLM_RoomMin = 0.15   ' darkest night level, so the table never goes fully 
 
 Sub SetRoomBrightness(lvl)
 	Dim i, wl, ro, gil, th, ed, ea, op, base, gl, cc, mt, oa, el, ef, fr, sc, f, r, g, b
+	If UBound(VLM_Sync) < 0 Then Exit Sub	' no baked layer
 	On Error Resume Next
 	If Not VLM_RoomSaved Then
 		For i = 0 To UBound(VLM_RoomMtls)

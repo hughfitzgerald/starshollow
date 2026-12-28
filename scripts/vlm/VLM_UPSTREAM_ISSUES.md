@@ -89,7 +89,7 @@ Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `
 ## 10. RGB sync colour computed but not exported
 
 - **Symptom.** `get_vpx_sync_light()` computes `sync_color` but the exporter never uses it. VPX's `LMAP` only follows intensity, so RGB lightmaps need script code.
-- **Workaround.** `vlm_runtime.vbs` (`VLM_Sync` / `VLM_Update`) tints lightmaps from the light colour.
+- **Workaround.** `30_ZVLM_Baked_Lighting.vbs` (`VLM_Sync` / `VLM_Update`) tints lightmaps from the light colour.
 
 ## 11. Indirect-only objects count as baked
 

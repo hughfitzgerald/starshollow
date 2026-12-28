@@ -1,16 +1,13 @@
 """
-Script steps shared by vlm_derive.py and vlm_finish.py.
+Script steps shared by vlm_derive.py, vlm_finish.py and vlm_assemble.py.
 
-The baked table's script is the game script (grunt concat:vpx -> <pack>/script.vbs)
-with spec.script_patches applied and vlm_runtime.vbs appended (derive), plus the
-arrays VLM's export writes (between ARRAYS_START and ARRAYS_END), plus what
-vlm_finish.py adds. Keeping the derive part here lets vlm_finish.py rebuild the
-baked script from the current game script without a new bake.
+The VLM table's script is the game script (grunt concat:vpx -> table/script.vbs) followed by the
+baked layer's table-vlm/vlm.vbs, which vlm_finish.py writes from the arrays of VLM's export
+(between ARRAYS_START and ARRAYS_END) and the spec. The game script itself is not modified: it
+has the hooks the layer needs (scripts/src/vpx/30_ZVLM_Baked_Lighting.vbs).
 """
 
-import difflib
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -40,27 +37,6 @@ def concat_script(pack):
         die(f"{pack}/script.vbs missing after concat")
 
 
-def patch_script_text(s, patches, runtime_vbs):
-    """spec.script_patches, then vlm_runtime.vbs appended. Each patch must match as often as the spec says."""
-    for pt in patches:
-        if "regex" in pt:
-            n = len(re.findall(pt["regex"], s))
-            if "min_count" in pt:                   # e.g. a rename used in many show steps
-                if n < pt["min_count"]:
-                    die(f"script patch regex matched {n}x (expected at least {pt['min_count']}): {pt['regex'][:60]}")
-            elif n != pt.get("count", 1):
-                die(f"script patch regex matched {n}x (expected {pt.get('count', 1)}): {pt['regex'][:60]}")
-            s = re.sub(pt["regex"], pt["replace"], s)
-        else:
-            n = s.count(pt["find"])
-            if n != pt.get("count", 1):
-                die(f"script patch matched {n}x (expected {pt.get('count', 1)}): {pt['find'][:60]!r}")
-            s = s.replace(pt["find"], pt["replace"])
-    if runtime_vbs:
-        s = s.rstrip("\n") + "\n" + (ROOT / runtime_vbs).read_text(encoding="utf-8")
-    return s
-
-
 def arrays_block(s, where):
     """VLM's arrays block, ARRAYS_START to ARRAYS_END inclusive."""
     a0, a1 = s.find(ARRAYS_START), s.find(ARRAYS_END)
@@ -74,59 +50,21 @@ def arrays_block(s, where):
 DEV_LINEMAP = ROOT / "scripts" / "dest" / "script.vbs.linemap.json"
 
 
-def write_linemap(final, game, pack, runtime_vbs, script_path, map_path):
-    """Line map for a baked script, so scripts/vpinball.js can point VPX script errors at scripts/src.
-
-    Lines of the baked script that came unchanged from the game script (or vlm_runtime.vbs) map
-    to their source file, through the dev line map grunt linemap:vpx writes. Everything else
-    (lines a script patch changed, VLM's arrays, what vlm_finish.py adds) maps to the baked
-    script itself. Same format as the dev map, plus srcStart for ranges that don't start at line 1.
+def write_linemap(game, baked, pack, baked_file, script_path, map_path):
+    """Line map for the VLM table's script (the game script, then the layer's vlm.vbs), so
+    scripts/vpinball.js can point VPX script errors at scripts/src. Same format as the dev map
+    that grunt linemap:vpx writes, which it extends.
     """
-    rel = lambda p: Path(p).resolve().relative_to(ROOT).as_posix()
-    game_file = f"{pack}/script.vbs"
-    dev = None
-    if DEV_LINEMAP.exists() and DEV_LINEMAP.stat().st_mtime + 1 >= (ROOT / game_file).stat().st_mtime:
-        dev = json.loads(DEV_LINEMAP.read_text(encoding="utf-8"))["files"]
-
-    # origin of each reference line: (file, line)
-    ref, origin = game.split("\n"), []
-    k = 0
-    for i in range(len(ref)):
-        n = i + 1
-        while dev and k < len(dev) and n >= dev[k]["start"] + dev[k]["lines"]:
-            k += 1
-        if dev and k < len(dev) and dev[k]["start"] <= n:
-            origin.append((dev[k]["file"], n - dev[k]["start"] + 1))
-        else:
-            origin.append((game_file, n))
-    if runtime_vbs:
-        rt = (ROOT / runtime_vbs).read_text(encoding="utf-8").split("\n")
-        ref += rt
-        origin += [(runtime_vbs, j + 1) for j in range(len(rt))]
-
-    out = final.split("\n")
-    baked = rel(script_path)
-    per_line = [(baked, j + 1) for j in range(len(out))]
-    sm = difflib.SequenceMatcher(None, ref, out)
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "equal":
-            for d in range(i2 - i1):
-                per_line[j1 + d] = origin[i1 + d]
-        elif tag == "replace" and i2 - i1 == j2 - j1:
-            # autojunk can leave runs of common lines (blank lines, End Sub) unmatched: pair equal ones
-            for d in range(i2 - i1):
-                if ref[i1 + d] == out[j1 + d]:
-                    per_line[j1 + d] = origin[i1 + d]
-
-    # runs of consecutive lines from one file
-    files = []
-    for j, (f, n) in enumerate(per_line):
-        last = files[-1] if files else None
-        if last and last["file"] == f and last["srcStart"] + last["lines"] == n:
-            last["lines"] += 1
-        else:
-            files.append({"file": f, "start": j + 1, "lines": 1, "srcStart": n})
+    n_game = game.count("\n")
+    n_baked = baked.count("\n") + 1
+    files = [{"file": f"{pack}/script.vbs", "start": 1, "lines": n_game}]
+    if DEV_LINEMAP.exists() and DEV_LINEMAP.stat().st_mtime + 1 >= (ROOT / pack / "script.vbs").stat().st_mtime:
+        files = json.loads(DEV_LINEMAP.read_text(encoding="utf-8"))["files"]
+        # the last source's trailing blank lines may be gone from the joined script
+        files = [f for f in files if f["start"] <= n_game]
+        files[-1]["lines"] = n_game + 1 - files[-1]["start"]
+    files.append({"file": baked_file, "start": n_game + 1, "lines": n_baked})
     map_path.parent.mkdir(parents=True, exist_ok=True)
-    map_path.write_text(json.dumps({"script": baked, "totalLines": len(out), "files": files}, indent=1), encoding="utf-8")
-    mapped = sum(1 for f, _ in per_line if f != baked)
-    return f"line map: {mapped}/{len(out)} baked lines traced to source -> {rel(map_path)}"
+    map_path.write_text(json.dumps({"script": Path(script_path).resolve().relative_to(ROOT).as_posix(),
+                                    "totalLines": n_game + n_baked, "files": files}, indent=1), encoding="utf-8")
+    return f"line map: {len(files)} files -> {map_path.relative_to(ROOT).as_posix()}"

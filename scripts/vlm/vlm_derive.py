@@ -14,27 +14,22 @@ VLM pipeline, step 1: derive the VLM source table from the pack.
 
     uv run scripts/vlm/vlm_derive.py              # full run
     uv run scripts/vlm/vlm_derive.py --no-concat  # reuse table/script.vbs as is
-    uv run scripts/vlm/vlm_derive.py --no-convert # skip VPinball -Convert
 
 Reads scripts/vlm/spec.yaml. Never writes the source pack (except the usual
 generated table/script.vbs, via `grunt concat:vpx`, like build-dev.js).
 
 Writes, under build/vlm/:
-    src/<pack>/          the derived pack (renames, light overrides, hidden parts,
-                         flattened playfield image, patched script + VLM runtime)
-    <vpx_name>.vpx       the derived pack converted for VLM import
-    resolved.json        everything the Blender step needs (light roles, insert
-                         outlines, exclusions), so Blender needs no YAML/Pillow
+    src/<pack>/          the derived pack, which VLM imports (light overrides, hidden
+                         parts, flattened playfield image)
+    resolved.json        everything the Blender and finish steps need (light roles, insert
+                         outlines, exclusions, what was changed), so Blender needs no YAML/Pillow
     derive-report.md     checkpoint 1: what VLM will do with each light, name lints
 """
 
 import argparse
 import json
-import math
-import os
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -44,30 +39,16 @@ from PIL import Image
 from scipy import ndimage
 from skimage import measure
 
-from vlm_script import concat_script, patch_script_text
+from vlm_layer import ROOT, die, fingerprint, write_json as save_json
+from vlm_script import concat_script
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "psc" / "src"))
-from psc.table import dump_json  # noqa: E402
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
 VPU_M = 0.0254 * 1.0625 / 50.0          # 1 VPX unit in metres (VLM global_scale)
-DEFAULT_VPINBALL = "/Applications/VPinballX_BGFX.app/Contents/MacOS/VPinballX_BGFX"
-
-
-def die(msg):
-    print(f"error: {msg}", file=sys.stderr)
-    sys.exit(1)
 
 
 def load_json(p):
     with open(p, encoding="utf-8") as f:
         return json.load(f)
-
-
-def save_json(p, d):
-    # The text VPX itself would write (json.dump prints some numbers differently)
-    with open(p, "w", encoding="utf-8", newline="\n") as f:
-        f.write(dump_json(d))
 
 
 def part_name(path, doc):
@@ -88,44 +69,6 @@ def load_parts(pack_dir):
         d = load_json(p)
         parts[part_name(p, d)] = (p, d)
     return parts
-
-
-def apply_renames(pack_dir, renames, log):
-    """Rename parts in the derived copy and every reference to them."""
-    if not renames:
-        return
-    parts = load_parts(pack_dir)
-    for old, new in renames.items():
-        if old not in parts:
-            die(f"rename: part '{old}' not found")
-        if new in parts:
-            die(f"rename: target name '{new}' already exists")
-        if len(new) > 31:
-            die(f"rename: '{new}' is longer than 31 chars")
-    # 1. rename the part files (a 'name' property only exists when the file name differs)
-    for old, new in renames.items():
-        p, d = parts[old]
-        d.pop("name", None)
-        p.unlink()
-        save_json(p.with_name(f"{new}.json"), d)
-        log.append(f"renamed part {old} -> {new}")
-
-    # 2. every string value equal to an old name, in parts, collections and table.json
-    def fix(o):
-        if isinstance(o, dict):
-            return {k: fix(v) for k, v in o.items()}
-        if isinstance(o, list):
-            return [fix(v) for v in o]
-        if isinstance(o, str) and o in renames:
-            return renames[o]
-        return o
-
-    files = list((pack_dir / "parts").glob("*.json")) + list((pack_dir / "collections").glob("*.json")) + [pack_dir / "table.json"]
-    for p in files:
-        d = load_json(p)
-        nd = fix(d)
-        if nd != d:
-            save_json(p, nd)
 
 
 def light_role(name, doc, roles):
@@ -289,12 +232,6 @@ def insert_outlines(lights, hole_alpha, img_size, table, log):
     return out, insert_mask
 
 
-def patch_script(script_path, patches, runtime_vbs, log):
-    s = patch_script_text(script_path.read_text(encoding="utf-8"), patches, runtime_vbs)
-    script_path.write_text(s, encoding="utf-8")
-    log.append(f"applied {len(patches)} script patches" + (f" + appended {runtime_vbs}" if runtime_vbs else ""))
-
-
 def additive_flashers(pack_dir):
     out = []
     for name, (p, d) in load_parts(pack_dir).items():
@@ -362,23 +299,11 @@ def psc_play_colors(spec, log):
     return colors
 
 
-def convert(pack_dir, vpx_out):
-    exe = os.environ.get("VPINBALL", DEFAULT_VPINBALL)
-    if not Path(exe).exists():
-        die(f"VPinball not found at {exe} (set VPINBALL)")
-    if vpx_out.exists():
-        vpx_out.unlink()
-    r = subprocess.run([exe, "-Convert", str(pack_dir), str(vpx_out)])
-    if r.returncode != 0 or not vpx_out.exists():
-        die(f"-Convert failed ({r.returncode})")
-
-
 # --------------------------------------------------------------------- main
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-concat", action="store_true")
-    ap.add_argument("--no-convert", action="store_true")
     a = ap.parse_args()
 
     spec = yaml.safe_load(SPEC.read_text())
@@ -403,7 +328,7 @@ def main():
     table = load_json(der / "table.json")
     pf_image = table.get("image", "")
 
-    apply_renames(der, spec.get("renames", {}), log)
+    source = {n: d for n, (p, d) in load_parts(der).items()}
     lights = apply_light_overrides(der, spec, log)
     hide_parts(der, spec.get("hide_parts", []), log)
     hole_alpha, img_size = composite_playfield(der, spec["playfield_composite"], log)
@@ -421,20 +346,17 @@ def main():
     Image.fromarray(np.where(other, 255, 0).astype(np.uint8), "L").save(other_mask_path)
     n_other = ndimage.label(other)[1]
     log.append(f"playfield holes: {len(inserts)} insert holes (clear), {n_other} other transparent area(s) made dark and solid (drop target slots, ...)")
-    patch_script(der / "script.vbs", spec.get("script_patches", []), spec.get("runtime_vbs"), log)
 
     # resolved.json for the Blender step
-    rev = {v: k for k, v in spec.get("renames", {}).items()}
     play = psc_play_colors(spec, log)
     # rgb inserts are baked white and coloured by GLF: look-dev previews them in their PSC colour
-    nocolor = sorted(n for n, L in lights.items() if L["role"] == "insert" and L["rgb"] and rev.get(n, n) not in play)
+    nocolor = sorted(n for n, L in lights.items() if L["role"] == "insert" and L["rgb"] and n not in play)
     if nocolor:
         die(f"rgb inserts with no PSC colour (add them to hardware.yaml): {', '.join(nocolor)}")
     resolved = {
         "repo": str(ROOT),
         "pack_dir": str(der),
-        "vpx": str(build / f"{spec['vpx_name']}.vpx"),
-        "blend": str(build / f"{spec['vpx_name']}.blend"),
+        "blend": str(build / f"{spec['blend_name']}.blend"),
         "vpu_m": VPU_M,
         "playfield_image": str(find_image(der, pf_image)),
         "hole_mask": str(hole_mask_path),
@@ -443,9 +365,9 @@ def main():
         "blender": resolve_script_consts(spec["blender"], log),
         "lights": {
             n: {
-                "role": L["role"], "rgb": L["rgb"], "source_name": rev.get(n, n),
+                "role": L["role"], "rgb": L["rgb"],
                 "center": L["doc"]["center"], "color": L["doc"]["color"],
-                "play_color": play.get(rev.get(n, n)),
+                "play_color": play.get(n),
                 "halo": L["doc"]["bulb_halo_height"], "surface": L["doc"]["surface"],
                 "vlm_branch": vlm_branch({**L["doc"], "_name": n}, pf_image),
             } for n, L in sorted(lights.items())
@@ -461,6 +383,11 @@ def main():
         "side_textured_walls": {n: {"points": [[dp["center"]["x"], dp["center"]["y"], dp.get("auto_texture", True), dp.get("texture_coordinate", 0.0), dp.get("smooth", False)] for dp in d["dragpoints"]]}
                                 for n, (p, d) in load_parts(der).items()
                                 if d.get("$type") == "surface" and d.get("side_image") and d.get("side_visible", True)},
+        # what this step changed on the table's parts, for the baked layer (finish)
+        "overrides": {n: {k: v for k, v in d.items() if v != source[n].get(k)}
+                      for n, (p, d) in load_parts(der).items() if d != source[n]},
+        # what each part looked like, to tell later which ones need a new bake (vlm_assemble.py)
+        "fingerprints": {n: fingerprint(src_pack, d) for n, d in source.items()},
         # parts a previous VLM export added (the source pack may already be baked)
         "vlm_output_parts": sorted(n for n, (p, d) in load_parts(der).items()
                                    if d.get("part_group", d.get("named_layer", "")) in ("VLM_Visuals", "VLM_Lightmaps", "VLM.Visuals", "VLM.Lightmaps")),
@@ -491,10 +418,6 @@ def main():
         "|---|---|---|---|---|---|---|---|", *rows,
     ]
     (build / "derive-report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
-
-    if not a.no_convert:
-        convert(der, Path(resolved["vpx"]))
-        log.append(f"converted -> {Path(resolved['vpx']).relative_to(ROOT)}")
 
     print("\n".join(log))
     print(f"\nReport: {(build / 'derive-report.md').relative_to(ROOT)}")

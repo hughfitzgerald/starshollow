@@ -1,29 +1,21 @@
 # VLM pipeline spec for Stars Hollow Showdown.
 #
-# Every VLM prep decision lives here. The three pipeline steps read it:
-#   uv run scripts/vlm/vlm_derive.py     pack -> build/vlm/src (+ .vpx, report, resolved.json)
+# Every VLM prep decision lives here. The pipeline steps read it:
+#   uv run scripts/vlm/vlm_derive.py     table/ -> build/vlm/src/table (+ report, resolved.json)
 #   scripts/vlm/vlm_blender_prep.py      run inside Blender (MCP or Text Editor)
-#   uv run scripts/vlm/vlm_finish.py     "<..> - VLM.vpx" -> build/vlm/out (playable baked pack)
+#   uv run scripts/vlm/vlm_finish.py     VLM's export (build/vlm/table - VLM) -> table-vlm/ (the baked layer)
+#   uv run scripts/vlm/vlm_assemble.py   table/ + table-vlm/ -> build/vlm/out/table (playable)
 #
-# The source pack (table/) is never written by these steps.
+# The table (table/) is never written by these steps.
 # Names below are VPX part names as they appear in the SOURCE pack.
 
 pack: table # pack folder, relative to the repo root
+layer: table-vlm # what the bake adds to it, committed (vlm_layer.py)
 build_dir: build/vlm # everything generated goes here (git-ignored)
 psc_config: scripts/src/psc/hardware.yaml # PSC light colours (play colours for look-dev), relative to the repo
-vpx_name: starshollow_vlm # build/vlm/<vpx_name>.vpx, .blend uses the same stem
+blend_name: starshollow_vlm # build/vlm/<blend_name>.blend
 
 # ---------------------------------------------------------------- derive step
-
-# Renamed in the derived copy only (VBScript / lightmap names are limited to
-# 31 chars: LM_<collection>_<light>_<bake>). References in parts, collections and
-# table.json follow; script references are fixed by script_patches below.
-renames:
-  bumpersmalllight1: bsl1
-  bumpersmalllight5: bsl5
-  bumperbiglight1: bbl1
-  bumperbiglight5: bbl5
-  SkillshotLight: SSLight # LM_FL_SkillshotLight_MV_RoROrbHi would be 32 chars (the light is 15 mm from that rollover)
 
 # Light roles. Each light gets exactly one role (first match wins, by part
 # name or part_group). Roles decide the derived-pack field overrides and the
@@ -57,7 +49,7 @@ light_roles:
   - { role: fixture, names: [bsl1, bsl5, bbl1, bbl5], rgb: true } # colours change in script
 
 # Lights on a wall or plastic ('surface' set) whose surface top is folded into the halo height, so VLM
-# (which ignores the surface) imports them at their real height. Regex on the (renamed) light name.
+# (which ignores the surface) imports them at their real height. Regex on the light name.
 #   Light001-012: 130 / 109 VPU (WallLightSurfaceHigh / Low), 70 / 59 mm, behind the backwall
 #   SSLight: Wall010 (58) + halo 28 = 86 VPU, 46 mm: on top of the Wall027 plastic
 surface_lights_to_halo: ['^Light0\d\d$', "^SSLight$"]
@@ -87,31 +79,6 @@ hide_parts:
 playfield_composite:
   base: playfield
   overlay: playfield-insert-overlay
-
-# Text patches on the concatenated script (derived copy). Each `find` must
-# occur exactly `count` times or the step fails, so drift in the source is caught.
-script_patches:
-  - find: 'Eval("bumpersmalllight" & nr)'
-    replace: 'Eval("bsl" & nr)'
-    count: 1
-  - find: 'Eval("bumperbiglight" & nr)'
-    replace: 'Eval("bbl" & nr)'
-    count: 1
-  - find: "'\tSetRoomBrightness LightLevel"
-    replace: "\tSetRoomBrightness LightLevel"
-    count: 1
-  # Lightmaps follow GLF light colour (GLF drives colour, not intensity): call
-  # the sync from FrameTimer. The hidden p<n> primitives stay in GlfInsertPrims
-  # (it is index-paired with GlfInsertLights, and updating hidden prims is harmless).
-  - regex: '\bSkillshotLight\b' # renames: SkillshotLight -> SSLight (GLF light lists and every show step)
-    replace: SSLight
-    min_count: 2
-  - find: "\tPscBackglassMirror ' backglass bulbs follow their PSC proxy lights"
-    replace: "\tPscBackglassMirror ' backglass bulbs follow their PSC proxy lights\n\tVLM_Update        ' baked lightmaps follow their light colour (vlm_runtime.vbs)"
-    count: 1
-
-# VBScript appended to the derived script (room brightness, RGB lightmap sync).
-runtime_vbs: scripts/vlm/vlm_runtime.vbs
 
 # ---------------------------------------------------------------- Blender step
 
@@ -1481,23 +1448,6 @@ finish:
   # Copied next to the baked pack (and the derived one) so the table finds them:
   # FlexDMD loads ./StarsHollowDMD/ relative to the pack's parent folder.
   companion_files: [StarsHollowDMD, table.directb2s, table.ini]
-  # Invisible physics-only parts (walls, lids) copied from the source pack into the baked pack
-  # on every finish, so adding or changing one needs no new derive or bake. They must stay
-  # invisible (nothing of them is baked); finish stops if one is visible.
-  physics_only_parts:
-    [
-      DrainSubwayLid,
-      DrainSubwayOuterWall,
-      InvisibleCaptiveBallCeiling,
-      DrainSubwayGate,
-    ]
-  # Live parts Blender leaves out (blender.exclude_objects), copied from the source pack into the baked
-  # pack on every finish with the meshes, images and materials they use: the VR cabinet and room, and
-  # the DMD. So new cabinet art or a moved part needs no new derive or bake. Finish stops if a part
-  # listed here is not excluded from the bake.
-  unbaked_parts:
-    parts: ["^(PinCab_|VR_|DMD)", "^VR$"]
-    collections: [VR_Cab]
   # table.json fields set in the baked pack. tonemapper: 0 Reinhard, 1 AgX, 2 Filmic, 3 Neutral.
   # AgX rolls saturated highlights off toward white; Reinhard clipped the pink GI pools.
   # global_emission_scale: the source table's 0.15 (night) is kept there; the baked pack is judged at 0.5.
@@ -1557,7 +1507,7 @@ finish:
   materials:
     # The clear ramp's own material, so its room-lit outline can be made brighter or dimmer than the other bakes
     # without a new bake: change brightness and run vlm-finish. Its lightmaps (the bulbs' light on it) don't change.
-    # It follows the room brightness like the VLM materials (VLM_RoomMtls in vlm_runtime.vbs).
+    # It follows the room brightness like the VLM materials (VLM_RoomMtls in scripts/src/vpx/30_ZVLM_Baked_Lighting.vbs).
     "VLM.ClearRamp": { like: "VLM.Bake.Active", brightness: 1.0 }
   # Same, by regex on the part name, applied after part_overrides_after_bake.
   part_overrides_regex_after_bake:

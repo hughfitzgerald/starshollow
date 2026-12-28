@@ -29,7 +29,7 @@ const ERROR_RE = /\b(Runtime|Compile) error on line (\d+), col (\d+): (.*)$/;
 const ANSI_RE = /\x1b\[[0-9;]*m/g;
 
 // The line map for the pack being launched: scripts/dest/*.linemap.json whose "script" is
-// <pack>/script.vbs (the dev pack's from grunt linemap:vpx, the VLM pack's from vlm_finish.py)
+// <pack>/script.vbs (the dev pack's from grunt linemap:vpx, the VLM pack's from vlm_assemble.py)
 function findLinemap(args) {
     const packs = args.filter((a) => !a.startsWith('-')).map((a) => path.resolve(a, 'script.vbs'));
     let names = [];

@@ -77,7 +77,7 @@
 				}
 			],
 			"label": "npm: vlm-play - scripts",
-			"detail": "uv run vlm/vlm_finish.py --play (script errors mapped to scripts/src)"
+			"detail": "uv run vlm/vlm_assemble.py --play: table + baked layer (script errors mapped to scripts/src)"
 		},
 		{
 			"type": "npm",
@@ -103,7 +103,7 @@
 				}
 			],
 			"label": "npm: vlm-edit - scripts",
-			"detail": "uv run vlm/vlm_finish.py --edit (script errors mapped to scripts/src)"
+			"detail": "uv run vlm/vlm_assemble.py --edit: a generated copy, changes are not kept (script errors mapped to scripts/src)"
 		},
 		{
 			"type": "npm",

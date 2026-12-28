@@ -157,6 +157,10 @@ def apply_initial_settings():
 
 
 def import_or_update():
+    try:
+        from vpx_lightmapper import vlm_vpz  # noqa: F401
+    except ImportError:
+        raise RuntimeError("this VLM can't read table packs: use the perf-prs build (hughfitzgerald/vpx_lightmapper) and restart Blender")
     vs = bpy.context.scene.vlmSettings
     vs.process_inserts = bool(B.get("convert_inserts", False))
     vs.use_pf_translucency_map = False
@@ -172,11 +176,11 @@ def import_or_update():
             ov.update(area=area, region=next((r for r in area.regions if r.type == "WINDOW"), None))
     with bpy.context.temp_override(**ov):
         if bpy.data.collections.get("VLM.Bake") is None:
-            note(f"VLM Import of {R['vpx']}")
-            r = bpy.ops.vlm.new_from_vpx_operator("EXEC_DEFAULT", filepath=R["vpx"])
+            note(f"VLM Import of {R['pack_dir']}")
+            r = bpy.ops.vlm.new_from_vpx_operator("EXEC_DEFAULT", filepath=R["pack_dir"])
             apply_initial_settings()
         else:
-            vs.table_file = bpy.path.relpath(R["vpx"])
+            vs.table_file = bpy.path.relpath(R["pack_dir"])     # VLM exports next to the .blend, as "<pack> - VLM"
             note("VLM Update")
             r = bpy.ops.vlm.update_operator("EXEC_DEFAULT")
     if "FINISHED" not in r:
