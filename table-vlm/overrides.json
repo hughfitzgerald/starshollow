@@ -1,0 +1,2998 @@
+{
+  "_comment": "Written by scripts/vlm/vlm_finish.py from the VLM bake. Don't edit: change scripts/vlm/spec.yaml or the table.",
+  "table": {
+    "tonemapper": 1,
+    "global_emission_scale": 0.20000000298023224,
+    "bloom_strength": 0.029999999329447746
+  },
+  "parts": {
+    "Backwall": {
+      "side_visible": false,
+      "visible": false
+    },
+    "DT2_floor": {
+      "side_visible": false,
+      "visible": false
+    },
+    "DeanBulb1": {
+      "visible": false
+    },
+    "DeanBulb1Lit": {
+      "visible": false
+    },
+    "DeanBulb2": {
+      "visible": false
+    },
+    "DeanBulb2Lit": {
+      "visible": false
+    },
+    "DeanBulb3": {
+      "visible": false
+    },
+    "DeanBulb3Lit": {
+      "visible": false
+    },
+    "DeanBulb4": {
+      "visible": false
+    },
+    "DeanBulb4Lit": {
+      "visible": false
+    },
+    "DeanLight1": {
+      "visible": false
+    },
+    "DeanLight2": {
+      "visible": false
+    },
+    "DeanLight3": {
+      "visible": false
+    },
+    "DeanLight4": {
+      "visible": false
+    },
+    "DeanSign": {
+      "side_visible": false,
+      "visible": false
+    },
+    "DrainSubwayFloor": {
+      "side_visible": false,
+      "visible": false
+    },
+    "FL1": {
+      "visible": false
+    },
+    "FL2": {
+      "visible": false
+    },
+    "FL3": {
+      "visible": false
+    },
+    "FL4": {
+      "visible": false
+    },
+    "FL5": {
+      "visible": false
+    },
+    "Gazebo": {
+      "visible": false
+    },
+    "GilmoreMansion": {
+      "visible": false
+    },
+    "JessBulb1": {
+      "visible": false
+    },
+    "JessBulb1Lit": {
+      "visible": false
+    },
+    "JessBulb2": {
+      "visible": false
+    },
+    "JessBulb2Lit": {
+      "visible": false
+    },
+    "JessBulb3": {
+      "visible": false
+    },
+    "JessBulb3Lit": {
+      "visible": false
+    },
+    "JessBulb4": {
+      "visible": false
+    },
+    "JessBulb4Lit": {
+      "visible": false
+    },
+    "JessLight1": {
+      "visible": false
+    },
+    "JessLight2": {
+      "visible": false
+    },
+    "JessLight3": {
+      "visible": false
+    },
+    "JessLight4": {
+      "visible": false
+    },
+    "JessSign": {
+      "side_visible": false,
+      "visible": false
+    },
+    "LFLogo": {
+      "visible": false
+    },
+    "LFLogo2": {
+      "visible": false
+    },
+    "LM_Light001_backwall": {
+      "visible": false
+    },
+    "LM_Light002_backwall": {
+      "visible": false
+    },
+    "LM_Light003_backwall": {
+      "visible": false
+    },
+    "LM_Light004_backwall": {
+      "visible": false
+    },
+    "LM_Light005_backwall": {
+      "visible": false
+    },
+    "LM_Light006_backwall": {
+      "visible": false
+    },
+    "LM_Light007_backwall": {
+      "visible": false
+    },
+    "LM_Light008_backwall": {
+      "visible": false
+    },
+    "LM_Light009_backwall": {
+      "visible": false
+    },
+    "LM_Light010_backwall": {
+      "visible": false
+    },
+    "LM_Light011_backwall": {
+      "visible": false
+    },
+    "LM_Light012_backwall": {
+      "visible": false
+    },
+    "LM_gi006_plastics": {
+      "visible": false
+    },
+    "LM_gi007_plastics": {
+      "visible": false
+    },
+    "LM_gi010_plastics": {
+      "visible": false
+    },
+    "LM_gi011_plastics": {
+      "visible": false
+    },
+    "LM_gi012_plastics": {
+      "visible": false
+    },
+    "LM_gi013_plastics": {
+      "visible": false
+    },
+    "LM_gi014_plastics": {
+      "visible": false
+    },
+    "LM_gi015_plastics": {
+      "visible": false
+    },
+    "LM_gi016_plastics": {
+      "visible": false
+    },
+    "LM_gi017_plastics": {
+      "visible": false
+    },
+    "LM_gi018_plastics": {
+      "visible": false
+    },
+    "LM_gi019_plastics": {
+      "visible": false
+    },
+    "LM_gi020_plastics": {
+      "visible": false
+    },
+    "LM_gi021_plastics": {
+      "visible": false
+    },
+    "LM_gi022_plastics": {
+      "visible": false
+    },
+    "LM_gi023_plastics": {
+      "visible": false
+    },
+    "LM_gi024_plastics": {
+      "visible": false
+    },
+    "LM_gi025_plastics": {
+      "visible": false
+    },
+    "LM_gi026_plastics": {
+      "visible": false
+    },
+    "LM_gi027_plastics": {
+      "visible": false
+    },
+    "LM_gi050_plastics": {
+      "visible": false
+    },
+    "LSling": {
+      "visible": false
+    },
+    "LeftOrbitDiverter": {
+      "visible": false
+    },
+    "LeftRampHelper": {
+      "visible": false
+    },
+    "Light001": {
+      "bulb_halo_height": 130.26609802246094,
+      "surface": "",
+      "visible": false
+    },
+    "Light002": {
+      "bulb_halo_height": 130.26609802246094,
+      "surface": "",
+      "visible": false
+    },
+    "Light003": {
+      "bulb_halo_height": 130.26609802246094,
+      "surface": "",
+      "visible": false
+    },
+    "Light004": {
+      "bulb_halo_height": 109.1947021484375,
+      "surface": "",
+      "visible": false
+    },
+    "Light005": {
+      "bulb_halo_height": 109.1947021484375,
+      "surface": "",
+      "visible": false
+    },
+    "Light006": {
+      "bulb_halo_height": 109.1947021484375,
+      "surface": "",
+      "visible": false
+    },
+    "Light007": {
+      "bulb_halo_height": 130.26609802246094,
+      "surface": "",
+      "visible": false
+    },
+    "Light008": {
+      "bulb_halo_height": 130.26609802246094,
+      "surface": "",
+      "visible": false
+    },
+    "Light009": {
+      "bulb_halo_height": 130.26609802246094,
+      "surface": "",
+      "visible": false
+    },
+    "Light010": {
+      "bulb_halo_height": 109.1947021484375,
+      "surface": "",
+      "visible": false
+    },
+    "Light011": {
+      "bulb_halo_height": 109.1947021484375,
+      "surface": "",
+      "visible": false
+    },
+    "Light012": {
+      "bulb_halo_height": 109.1947021484375,
+      "surface": "",
+      "visible": false
+    },
+    "LukesDiner": {
+      "visible": false
+    },
+    "LukesSign": {
+      "visible": false
+    },
+    "OrbitGate": {
+      "visible": false,
+      "show_bracket": false
+    },
+    "OrbitGate2": {
+      "visible": false,
+      "show_bracket": false
+    },
+    "OrbitWall": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Peg": {
+      "visible": false
+    },
+    "Peg1": {
+      "visible": false
+    },
+    "Peg2": {
+      "visible": false
+    },
+    "Peg5": {
+      "visible": false
+    },
+    "Peg6": {
+      "visible": false
+    },
+    "Peg7": {
+      "visible": false
+    },
+    "PegPlasticT19": {
+      "visible": false
+    },
+    "PegPlasticT20": {
+      "visible": false
+    },
+    "PegPlasticT29": {
+      "visible": false
+    },
+    "PegPlasticT30": {
+      "visible": false
+    },
+    "PegPlasticT35": {
+      "visible": false
+    },
+    "PegPlasticT36": {
+      "visible": false
+    },
+    "Pin3": {
+      "visible": false
+    },
+    "Pin4": {
+      "visible": false
+    },
+    "PlayfieldInsertOutline": {
+      "visible": false
+    },
+    "Primitive001": {
+      "visible": false
+    },
+    "Primitive002": {
+      "visible": false
+    },
+    "Primitive003": {
+      "visible": false
+    },
+    "Primitive004": {
+      "visible": false
+    },
+    "Primitive005": {
+      "visible": false
+    },
+    "Primitive006": {
+      "visible": false
+    },
+    "Primitive007": {
+      "visible": false
+    },
+    "Primitive008": {
+      "visible": false
+    },
+    "Primitive009": {
+      "visible": false
+    },
+    "Primitive010": {
+      "visible": false
+    },
+    "Primitive011": {
+      "visible": false
+    },
+    "Primitive012": {
+      "visible": false
+    },
+    "Primitive013": {
+      "visible": false
+    },
+    "Primitive015": {
+      "visible": false
+    },
+    "Primitive016": {
+      "visible": false
+    },
+    "Primitive017": {
+      "visible": false
+    },
+    "Primitive018": {
+      "visible": false
+    },
+    "Primitive019": {
+      "visible": false
+    },
+    "Primitive020": {
+      "visible": false
+    },
+    "Primitive024": {
+      "visible": false
+    },
+    "Primitive025": {
+      "visible": false
+    },
+    "Primitive028": {
+      "visible": false
+    },
+    "Primitive030": {
+      "visible": false
+    },
+    "Primitive033": {
+      "visible": false
+    },
+    "Primitive037": {
+      "visible": false
+    },
+    "Primitive039": {
+      "visible": false
+    },
+    "Primitive046": {
+      "visible": false
+    },
+    "Primitive047": {
+      "visible": false
+    },
+    "Primitive048": {
+      "visible": false
+    },
+    "Primitive049": {
+      "visible": false
+    },
+    "Primitive050": {
+      "visible": false
+    },
+    "Primitive052": {
+      "visible": false
+    },
+    "Primitive062": {
+      "visible": false
+    },
+    "Primitive1": {
+      "visible": false
+    },
+    "Primitive15": {
+      "visible": false
+    },
+    "Primitive16": {
+      "visible": false
+    },
+    "Primitive17": {
+      "visible": false
+    },
+    "Primitive2": {
+      "visible": false
+    },
+    "Primitive200": {
+      "visible": false
+    },
+    "Primitive204": {
+      "visible": false
+    },
+    "Primitive205": {
+      "visible": false
+    },
+    "Primitive22": {
+      "visible": false
+    },
+    "Primitive27": {
+      "visible": false
+    },
+    "Primitive3": {
+      "visible": false
+    },
+    "Primitive4": {
+      "visible": false
+    },
+    "Primitive5": {
+      "visible": false
+    },
+    "Primitive59": {
+      "visible": false
+    },
+    "Primitive66": {
+      "visible": false
+    },
+    "Primitive67": {
+      "visible": false
+    },
+    "Primitive68": {
+      "visible": false
+    },
+    "Primitive69": {
+      "visible": false
+    },
+    "Primitive9": {
+      "visible": false
+    },
+    "RFLogo": {
+      "visible": false
+    },
+    "RSling": {
+      "visible": false
+    },
+    "Ramp001": {
+      "visible": false
+    },
+    "Ramp003": {
+      "visible": false
+    },
+    "Ramp004": {
+      "visible": false
+    },
+    "Ramp006": {
+      "visible": false
+    },
+    "Ramp007": {
+      "visible": false
+    },
+    "Ramp008": {
+      "visible": false
+    },
+    "Ramp009": {
+      "visible": false
+    },
+    "Ramp010": {
+      "visible": false
+    },
+    "RampDiverter": {
+      "visible": false
+    },
+    "RampDiverter2": {
+      "visible": false
+    },
+    "RampDiverterFloor": {
+      "side_visible": false,
+      "visible": false
+    },
+    "RampDiverterWall1": {
+      "side_visible": false,
+      "visible": false
+    },
+    "RampDiverterWall2": {
+      "side_visible": false,
+      "visible": false
+    },
+    "RightOrbitDiverter": {
+      "visible": false
+    },
+    "RightRampHelper": {
+      "visible": false
+    },
+    "Rubber001": {
+      "visible": false
+    },
+    "Rubber002": {
+      "visible": false
+    },
+    "Rubber005": {
+      "visible": false
+    },
+    "Rubber009": {
+      "visible": false
+    },
+    "Rubber012": {
+      "visible": false
+    },
+    "Rubber013": {
+      "visible": false
+    },
+    "Rubber014": {
+      "visible": false
+    },
+    "Rubber016": {
+      "visible": false
+    },
+    "Rubber017": {
+      "visible": false
+    },
+    "Rubber20": {
+      "visible": false
+    },
+    "Rubber21": {
+      "visible": false
+    },
+    "Rubber22": {
+      "visible": false
+    },
+    "Rubber23": {
+      "visible": false
+    },
+    "Rubber24": {
+      "visible": false
+    },
+    "Rubber25": {
+      "visible": false
+    },
+    "SSLight": {
+      "bulb_halo_height": 86.0,
+      "show_bulb_mesh": false,
+      "surface": "",
+      "visible": false
+    },
+    "Scoop": {
+      "visible": false
+    },
+    "ScoopFloor": {
+      "visible": false
+    },
+    "SkillshotDiverter": {
+      "visible": false
+    },
+    "Sling1": {
+      "visible": false
+    },
+    "Sling2": {
+      "visible": false
+    },
+    "Sling3": {
+      "visible": false
+    },
+    "SubwayTroughPlatform": {
+      "visible": false
+    },
+    "SubwayTroughWall": {
+      "side_visible": false,
+      "visible": false
+    },
+    "TSling": {
+      "visible": false
+    },
+    "Wall001": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall002": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall003": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall005": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall006": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall009": {
+      "visible": false
+    },
+    "Wall010": {
+      "visible": false
+    },
+    "Wall011": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall012": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall015": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall016": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall017": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall019": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall021": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall022": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall023": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall025": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall026": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall027": {
+      "visible": false
+    },
+    "Wall030": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall12": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall18": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall19": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall228": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall24": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall25": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall3": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall30": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall31": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall33": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall34": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall350": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall39": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall4": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall5": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall5bottom": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall5top": {
+      "side_visible": false,
+      "visible": false
+    },
+    "Wall7": {
+      "visible": false,
+      "side_visible": false
+    },
+    "Wall78": {
+      "side_visible": false,
+      "visible": false
+    },
+    "bbl1": {
+      "visible": false
+    },
+    "bbl5": {
+      "visible": false
+    },
+    "bsl1": {
+      "visible": false
+    },
+    "bsl5": {
+      "visible": false
+    },
+    "bumperbase1": {
+      "visible": false
+    },
+    "bumperbase5": {
+      "visible": false
+    },
+    "bumperbulb1": {
+      "visible": false
+    },
+    "bumperbulb5": {
+      "visible": false
+    },
+    "bumperdisk1": {
+      "visible": false
+    },
+    "bumperdisk5": {
+      "visible": false
+    },
+    "bumperscrews1": {
+      "visible": false
+    },
+    "bumperscrews5": {
+      "visible": false
+    },
+    "bumpertop1": {
+      "visible": false
+    },
+    "bumpertop5": {
+      "visible": false
+    },
+    "gi006": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi007": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi008": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi009": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi010": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi011": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi012": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi013": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi014": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi015": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi016": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi017": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi018": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi019": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi020": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi021": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi022": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi023": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi024": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi025": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi026": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi027": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi050": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi053": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi054": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi055": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi056": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi057": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "gi058": {
+      "bulb_halo_height": 28.0,
+      "show_bulb_mesh": false,
+      "visible": false
+    },
+    "l1": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l11": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l12": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l13": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l14": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l15": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l16": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l17": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l18": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l21": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l22": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l23": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l24": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l25": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l26": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l27": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l28": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l31": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l32": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l33": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l34": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l51": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l52": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l53": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l54": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l55": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l56": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l57": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l58": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l59": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l60": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l61": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l62": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l63": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l64": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l65": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l66": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l67": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l68": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l69": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l7": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l70": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l71": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l72": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l8": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "l9": {
+      "bulb_halo_height": 5.0,
+      "visible": false
+    },
+    "mug1": {
+      "visible": false
+    },
+    "mug2": {
+      "visible": false
+    },
+    "p1": {
+      "visible": false
+    },
+    "p11": {
+      "visible": false
+    },
+    "p11off": {
+      "visible": false
+    },
+    "p12": {
+      "visible": false
+    },
+    "p12off": {
+      "visible": false
+    },
+    "p13": {
+      "visible": false
+    },
+    "p13off": {
+      "visible": false
+    },
+    "p14": {
+      "visible": false
+    },
+    "p14off": {
+      "visible": false
+    },
+    "p15": {
+      "visible": false
+    },
+    "p15off": {
+      "visible": false
+    },
+    "p16": {
+      "visible": false
+    },
+    "p16off": {
+      "visible": false
+    },
+    "p17": {
+      "visible": false
+    },
+    "p17off": {
+      "visible": false
+    },
+    "p18": {
+      "visible": false
+    },
+    "p18off": {
+      "visible": false
+    },
+    "p1off": {
+      "visible": false
+    },
+    "p21": {
+      "visible": false
+    },
+    "p21off": {
+      "visible": false
+    },
+    "p22": {
+      "visible": false
+    },
+    "p22off": {
+      "visible": false
+    },
+    "p23": {
+      "visible": false
+    },
+    "p23off": {
+      "visible": false
+    },
+    "p24": {
+      "visible": false
+    },
+    "p24off": {
+      "visible": false
+    },
+    "p25": {
+      "visible": false
+    },
+    "p25off": {
+      "visible": false
+    },
+    "p26": {
+      "visible": false
+    },
+    "p26off": {
+      "visible": false
+    },
+    "p27": {
+      "visible": false
+    },
+    "p27off": {
+      "visible": false
+    },
+    "p28": {
+      "visible": false
+    },
+    "p28off": {
+      "visible": false
+    },
+    "p31": {
+      "visible": false
+    },
+    "p31off": {
+      "visible": false
+    },
+    "p32": {
+      "visible": false
+    },
+    "p32off": {
+      "visible": false
+    },
+    "p33": {
+      "visible": false
+    },
+    "p33off": {
+      "visible": false
+    },
+    "p34": {
+      "visible": false
+    },
+    "p34off": {
+      "visible": false
+    },
+    "p51": {
+      "visible": false
+    },
+    "p51off": {
+      "visible": false
+    },
+    "p52": {
+      "visible": false
+    },
+    "p52off": {
+      "visible": false
+    },
+    "p53": {
+      "visible": false
+    },
+    "p53off": {
+      "visible": false
+    },
+    "p54": {
+      "visible": false
+    },
+    "p54off": {
+      "visible": false
+    },
+    "p55": {
+      "visible": false
+    },
+    "p55off": {
+      "visible": false
+    },
+    "p56": {
+      "visible": false
+    },
+    "p56off": {
+      "visible": false
+    },
+    "p57": {
+      "visible": false
+    },
+    "p57off": {
+      "visible": false
+    },
+    "p58": {
+      "visible": false
+    },
+    "p58off": {
+      "visible": false
+    },
+    "p59": {
+      "visible": false
+    },
+    "p59off": {
+      "visible": false
+    },
+    "p60": {
+      "visible": false
+    },
+    "p60off": {
+      "visible": false
+    },
+    "p61": {
+      "visible": false
+    },
+    "p61off": {
+      "visible": false
+    },
+    "p62": {
+      "visible": false
+    },
+    "p62off": {
+      "visible": false
+    },
+    "p63": {
+      "visible": false
+    },
+    "p63off": {
+      "visible": false
+    },
+    "p64": {
+      "visible": false
+    },
+    "p64off": {
+      "visible": false
+    },
+    "p65": {
+      "visible": false
+    },
+    "p65off": {
+      "visible": false
+    },
+    "p66": {
+      "visible": false
+    },
+    "p66off": {
+      "visible": false
+    },
+    "p67": {
+      "visible": false
+    },
+    "p67off": {
+      "visible": false
+    },
+    "p68": {
+      "visible": false
+    },
+    "p68off": {
+      "visible": false
+    },
+    "p69": {
+      "visible": false
+    },
+    "p69off": {
+      "visible": false
+    },
+    "p7": {
+      "visible": false
+    },
+    "p70": {
+      "visible": false
+    },
+    "p70off": {
+      "visible": false
+    },
+    "p71": {
+      "visible": false
+    },
+    "p71off": {
+      "visible": false
+    },
+    "p72": {
+      "visible": false
+    },
+    "p72off": {
+      "visible": false
+    },
+    "p7off": {
+      "visible": false
+    },
+    "p8": {
+      "visible": false
+    },
+    "p8off": {
+      "visible": false
+    },
+    "p9": {
+      "visible": false
+    },
+    "p9off": {
+      "visible": false
+    },
+    "pApron": {
+      "visible": false
+    },
+    "pDT1": {
+      "visible": false
+    },
+    "pDT2": {
+      "visible": false
+    },
+    "pDT3": {
+      "visible": false
+    },
+    "pDT4": {
+      "visible": false
+    },
+    "pDT5": {
+      "visible": false
+    },
+    "pDT6": {
+      "visible": false
+    },
+    "pDT7": {
+      "visible": false
+    },
+    "pDT8": {
+      "visible": false
+    },
+    "p_FL1_": {
+      "visible": false
+    },
+    "p_FL2_": {
+      "visible": false
+    },
+    "p_FL3_": {
+      "visible": false
+    },
+    "p_FL4_": {
+      "visible": false
+    },
+    "p_FL5_": {
+      "visible": false
+    },
+    "p_FLbase1": {
+      "visible": false
+    },
+    "p_FLbase2": {
+      "visible": false
+    },
+    "p_FLbase3": {
+      "visible": false
+    },
+    "p_FLbase4": {
+      "visible": false
+    },
+    "p_FLbase5": {
+      "visible": false
+    },
+    "playfield_mesh": {
+      "visible": false
+    },
+    "psw11": {
+      "visible": false
+    },
+    "psw12": {
+      "visible": false
+    },
+    "psw13": {
+      "visible": false
+    },
+    "psw14": {
+      "visible": false
+    },
+    "psw15": {
+      "visible": false
+    },
+    "psw16": {
+      "visible": false
+    },
+    "psw17": {
+      "visible": false
+    },
+    "psw18": {
+      "visible": false
+    },
+    "psw_hidden1": {
+      "visible": false
+    },
+    "psw_hidden2": {
+      "visible": false
+    },
+    "psw_ramp1": {
+      "visible": false
+    },
+    "psw_ramp2": {
+      "visible": false
+    },
+    "psw_ramp3": {
+      "visible": false
+    },
+    "psw_ramp4": {
+      "visible": false
+    },
+    "s_Bumper1": {
+      "ring_visible": false
+    },
+    "s_Bumper5": {
+      "ring_visible": false
+    },
+    "s_LeftInlane": {
+      "visible": false
+    },
+    "s_LeftOutlane": {
+      "visible": false
+    },
+    "s_RightInlane": {
+      "visible": false
+    },
+    "s_RightOutlane": {
+      "visible": false
+    },
+    "s_left_orbit": {
+      "visible": false
+    },
+    "s_left_orbit_high": {
+      "visible": false
+    },
+    "s_left_ramp_gate": {
+      "visible": false,
+      "show_bracket": false
+    },
+    "s_left_spinner": {
+      "visible": false
+    },
+    "s_right_orbit": {
+      "visible": false
+    },
+    "s_right_orbit_high": {
+      "visible": false
+    },
+    "s_right_ramp_gate": {
+      "visible": false,
+      "show_bracket": false
+    },
+    "s_right_spinner": {
+      "visible": false
+    },
+    "s_sw7": {
+      "visible": false
+    },
+    "s_sw8": {
+      "visible": false
+    },
+    "s_sw9": {
+      "visible": false
+    },
+    "screw13": {
+      "visible": false
+    },
+    "screw14": {
+      "visible": false
+    },
+    "screw5": {
+      "visible": false
+    },
+    "screw6": {
+      "visible": false
+    },
+    "screw7": {
+      "visible": false
+    },
+    "screw8": {
+      "visible": false
+    }
+  },
+  "added": {
+    "parts": [
+      "VLM_Visuals",
+      "VLM_Lightmaps",
+      "BM_ClearRamp",
+      "BM_DeanSign",
+      "BM_FR_OrbitWall",
+      "BM_FR_Wall012",
+      "BM_JessSign",
+      "BM_MV_ArmL",
+      "BM_MV_ArmR",
+      "BM_MV_ArmT",
+      "BM_MV_DT1",
+      "BM_MV_DT2",
+      "BM_MV_DT3",
+      "BM_MV_DT4",
+      "BM_MV_DT5",
+      "BM_MV_DT6",
+      "BM_MV_DT7",
+      "BM_MV_DT8",
+      "BM_MV_DivOrbL",
+      "BM_MV_DivOrbR",
+      "BM_MV_DivRamp",
+      "BM_MV_DivRamp2",
+      "BM_MV_DivSkill",
+      "BM_MV_GateLRamp",
+      "BM_MV_GateOrb",
+      "BM_MV_GateOrb2",
+      "BM_MV_GateRRamp",
+      "BM_MV_LFlip",
+      "BM_MV_LFlip2",
+      "BM_MV_RFlip",
+      "BM_MV_Ring1",
+      "BM_MV_Ring5",
+      "BM_MV_Ro7",
+      "BM_MV_Ro8",
+      "BM_MV_Ro9",
+      "BM_MV_RoLIn",
+      "BM_MV_RoLOrb",
+      "BM_MV_RoLOrbHi",
+      "BM_MV_RoLOut",
+      "BM_MV_RoRIn",
+      "BM_MV_RoROrb",
+      "BM_MV_RoROrbHi",
+      "BM_MV_RoROut",
+      "BM_MV_RubL1",
+      "BM_MV_RubL2",
+      "BM_MV_RubR1",
+      "BM_MV_RubR2",
+      "BM_MV_RubT1",
+      "BM_MV_RubT2",
+      "BM_MV_SpinL",
+      "BM_MV_SpinLB",
+      "BM_MV_SpinR",
+      "BM_MV_SpinRB",
+      "BM_MV_T11",
+      "BM_MV_T12",
+      "BM_MV_T13",
+      "BM_MV_T14",
+      "BM_MV_T15",
+      "BM_MV_T16",
+      "BM_MV_T17",
+      "BM_MV_T18",
+      "BM_MV_THid1",
+      "BM_MV_THid2",
+      "BM_MV_TRamp1",
+      "BM_MV_TRamp2",
+      "BM_MV_TRamp3",
+      "BM_MV_TRamp4",
+      "BM_Overlay",
+      "BM_Parts",
+      "BM_PinkRamp",
+      "BM_Playfield",
+      "BM_Scoop",
+      "BM_UnderPF",
+      "LM_FL_DeanLight1_DeanSign",
+      "LM_FL_DeanLight1_Parts",
+      "LM_FL_DeanLight1_UnderPF",
+      "LM_FL_DeanLight2_DeanSign",
+      "LM_FL_DeanLight2_Parts",
+      "LM_FL_DeanLight2_UnderPF",
+      "LM_FL_DeanLight3_DeanSign",
+      "LM_FL_DeanLight3_Parts",
+      "LM_FL_DeanLight4_DeanSign",
+      "LM_FL_DeanLight4_Parts",
+      "LM_FL_FL1_DeanSign",
+      "LM_FL_FL1_JessSign",
+      "LM_FL_FL1_MV_DT2",
+      "LM_FL_FL1_MV_DT3",
+      "LM_FL_FL1_MV_DT4",
+      "LM_FL_FL1_MV_DT5",
+      "LM_FL_FL1_MV_DT8",
+      "LM_FL_FL1_MV_GateLRamp",
+      "LM_FL_FL1_MV_LFlip2",
+      "LM_FL_FL1_MV_RubT1",
+      "LM_FL_FL1_MV_RubT2",
+      "LM_FL_FL1_MV_SpinL",
+      "LM_FL_FL1_MV_SpinLB",
+      "LM_FL_FL1_MV_T11",
+      "LM_FL_FL1_MV_T12",
+      "LM_FL_FL1_MV_T15",
+      "LM_FL_FL1_MV_T16",
+      "LM_FL_FL1_MV_THid1",
+      "LM_FL_FL1_MV_THid2",
+      "LM_FL_FL1_MV_TRamp1",
+      "LM_FL_FL1_MV_TRamp2",
+      "LM_FL_FL1_MV_TRamp3",
+      "LM_FL_FL1_MV_TRamp4",
+      "LM_FL_FL1_Overlay",
+      "LM_FL_FL1_Parts",
+      "LM_FL_FL1_PinkRamp",
+      "LM_FL_FL1_Playfield",
+      "LM_FL_FL1_UnderPF",
+      "LM_FL_FL2_DeanSign",
+      "LM_FL_FL2_JessSign",
+      "LM_FL_FL2_MV_ArmL",
+      "LM_FL_FL2_MV_DT1",
+      "LM_FL_FL2_MV_DT3",
+      "LM_FL_FL2_MV_DT4",
+      "LM_FL_FL2_MV_DT5",
+      "LM_FL_FL2_MV_DT6",
+      "LM_FL_FL2_MV_RoRIn",
+      "LM_FL_FL2_MV_RubL1",
+      "LM_FL_FL2_MV_RubL2",
+      "LM_FL_FL2_MV_RubR1",
+      "LM_FL_FL2_MV_RubR2",
+      "LM_FL_FL2_MV_SpinR",
+      "LM_FL_FL2_MV_SpinRB",
+      "LM_FL_FL2_MV_TRamp1",
+      "LM_FL_FL2_MV_TRamp2",
+      "LM_FL_FL2_MV_TRamp3",
+      "LM_FL_FL2_MV_TRamp4",
+      "LM_FL_FL2_Overlay",
+      "LM_FL_FL2_Parts",
+      "LM_FL_FL2_Playfield",
+      "LM_FL_FL2_UnderPF",
+      "LM_FL_FL3_MV_DT7",
+      "LM_FL_FL3_Overlay",
+      "LM_FL_FL3_Parts",
+      "LM_FL_FL3_Playfield",
+      "LM_FL_FL4_FR_OrbitWall",
+      "LM_FL_FL4_MV_DT1",
+      "LM_FL_FL4_MV_DT8",
+      "LM_FL_FL4_MV_DivRamp",
+      "LM_FL_FL4_MV_GateOrb2",
+      "LM_FL_FL4_MV_Ro7",
+      "LM_FL_FL4_MV_Ro8",
+      "LM_FL_FL4_MV_RoLOrbHi",
+      "LM_FL_FL4_Overlay",
+      "LM_FL_FL4_Parts",
+      "LM_FL_FL4_PinkRamp",
+      "LM_FL_FL4_Playfield",
+      "LM_FL_FL4_UnderPF",
+      "LM_FL_FL5_DeanSign",
+      "LM_FL_FL5_JessSign",
+      "LM_FL_FL5_MV_ArmT",
+      "LM_FL_FL5_MV_DT1",
+      "LM_FL_FL5_MV_DT2",
+      "LM_FL_FL5_MV_DT3",
+      "LM_FL_FL5_MV_DT4",
+      "LM_FL_FL5_MV_DT5",
+      "LM_FL_FL5_MV_DT6",
+      "LM_FL_FL5_MV_DivRamp2",
+      "LM_FL_FL5_MV_GateLRamp",
+      "LM_FL_FL5_MV_Ring1",
+      "LM_FL_FL5_MV_Ring5",
+      "LM_FL_FL5_MV_RubT1",
+      "LM_FL_FL5_MV_RubT2",
+      "LM_FL_FL5_MV_THid1",
+      "LM_FL_FL5_MV_THid2",
+      "LM_FL_FL5_MV_TRamp1",
+      "LM_FL_FL5_MV_TRamp2",
+      "LM_FL_FL5_MV_TRamp3",
+      "LM_FL_FL5_MV_TRamp4",
+      "LM_FL_FL5_Overlay",
+      "LM_FL_FL5_Parts",
+      "LM_FL_FL5_PinkRamp",
+      "LM_FL_FL5_Playfield",
+      "LM_FL_FL5_Scoop",
+      "LM_FL_FL5_UnderPF",
+      "LM_FL_JessLight1_JessSign",
+      "LM_FL_JessLight1_MV_GateLRamp",
+      "LM_FL_JessLight1_Parts",
+      "LM_FL_JessLight1_PinkRamp",
+      "LM_FL_JessLight2_JessSign",
+      "LM_FL_JessLight2_MV_GateLRamp",
+      "LM_FL_JessLight2_Parts",
+      "LM_FL_JessLight2_PinkRamp",
+      "LM_FL_JessLight3_JessSign",
+      "LM_FL_JessLight3_MV_GateLRamp",
+      "LM_FL_JessLight3_Parts",
+      "LM_FL_JessLight3_PinkRamp",
+      "LM_FL_JessLight4_JessSign",
+      "LM_FL_JessLight4_Parts",
+      "LM_FL_JessLight4_PinkRamp",
+      "LM_FL_Light001_Overlay",
+      "LM_FL_Light001_Parts",
+      "LM_FL_Light001_PinkRamp",
+      "LM_FL_Light001_Playfield",
+      "LM_FL_Light002_Overlay",
+      "LM_FL_Light002_Parts",
+      "LM_FL_Light002_PinkRamp",
+      "LM_FL_Light002_Playfield",
+      "LM_FL_Light003_Overlay",
+      "LM_FL_Light003_Parts",
+      "LM_FL_Light003_PinkRamp",
+      "LM_FL_Light003_Playfield",
+      "LM_FL_Light004_Overlay",
+      "LM_FL_Light004_Parts",
+      "LM_FL_Light004_PinkRamp",
+      "LM_FL_Light004_Playfield",
+      "LM_FL_Light005_Overlay",
+      "LM_FL_Light005_Parts",
+      "LM_FL_Light005_Playfield",
+      "LM_FL_Light006_Overlay",
+      "LM_FL_Light006_Parts",
+      "LM_FL_Light006_Playfield",
+      "LM_FL_Light007_MV_DivSkill",
+      "LM_FL_Light007_Overlay",
+      "LM_FL_Light007_Parts",
+      "LM_FL_Light007_Playfield",
+      "LM_FL_Light008_MV_DivSkill",
+      "LM_FL_Light008_Overlay",
+      "LM_FL_Light008_Parts",
+      "LM_FL_Light008_Playfield",
+      "LM_FL_Light009_Overlay",
+      "LM_FL_Light009_Parts",
+      "LM_FL_Light009_Playfield",
+      "LM_FL_Light010_Overlay",
+      "LM_FL_Light010_Parts",
+      "LM_FL_Light010_Playfield",
+      "LM_FL_Light011_Overlay",
+      "LM_FL_Light011_Parts",
+      "LM_FL_Light011_Playfield",
+      "LM_FL_Light012_Overlay",
+      "LM_FL_Light012_Parts",
+      "LM_FL_Light012_Playfield",
+      "LM_FL_SSLight_FR_OrbitWall",
+      "LM_FL_SSLight_MV_RoROrbHi",
+      "LM_FL_SSLight_Overlay",
+      "LM_FL_SSLight_Parts",
+      "LM_FL_SSLight_Playfield",
+      "LM_FL_bbl1_ClearRamp",
+      "LM_FL_bbl1_DeanSign",
+      "LM_FL_bbl1_FR_Wall012",
+      "LM_FL_bbl1_JessSign",
+      "LM_FL_bbl1_MV_ArmT",
+      "LM_FL_bbl1_MV_DT1",
+      "LM_FL_bbl1_MV_DT2",
+      "LM_FL_bbl1_MV_DT3",
+      "LM_FL_bbl1_MV_DT4",
+      "LM_FL_bbl1_MV_DT5",
+      "LM_FL_bbl1_MV_DivRamp2",
+      "LM_FL_bbl1_MV_Ring1",
+      "LM_FL_bbl1_MV_Ring5",
+      "LM_FL_bbl1_MV_Ro7",
+      "LM_FL_bbl1_MV_RubT1",
+      "LM_FL_bbl1_MV_RubT2",
+      "LM_FL_bbl1_MV_SpinR",
+      "LM_FL_bbl1_MV_THid1",
+      "LM_FL_bbl1_MV_THid2",
+      "LM_FL_bbl1_MV_TRamp1",
+      "LM_FL_bbl1_MV_TRamp2",
+      "LM_FL_bbl1_MV_TRamp3",
+      "LM_FL_bbl1_MV_TRamp4",
+      "LM_FL_bbl1_Overlay",
+      "LM_FL_bbl1_Parts",
+      "LM_FL_bbl1_PinkRamp",
+      "LM_FL_bbl1_Playfield",
+      "LM_FL_bbl1_UnderPF",
+      "LM_FL_bbl5_ClearRamp",
+      "LM_FL_bbl5_DeanSign",
+      "LM_FL_bbl5_FR_OrbitWall",
+      "LM_FL_bbl5_JessSign",
+      "LM_FL_bbl5_MV_ArmT",
+      "LM_FL_bbl5_MV_DT1",
+      "LM_FL_bbl5_MV_DT3",
+      "LM_FL_bbl5_MV_DT4",
+      "LM_FL_bbl5_MV_DT5",
+      "LM_FL_bbl5_MV_DT6",
+      "LM_FL_bbl5_MV_DivRamp",
+      "LM_FL_bbl5_MV_DivRamp2",
+      "LM_FL_bbl5_MV_GateOrb2",
+      "LM_FL_bbl5_MV_GateRRamp",
+      "LM_FL_bbl5_MV_LFlip2",
+      "LM_FL_bbl5_MV_Ring1",
+      "LM_FL_bbl5_MV_Ring5",
+      "LM_FL_bbl5_MV_Ro8",
+      "LM_FL_bbl5_MV_Ro9",
+      "LM_FL_bbl5_MV_RoLOut",
+      "LM_FL_bbl5_MV_RubT1",
+      "LM_FL_bbl5_MV_RubT2",
+      "LM_FL_bbl5_MV_T11",
+      "LM_FL_bbl5_MV_T12",
+      "LM_FL_bbl5_MV_T13",
+      "LM_FL_bbl5_MV_THid1",
+      "LM_FL_bbl5_MV_THid2",
+      "LM_FL_bbl5_MV_TRamp1",
+      "LM_FL_bbl5_MV_TRamp2",
+      "LM_FL_bbl5_MV_TRamp3",
+      "LM_FL_bbl5_MV_TRamp4",
+      "LM_FL_bbl5_Overlay",
+      "LM_FL_bbl5_Parts",
+      "LM_FL_bbl5_PinkRamp",
+      "LM_FL_bbl5_Playfield",
+      "LM_FL_bbl5_UnderPF",
+      "LM_FL_bsl1_MV_Ring1",
+      "LM_FL_bsl1_Parts",
+      "LM_FL_bsl1_Playfield",
+      "LM_FL_bsl1_UnderPF",
+      "LM_FL_bsl5_ClearRamp",
+      "LM_FL_bsl5_MV_Ring5",
+      "LM_FL_bsl5_MV_Ro7",
+      "LM_FL_bsl5_MV_THid1",
+      "LM_FL_bsl5_MV_THid2",
+      "LM_FL_bsl5_Overlay",
+      "LM_FL_bsl5_Parts",
+      "LM_FL_bsl5_Playfield",
+      "LM_FL_bsl5_UnderPF",
+      "LM_GI_gi006_ClearRamp",
+      "LM_GI_gi006_MV_Ring5",
+      "LM_GI_gi006_MV_Ro7",
+      "LM_GI_gi006_MV_RubT1",
+      "LM_GI_gi006_MV_RubT2",
+      "LM_GI_gi006_MV_THid2",
+      "LM_GI_gi006_Overlay",
+      "LM_GI_gi006_Parts",
+      "LM_GI_gi006_PinkRamp",
+      "LM_GI_gi006_Playfield",
+      "LM_GI_gi006_UnderPF",
+      "LM_GI_gi007_ClearRamp",
+      "LM_GI_gi007_FR_OrbitWall",
+      "LM_GI_gi007_MV_DivRamp2",
+      "LM_GI_gi007_MV_GateOrb2",
+      "LM_GI_gi007_MV_Ring1",
+      "LM_GI_gi007_MV_Ring5",
+      "LM_GI_gi007_MV_Ro7",
+      "LM_GI_gi007_MV_Ro8",
+      "LM_GI_gi007_Overlay",
+      "LM_GI_gi007_Parts",
+      "LM_GI_gi007_PinkRamp",
+      "LM_GI_gi007_Playfield",
+      "LM_GI_gi007_UnderPF",
+      "LM_GI_gi008_ClearRamp",
+      "LM_GI_gi008_FR_OrbitWall",
+      "LM_GI_gi008_MV_DT1",
+      "LM_GI_gi008_MV_DivRamp2",
+      "LM_GI_gi008_MV_GateOrb",
+      "LM_GI_gi008_MV_GateOrb2",
+      "LM_GI_gi008_MV_Ring1",
+      "LM_GI_gi008_MV_Ring5",
+      "LM_GI_gi008_MV_Ro7",
+      "LM_GI_gi008_MV_Ro8",
+      "LM_GI_gi008_MV_Ro9",
+      "LM_GI_gi008_MV_THid1",
+      "LM_GI_gi008_MV_THid2",
+      "LM_GI_gi008_Overlay",
+      "LM_GI_gi008_Parts",
+      "LM_GI_gi008_PinkRamp",
+      "LM_GI_gi008_Playfield",
+      "LM_GI_gi008_UnderPF",
+      "LM_GI_gi009_FR_OrbitWall",
+      "LM_GI_gi009_MV_DT1",
+      "LM_GI_gi009_MV_DivRamp2",
+      "LM_GI_gi009_MV_GateOrb",
+      "LM_GI_gi009_MV_GateOrb2",
+      "LM_GI_gi009_MV_Ro8",
+      "LM_GI_gi009_MV_Ro9",
+      "LM_GI_gi009_MV_THid1",
+      "LM_GI_gi009_MV_THid2",
+      "LM_GI_gi009_Overlay",
+      "LM_GI_gi009_Parts",
+      "LM_GI_gi009_PinkRamp",
+      "LM_GI_gi009_Playfield",
+      "LM_GI_gi009_UnderPF",
+      "LM_GI_gi010_FR_OrbitWall",
+      "LM_GI_gi010_MV_DT1",
+      "LM_GI_gi010_MV_SpinL",
+      "LM_GI_gi010_Overlay",
+      "LM_GI_gi010_Parts",
+      "LM_GI_gi010_PinkRamp",
+      "LM_GI_gi010_Playfield",
+      "LM_GI_gi010_Scoop",
+      "LM_GI_gi010_UnderPF",
+      "LM_GI_gi011_ClearRamp",
+      "LM_GI_gi011_MV_Ring5",
+      "LM_GI_gi011_Overlay",
+      "LM_GI_gi011_Parts",
+      "LM_GI_gi011_Playfield",
+      "LM_GI_gi012_ClearRamp",
+      "LM_GI_gi012_DeanSign",
+      "LM_GI_gi012_JessSign",
+      "LM_GI_gi012_MV_DT2",
+      "LM_GI_gi012_MV_DT3",
+      "LM_GI_gi012_MV_DT5",
+      "LM_GI_gi012_MV_DT6",
+      "LM_GI_gi012_MV_GateRRamp",
+      "LM_GI_gi012_MV_RubT1",
+      "LM_GI_gi012_MV_RubT2",
+      "LM_GI_gi012_MV_SpinR",
+      "LM_GI_gi012_MV_SpinRB",
+      "LM_GI_gi012_MV_TRamp1",
+      "LM_GI_gi012_MV_TRamp2",
+      "LM_GI_gi012_MV_TRamp3",
+      "LM_GI_gi012_MV_TRamp4",
+      "LM_GI_gi012_Overlay",
+      "LM_GI_gi012_Parts",
+      "LM_GI_gi012_PinkRamp",
+      "LM_GI_gi012_Playfield",
+      "LM_GI_gi012_UnderPF",
+      "LM_GI_gi013_DeanSign",
+      "LM_GI_gi013_FR_Wall012",
+      "LM_GI_gi013_JessSign",
+      "LM_GI_gi013_MV_DT3",
+      "LM_GI_gi013_MV_DT6",
+      "LM_GI_gi013_MV_DT7",
+      "LM_GI_gi013_MV_RoROrb",
+      "LM_GI_gi013_MV_SpinR",
+      "LM_GI_gi013_MV_SpinRB",
+      "LM_GI_gi013_MV_T15",
+      "LM_GI_gi013_MV_T16",
+      "LM_GI_gi013_MV_T17",
+      "LM_GI_gi013_MV_T18",
+      "LM_GI_gi013_MV_TRamp1",
+      "LM_GI_gi013_MV_TRamp2",
+      "LM_GI_gi013_MV_TRamp3",
+      "LM_GI_gi013_Overlay",
+      "LM_GI_gi013_Parts",
+      "LM_GI_gi013_Playfield",
+      "LM_GI_gi013_UnderPF",
+      "LM_GI_gi014_FR_Wall012",
+      "LM_GI_gi014_MV_RoRIn",
+      "LM_GI_gi014_MV_SpinR",
+      "LM_GI_gi014_MV_SpinRB",
+      "LM_GI_gi014_MV_T15",
+      "LM_GI_gi014_MV_T16",
+      "LM_GI_gi014_MV_T17",
+      "LM_GI_gi014_MV_T18",
+      "LM_GI_gi014_Overlay",
+      "LM_GI_gi014_Parts",
+      "LM_GI_gi014_Playfield",
+      "LM_GI_gi014_UnderPF",
+      "LM_GI_gi015_MV_ArmR",
+      "LM_GI_gi015_MV_DT6",
+      "LM_GI_gi015_MV_RoRIn",
+      "LM_GI_gi015_MV_RoROut",
+      "LM_GI_gi015_MV_RubR1",
+      "LM_GI_gi015_MV_RubR2",
+      "LM_GI_gi015_MV_T15",
+      "LM_GI_gi015_MV_T16",
+      "LM_GI_gi015_MV_T17",
+      "LM_GI_gi015_MV_T18",
+      "LM_GI_gi015_Overlay",
+      "LM_GI_gi015_Parts",
+      "LM_GI_gi015_Playfield",
+      "LM_GI_gi015_UnderPF",
+      "LM_GI_gi016_MV_ArmR",
+      "LM_GI_gi016_MV_RFlip",
+      "LM_GI_gi016_MV_RoRIn",
+      "LM_GI_gi016_MV_RoROut",
+      "LM_GI_gi016_MV_RubL2",
+      "LM_GI_gi016_MV_RubR1",
+      "LM_GI_gi016_MV_RubR2",
+      "LM_GI_gi016_Overlay",
+      "LM_GI_gi016_Parts",
+      "LM_GI_gi016_Playfield",
+      "LM_GI_gi016_UnderPF",
+      "LM_GI_gi017_MV_ArmR",
+      "LM_GI_gi017_MV_RoRIn",
+      "LM_GI_gi017_MV_RoROut",
+      "LM_GI_gi017_MV_RubR1",
+      "LM_GI_gi017_MV_RubR2",
+      "LM_GI_gi017_Overlay",
+      "LM_GI_gi017_Parts",
+      "LM_GI_gi017_Playfield",
+      "LM_GI_gi017_UnderPF",
+      "LM_GI_gi018_MV_ArmR",
+      "LM_GI_gi018_MV_RFlip",
+      "LM_GI_gi018_MV_RoRIn",
+      "LM_GI_gi018_MV_RubR1",
+      "LM_GI_gi018_MV_RubR2",
+      "LM_GI_gi018_Overlay",
+      "LM_GI_gi018_Parts",
+      "LM_GI_gi018_Playfield",
+      "LM_GI_gi018_UnderPF",
+      "LM_GI_gi019_MV_ArmL",
+      "LM_GI_gi019_MV_LFlip",
+      "LM_GI_gi019_MV_RoLIn",
+      "LM_GI_gi019_MV_RoLOut",
+      "LM_GI_gi019_MV_RubL1",
+      "LM_GI_gi019_MV_RubL2",
+      "LM_GI_gi019_Overlay",
+      "LM_GI_gi019_Parts",
+      "LM_GI_gi019_Playfield",
+      "LM_GI_gi019_UnderPF",
+      "LM_GI_gi020_MV_ArmL",
+      "LM_GI_gi020_MV_RoLIn",
+      "LM_GI_gi020_MV_RoLOut",
+      "LM_GI_gi020_MV_RubL1",
+      "LM_GI_gi020_MV_RubL2",
+      "LM_GI_gi020_Overlay",
+      "LM_GI_gi020_Parts",
+      "LM_GI_gi020_Playfield",
+      "LM_GI_gi020_UnderPF",
+      "LM_GI_gi021_MV_ArmL",
+      "LM_GI_gi021_MV_LFlip",
+      "LM_GI_gi021_MV_RoLIn",
+      "LM_GI_gi021_MV_RoLOut",
+      "LM_GI_gi021_MV_RubL1",
+      "LM_GI_gi021_MV_RubL2",
+      "LM_GI_gi021_MV_T14",
+      "LM_GI_gi021_Overlay",
+      "LM_GI_gi021_Parts",
+      "LM_GI_gi021_Playfield",
+      "LM_GI_gi021_UnderPF",
+      "LM_GI_gi022_MV_ArmL",
+      "LM_GI_gi022_MV_DT4",
+      "LM_GI_gi022_MV_DT5",
+      "LM_GI_gi022_MV_DT6",
+      "LM_GI_gi022_MV_RoLIn",
+      "LM_GI_gi022_MV_RoLOut",
+      "LM_GI_gi022_MV_RubL1",
+      "LM_GI_gi022_MV_RubL2",
+      "LM_GI_gi022_MV_T14",
+      "LM_GI_gi022_Overlay",
+      "LM_GI_gi022_Parts",
+      "LM_GI_gi022_Playfield",
+      "LM_GI_gi022_UnderPF",
+      "LM_GI_gi023_MV_DT3",
+      "LM_GI_gi023_MV_DT4",
+      "LM_GI_gi023_MV_DT5",
+      "LM_GI_gi023_MV_LFlip2",
+      "LM_GI_gi023_MV_RubL1",
+      "LM_GI_gi023_MV_RubL2",
+      "LM_GI_gi023_MV_T11",
+      "LM_GI_gi023_MV_T12",
+      "LM_GI_gi023_MV_T13",
+      "LM_GI_gi023_MV_T14",
+      "LM_GI_gi023_MV_TRamp1",
+      "LM_GI_gi023_MV_TRamp2",
+      "LM_GI_gi023_Overlay",
+      "LM_GI_gi023_Parts",
+      "LM_GI_gi023_Playfield",
+      "LM_GI_gi023_UnderPF",
+      "LM_GI_gi024_MV_LFlip2",
+      "LM_GI_gi024_MV_T11",
+      "LM_GI_gi024_MV_T12",
+      "LM_GI_gi024_MV_T13",
+      "LM_GI_gi024_MV_T14",
+      "LM_GI_gi024_Overlay",
+      "LM_GI_gi024_Parts",
+      "LM_GI_gi024_Playfield",
+      "LM_GI_gi024_UnderPF",
+      "LM_GI_gi025_FR_OrbitWall",
+      "LM_GI_gi025_MV_LFlip2",
+      "LM_GI_gi025_Overlay",
+      "LM_GI_gi025_Parts",
+      "LM_GI_gi025_Playfield",
+      "LM_GI_gi026_FR_OrbitWall",
+      "LM_GI_gi026_JessSign",
+      "LM_GI_gi026_MV_GateLRamp",
+      "LM_GI_gi026_MV_SpinL",
+      "LM_GI_gi026_Overlay",
+      "LM_GI_gi026_Parts",
+      "LM_GI_gi026_PinkRamp",
+      "LM_GI_gi026_Playfield",
+      "LM_GI_gi026_Scoop",
+      "LM_GI_gi026_UnderPF",
+      "LM_GI_gi027_DeanSign",
+      "LM_GI_gi027_FR_Wall012",
+      "LM_GI_gi027_MV_DT6",
+      "LM_GI_gi027_MV_DT7",
+      "LM_GI_gi027_MV_RoROrb",
+      "LM_GI_gi027_MV_SpinR",
+      "LM_GI_gi027_MV_SpinRB",
+      "LM_GI_gi027_MV_T15",
+      "LM_GI_gi027_MV_T16",
+      "LM_GI_gi027_MV_T17",
+      "LM_GI_gi027_MV_T18",
+      "LM_GI_gi027_MV_THid1",
+      "LM_GI_gi027_Overlay",
+      "LM_GI_gi027_Parts",
+      "LM_GI_gi027_Playfield",
+      "LM_GI_gi027_UnderPF",
+      "LM_GI_gi050_ClearRamp",
+      "LM_GI_gi050_MV_DivOrbR",
+      "LM_GI_gi050_MV_GateOrb2",
+      "LM_GI_gi050_Overlay",
+      "LM_GI_gi050_Parts",
+      "LM_GI_gi050_PinkRamp",
+      "LM_GI_gi050_Playfield",
+      "LM_GI_gi050_UnderPF",
+      "LM_GI_gi053_ClearRamp",
+      "LM_GI_gi053_MV_Ring5",
+      "LM_GI_gi053_Overlay",
+      "LM_GI_gi053_Parts",
+      "LM_GI_gi053_Playfield",
+      "LM_GI_gi054_MV_DivSkill",
+      "LM_GI_gi054_Overlay",
+      "LM_GI_gi054_Parts",
+      "LM_GI_gi054_Playfield",
+      "LM_GI_gi055_FR_OrbitWall",
+      "LM_GI_gi055_MV_DT1",
+      "LM_GI_gi055_MV_DT8",
+      "LM_GI_gi055_MV_DivRamp",
+      "LM_GI_gi055_MV_DivRamp2",
+      "LM_GI_gi055_MV_DivSkill",
+      "LM_GI_gi055_MV_GateOrb2",
+      "LM_GI_gi055_MV_Ro9",
+      "LM_GI_gi055_MV_RoLOrbHi",
+      "LM_GI_gi055_Overlay",
+      "LM_GI_gi055_Parts",
+      "LM_GI_gi055_PinkRamp",
+      "LM_GI_gi055_Playfield",
+      "LM_GI_gi055_UnderPF",
+      "LM_GI_gi056_FR_OrbitWall",
+      "LM_GI_gi056_MV_DT1",
+      "LM_GI_gi056_MV_DT8",
+      "LM_GI_gi056_MV_DivRamp2",
+      "LM_GI_gi056_Overlay",
+      "LM_GI_gi056_Parts",
+      "LM_GI_gi056_PinkRamp",
+      "LM_GI_gi056_Playfield",
+      "LM_GI_gi056_UnderPF",
+      "LM_GI_gi057_FR_OrbitWall",
+      "LM_GI_gi057_MV_DT8",
+      "LM_GI_gi057_MV_RoLOrb",
+      "LM_GI_gi057_MV_SpinL",
+      "LM_GI_gi057_MV_SpinLB",
+      "LM_GI_gi057_Overlay",
+      "LM_GI_gi057_Parts",
+      "LM_GI_gi057_PinkRamp",
+      "LM_GI_gi057_Playfield",
+      "LM_GI_gi057_Scoop",
+      "LM_GI_gi057_UnderPF",
+      "LM_GI_gi058_ClearRamp",
+      "LM_GI_gi058_DeanSign",
+      "LM_GI_gi058_JessSign",
+      "LM_GI_gi058_MV_ArmT",
+      "LM_GI_gi058_MV_DT1",
+      "LM_GI_gi058_MV_DT2",
+      "LM_GI_gi058_MV_DT5",
+      "LM_GI_gi058_MV_DT6",
+      "LM_GI_gi058_MV_GateRRamp",
+      "LM_GI_gi058_MV_Ring1",
+      "LM_GI_gi058_MV_RubT1",
+      "LM_GI_gi058_MV_RubT2",
+      "LM_GI_gi058_MV_SpinR",
+      "LM_GI_gi058_MV_SpinRB",
+      "LM_GI_gi058_MV_THid1",
+      "LM_GI_gi058_MV_TRamp1",
+      "LM_GI_gi058_MV_TRamp2",
+      "LM_GI_gi058_MV_TRamp3",
+      "LM_GI_gi058_MV_TRamp4",
+      "LM_GI_gi058_Overlay",
+      "LM_GI_gi058_Parts",
+      "LM_GI_gi058_PinkRamp",
+      "LM_GI_gi058_Playfield",
+      "LM_GI_gi058_UnderPF",
+      "LM_L_l1_Parts",
+      "LM_L_l1_Playfield",
+      "LM_L_l1_UnderPF",
+      "LM_L_l11_MV_T11",
+      "LM_L_l11_MV_T12",
+      "LM_L_l11_Overlay",
+      "LM_L_l11_Parts",
+      "LM_L_l11_Playfield",
+      "LM_L_l11_UnderPF",
+      "LM_L_l12_MV_T11",
+      "LM_L_l12_MV_T12",
+      "LM_L_l12_MV_T13",
+      "LM_L_l12_Parts",
+      "LM_L_l12_Playfield",
+      "LM_L_l12_UnderPF",
+      "LM_L_l13_MV_T12",
+      "LM_L_l13_MV_T13",
+      "LM_L_l13_MV_T14",
+      "LM_L_l13_Parts",
+      "LM_L_l13_Playfield",
+      "LM_L_l13_UnderPF",
+      "LM_L_l14_MV_T13",
+      "LM_L_l14_MV_T14",
+      "LM_L_l14_Parts",
+      "LM_L_l14_Playfield",
+      "LM_L_l14_UnderPF",
+      "LM_L_l15_MV_T15",
+      "LM_L_l15_Parts",
+      "LM_L_l15_Playfield",
+      "LM_L_l15_UnderPF",
+      "LM_L_l16_MV_T16",
+      "LM_L_l16_Parts",
+      "LM_L_l16_Playfield",
+      "LM_L_l16_UnderPF",
+      "LM_L_l17_MV_T17",
+      "LM_L_l17_Parts",
+      "LM_L_l17_Playfield",
+      "LM_L_l17_UnderPF",
+      "LM_L_l18_MV_T18",
+      "LM_L_l18_Parts",
+      "LM_L_l18_Playfield",
+      "LM_L_l18_UnderPF",
+      "LM_L_l21_MV_DT4",
+      "LM_L_l21_Parts",
+      "LM_L_l21_Playfield",
+      "LM_L_l21_UnderPF",
+      "LM_L_l22_MV_DT5",
+      "LM_L_l22_Parts",
+      "LM_L_l22_Playfield",
+      "LM_L_l22_UnderPF",
+      "LM_L_l23_MV_DT6",
+      "LM_L_l23_Parts",
+      "LM_L_l23_Playfield",
+      "LM_L_l23_UnderPF",
+      "LM_L_l24_Parts",
+      "LM_L_l24_Playfield",
+      "LM_L_l24_UnderPF",
+      "LM_L_l25_Parts",
+      "LM_L_l25_Playfield",
+      "LM_L_l25_UnderPF",
+      "LM_L_l26_Parts",
+      "LM_L_l26_Playfield",
+      "LM_L_l26_UnderPF",
+      "LM_L_l27_MV_RubR1",
+      "LM_L_l27_Parts",
+      "LM_L_l27_Playfield",
+      "LM_L_l27_UnderPF",
+      "LM_L_l28_Playfield",
+      "LM_L_l28_UnderPF",
+      "LM_L_l31_MV_ArmL",
+      "LM_L_l31_MV_RubL1",
+      "LM_L_l31_MV_RubL2",
+      "LM_L_l31_Parts",
+      "LM_L_l31_Playfield",
+      "LM_L_l31_UnderPF",
+      "LM_L_l32_Parts",
+      "LM_L_l32_Playfield",
+      "LM_L_l32_UnderPF",
+      "LM_L_l33_Parts",
+      "LM_L_l33_Playfield",
+      "LM_L_l33_UnderPF",
+      "LM_L_l34_MV_RubR1",
+      "LM_L_l34_MV_RubR2",
+      "LM_L_l34_Parts",
+      "LM_L_l34_Playfield",
+      "LM_L_l34_UnderPF",
+      "LM_L_l51_FR_OrbitWall",
+      "LM_L_l51_Overlay",
+      "LM_L_l51_Parts",
+      "LM_L_l51_PinkRamp",
+      "LM_L_l51_Playfield",
+      "LM_L_l51_UnderPF",
+      "LM_L_l52_FR_Wall012",
+      "LM_L_l52_Overlay",
+      "LM_L_l52_Parts",
+      "LM_L_l52_Playfield",
+      "LM_L_l52_UnderPF",
+      "LM_L_l53_Parts",
+      "LM_L_l53_PinkRamp",
+      "LM_L_l53_Playfield",
+      "LM_L_l53_UnderPF",
+      "LM_L_l54_MV_DT4",
+      "LM_L_l54_Playfield",
+      "LM_L_l54_UnderPF",
+      "LM_L_l55_MV_DT6",
+      "LM_L_l55_MV_TRamp1",
+      "LM_L_l55_Parts",
+      "LM_L_l55_Playfield",
+      "LM_L_l55_UnderPF",
+      "LM_L_l56_MV_DT6",
+      "LM_L_l56_Parts",
+      "LM_L_l56_Playfield",
+      "LM_L_l56_UnderPF",
+      "LM_L_l57_MV_DT2",
+      "LM_L_l57_MV_DT6",
+      "LM_L_l57_Parts",
+      "LM_L_l57_Playfield",
+      "LM_L_l57_UnderPF",
+      "LM_L_l58_MV_DT3",
+      "LM_L_l58_MV_DT4",
+      "LM_L_l58_MV_DT5",
+      "LM_L_l58_Playfield",
+      "LM_L_l58_UnderPF",
+      "LM_L_l59_MV_DT4",
+      "LM_L_l59_Parts",
+      "LM_L_l59_Playfield",
+      "LM_L_l59_UnderPF",
+      "LM_L_l60_MV_DT1",
+      "LM_L_l60_Parts",
+      "LM_L_l60_Playfield",
+      "LM_L_l60_UnderPF",
+      "LM_L_l61_ClearRamp",
+      "LM_L_l61_MV_THid1",
+      "LM_L_l61_MV_THid2",
+      "LM_L_l61_Parts",
+      "LM_L_l61_Playfield",
+      "LM_L_l61_UnderPF",
+      "LM_L_l62_MV_RoLOut",
+      "LM_L_l62_Parts",
+      "LM_L_l62_Playfield",
+      "LM_L_l62_UnderPF",
+      "LM_L_l63_MV_RoLIn",
+      "LM_L_l63_MV_RubL1",
+      "LM_L_l63_MV_RubL2",
+      "LM_L_l63_Parts",
+      "LM_L_l63_Playfield",
+      "LM_L_l63_UnderPF",
+      "LM_L_l64_MV_RoRIn",
+      "LM_L_l64_MV_RubR2",
+      "LM_L_l64_Parts",
+      "LM_L_l64_Playfield",
+      "LM_L_l64_UnderPF",
+      "LM_L_l65_MV_RoROut",
+      "LM_L_l65_Parts",
+      "LM_L_l65_Playfield",
+      "LM_L_l65_UnderPF",
+      "LM_L_l66_MV_DT3",
+      "LM_L_l66_MV_DT5",
+      "LM_L_l66_MV_TRamp1",
+      "LM_L_l66_MV_TRamp2",
+      "LM_L_l66_Parts",
+      "LM_L_l66_Playfield",
+      "LM_L_l66_UnderPF",
+      "LM_L_l67_MV_DT3",
+      "LM_L_l67_MV_TRamp1",
+      "LM_L_l67_MV_TRamp2",
+      "LM_L_l67_MV_TRamp3",
+      "LM_L_l67_MV_TRamp4",
+      "LM_L_l67_Parts",
+      "LM_L_l67_Playfield",
+      "LM_L_l67_UnderPF",
+      "LM_L_l68_MV_DT3",
+      "LM_L_l68_MV_TRamp1",
+      "LM_L_l68_MV_TRamp2",
+      "LM_L_l68_MV_TRamp3",
+      "LM_L_l68_MV_TRamp4",
+      "LM_L_l68_Playfield",
+      "LM_L_l68_UnderPF",
+      "LM_L_l69_MV_DT3",
+      "LM_L_l69_MV_TRamp2",
+      "LM_L_l69_MV_TRamp3",
+      "LM_L_l69_MV_TRamp4",
+      "LM_L_l69_Parts",
+      "LM_L_l69_Playfield",
+      "LM_L_l69_UnderPF",
+      "LM_L_l7_MV_Ro7",
+      "LM_L_l7_Overlay",
+      "LM_L_l7_Parts",
+      "LM_L_l7_Playfield",
+      "LM_L_l7_UnderPF",
+      "LM_L_l70_ClearRamp",
+      "LM_L_l70_MV_THid1",
+      "LM_L_l70_Parts",
+      "LM_L_l70_Playfield",
+      "LM_L_l70_UnderPF",
+      "LM_L_l71_ClearRamp",
+      "LM_L_l71_MV_THid1",
+      "LM_L_l71_MV_THid2",
+      "LM_L_l71_Parts",
+      "LM_L_l71_Playfield",
+      "LM_L_l71_UnderPF",
+      "LM_L_l72_MV_DT3",
+      "LM_L_l72_MV_DT4",
+      "LM_L_l72_MV_DT5",
+      "LM_L_l72_Parts",
+      "LM_L_l72_Playfield",
+      "LM_L_l72_UnderPF",
+      "LM_L_l8_FR_OrbitWall",
+      "LM_L_l8_Parts",
+      "LM_L_l8_Playfield",
+      "LM_L_l8_UnderPF",
+      "LM_L_l9_FR_OrbitWall",
+      "LM_L_l9_MV_DivRamp2",
+      "LM_L_l9_MV_Ro9",
+      "LM_L_l9_Parts",
+      "LM_L_l9_PinkRamp",
+      "LM_L_l9_Playfield",
+      "LM_L_l9_UnderPF",
+      "RoomLight"
+    ],
+    "materials": [
+      "VLM.Bake.Solid",
+      "VLM.Bake.Active",
+      "VLM.Lightmap",
+      "VLM.ClearRamp"
+    ],
+    "renderprobes": [
+      "Ramp Refraction"
+    ]
+  },
+  "baked": {
+    "Backwall": "168fae477d65",
+    "DT2_floor": "0ce4fe6bcba1",
+    "DeanBulb1": "d8d30cfd89c6",
+    "DeanBulb1Lit": "367eb73ea483",
+    "DeanBulb2": "92829306d2af",
+    "DeanBulb2Lit": "04ed87d6fdf2",
+    "DeanBulb3": "f67531ba9b65",
+    "DeanBulb3Lit": "ec1bf9e0e07b",
+    "DeanBulb4": "0935327a3978",
+    "DeanBulb4Lit": "a67a409e4aac",
+    "DeanLight1": "0fc48d9403bd",
+    "DeanLight2": "d0ee29efeb19",
+    "DeanLight3": "bcad31f2d892",
+    "DeanLight4": "5329b41b6233",
+    "DeanSign": "bda2b5b8217f",
+    "DrainSubwayFloor": "dd3030244226",
+    "FL1": "083623a7bf12",
+    "FL2": "1ad6c6e1cb45",
+    "FL3": "9c776b16b84d",
+    "FL4": "510dad9b3bb1",
+    "FL5": "bd3bbdf8278c",
+    "Gazebo": "b6a207ab9404",
+    "GilmoreMansion": "60726f95dbbd",
+    "JessBulb1": "0963f11fea7f",
+    "JessBulb1Lit": "8596a39cf557",
+    "JessBulb2": "e4dee9653fcd",
+    "JessBulb2Lit": "879cef6221d7",
+    "JessBulb3": "1163a2ba70b9",
+    "JessBulb3Lit": "94a67c32760e",
+    "JessBulb4": "eec3ec213ac8",
+    "JessBulb4Lit": "ef0fb56fdbca",
+    "JessLight1": "6520f75be45f",
+    "JessLight2": "4c8e34d20cc1",
+    "JessLight3": "8a2adf232615",
+    "JessLight4": "bbc369a89d24",
+    "JessSign": "66be9ae4aed0",
+    "LFLogo": "c33f51ac9ed7",
+    "LFLogo2": "396bce883786",
+    "LM_Light001_backwall": "d5fd7df887c7",
+    "LM_Light002_backwall": "54c5f4dffb14",
+    "LM_Light003_backwall": "30327847d1db",
+    "LM_Light004_backwall": "909889a60b5c",
+    "LM_Light005_backwall": "32477d6041cb",
+    "LM_Light006_backwall": "4074ec90dbc5",
+    "LM_Light007_backwall": "389861a1c87b",
+    "LM_Light008_backwall": "4228f77aded3",
+    "LM_Light009_backwall": "82e1cb9f15a3",
+    "LM_Light010_backwall": "90bae626a890",
+    "LM_Light011_backwall": "55aeeec18ac8",
+    "LM_Light012_backwall": "f0442ff11ff7",
+    "LM_gi006_plastics": "e7839bedb273",
+    "LM_gi007_plastics": "f9e87b3fa692",
+    "LM_gi010_plastics": "1dd0483d3ca3",
+    "LM_gi011_plastics": "e612045f1b6b",
+    "LM_gi012_plastics": "b930b4fdc8e4",
+    "LM_gi013_plastics": "0871e299e9ce",
+    "LM_gi014_plastics": "3b1d403300c5",
+    "LM_gi015_plastics": "0cfa8ee54dc3",
+    "LM_gi016_plastics": "4b2dbd24455b",
+    "LM_gi017_plastics": "0008b1793294",
+    "LM_gi018_plastics": "9c2ea7ad2908",
+    "LM_gi019_plastics": "d352e002955e",
+    "LM_gi020_plastics": "ece9a556f843",
+    "LM_gi021_plastics": "a7b82141f742",
+    "LM_gi022_plastics": "ebef49773a91",
+    "LM_gi023_plastics": "cdd267f626e2",
+    "LM_gi024_plastics": "154e13fc2dbf",
+    "LM_gi025_plastics": "08fa85e93735",
+    "LM_gi026_plastics": "499173ddc6af",
+    "LM_gi027_plastics": "26622f8136cf",
+    "LM_gi050_plastics": "319c4190da60",
+    "LSling": "3b0feb3be28c",
+    "LeftOrbitDiverter": "8be333130521",
+    "LeftRampHelper": "da16dbacb714",
+    "Light001": "8754c79c10c4",
+    "Light002": "f6b90bb34f2b",
+    "Light003": "e83e0515f304",
+    "Light004": "a327003dc704",
+    "Light005": "96015a6d3faf",
+    "Light006": "a532d915505c",
+    "Light007": "278ee71a8406",
+    "Light008": "e963a0d22999",
+    "Light009": "e22df07c9bf7",
+    "Light010": "ca67774d40f7",
+    "Light011": "1d138ce55b88",
+    "Light012": "8f794c2aa609",
+    "LukesDiner": "d45f98740bc6",
+    "LukesSign": "f0aea54c32c2",
+    "OrbitGate": "ac088510e782",
+    "OrbitGate2": "f6de25fa3fce",
+    "OrbitWall": "11db8e074e10",
+    "Peg": "c207b1b5bb92",
+    "Peg1": "1e0b11fc4162",
+    "Peg2": "878eb1a77272",
+    "Peg5": "a696176b711c",
+    "Peg6": "1fa15fc213d5",
+    "Peg7": "5f28cc38b0ce",
+    "PegPlasticT19": "0dafe8ca49f9",
+    "PegPlasticT20": "13c9d474ce22",
+    "PegPlasticT29": "76c5f601fe6a",
+    "PegPlasticT30": "004eafa4aac9",
+    "PegPlasticT35": "9bf7cd70389a",
+    "PegPlasticT36": "2f16a8bee725",
+    "Pin3": "da11c728312f",
+    "Pin4": "1652905dc544",
+    "PlayfieldInsertOutline": "724bd4726ed7",
+    "Primitive001": "b9143ae31387",
+    "Primitive002": "dd20ac5760b6",
+    "Primitive003": "7ca8ad0019ea",
+    "Primitive004": "d3df3065c199",
+    "Primitive005": "eb8707ae89f3",
+    "Primitive006": "b8e75d7dfeae",
+    "Primitive007": "e011da5a573a",
+    "Primitive008": "02057b91ba61",
+    "Primitive009": "d9e446ba82f7",
+    "Primitive010": "fa2e7660b501",
+    "Primitive011": "4cfa4fe18158",
+    "Primitive012": "a54e938cc07e",
+    "Primitive013": "efd730701805",
+    "Primitive015": "269da6bbacb1",
+    "Primitive016": "516124d1ccbf",
+    "Primitive017": "a578d393e2b1",
+    "Primitive018": "988bb9809943",
+    "Primitive019": "b59c6b7996e2",
+    "Primitive020": "d3396660c38b",
+    "Primitive024": "d170911f3cea",
+    "Primitive025": "d973a9692c49",
+    "Primitive028": "5e9a21f09638",
+    "Primitive030": "a31135deaf39",
+    "Primitive033": "8aa14176696b",
+    "Primitive037": "c27b1d151d48",
+    "Primitive039": "d838986a1dfc",
+    "Primitive046": "5355d7eff6ae",
+    "Primitive047": "30e508ba7aaa",
+    "Primitive048": "cdfb3575f9a7",
+    "Primitive049": "116f2be67366",
+    "Primitive050": "8edf7b180ad9",
+    "Primitive052": "c275258934d1",
+    "Primitive062": "251de73c3364",
+    "Primitive1": "666c66de93eb",
+    "Primitive15": "8228b02543af",
+    "Primitive16": "724d063a7176",
+    "Primitive17": "583e98e0341b",
+    "Primitive2": "d94c48a6d674",
+    "Primitive200": "3138185e8d6e",
+    "Primitive204": "d34217a1853b",
+    "Primitive205": "27b403364bc6",
+    "Primitive22": "e18731a29486",
+    "Primitive27": "68d02ed72afe",
+    "Primitive3": "4315325c7df1",
+    "Primitive4": "e035a7f3e258",
+    "Primitive5": "886535c6fe9c",
+    "Primitive59": "9885693d0330",
+    "Primitive66": "f3ead6360285",
+    "Primitive67": "7027b4f579b8",
+    "Primitive68": "baa05eb8fc2b",
+    "Primitive69": "0c844cc544fd",
+    "Primitive9": "03b482c7d7d5",
+    "RFLogo": "9dcb4fe0ca17",
+    "RSling": "5f9d78ad1bd2",
+    "Ramp001": "efa52c1c8284",
+    "Ramp003": "a48a40a2081e",
+    "Ramp004": "ea1932c53125",
+    "Ramp006": "7f04cf450c21",
+    "Ramp007": "863c038b4a5b",
+    "Ramp008": "add2c8920b38",
+    "Ramp009": "6166165dda45",
+    "Ramp010": "c85f18512944",
+    "RampDiverter": "1d235b3c01a3",
+    "RampDiverter2": "3f400cd72b04",
+    "RampDiverterFloor": "48c361e744d6",
+    "RampDiverterWall1": "bdacbed6b1d3",
+    "RampDiverterWall2": "2c92e3b5e68a",
+    "RightOrbitDiverter": "be2b47703aef",
+    "RightRampHelper": "026f68f48efd",
+    "Rubber001": "7e7d3ed77989",
+    "Rubber002": "342332fbfaa5",
+    "Rubber005": "254638a9156d",
+    "Rubber009": "d98ce8a0abf0",
+    "Rubber012": "38da1c1c65d2",
+    "Rubber013": "626ed28d44b3",
+    "Rubber014": "5e929466dfb4",
+    "Rubber016": "1b8f6e128e90",
+    "Rubber017": "ce9f78bf25bf",
+    "Rubber20": "802de1277cd4",
+    "Rubber21": "f3f28cde8c9d",
+    "Rubber22": "63e6dfdbfc74",
+    "Rubber23": "94510e6ea389",
+    "Rubber24": "4362c38cfab7",
+    "Rubber25": "b0c87b7f1ff0",
+    "SSLight": "537a499b3534",
+    "Scoop": "06784fabfd6c",
+    "ScoopFloor": "73b006b986cb",
+    "SkillshotDiverter": "501639a2042f",
+    "Sling1": "cf89787dc581",
+    "Sling2": "3447e1cd550e",
+    "Sling3": "81808bed2c42",
+    "SubwayTroughPlatform": "751ca651520e",
+    "SubwayTroughWall": "284ffed5c7ae",
+    "TSling": "b664b83fafb4",
+    "Wall001": "d08f9f94d2ab",
+    "Wall002": "421201db0785",
+    "Wall003": "3a2b23214e72",
+    "Wall005": "835d532daf08",
+    "Wall006": "f3bbc290247d",
+    "Wall009": "995bca65f225",
+    "Wall010": "0da28b735e2b",
+    "Wall011": "33be76968641",
+    "Wall012": "caa49c1a8305",
+    "Wall015": "05ae9543396d",
+    "Wall016": "3cd42e491e1c",
+    "Wall017": "97a75b894dce",
+    "Wall019": "dc9494e85cf9",
+    "Wall021": "686a094b424b",
+    "Wall022": "68eb178eee40",
+    "Wall023": "f795026b6d89",
+    "Wall025": "194ce346176d",
+    "Wall026": "4fa885d12ec8",
+    "Wall027": "d2ee27eaa0a9",
+    "Wall030": "a0bc8775c5bb",
+    "Wall12": "1a22b9cd24da",
+    "Wall18": "edfd76d2a3ad",
+    "Wall19": "260dc13ecec5",
+    "Wall228": "f2f5ef0ec3b7",
+    "Wall24": "acd7541e6990",
+    "Wall25": "666ec049be31",
+    "Wall3": "0cb8e0afd98a",
+    "Wall30": "f5819ca10215",
+    "Wall31": "7aad770e2879",
+    "Wall33": "f847938bed4d",
+    "Wall34": "b6afafaa48d5",
+    "Wall350": "12332d493537",
+    "Wall39": "2d5b2690c914",
+    "Wall4": "62a5c336de47",
+    "Wall5": "bbb9e0b78a85",
+    "Wall5bottom": "9951858f8f32",
+    "Wall5top": "d669ba19f4af",
+    "Wall7": "b75850413a4c",
+    "Wall78": "51bff6d2c9c1",
+    "bbl1": "d2b5b7f0879c",
+    "bbl5": "7a07f3b7d143",
+    "bsl1": "3aaf31b77f99",
+    "bsl5": "49a6a53c06b7",
+    "bumperbase1": "35bc984d12f4",
+    "bumperbase5": "2624fe308d20",
+    "bumperbulb1": "7aa1c9775acf",
+    "bumperbulb5": "fdb30dfb0c08",
+    "bumperdisk1": "8ef8e295f76b",
+    "bumperdisk5": "a2fc86ab7847",
+    "bumperscrews1": "fe64e31d6914",
+    "bumperscrews5": "4d9ec1cbfcf6",
+    "bumpertop1": "5a557d2a5f5e",
+    "bumpertop5": "1e0fdb936beb",
+    "gi006": "af69a059b576",
+    "gi007": "1b2db326faf1",
+    "gi008": "1618d7bdae3c",
+    "gi009": "10e7df87f447",
+    "gi010": "4e313676cdaf",
+    "gi011": "aba9542c9e22",
+    "gi012": "2eed2c887e4e",
+    "gi013": "4a0fe248f7f6",
+    "gi014": "b1fbb20cf0f6",
+    "gi015": "5fbae1153f91",
+    "gi016": "441275755744",
+    "gi017": "41f6394b40f5",
+    "gi018": "1ab941afcd42",
+    "gi019": "fe77f4eb4116",
+    "gi020": "78570ed03a68",
+    "gi021": "934c306b8ce3",
+    "gi022": "bc4956bbe3e8",
+    "gi023": "0a9f60b4768b",
+    "gi024": "f0cd5b3fc040",
+    "gi025": "ae20f4d40d9d",
+    "gi026": "d1455f5730b5",
+    "gi027": "bf6d00218f6b",
+    "gi050": "259b6b4941bc",
+    "gi053": "0a7f4ef1a871",
+    "gi054": "af5fd43cf427",
+    "gi055": "62814d3036ff",
+    "gi056": "d93a7dcd1432",
+    "gi057": "7b9c0184a5ab",
+    "gi058": "f86742c15277",
+    "l1": "6df359cc38ed",
+    "l11": "9cb0cf40eb89",
+    "l12": "e09bc6b3531a",
+    "l13": "d24b57529b95",
+    "l14": "2fdd20734d91",
+    "l15": "383dc468e162",
+    "l16": "78389fbe8153",
+    "l17": "cad57cb352b0",
+    "l18": "6e9d998b1983",
+    "l21": "86ff96e46309",
+    "l22": "1a285b66ca32",
+    "l23": "2c312c81a1f9",
+    "l24": "9bc105182696",
+    "l25": "52b626988114",
+    "l26": "feed81865d2f",
+    "l27": "198d641cc37b",
+    "l28": "e2570f26a055",
+    "l31": "f029bb23505a",
+    "l32": "98b17951854c",
+    "l33": "3e751e47759f",
+    "l34": "421dbae83a36",
+    "l51": "3c168cb6cf73",
+    "l52": "2d924ad78171",
+    "l53": "9c0f6a122c89",
+    "l54": "ce7c8da43ba2",
+    "l55": "fc6c75452a36",
+    "l56": "3a4885d43af5",
+    "l57": "b0e39430b988",
+    "l58": "25d666dcae31",
+    "l59": "6683a008425f",
+    "l60": "2e3984334092",
+    "l61": "c5a2b43ecf2e",
+    "l62": "2a1247e2d190",
+    "l63": "2141ce7c75fe",
+    "l64": "a0a5e06f440d",
+    "l65": "16cad916e1b6",
+    "l66": "9509e98a471a",
+    "l67": "cbdb41f5db57",
+    "l68": "8150fb925f98",
+    "l69": "52e1acb417d8",
+    "l7": "ed5032be75f2",
+    "l70": "3153ea7ac52d",
+    "l71": "c1910e47cb0d",
+    "l72": "60a313e86ed1",
+    "l8": "27e7f4b54a0e",
+    "l9": "0cc417761a1b",
+    "mug1": "25420747b1b1",
+    "mug2": "e7f2fdf10d2a",
+    "p1": "bc9aa0283e7a",
+    "p11": "c0c3a38bb973",
+    "p11off": "e124418ba067",
+    "p12": "8932b6e8af25",
+    "p12off": "88c789ec6a60",
+    "p13": "091e40799429",
+    "p13off": "f94d784793fd",
+    "p14": "0e11669566e0",
+    "p14off": "942fe9b3bc59",
+    "p15": "f8285ea1c694",
+    "p15off": "c71e7e12c00c",
+    "p16": "a99e86f836e3",
+    "p16off": "bd6eaea234fc",
+    "p17": "575f1bb2a360",
+    "p17off": "b8adf111b69d",
+    "p18": "032ee9e37793",
+    "p18off": "5b2d1a486fb4",
+    "p1off": "22900a5d2b82",
+    "p21": "b109f98abcc4",
+    "p21off": "c49d59e18707",
+    "p22": "a4a3a1e899b9",
+    "p22off": "c19ef3fe3ba2",
+    "p23": "874f2e424dc8",
+    "p23off": "74f2f2c8b596",
+    "p24": "d17a1b75d76c",
+    "p24off": "5d928070e4b6",
+    "p25": "6a8844b8b90f",
+    "p25off": "52198c284849",
+    "p26": "4b36463b038e",
+    "p26off": "28b1c3c505ab",
+    "p27": "2a3b12365f89",
+    "p27off": "19d3d69b2ed8",
+    "p28": "fdcb7aa8abac",
+    "p28off": "f4167aa8b7ee",
+    "p31": "fbcfd3973845",
+    "p31off": "89882c86f7f8",
+    "p32": "700589901711",
+    "p32off": "a8f79adba91b",
+    "p33": "001a55f87d11",
+    "p33off": "c1e7f1ce859c",
+    "p34": "4092097f8570",
+    "p34off": "114a8795772e",
+    "p51": "c2d7c0e8ea6a",
+    "p51off": "3ffab151bdce",
+    "p52": "576a32c6f1d7",
+    "p52off": "b683f963d297",
+    "p53": "436a27355f41",
+    "p53off": "a05ff9e556ed",
+    "p54": "b3e2bfb4b07e",
+    "p54off": "f8574ad370e7",
+    "p55": "9af7c6ecd88f",
+    "p55off": "73e04ed49607",
+    "p56": "326e0abd5604",
+    "p56off": "64394b20c5b6",
+    "p57": "c96fadf0df2f",
+    "p57off": "3e02a8778232",
+    "p58": "d137475307f5",
+    "p58off": "4195297706f4",
+    "p59": "6162340962c1",
+    "p59off": "6f21d672c5cf",
+    "p60": "4876f6bddcd3",
+    "p60off": "0e672cdac757",
+    "p61": "8023ca6475d0",
+    "p61off": "708d55b6e3cb",
+    "p62": "72300e379ea8",
+    "p62off": "5911b95f4199",
+    "p63": "2879551fb325",
+    "p63off": "e1c191ec3676",
+    "p64": "d9165ce3d1c8",
+    "p64off": "dc825f88786a",
+    "p65": "8e71763e4e4e",
+    "p65off": "ed13aa588943",
+    "p66": "fcd8dad2ab0a",
+    "p66off": "551889d8d087",
+    "p67": "0acd9cb0a286",
+    "p67off": "09c4210e4664",
+    "p68": "cb6578be44cb",
+    "p68off": "69c32780182f",
+    "p69": "c11f23920cd0",
+    "p69off": "a37b1f8a059b",
+    "p7": "bf928ef126f4",
+    "p70": "8e1a53b17503",
+    "p70off": "4f7e29ad527f",
+    "p71": "77489994dab9",
+    "p71off": "679b9b222a86",
+    "p72": "490ed9026b56",
+    "p72off": "2415e227514e",
+    "p7off": "f5d26a3ec2dc",
+    "p8": "5f8895d82e3f",
+    "p8off": "840f77064f18",
+    "p9": "16c7cd865401",
+    "p9off": "784f181a3ca0",
+    "pApron": "2bc9b01be4d1",
+    "pDT1": "783486bee080",
+    "pDT2": "97eb7b21e912",
+    "pDT3": "07b5552206f1",
+    "pDT4": "7bd2215e5330",
+    "pDT5": "ebd17d7feb8f",
+    "pDT6": "c900aa34c06f",
+    "pDT7": "5a405631cef3",
+    "pDT8": "3d753bb70e12",
+    "p_FL1_": "8445db4ed5fe",
+    "p_FL2_": "023114f6dad6",
+    "p_FL3_": "818196959286",
+    "p_FL4_": "b36989212ed8",
+    "p_FL5_": "4231a7e44265",
+    "p_FLbase1": "08b5affba469",
+    "p_FLbase2": "72497c430709",
+    "p_FLbase3": "765e67205d02",
+    "p_FLbase4": "f46e124fba72",
+    "p_FLbase5": "79e66f8aa265",
+    "playfield_mesh": "26eea053a370",
+    "psw11": "9f15fa3575a7",
+    "psw12": "46d71b1c5885",
+    "psw13": "5f9578c1f53d",
+    "psw14": "fefaf954952c",
+    "psw15": "6cf966252489",
+    "psw16": "566d13260e96",
+    "psw17": "e8a31c2f2ac5",
+    "psw18": "147bd26757cd",
+    "psw_hidden1": "7408ad1fe4f1",
+    "psw_hidden2": "0093636db119",
+    "psw_ramp1": "5613dedd9fcd",
+    "psw_ramp2": "daa66f7617cc",
+    "psw_ramp3": "0b985c692d9a",
+    "psw_ramp4": "3b0a71723284",
+    "s_Bumper1": "5877f804e2eb",
+    "s_Bumper5": "002577870791",
+    "s_LeftInlane": "a78f0da34cfb",
+    "s_LeftOutlane": "70abde945deb",
+    "s_RightInlane": "617bab00ed03",
+    "s_RightOutlane": "02ce924697ae",
+    "s_left_orbit": "fe625afa9b31",
+    "s_left_orbit_high": "f7f021e0cb52",
+    "s_left_ramp_gate": "3b5d135a38d8",
+    "s_left_spinner": "883f7074c269",
+    "s_right_orbit": "1f265ac4e13b",
+    "s_right_orbit_high": "8066dd7f663b",
+    "s_right_ramp_gate": "5e5dccbe4360",
+    "s_right_spinner": "384ca9bf44a5",
+    "s_sw7": "8f3a15e93d07",
+    "s_sw8": "1fcfe1356fe6",
+    "s_sw9": "8ec42d2df63a",
+    "screw13": "1c916ed8115b",
+    "screw14": "7e5ef5a3302f",
+    "screw5": "cb321fa4eb2d",
+    "screw6": "7998ab5fe5bb",
+    "screw7": "fad89704b3fb",
+    "screw8": "3d6ba9e96d8d"
+  }
+}

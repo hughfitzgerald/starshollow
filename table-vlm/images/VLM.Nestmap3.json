@@ -1,0 +1,8 @@
+{
+  "$type": "image",
+  "import_path": "Nestmap 3.exr",
+  "width": 8128,
+  "height": 8192,
+  "alpha_test": 1.0,
+  "opaque": true
+}
