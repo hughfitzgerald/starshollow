@@ -111,6 +111,17 @@ score = re.search(r"^Function ScoreX\(multiplier\)\n\s*Dim points : points = Rou
 tables += "\n" + "\n".join([f"Dim LightMaps({len(lights)}), RomCoilName(255)", f"Const varGameModes = {m['machine_vars']['game_modes_enabled']}, evFreePlay = {m['events']['enable_free_play']}, evCreditPlay = {m['events']['enable_credit_play']}", f"Const ReplayScore = {score:.0f}",
     "Sub RomTables()", "\tTablesInit", *(f"\tKeyName({i}) = {q(k)}" for i, k in enumerate(m["keys"][:256])), *(f"\tLightMaps({lights.index(l)}) = Array({', '.join(v)})" for l, v in maps.items()), *extra, *(f"\tRomCoilName({v}) = {q(n)}" for n, v in m["coils"].items()), "End Sub"])
 
+# ---- cabinet effects: what the modes' DOF players do, from the ROM's events or, for a ball on a switch, at once
+dof = {}
+for p, t in files.items():
+    if not p.startswith("game/modes/"): continue
+    t = re.sub(r"(?m)^\s*'.*$", "", t)
+    for block in re.findall(r"^( *)With \.DOFPlayer\(\)\n(.*?)^\1End With", t, re.M | re.S):
+        for evt, act, n in re.findall(r"With \.EventName\((.*?)\)\s*\.Action = \"DOF_(\w+)\"\s*\.DOFEvent = (\d+)", block[1]): dof.setdefault({"GLF_BALL_DRAIN": "ball_drain"}.get(evt, evt.strip('"')), []).append(f"DOF {n}, {dict(ON='1', OFF='0', PULSE='DOFPulse')[act]}")
+heard = {x["name"] for x in m["messages"] if x["kind"] == "EVENT"}; deaf = [e for e in dof if not re.fullmatch(r"s_\w+_(in)?active|ball_drain", e) and e not in heard]
+if deaf or not dof: sys.exit(f"the ROM does not tell the script of these, which DOF needs (settings.py, hears): {deaf}")
+tables += "\nSub RomDof(evt)\n\tSelect Case evt\n" + "".join(f"\t\tCase {q(e)} : {' : '.join(x)}\n" for e, x in dof.items()) + "\tEnd Select\nEnd Sub"
+
 # ---- a _Hit sub for every switch. Targets are Roth's: he works out the hit, and closes the switch himself
 targets = {}; config = files[CONFIG]
 for n, ids in re.findall(r'For x = (\d+ To \d+)\n\s*With CreateGlf(?:Standup|Drop)target\(.*?RothSTSwitchID = ([^\n]*)', config, re.S): pass

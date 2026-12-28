@@ -78,6 +78,7 @@ End Sub
 ' what a ball does by itself where it crosses a switch (called by the _Hit subs at the end of the tables)
 Dim LaneBall : LaneBall = Null		' the ball in the plunger lane
 Sub RomBallAt(name, ball)
+	If RomPlayers > 0 Then RomDof name & "_active"
 	Select Case name
 		Case "s_Trigger1" : Set LaneBall = ball : PlungerHasBall = True
 		Case "s_LeftInlane" : leftInlaneSpeedLimit ball
@@ -97,6 +98,7 @@ Sub RomBallAt(name, ball)
 	End Select
 End Sub
 Sub RomBallLeaves(name)
+	If RomPlayers > 0 Then RomDof name & "_inactive"
 	If name = "s_Trigger1" Then LaneBall = Null : PlungerHasBall = False
 End Sub
 
@@ -201,6 +203,7 @@ Sub swTrough5_UnHit() : SwSet "s_trough5", False : UpdateTrough : End Sub
 Sub Drain_Hit()
 	SwSet "s_drain_company", DrainHasCompany() : SwSet "s_drain", True : DrainSince = GameTime
 	RandomSoundDrain Drain
+	If RomPlayers > 0 Then RomDof "ball_drain"
 	UpdateTrough
 End Sub
 Sub Drain_UnHit() : SwSet "s_drain", False : SwSet "s_drain_company", False : UpdateTrough : End Sub
@@ -235,8 +238,10 @@ Sub RomMessage(id, args)
 			If Not IsObject(DmdPlayer) Then Exit Sub
 			Set kw = CreateObject("Scripting.Dictionary")
 			For Each k In args.Keys : kw(KeyName(k)) = args(k) : Next
+			If kw.Exists("award") Then kw("label") = kw("award")		' what the high score slides call it
 			DmdPlayer.PlaySlide name, MsgMode(id), "", MsgAction(id), MsgExpire(id), MsgPriority(id), kw
 		Case mEvent
+			RomDof name
 			Select Case name
 				Case "game_started" : RomTilted = False
 				Case "game_ended" : RomTilted = False : RomPlayers = 0 : RomPlayer = 0
