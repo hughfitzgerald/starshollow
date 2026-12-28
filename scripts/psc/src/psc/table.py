@@ -2,12 +2,11 @@
 
 import json
 import re
-import struct
 from dataclasses import dataclass
-from decimal import Decimal
 from pathlib import Path
 
 from .errors import PscError
+from .vpfloat import vp_float
 
 
 @dataclass
@@ -45,23 +44,6 @@ def read_json(path: Path):
         raise PscError(f"{path}: invalid JSON: {e}") from None
 
 
-def vp_float(value):
-    """A new float the way vpinball saves it: rounded to float32, shortest text
-    that reads back, and a tie in the last digit rounded away from zero
-    (Python rounds it to even)."""
-    f = struct.unpack("f", struct.pack("f", value))[0]
-    text = repr(f)
-    if "e" in text or not text[-1].isdigit():
-        return text
-    shown = Decimal(text)
-    unit = Decimal(1).scaleb(shown.as_tuple().exponent)
-    if abs(Decimal(f)) - abs(shown) == unit / 2:
-        bumped = str(shown + unit.copy_sign(shown))
-        if float(bumped) == f:
-            return bumped
-    return text
-
-
 def dump_json(data, indent: str = "") -> str:
     """vpinball's format: 2-space indent, non-ASCII kept, no trailing newline."""
     inner = indent + "  "
@@ -90,7 +72,7 @@ def rewrite_json(path: Path, mutate):
     if dump_json(data) != raw.rstrip("\n"):
         raise PscError(f"{path}: formatting is not vpinball's standard; refusing to rewrite it")
     mutate(data)
-    path.write_text(dump_json(data) + trailing, encoding="utf-8")
+    path.write_text(dump_json(data) + trailing, encoding="utf-8", newline="\n")
 
 
 BLINK_RE = re.compile(r'("blink_pattern":\s*)"(?:[^"\\]|\\.)*"')
@@ -101,7 +83,7 @@ def set_blink_pattern(path: Path, value: str):
     new, count = BLINK_RE.subn(lambda m: m.group(1) + json.dumps(value, ensure_ascii=False), raw, count=1)
     if count != 1:
         raise PscError(f"{path}: no blink_pattern field found")
-    path.write_text(new, encoding="utf-8")
+    path.write_text(new, encoding="utf-8", newline="\n")
 
 
 def hex_color(value: int) -> str:

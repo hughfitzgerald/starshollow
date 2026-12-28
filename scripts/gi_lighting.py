@@ -33,11 +33,11 @@ import json
 import math
 import os
 import re
-import struct
 import sys
-from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "psc", "src"))
+from psc.vpfloat import vp_float  # noqa: E402
 DEFAULT_TABLE = os.path.normpath(os.path.join(HERE, "..", "table"))
 
 TABLE_W = 952.0  # table right  (table.json)
@@ -82,23 +82,6 @@ class Number(float):
 def load(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f, parse_float=Number)
-
-
-def vp_float(value):
-    """A new float the way vpinball saves it: rounded to float32, shortest text
-    that reads back, and a tie in the last digit rounded away from zero
-    (Python rounds it to even)."""
-    f = struct.unpack("f", struct.pack("f", value))[0]
-    text = repr(f)
-    if "e" in text or not text[-1].isdigit():
-        return text
-    shown = Decimal(text)
-    unit = Decimal(1).scaleb(shown.as_tuple().exponent)
-    if abs(Decimal(f)) - abs(shown) == unit / 2:
-        bumped = str(shown + unit.copy_sign(shown))
-        if float(bumped) == f:
-            return bumped
-    return text
 
 
 def dump(data, indent=""):

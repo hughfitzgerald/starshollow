@@ -47,6 +47,8 @@ from skimage import measure
 from vlm_script import concat_script, patch_script_text
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "psc" / "src"))
+from psc.table import dump_json  # noqa: E402
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
 VPU_M = 0.0254 * 1.0625 / 50.0          # 1 VPX unit in metres (VLM global_scale)
 DEFAULT_VPINBALL = "/Applications/VPinballX_BGFX.app/Contents/MacOS/VPinballX_BGFX"
@@ -63,9 +65,9 @@ def load_json(p):
 
 
 def save_json(p, d):
-    # Same layout VPX writes (2-space indent), so diffs against the source stay readable
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(d, f, indent=2, ensure_ascii=False)
+    # The text VPX itself would write (json.dump prints some numbers differently)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump_json(d))
 
 
 def part_name(path, doc):
@@ -463,7 +465,8 @@ def main():
         "vlm_output_parts": sorted(n for n, (p, d) in load_parts(der).items()
                                    if d.get("part_group", d.get("named_layer", "")) in ("VLM_Visuals", "VLM_Lightmaps", "VLM.Visuals", "VLM.Lightmaps")),
     }
-    save_json(build / "resolved.json", resolved)
+    # Not a pack file: full precision, in Python's own format
+    (build / "resolved.json").write_text(json.dumps(resolved, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Report (checkpoint 1)
     lints = name_lints(lights, spec)

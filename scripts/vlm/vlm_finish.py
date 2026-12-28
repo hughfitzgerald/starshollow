@@ -55,6 +55,8 @@ import yaml
 from vlm_script import arrays_block, concat_script, patch_script_text, write_linemap
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts" / "psc" / "src"))
+from psc.table import dump_json  # noqa: E402
 SPEC = Path(__file__).resolve().parent / "spec.yaml"
 DEFAULT_VPINBALL = "/Applications/VPinballX_BGFX.app/Contents/MacOS/VPinballX_BGFX"
 
@@ -70,8 +72,9 @@ def load_json(p):
 
 
 def save_json(p, d):
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(d, f, indent=2, ensure_ascii=False)
+    # The text VPX itself would write (json.dump prints some numbers differently)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(dump_json(d))
 
 
 def copy_companions(spec, dest):
