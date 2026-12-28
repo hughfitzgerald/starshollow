@@ -1,8 +1,8 @@
 # Credits and licensing
 
-Stars Hollow Showdown is a non-commercial fan table by Stephen Jones ([hughfitzgerald](https://github.com/hughfitzgerald), bass2496). It is built on a lot of other people's work, listed here.
+Stars Hollow Showdown is a non-commercial fan table by Stephen Jones ([hughfitzgerald](https://github.com/hughfitzgerald), bass2496) and his oldest kid (who brainstormed a lot of the ideas/modes/etc. with me). It is built on a lot of other people's work, listed here.
 
-This is a first pass (T66 in the [roadmap](docs/ROADMAP.md)). **Still to find out** at the bottom lists what has no confirmed author or license yet. Missing from the list, or listed wrongly? Please open an issue.
+Missing from the list, or listed wrongly? Please open an issue.
 
 ## Licenses
 
@@ -10,10 +10,10 @@ This is a first pass (T66 in the [roadmap](docs/ROADMAP.md)). **Still to find ou
 | --- | --- |
 | Stephen's own scripts and tools (`scripts/`, except what's listed below) | [MIT](LICENSE) |
 | GLF | MIT, see [its README](https://github.com/mpcarr/vpx-glf#license) |
-| Scripts from the VPW Example Table | MIT, © 2026 VPin Workshop and contributors |
-| Sounds, images, models and table parts from the VPW Example Table | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), credit VPin Workshop and the authors below. Adapted for this table |
+| Scripts from the [VPW Example Table](https://github.com/VPin-Workshop/vpw-example-table) | MIT, © 2026 VPin Workshop and contributors |
+| Sounds, images, models and table parts from the [VPW Example Table](https://github.com/VPin-Workshop/vpw-example-table) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), credit VPin Workshop and the authors below. Adapted for this table |
 | Third-party 3D models and textures | As listed below |
-| Stephen's own art, layout and models for this table | No license granted yet |
+| Stephen's own art, layout and models for this table | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 
 **The MIT license does not cover the table's sounds, images, models or other assets.** Most of them aren't Stephen's to license.
 
@@ -26,7 +26,7 @@ This is a first pass (T66 in the [roadmap](docs/ROADMAP.md)). **Still to find ou
 | [GLF, the VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf) (`scripts/src/glf/glf.vbs`, built from [a fork](https://github.com/hughfitzgerald/vpx-glf)) | mpcarr (flux) and contributors, MIT |
 | [vpx-example-glf](https://github.com/mpcarr/vpx-example-glf), which this project started from | mpcarr (flux), MIT |
 | [Dark Chaos](https://github.com/apophis79/darkchaos), examples adapted here | apophis and the Dark Chaos team |
-| VPW Example Table script, the base of `scripts/src/vpx/` | VPin Workshop |
+| [VPW Example Table](https://github.com/VPin-Workshop/vpw-example-table) script, the base of `scripts/src/vpx/` | VPin Workshop |
 | Flipper and physics corrections, dampeners | nFozzy, Rothbauerw |
 | Drop targets and stand-up targets | Rothbauerw |
 | Target Bouncer | iaakki, wrd1972, apophis |
@@ -64,33 +64,22 @@ From elsewhere:
 
 | Work | Source |
 | --- | --- |
-| Luke's Diner (`LukesDiner`) | Adapted from a Creative Commons Attribution-ShareAlike model. **Author and link to be added** |
-| Red mug (`mug1`) | ["Mug w/PBR material."](https://blendswap.com/blend/19089) by terec, Blend Swap. The download's license file says [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the site now lists it as CC0. Modified |
-| Orange mug (`mug2`) | From a different download (`mug.zip`, files dated April 2024). **Author, link and license to be added** |
-| Gazebo (`Gazebo`) | Adapted from a downloaded model, `10073_Gazebo_V2_L3`. **Author, link and license to be added** |
-| Gilmore Mansion (`GilmoreMansion`) textures | `sandstone_blocks_08` and `roof_slates_03`, [Poly Haven](https://polyhaven.com), CC0. *To confirm: that the shipped texture uses them* |
+| Luke's Diner (`LukesDiner`) | Adapted from a [Creative Commons Attribution-ShareAlike](https://creativecommons.org/licenses/by-sa/4.0/) model by kabrumble. [HO Scale Luke's Diner](https://www.thingiverse.com/thing:7254644) |
+| Red mug (`mug1`) | ["Mug w/PBR material."](https://blendswap.com/blend/19089) by terec, Blend Swap. The download's license file says [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); the site now lists it as [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en). Modified |
+| Orange mug (`mug2`) | Adapted from [Mug](https://www.thebasemesh.com/asset/mug) by the Base Mesh, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en).|
+| Gazebo (`Gazebo`) | Adapted from a downloaded model, [Gazebo_V2_L3](https://free3d.com/3d-model/gazebo-v2--724710.html) by printable_models under Free3d's [Royalty Free License](https://free3d.com/help/en/articles/9937609-royalty-free-license)|
+| Gilmore Mansion (`GilmoreMansion`)  mesh | Generated after yelling at Claude for 2 hours 😔|
+| Gilmore Mansion (`GilmoreMansion`) textures | `sandstone_blocks_08` and `roof_slates_03`, [Poly Haven](https://polyhaven.com), [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en).
 
 VLM-baked builds only (made with `scripts/vlm/`):
 
 | Work | Source |
 | --- | --- |
 | [VPX Lightmapper](https://github.com/vbousquet/vpx_lightmapper) | vbousquet and contributors |
-| pinball-parts library: inserts, bulbs, flippers, targets, guides, ramp parts | **Authors, link and license to be added** |
-| `bank_vault` lighting environment | Poly Haven, CC0 |
+| [pinball-parts](https://github.com/vbousquet/pinball-parts) library: inserts, bulbs, flippers, targets, guides, ramp parts | This library is licensed under the CC BY-SA (see [license file](https://github.com/vbousquet/pinball-parts/blob/main/LICENSE.md)) except the 'Thin Film Interaction' Nodegroup which is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en). See also their listed [credits](https://github.com/vbousquet/pinball-parts?tab=readme-ov-file#credits). |
+| `bank_vault` lighting environment | Poly Haven, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 
 ## Playtesting and other help
 
-*To be filled in.*
-
-## Still to find out
-
-- **Luke's Diner:** author and link. ShareAlike means the adapted model, and possibly its texture, must carry the same license.
-- **Gazebo:** author, link, and whether it may be redistributed at all.
-- **Orange mug:** the same. Using the red mug's model for both would settle it.
-- **pinball-parts library:** its license, and what it asks of a table that ships baked meshes.
-- **Dark Chaos:** its repository has no license. Ask apophis whether the adapted code can be shared under MIT, and how the team would like to be credited.
-- **DMD art** (`StarsHollowDMD/`): who drew each image, and which ones are from the show.
-- **Backglass, title cards and logo:** which parts are from the show.
-- **Fonts** in the playfield, plastics and DMD art.
-- **`PlungerCover.png` and `mm.png`:** VPW doesn't know who made these. Replace them if they came from there. (The plunger cover art was redrawn in Dec 2026.)
-- **Stephen's own art:** pick a license. CC BY-NC 4.0 would match VPW's; art containing show material can't be licensed freely either way.
+- Playfield layout and shot tweaking help from apophis and Sixtoe (credit to Sixtoe for the great idea of replacing a bumper with a sling!)
+- VLM learnings from example Blender files provided by apophis, tomate, JamFactory
