@@ -108,7 +108,7 @@ for i, x in enumerate(m["messages"]):
     if x["kind"] == "SOUND_PLAY": extra.append(f"\tMsgVolume({i}) = {float(x['volume']) if x.get('volume') else volume[x['bus']]}")
     if x["kind"] in ("SLIDE", "WIDGET"): extra.append(f"\tMsgAction({i}) = {q(x['action'])} : MsgExpire({i}) = {seconds(x['expire']):g} : MsgPriority({i}) = {x['priority']} : MsgMode({i}) = {q({'high_score_entry': 'high_score'}.get(x['mode'], x['mode']))}")
 score = re.search(r"^Function ScoreX\(multiplier\)\n\s*Dim points : points = Round\(BaseScore \* multiplier\)", files["game/_scores.vbs"], re.M) and int(re.search(r"^Const BaseScore = (\d+)", files["game/_scores.vbs"], re.M)[1]) * float(re.search(r"\bReplayScore\s*= ScoreX\(([\d.]+)\)", files["game/_scores.vbs"])[1])
-tables += "\n" + "\n".join([f"Dim LightMaps({len(lights)}), RomCoilName(255)", f"Const varGameModes = {m['machine_vars']['game_modes_enabled']}, evFreePlay = {m['events']['enable_free_play']}, evCreditPlay = {m['events']['enable_credit_play']}", f"Const ReplayScore = {score:.0f}",
+tables += "\n" + "\n".join([f"Dim LightMaps({len(lights)}), RomCoilName(255)", f"Const varGameModes = {m['machine_vars']['game_modes_enabled']}, varBallsPerGame = {m['machine_vars']['balls_per_game']}, evFreePlay = {m['events']['enable_free_play']}, evCreditPlay = {m['events']['enable_credit_play']}", f"Const ReplayScore = {score:.0f}",
     "Sub RomTables()", "\tTablesInit", *(f"\tKeyName({i}) = {q(k)}" for i, k in enumerate(m["keys"][:256])), *(f"\tLightMaps({lights.index(l)}) = Array({', '.join(v)})" for l, v in maps.items()), *extra, *(f"\tRomCoilName({v}) = {q(n)}" for n, v in m["coils"].items()), "End Sub"])
 
 # ---- cabinet effects: what the modes' DOF players do, from the ROM's events or, for a ball on a switch, at once

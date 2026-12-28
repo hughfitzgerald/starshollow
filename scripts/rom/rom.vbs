@@ -202,8 +202,7 @@ Sub swTrough5_Hit() : SwSet "s_trough5", True : UpdateTrough : End Sub
 Sub swTrough5_UnHit() : SwSet "s_trough5", False : UpdateTrough : End Sub
 Sub Drain_Hit()
 	SwSet "s_drain_company", DrainHasCompany() : SwSet "s_drain", True : DrainSince = GameTime
-	RandomSoundDrain Drain
-	If RomPlayers > 0 Then RomDof "ball_drain"
+	If RomPlayers > 0 Then RandomSoundDrain Drain : RomDof "ball_drain"
 	UpdateTrough
 End Sub
 Sub Drain_UnHit() : SwSet "s_drain", False : SwSet "s_drain_company", False : UpdateTrough : End Sub
@@ -320,6 +319,7 @@ End Sub
 Dim RomTiltSensitivity, RomFreePlay : RomTiltSensitivity = 5 : RomFreePlay = -1
 Sub RomOptions()
 	Dim v
+	RomSetVar True, varBallsPerGame, 1 + 2 * Table1.Option("Balls Per Game", 1, 2, 1, 1, 0, Array("3 Balls", "5 Balls"))
 	RomTiltSensitivity = Table1.Option("Tilt Sensitivity (digital nudge)", 1, 10, 1, 5, 0, Array("1", "2", "3", "4", "5", "6", "7", "8", "9", "10"))
 	v = Table1.Option("Free Play", 0, 1, 1, 1, 0, Array("Off (coins)", "On"))
 	If v <> RomFreePlay Then RomFreePlay = v : If v = 1 Then RomPost evFreePlay Else RomPost evCreditPlay
