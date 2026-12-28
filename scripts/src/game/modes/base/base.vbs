@@ -66,8 +66,8 @@ Sub CreateBaseMode()
             .Add "drop_target_drop1_down{modes.fd_punch.active==False}", Array(ScoreEvent(DinerDropTargetScore, WithMultiplier))
 
             'Kickers
-            .Add "s_DropTargetKicker_active", Array("check_start_wizard", "diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier))
-            .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier), "jackpot_sweep")
+            .Add "s_DropTargetKicker_active", Array("check_start_wizard", "diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier), "welcome_to_lukes")
+            .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier), "jackpot_sweep", "welcome_to_gilmore_mansion")
 
             'Bumpers
             .Add "s_Bumper1_active", Array("bumper_score", "play_bumper1_show", "bumper_count_increment", "total_switches_hit_increment", "backglass_flash1", "any_bumper_hit")
@@ -931,6 +931,16 @@ Sub CreateBaseMode()
             End With
             With .EventName("ball_save_new_ball_saving_ball")
                 .Widget = "ball_save"
+                .Action = "play"
+                .Expire = 1.3
+            End With
+            With .EventName("welcome_to_lukes")
+                .Widget = "welcome_to_lukes"
+                .Action = "play"
+                .Expire = 1.3
+            End With
+            With .EventName("welcome_to_gilmore_mansion")
+                .Widget = "welcome_to_gilmore_mansion"
                 .Action = "play"
                 .Expire = 1.3
             End With

@@ -12,6 +12,7 @@
 ## Inbox
 
 - put some kind of special GI effect on multiball modes, as in this video: https://www.instagram.com/reel/DeD85j4qeSP/?hvrq=anBtbjZ3Y2l3Z3ox
+- T50 and T51 are done and verified
 
 *VLM follow-ups for the next bake (Dec 27; from Stephen's comparison of two outside VLM guides, per Stephen: "let's not lose track of" these):*
 

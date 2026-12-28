@@ -382,7 +382,6 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdWidget("launch")               : .Text = "LAUNCH"                  : End With
     With CreateDmdWidget("ball_1_locked")        : .Text = "BALL 1 LOCKED"           : End With
     With CreateDmdWidget("ball_2_locked")        : .Text = "BALL 2 LOCKED"           : End With
-    ' With CreateDmdWidget("skillshot")            : .Text = "SKILLSHOT HIT"           : End With
     With CreateDmdWidget("extra_ball_lit")       : .Text = "EXTRA BALL LIT"          : End With
     With CreateDmdWidget("extra_ball")           : .Text = "EXTRA BALL"              : End With
     With CreateDmdWidget("replay")               : .Text = "REPLAY"                  : End With
@@ -392,6 +391,8 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdWidget("team_dean")            : .Text = "TEAM DEAN"               : End With
     With CreateDmdWidget("jess_wins")            : .Text = "TEAM JESS WINS"          : End With
     With CreateDmdWidget("dean_wins")            : .Text = "TEAM DEAN WINS"          : End With
+    With CreateDmdWidget("welcome_to_lukes")     : .Text = "WELCOME TO LUKES"       : End With
+    With CreateDmdWidget("welcome_to_gilmore_mansion") : .Text = "WELCOME TO GILMORE MANSION" : End With
 
     ' With CreateDmdWidget("insert_coins")         : .Text = "INSERT COINS" : End With
 
