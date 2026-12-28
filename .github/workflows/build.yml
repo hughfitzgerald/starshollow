@@ -83,12 +83,11 @@ jobs:
           grunt concat:prod
           cd ..
 
-          # Switch glf to production mode and convert to CRLF line endings (as a Windows build would)
+          # Switch glf to production mode, with LF line endings like the repo
           sed -e 's/\r$//' \
               -e 's/^Dim glf_production_mode : glf_production_mode = False$/Dim glf_production_mode : glf_production_mode = True/' \
               -e 's/^Dim glf_FuncCount : glf_FuncCount = 0$/Dim glf_FuncCount : glf_FuncCount = 9999/' \
               -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD\"/" \
-              -e 's/$/\r/' \
               scripts/dest/script.prod.vbs > "$PACK/script.vbs"
 
           # Fail rather than ship a dev-mode table if glf's lines ever change

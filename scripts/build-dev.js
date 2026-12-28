@@ -29,11 +29,11 @@ function main() {
     const ini = buildIni({ extra: { 'Glf Debug Log': 1, 'Glf Debug Log Level': 1, 'Score Log': 1 } });
     if (ini.errors.length) die(ini.errors.join('\nerror: '));
 
-    // Stage a copy of the pack with the script in CRLF, as a Windows build would
+    // Stage a copy of the pack with the script in LF, like the repo (even when built on Windows)
     fs.rmSync(stageDir, { recursive: true, force: true });
     const staged = path.join(stageDir, 'pack');
     copyPack(packDir, staged);
-    fs.writeFileSync(path.join(staged, 'script.vbs'), script.replace(/\r?\n/g, '\r\n'));
+    fs.writeFileSync(path.join(staged, 'script.vbs'), script.replace(/\r\n/g, '\n'));
 
     const zipPath = packageBuild({ pack: staged, name, iniText: ini.text, stageDir });
     fs.rmSync(stageDir, { recursive: true, force: true });

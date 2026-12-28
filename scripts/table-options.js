@@ -157,7 +157,7 @@ function buildIni({ extra = {} } = {}) {
 
     const keys = Object.keys(values);
     const text = keys.length
-        ? ['[TableOption]', ...keys.map(k => `${k} = ${values[k]}`), ''].join('\r\n')
+        ? ['[TableOption]', ...keys.map(k => `${k} = ${values[k]}`), ''].join('\n')
         : null;
     return { text, errors, options };
 }
