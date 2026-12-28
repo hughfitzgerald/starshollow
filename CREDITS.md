@@ -81,5 +81,5 @@ VLM-baked builds only (made with `scripts/vlm/`):
 
 ## Playtesting and other help
 
-- Playfield layout and shot tweaking help from apophis and Sixtoe (credit to Sixtoe for the great idea of replacing a bumper with a sling!)
+- A ton of help and advice, especially on playfield layout and shot tweaking, from apophis and Sixtoe (credit to Sixtoe for the great idea of replacing a bumper with a sling!)
 - VLM learnings from example Blender files provided by apophis, tomate, JamFactory
