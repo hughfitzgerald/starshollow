@@ -13,4 +13,4 @@ What was code in `_configuration.vbs`, `14_ZKIC_Kickers.vbs` and `minigame.vbs` 
 
 What the script still does itself: the balls rolling on in the trough, the flippers, slings and bumpers while the ROM's relay is on, nudging, the display's drawing.
 
-Free play is an option in the tweak menu (on by default; off needs coins, as with GLF). Not there: the score log. Not tried: the wizard mode's magnet.
+Free play is an option in the tweak menu (on by default; off needs coins, as with GLF). Start held for two seconds abandons the game. Not there: the score log. Not tried: the wizard mode's magnet.
