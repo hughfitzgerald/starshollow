@@ -875,6 +875,7 @@ Sub CreateSounds()
     AddCallout     "voc_poodles2",  1.459448
     AddCallout     "voc_poodles3",  1.409625
     AddCallout     "voc_mystery", 2.633333
+    AddCallout     "voc_lorelai_womanofmystery", 2.270063
     AddCallout     "voc_coffeecoffeecoffee", 0.782224
     AddCallout     "voc_truman", 1.908391
     AddCallout     "voc_stars", 0.860068
@@ -882,6 +883,7 @@ Sub CreateSounds()
     AddCallout     "voc_wereclosed", 0.83424
 
     AddCallout     "voc_babette_meteorologists", 4.941938
+    AddCallout     "voc_tom_suitguy", 6.467625
     AddCallout     "voc_rory_lukeanotherround", 3.015188
 
     AddCallout     "voc_mansion_richardtheyrehere", 1.217667

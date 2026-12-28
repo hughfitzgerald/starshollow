@@ -412,6 +412,12 @@ Sub CreateBaseMode()
                 .ForceAll = True
                 .ForceDifferent = True
             End With
+            With .EventName("secret_skillshot_callout")
+                .Add "secret_skillshot_callout_1", 1
+                .Add "secret_skillshot_callout_2", 1
+                .ForceAll = True
+                .ForceDifferent = True
+            End With
         End With
 
         With .SoundPlayer()
@@ -636,11 +642,21 @@ Sub CreateBaseMode()
                 .Key = "key_voc_yousavedme"
                 .Sound = "voc_yousavedme"
             End With
-            With .EventName("ss_achieved")
+            With .EventName("skillshot_callout")
                 .Key = "key_voc_pureskill"
                 .Sound = "voc_pureskill"
                 .Action = "play"
                 .Priority = 5
+            End With
+            With .EventName("secret_skillshot_callout_1")
+                .Key = "key_secret_skillshot_callout_1"
+                .Sound = "voc_babette_meteorologists"
+                .Priority = 6
+            End With
+            With .EventName("secret_skillshot_callout_2")
+                .Key = "key_secret_skillshot_callout_2"
+                .Sound = "voc_tom_suitguy"
+                .Priority = 6
             End With
             With .EventName("stars_callout")
                 .Key = "key_voc_stars"
@@ -905,13 +921,23 @@ Sub CreateBaseMode()
                 .Slide  = "score"
                 .Action = "play"
             End With
-            With .EventName("ss_achieved")
+            With .EventName("skillshot_callout")
                 ' .Widget = "skillshot"
                 .Slide = "skillshot"
                 .Action = "play"
                 ' Lift it above the character slides (characters mode, 230) (B22)
                 .Priority = 200
                 ' .Expire = 1.3
+            End With
+            With .EventName("secret_skillshot_callout_1")
+                .Slide = "secret_skillshot_babette"
+                .Action = "play"
+                .Priority = 200
+            End With
+            With .EventName("secret_skillshot_callout_2")
+                .Slide = "secret_skillshot_tom"
+                .Action = "play"
+                .Priority = 200
             End With
         End With
 

@@ -26,6 +26,8 @@ Sub CreateMysteryMode()
             ' multiball starts.
             .Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1) and (modes.jd_multiball.active==False or current_player.jdmb_intro==0)}", Array("select_random_mystery")
 
+            .Add "select_random_mystery", Array("mystery_callout")
+
             .Add "timer_mystery_show_tick{devices.timers.mystery_show.ticks == 1}", Array("award_mystery")
             .Add "timer_mystery_show_complete", Array("restart_qualify_mystery", "remove_mystery_show")
 
@@ -102,7 +104,6 @@ Sub CreateMysteryMode()
         End With
 
         With .RandomEventPlayer()
-            '.
             With .EventName("select_random_mystery")
                 For x = 0 to UBound(mysteryAwards)
                     If mysteryAwards(x).Condition = "" Then
@@ -111,23 +112,13 @@ Sub CreateMysteryMode()
                         .Add "mystery_" & mysteryAwards(x).Short & "{" & mysteryAwards(x).Condition & "}", mysteryAwards(x).Probability
                     End If
                 Next
-
-                ' .Add "mystery_full_health{current_player.shot_health9_light == 0}", 1
-                ' .Add "mystery_full_protons{current_player.shot_proton_round6 == 0}", 0.7
-                ' .Add "mystery_added_cluster{current_player.shot_cluster_bomb2 == 0}", 0.8
-                ' .Add "mystery_added_saver{current_player.shot_ship_charge3 != 2}", 1
-                ' .Add "mystery_added_shields{current_player.shot_shield_left == 0}", 1
-                ' .Add "mystery_moon_ready{current_player.shot_moon_missile2 == 0 and device.state_machines.moon_mb.state!=""locking""}", 1
-                ' '.Add "mystery_trainer_ready{current_player.shot_training_ready == 0 and current_player.training_total_achieved < 6}", 1
-                ' .Add "mystery_double_scoring{current_player.scoring_multiplier == 1}", 0.5
-                ' .Add "mystery_super_spinner{current_player.spin_multiplier == 1}", 0.5
-                ' .Add "mystery_super_pops{current_player.pop_multiplier == 1}", 0.5 
-                ' .Add "mystery_double_bonus{current_player.bonus_x == 1}", 0.5  
-                ' .Add "mystery_relaxed_combos{current_player.combos_relaxed == 0}", 0.5
-                ' .Add "activate_nuke{current_player.nuke_acquired == 0}", 0.5
-                '.Add "mystery_eb_is_lit{current_player.eb_ready == 0}", 0.1
                 .ForceAll = False
                 .ForceDifferent = True
+            End With
+
+            With .EventName("mystery_callout")
+                .Add "mystery_callout_1", 1
+                .Add "mystery_callout_2", 1
             End With
         End With
 
@@ -186,9 +177,13 @@ Sub CreateMysteryMode()
         End With
 
         With .SoundPlayer()
-            With .EventName("select_random_mystery")
-                .Key = "key_voc_mystery"
+            With .EventName("mystery_callout_1")
+                .Key = "key_mystery_callout_1"
                 .Sound = "voc_mystery"
+            End With
+            With .EventName("mystery_callout_2")
+                .Key = "key_mystery_callout_2"
+                .Sound = "voc_lorelai_womanofmystery"
             End With
         End With
     End With
