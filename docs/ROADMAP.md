@@ -11,6 +11,8 @@
 
 ## Inbox
 
+- put some kind of special GI effect on multiball modes, as in this video: https://www.instagram.com/reel/DeD85j4qeSP/?hvrq=anBtbjZ3Y2l3Z3ox
+
 *VLM follow-ups for the next bake (Dec 27; from Stephen's comparison of two outside VLM guides, per Stephen: "let's not lose track of" these):*
 
 - **Smooth shading on imported parts.** VLM's importer drops VPX's normals on Blender 4.1+, so imported primitives bake with flat, faceted shading. Confirmed in the .blend (0% smooth faces, no custom normals): 41 listed parts and a few dozen more, mostly 8 mm screws, nuts and posts; the Gazebo and the yellow mug are the biggest. Fix: a prep step after `import_or_update()` that puts the pack's normals back, matching by position and nearest face normal so hard edges stay hard; later bmesh steps drop them again. Needs the camera group renders redone (about 1 h 20 min on Dec 24), not the unwrapped parts. Also add it to `VLM_UPSTREAM_ISSUES.md`.
