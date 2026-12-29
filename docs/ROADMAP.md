@@ -19,6 +19,7 @@
 - a lot of my DMD slides should move 1px down
 - for secret skillshot DMD slide, work out a format: big text "secret skillshot" on two lines, justified left; then the character name and/or image in the right
 - for Luke's/Gilmore mansion, big text justified left, image of Luke's logo on right — not sure what for Gilmore mansion... Emily?
+- I made the apron text reference lane change as well as status report
 
 *VLM follow-ups for the next bake (Dec 27; from Stephen's comparison of two outside VLM guides, per Stephen: "let's not lose track of" these):*
 
