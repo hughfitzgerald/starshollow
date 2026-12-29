@@ -332,10 +332,12 @@ Sub CreateFlexDmdDisplay()
 
     With CreateDmdSlide("secret_skillshot_babette")
         .Text = "SECRET SKILLSHOT: BABETTE " & Skillshot1Score
+        .Hold = 1.8
     End With
 
     With CreateDmdSlide("secret_skillshot_tom")
         .Text = "SECRET SKILLSHOT: TOM " & Skillshot2Score
+        .Hold = 1.8
     End With
 
     With CreateDmdSlide("hurryup_achieved")
