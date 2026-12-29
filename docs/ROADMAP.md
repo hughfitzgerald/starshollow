@@ -16,6 +16,9 @@
 - For lockbar and side rails, try a textured powder coat using my brighter purple... Instead of satin..
 - For VR, Look at colors for flipper buttons, start button, fire button, plunger, etc.
 - Make Luke's windows light up, like the big house in Elvira's (see latest VPX table: https://vpuniverse.com/files/file/33940-elviras-house-of-horrors-le-stern-2019-vr-tfc-mod-vpmu/)
+- a lot of my DMD slides should move 1px down
+- for secret skillshot DMD slide, work out a format: big text "secret skillshot" on two lines, justified left; then the character name and/or image in the right
+- for Luke's/Gilmore mansion, big text justified left, image of Luke's logo on right — not sure what for Gilmore mansion... Emily?
 
 *VLM follow-ups for the next bake (Dec 27; from Stephen's comparison of two outside VLM guides, per Stephen: "let's not lose track of" these):*
 
