@@ -540,13 +540,13 @@ Sub DmdTick_Bonus(entry)
     Set scene = entry.Scene()
     Set text = scene.GetLabel("bonus_text")
     text.Text = FlexDmd_Kwarg(entry.Kwargs(), "text", "")
-    text.SetBounds 0, 1, 128, 8
+    text.SetBounds 0, 2, 128, 8
     text.Alignment = FlexDMD_Align_Center
     Set score = scene.GetLabel("bonus_score")
     scoreValue = FlexDmd_Kwarg(entry.Kwargs(), "score", "")
     If IsNumeric(scoreValue) Then scoreValue = FormatNumber(scoreValue, 0)
     score.Text = scoreValue
-    score.SetBounds 0, 12, 128, 16
+    score.SetBounds 0, 13, 128, 16
     score.Alignment = FlexDMD_Align_Center
 End Sub
 
@@ -663,7 +663,7 @@ Sub DmdTick_GameOver(entry)
 
     Set scene = entry.Scene()
     Set label = scene.GetLabel("go_title")
-    label.SetBounds 0, 1, 128, 8
+    label.SetBounds 0, 2, 128, 8
     label.Alignment = FlexDMD_Align_Center
 
     numPlayers = glf_machine_vars("last_game_players").GetValue()
@@ -674,7 +674,7 @@ Sub DmdTick_GameOver(entry)
     Else
         label.Text = ""
     End If
-    label.SetBounds 0, 9, 128, 14
+    label.SetBounds 0, 10, 128, 14
     label.Alignment = FlexDMD_Align_Center
 
     For i = 1 To 4
@@ -685,7 +685,7 @@ Sub DmdTick_GameOver(entry)
         Else
             label.Text = ""
         End If
-        label.SetBounds ((i - 1) Mod 2) * 64, 12 + ((i - 1) \ 2) * 10, 64, 8
+        label.SetBounds ((i - 1) Mod 2) * 64, 13 + ((i - 1) \ 2) * 10, 64, 8
         label.Alignment = FlexDMD_Align_Center
     Next
 End Sub
