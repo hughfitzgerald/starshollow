@@ -208,13 +208,24 @@ blender:
     # sits close to bright pink art and blew it out to flat saturated pools.
     # 0.45 still left a bright neon-pink band around the lower playfield once the rest got darker (1 Dec 2026);
     # with the brighter room fill, Combo C uses 0.45 again (0.18 W) (2 Dec 2026)
-    energy_mult: { "^gi0(1[5-9]|2[0-2])$": 0.45 }
+    # The bonus lane guides' GI (gi006-gi009) made a lit bonus insert hardly brighter than the playfield round it
+    # (134 vs 113 of 255 in the 27 Dec bake); 0.3 with insert.lightmap_gain 2 gives 143 vs 87 (30 Dec 2026)
+    energy_mult: { "^gi0(1[5-9]|2[0-2])$": 0.45, "^gi00[6-9]$": 0.3 }
+    # radius_m for single lights. gi058 sits under the clear ramp, where the 22 mm light sphere showed as a white disc
+    # (through the ramp and mirrored in the playfield); at bulb size it reads as a lit bulb (30 Dec 2026)
+    radius_by_light: { "^gi058$": 0.0045 }
+    # Report how boxed in each GI bulb is (blender-report.md): the share of rays blocked by something opaque within
+    # reach_mm. warn: listed as a WARNING from this share up. Bulbs are never moved.
+    boxed_in: { reach_mm: 16, rays: 200, warn: 0.6 }
   insert_library: ~/Documents/pinball-parts-main/Inserts/Inserts.blend # parts named in insert_holes.groups
   insert:
     top_energy_w: 0.01 # POINT above the insert, insert colour
     # rgb inserts (baked white): x the peak channel of Cycles' 2700 K blackbody (~1.96), so a PSC colour at ff matches
     # the old 2700 K insert's brightness (measured 4 Dec 2026: modes 1.96, lock 2.05, orbit arrows 2.75 old/new)
     rgb_energy_mult: 1.96
+    # Gain on single inserts' lightmaps (needs the add-on's vlm_lightmap_gain). More energy hardly brightens an insert:
+    # Cycles' indirect clamp (10) already caps what is seen through its plastic. Applied when the nestmaps are made.
+    lightmap_gain: { '^l[7-9]$': 2.0 }
     top_radius_m: 0.0254
     top_z_m: 0.0025
     under_energy_w: 0.0785 # AREA disk under the insert, white
@@ -331,6 +342,11 @@ blender:
     vlm_area_aoi:
       false # #44: automatic AOI for all AREA lights. Off: it sizes the 0.0785 W disks at ~35 in
       #      (most of the table); insert.under_aoi_radius_in sets them directly instead
+    # Longest edge (fraction of the render height) before the Meshes step cuts it. VLM drops unlit lightmap faces a
+    # whole triangle at a time, so shorter edges leave less unlit area to draw. Measured on the 27 Dec 2026 bake
+    # (lightmap area in playfields / lightmap triangles): 0.1 (VLM's own) 24.2 / 1.56M, 0.05 17.9 / 1.58M,
+    # 0.02 13.7 / 1.70M. Reuses the renders; Meshes, Nestmaps and Export run again.
+    vlm_cut_threshold: 0.02
   # Light collections whose lights get no area of influence (VLM 'Enable AOI' off): they render full frame.
   # VLM's AOI formula underestimates how far the GI, flasher, bumper and sign lights reach. Once the inserts got an
   # AOI (insert.under_aoi_radius_in), the batch holding only GI + FL scenarios was cropped (playfield rows 524-1277 at
@@ -789,6 +805,12 @@ blender:
           gi027,
           gi050,
         ]
+    - name: gi bulbs low # as 'gi bulbs', 1.5 mm lower: the clear ramp's underside is 9.8 mm over gi058, the bulb's tip 10.5
+      # gi058's light showed through the ramp with no bulb to see (30 Dec 2026). No sleeve, as the other GI bulbs.
+      library: ~/Documents/pinball-parts-main/Bulbs/Bulbs.blend
+      anchor: light
+      parts: [{ part: Bulb.R555, offset_m: [0, 0, -0.0015] }]
+      anchors: [gi058]
   # Moving parts, baked into VLM's split 'Movables' collection: one BM_/LM_ set per part, placed at a
   # pivot so a script line can copy the VPX object's motion onto it (vlm_finish.py writes that code).
   # VLM's own movable detection can't be used: its script regex is broken (rotx-zz, see

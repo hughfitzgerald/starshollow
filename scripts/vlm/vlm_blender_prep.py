@@ -187,6 +187,97 @@ def import_or_update():
         raise RuntimeError(f"VLM import/update returned {r}")
 
 
+# ------------------------------------------------------------------ 1b. VPX normals
+
+_NORMALS_DONE = {}                      # object name -> True, for the check at the end of prep
+
+
+def _pack_mesh_normals(path):
+    """Vertex positions and normals of a pack mesh (.glb), in VLM's import space: the importer's
+    (-x, -y, -z) of VPX's coordinates, in VPX units. The .glb has metres and y / z swapped."""
+    import struct
+    import numpy as np
+    with open(path, "rb") as f:
+        b = f.read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j, start = json.loads(b[20:20 + n]), 20 + n + 8
+    at = j["meshes"][0]["primitives"][0]["attributes"]
+
+    def read(i):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        if a["componentType"] != 5126 or a["type"] != "VEC3" or v.get("byteStride", 12) != 12:
+            raise ValueError("unexpected vertex format")
+        o = start + v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        return np.frombuffer(b, np.float32, a["count"] * 3, o).reshape(-1, 3).astype(np.float64)
+    return -read(at["POSITION"])[:, (0, 2, 1)] / S, -read(at["NORMAL"])[:, (0, 2, 1)]
+
+
+def restore_primitive_normals():
+    """VLM's importer sets a primitive's VPX normals only on Blender before 4.1, so on 5.x every imported mesh
+    is flat-shaded: screws, nuts, posts, the gazebo and the mug baked with visible facets (VLM_UPSTREAM_ISSUES.md
+    #21). Put them back from the pack's meshes. Each face corner takes the normal of the pack vertex at its place
+    that is closest to the face's own, so hard edges stay hard. A mesh a later step has changed is skipped and
+    reported. Runs right after Update, which reimports the meshes, and before anything copies them."""
+    import numpy as np
+    from mathutils.kdtree import KDTree
+    done, skipped, no_normals = 0, [], []
+    seen = set()
+    for o in bpy.data.objects:
+        v = getattr(o, "vlmSettings", None)
+        if o.type != "MESH" or v is None or not v.vpx_object or v.vpx_subpart or o.data in seen or not o.data.polygons:
+            continue
+        d = pack_part(v.vpx_object)
+        if d.get("$type") != "primitive" or not d.get("use_mesh") or not d.get("mesh") or o.name != v.vpx_object:
+            continue
+        me = o.data
+        seen.add(me)
+        try:
+            P, N = _pack_mesh_normals(os.path.join(R["pack_dir"], d["mesh"]))
+        except Exception as e:
+            skipped.append(f"{o.name} ({e})")
+            continue
+        ln = np.linalg.norm(N, axis=1)
+        if (ln < 1e-6).mean() > 0.02:
+            no_normals.append(o.name)
+            continue
+        N = N / np.maximum(ln, 1e-9)[:, None]
+        kd = KDTree(len(P))
+        for i, p in enumerate(P):
+            kd.insert(p, i)
+        kd.balance()
+        tol = 2e-4 * float(np.linalg.norm(np.ptp(P, axis=0)))
+        near = [[h[1] for h in kd.find_range(x.co, tol)] for x in me.vertices]
+        miss = sum(not n for n in near) / len(near)
+        if miss > 0.02:
+            skipped.append(f"{o.name} ({miss:.0%} of its points moved)")
+            continue
+        out = [None] * len(me.loops)
+        for f in me.polygons:
+            fn = np.array(f.normal)
+            for li, vi in zip(f.loop_indices, f.vertices):
+                c = near[vi]
+                out[li] = tuple(N[c[int(np.argmax(N[c] @ fn))]]) if c else tuple(fn)
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.normals_split_custom_set(out)
+        me.update()
+        _NORMALS_DONE[o.name] = True
+        done += 1
+    note(f"VPX normals put back on {done} imported primitive(s)")
+    if skipped:
+        note(f"VPX normals NOT put back (mesh differs from the pack's): {', '.join(sorted(skipped))}")
+    if no_normals:
+        note(f"no normals in the pack mesh: {', '.join(sorted(no_normals))}")
+
+
+def check_primitive_normals():
+    """Report baked parts whose VPX normals a later step dropped (bmesh loses custom normals)."""
+    bake = col("VLM.Bake").all_objects
+    lost = sorted(n for n in _NORMALS_DONE if n in bake and not bake[n].hide_render and not bake[n].data.has_custom_normals)
+    if lost:
+        note(f"VPX normals lost again in a later prep step: {', '.join(lost)}")
+
+
 # ------------------------------------------------------------------ 2. cleanup
 
 def cleanup():
@@ -416,6 +507,7 @@ def luminance(rgb):
 def setup_gi(role_cols):
     cfg = B["gi"]
     mult = [(re.compile(k), v) for k, v in (cfg.get("energy_mult") or {}).items()]
+    radii = [(re.compile(k), v) for k, v in (cfg.get("radius_by_light") or {}).items()]
     done = []
     white = bool(cfg.get("white_bake"))
     scale, tint = 1.0, None
@@ -433,7 +525,8 @@ def setup_gi(role_cols):
         o.data.energy = cfg["energy_w"] * k * scale
         if k != 1.0:
             done.append(f"{o.name} {o.data.energy:.3f} W")
-        o.data.shadow_soft_size = cfg.get("radius_m", o.data.shadow_soft_size)
+        name = o.vlmSettings.vpx_object or o.name
+        o.data.shadow_soft_size = next((v for r, v in radii if r.search(name)), cfg.get("radius_m", o.data.shadow_soft_size))
         light_nodes(o.data, None if white else cfg["blackbody_k"])
         # what the game tints it with: look-dev renders preview with this (vlm_lookdev.py)
         if white:
@@ -4553,6 +4646,54 @@ def setup_gi_bulbs(role_cols):
     note(f"placed {len(role_cols['gi'].objects)} {name} bulb meshes")
 
 
+def check_gi_bulbs(role_cols):
+    """How boxed in each GI bulb is: the share of rays that hit something opaque within reach_mm of its centre
+    (spec gi.boxed_in). A bulb sitting inside a wall or a part lights only what is next to it. Report only: some
+    sit in a library lane guide's bulb hole on purpose. Clear parts, the bulbs themselves and see-through
+    collections are passed through."""
+    cfg = B["gi"].get("boxed_in")
+    if not cfg:
+        return
+    reach, n = cfg.get("reach_mm", 16) / 1000.0, cfg.get("rays", 200)
+    root = col("VLM.Bake")
+    see = {o.name for c in root.children if not c.vlmSettings.is_opaque and c.name != "Playfield" for o in c.all_objects}
+    see |= {o.name for o in root.all_objects if "gi bulbs" in o.name.lower() or re.search(r"\b(socket|bulb)\b", o.name, re.I)}
+    clear = re.compile(r"glass|clear|bulb", re.I)
+    dg = bpy.context.evaluated_depsgraph_get()
+    dirs = []
+    for i in range(n):                                       # evenly spread (Fibonacci sphere)
+        z = 1 - 2 * (i + 0.5) / n
+        r, a = math.sqrt(1 - z * z), i * math.pi * (3 - math.sqrt(5))
+        dirs.append(mathutils.Vector((r * math.cos(a), r * math.sin(a), z)))
+    rows = []
+    for lo in sorted((o for o in role_cols["gi"].objects if o.type == "LIGHT"), key=lambda o: o.name):
+        c, hits, by = lo.matrix_world.translation, 0, {}
+        for d in dirs:
+            p, left = c.copy(), reach
+            for _ in range(24):
+                ok, loc, _nor, fi, ob, _m = bpy.context.scene.ray_cast(dg, p, d, distance=left)
+                if not ok:
+                    break
+                mats = ob.data.materials if hasattr(ob.data, "materials") else []
+                mi = ob.data.polygons[fi].material_index if ob.type == "MESH" and 0 <= fi < len(ob.data.polygons) else 0
+                mat = ob.material_slots[mi].material if mi < len(ob.material_slots) else (mats[0] if mats else None)
+                if ob.name in root.all_objects and not ob.hide_render and ob.name not in see and not (mat and clear.search(mat.name)):
+                    hits += 1
+                    by[ob.name] = by.get(ob.name, 0) + 1
+                    break
+                step = (loc - p).length + 2e-5
+                p, left = p + d * step, left - step
+                if left <= 0:
+                    break
+        rows.append((hits / n, lo.name, max(by, key=by.get) if by else ""))
+    warn = cfg.get("warn", 0.6)
+    note(f"GI bulbs, share blocked within {cfg.get('reach_mm', 16)} mm: "
+         + ", ".join(f"{name} {s:.0%}" + (f" ({w})" if s >= 0.25 else "") for s, name, w in sorted(rows, reverse=True)))
+    boxed = [f"{name} ({s:.0%}, mostly {w})" for s, name, w in sorted(rows, reverse=True) if s >= warn]
+    if boxed:
+        note(f"WARNING: GI bulbs mostly boxed in: {', '.join(boxed)}")
+
+
 # ------------------------------------------------------------------ 5. paired inserts
 
 def build_prism(name, poly_xy, z_top, depth, mat, walls_only=False, cap_bottom=True):
@@ -4960,6 +5101,12 @@ def setup_inserts(role_cols):
         u.vlmSettings.vpx_object = name
         u.vlmSettings.vpx_subpart = "Under"
         u.vlmSettings.is_rgb_led = top.vlmSettings.is_rgb_led
+        gain = next((float(v) for r, v in (cfg.get("lightmap_gain") or {}).items() if re.search(r, name)), 1.0)
+        for lo in (top, u):
+            if gain != 1.0:
+                lo["vlm_lightmap_gain"] = gain
+            elif "vlm_lightmap_gain" in lo:
+                del lo["vlm_lightmap_gain"]
         # Area of influence (PR #45 of the perf-prs VLM build): VLM sizes no AOI for AREA lights, so without this
         # every insert scenario renders full frame and is baked onto every unwrapped part.
         aoi_in = cfg.get("under_aoi_radius_in")
@@ -5186,6 +5333,15 @@ def setup_world_render():
         note(f"camera fitted (inclination {B.get('camera_inclination', 15.0)}), render {sc.render.resolution_x}x{sc.render.resolution_y}")
 
 
+def has_source(mod, text):
+    """True if an add-on module's source has this text (for options with no function of their own)."""
+    try:
+        with open(mod.__file__, encoding="utf-8") as f:
+            return text in f.read()
+    except (AttributeError, OSError):
+        return False
+
+
 def vlm_features():
     """Which perf-prs features the installed VLM add-on has (by the functions each PR adds)."""
     import sys
@@ -5198,6 +5354,7 @@ def vlm_features():
         "vlm_influence_first": "vlm_influence_first" in mods,
         "vlm_area_aoi": hasattr(rb, "AREA_AOI_SCALE"),
         "vlm_aoi_radius_in": hasattr(ut, "get_light_aoi_override"),
+        "vlm_cut_threshold": has_source(mods.get("vlm_meshes_baker"), "vlm_cut_threshold"),
     }
 
 
@@ -5355,6 +5512,7 @@ def main():
         note(f"removed {n} movable object(s) before Update (rebuilt below)")
     import_or_update()
     cleanup()
+    restore_primitive_normals()
     role_cols = sort_and_exclude()
     unhide_parts()
     fix_wire_ramps()
@@ -5394,6 +5552,8 @@ def main():
     setup_playfield()
     setup_world_render()
     report_new_parts()
+    check_primitive_normals()
+    check_gi_bulbs(role_cols)
     if B.get("preview", True):
         preview()
     invalidate_stale_renders(role_cols)

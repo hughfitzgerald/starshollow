@@ -21,8 +21,8 @@
   "hitEvent": false,
   "image": "VLM.Nestmap1",
   "toy": true,
-  "lightmap": "gi008",
-  "mesh_file": "VLM.LM.GI-gi008.MV.Ring5",
+  "lightmap": "gi015",
+  "mesh_file": "VLM.LM.GI-gi015.MV.RubL2",
   "physics_material": "",
   "material": "",
   "normal_map": "",
@@ -50,12 +50,12 @@
   "state_src_link": "",
   "static_rendering": false,
   "threshold": 2.0,
-  "visible": true,
+  "visible": false,
   "use_mesh": true,
   "position": {
-    "x": 642.3789672851563,
-    "y": 406.87628173828125,
-    "z": 0.0,
+    "x": 213.6636962890625,
+    "y": 1563.3309326171875,
+    "z": 29.5,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": false,
-  "mesh": "meshes/LM_GI_gi008_MV_Ring5.glb"
+  "mesh": "meshes/LM_GI_gi015_MV_RubL2.glb"
 }

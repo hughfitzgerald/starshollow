@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.0,
   "alpha": 100.0,
   "hitEvent": false,
-  "image": "VLM.Nestmap2",
+  "image": "VLM.Nestmap1",
   "toy": true,
   "lightmap": "gi008",
   "mesh_file": "VLM.LM.GI-gi008.MV.Ro9",

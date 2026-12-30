@@ -21,8 +21,8 @@
   "hitEvent": false,
   "image": "VLM.Nestmap1",
   "toy": true,
-  "lightmap": "gi006",
-  "mesh_file": "VLM.LM.GI-gi006.MV.RubT2",
+  "lightmap": "bbl5",
+  "mesh_file": "VLM.LM.FL-bbl5.MV.T14",
   "physics_material": "",
   "material": "",
   "normal_map": "",
@@ -38,7 +38,7 @@
   "refraction_thickness": 10.0,
   "prim_rot1_x": 0.0,
   "prim_rot1_y": -0.0,
-  "prim_rot1_z": -0.0,
+  "prim_rot1_z": -74.99999237060547,
   "prim_trans_x": 0.0,
   "prim_trans_y": 0.0,
   "prim_trans_z": 0.0,
@@ -50,12 +50,12 @@
   "state_src_link": "",
   "static_rendering": false,
   "threshold": 2.0,
-  "visible": false,
+  "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 466.8022766113281,
-    "y": 594.4974365234375,
-    "z": 30.999998092651367,
+    "x": 62.871334075927734,
+    "y": 1294.916015625,
+    "z": -5.0,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": false,
-  "mesh": "meshes/LM_GI_gi006_MV_RubT2.glb"
+  "mesh": "meshes/LM_FL_bbl5_MV_T14.glb"
 }

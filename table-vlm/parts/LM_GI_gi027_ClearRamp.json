@@ -21,14 +21,14 @@
   "hitEvent": false,
   "image": "VLM.Nestmap1",
   "toy": true,
-  "lightmap": "gi058",
-  "mesh_file": "VLM.LM.GI-gi058.MV.DT1",
+  "lightmap": "gi027",
+  "mesh_file": "VLM.LM.GI-gi027.ClearRamp",
   "physics_material": "",
   "material": "",
   "normal_map": "",
   "object_space_normal_map": true,
   "overwrite_physics": false,
-  "depth_bias": 0.0,
+  "depth_bias": -501.0,
   "reflection_enabled": true,
   "reflection_probe": "",
   "refraction_probe": "",
@@ -38,7 +38,7 @@
   "refraction_thickness": 10.0,
   "prim_rot1_x": 0.0,
   "prim_rot1_y": -0.0,
-  "prim_rot1_z": -10.000000953674316,
+  "prim_rot1_z": -0.0,
   "prim_trans_x": 0.0,
   "prim_trans_y": 0.0,
   "prim_trans_z": 0.0,
@@ -53,17 +53,17 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 296.30328369140625,
-    "y": 428.5388488769531,
+    "x": 0.0,
+    "y": -0.0,
     "z": 0.0,
     "w": 0.0
   },
   "size": {
-    "x": 0.9999998807907104,
-    "y": 0.9999998807907104,
+    "x": 1.0,
+    "y": 1.0,
     "z": 1.0,
     "w": 0.0
   },
   "use_depth_mask": false,
-  "mesh": "meshes/LM_GI_gi058_MV_DT1.glb"
+  "mesh": "meshes/LM_GI_gi027_ClearRamp.glb"
 }

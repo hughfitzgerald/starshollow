@@ -21,8 +21,8 @@
   "hitEvent": false,
   "image": "VLM.Nestmap1",
   "toy": true,
-  "lightmap": "gi006",
-  "mesh_file": "VLM.LM.GI-gi006.PinkRamp",
+  "lightmap": "gi015",
+  "mesh_file": "VLM.LM.GI-gi015.MV.RubL1",
   "physics_material": "",
   "material": "",
   "normal_map": "",
@@ -50,12 +50,12 @@
   "state_src_link": "",
   "static_rendering": false,
   "threshold": 2.0,
-  "visible": true,
+  "visible": false,
   "use_mesh": true,
   "position": {
-    "x": 0.0,
-    "y": -0.0,
-    "z": 0.0,
+    "x": 213.6636962890625,
+    "y": 1563.3309326171875,
+    "z": 29.5,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": false,
-  "mesh": "meshes/LM_GI_gi006_PinkRamp.glb"
+  "mesh": "meshes/LM_GI_gi015_MV_RubL1.glb"
 }

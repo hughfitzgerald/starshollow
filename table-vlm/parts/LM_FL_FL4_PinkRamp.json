@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.0,
   "alpha": 100.0,
   "hitEvent": false,
-  "image": "VLM.Nestmap3",
+  "image": "VLM.Nestmap2",
   "toy": true,
   "lightmap": "FL4",
   "mesh_file": "VLM.LM.FL-FL4.PinkRamp",

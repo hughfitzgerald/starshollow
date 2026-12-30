@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.0,
   "alpha": 100.0,
   "hitEvent": false,
-  "image": "VLM.Nestmap4",
+  "image": "VLM.Nestmap3",
   "toy": true,
   "lightmap": "l15",
   "mesh_file": "VLM.LM.L-l15.UnderPF",

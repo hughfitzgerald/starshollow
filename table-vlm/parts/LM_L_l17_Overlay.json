@@ -21,14 +21,14 @@
   "hitEvent": false,
   "image": "VLM.Nestmap1",
   "toy": true,
-  "lightmap": "gi058",
-  "mesh_file": "VLM.LM.GI-gi058.MV.DT5",
+  "lightmap": "l17",
+  "mesh_file": "VLM.LM.L-l17.Overlay",
   "physics_material": "",
   "material": "",
   "normal_map": "",
   "object_space_normal_map": true,
   "overwrite_physics": false,
-  "depth_bias": 0.0,
+  "depth_bias": -1.0,
   "reflection_enabled": true,
   "reflection_probe": "",
   "refraction_probe": "",
@@ -53,9 +53,9 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 392.9670104980469,
-    "y": 1076.3126220703125,
-    "z": 0.0,
+    "x": 477.4389953613281,
+    "y": 879.0692749023438,
+    "z": 84.00000762939453,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": false,
-  "mesh": "meshes/LM_GI_gi058_MV_DT5.glb"
+  "mesh": "meshes/LM_L_l17_Overlay.glb"
 }

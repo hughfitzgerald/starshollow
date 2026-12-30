@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.0,
   "alpha": 100.0,
   "hitEvent": false,
-  "image": "VLM.Nestmap4",
+  "image": "VLM.Nestmap3",
   "toy": true,
   "lightmap": "FL1",
   "mesh_file": "VLM.LM.FL-FL1.Overlay",

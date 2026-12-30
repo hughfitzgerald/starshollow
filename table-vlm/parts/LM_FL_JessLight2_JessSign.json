@@ -19,7 +19,7 @@
   "elasticity_falloff": 0.0,
   "alpha": 100.0,
   "hitEvent": false,
-  "image": "VLM.Nestmap4",
+  "image": "VLM.Nestmap2",
   "toy": true,
   "lightmap": "JessLight2",
   "mesh_file": "VLM.LM.FL-JessLight2.JessSign",

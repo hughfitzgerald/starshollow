@@ -22,13 +22,13 @@
   "image": "VLM.Nestmap1",
   "toy": true,
   "lightmap": "gi009",
-  "mesh_file": "VLM.LM.GI-gi009.MV.THid1",
+  "mesh_file": "VLM.LM.GI-gi009.ClearRamp",
   "physics_material": "",
   "material": "",
   "normal_map": "",
   "object_space_normal_map": true,
   "overwrite_physics": false,
-  "depth_bias": 0.0,
+  "depth_bias": -501.0,
   "reflection_enabled": true,
   "reflection_probe": "",
   "refraction_probe": "",
@@ -38,7 +38,7 @@
   "refraction_thickness": 10.0,
   "prim_rot1_x": 0.0,
   "prim_rot1_y": -0.0,
-  "prim_rot1_z": -126.00000762939453,
+  "prim_rot1_z": -0.0,
   "prim_trans_x": 0.0,
   "prim_trans_y": 0.0,
   "prim_trans_z": 0.0,
@@ -53,9 +53,9 @@
   "visible": true,
   "use_mesh": true,
   "position": {
-    "x": 726.1065063476563,
-    "y": 627.2860107421875,
-    "z": -5.0,
+    "x": 0.0,
+    "y": -0.0,
+    "z": 0.0,
     "w": 0.0
   },
   "size": {
@@ -65,5 +65,5 @@
     "w": 0.0
   },
   "use_depth_mask": false,
-  "mesh": "meshes/LM_GI_gi009_MV_THid1.glb"
+  "mesh": "meshes/LM_GI_gi009_ClearRamp.glb"
 }
