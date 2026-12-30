@@ -40,6 +40,8 @@ Sub CreateBaseMode()
             .Add "mode_base_started", Array("new_ball_started", "base_music_start", "backglass_on", "open_orbit_gate2", "close_orbit_gate")
             .Add "mode_base_stopping", Array("base_music_stop", "backglass_off")
 
+            .Add "new_ball_started{current_player.ball == 3}", Array("replay_slide")
+
             .Add "s_RightOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
             .Add "s_LeftOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
 
@@ -920,6 +922,11 @@ Sub CreateBaseMode()
             With .EventName("mode_base_started")
                 .Slide  = "score"
                 .Action = "play"
+            End With
+            With .EventName("replay_slide")
+                .Slide = "replay_attract"
+                .Action = "play"
+                .Expire = 2
             End With
             With .EventName("skillshot_callout")
                 ' .Widget = "skillshot"
