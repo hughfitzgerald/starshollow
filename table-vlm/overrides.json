@@ -7,12 +7,12 @@
   },
   "parts": {
     "Backwall": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "DT2_floor": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "DeanBulb1": {
       "visible": false
@@ -51,12 +51,12 @@
       "visible": false
     },
     "DeanSign": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "DrainSubwayFloor": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "FL1": {
       "visible": false
@@ -116,8 +116,8 @@
       "visible": false
     },
     "JessSign": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "LFLogo": {
       "visible": false
@@ -549,16 +549,16 @@
       "visible": false
     },
     "RampDiverterFloor": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "RampDiverterWall1": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "RampDiverterWall2": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "RightOrbitDiverter": {
       "visible": false
@@ -639,31 +639,31 @@
       "visible": false
     },
     "SubwayTroughWall": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "TSling": {
       "visible": false
     },
     "Wall001": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall002": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall003": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall005": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall006": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall009": {
       "visible": false
@@ -680,123 +680,123 @@
       "side_visible": false
     },
     "Wall015": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall016": {
       "visible": false,
       "side_visible": false
     },
     "Wall017": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall019": {
       "visible": false,
       "side_visible": false
     },
     "Wall021": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall022": {
       "visible": false,
       "side_visible": false
     },
     "Wall023": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall025": {
       "visible": false,
       "side_visible": false
     },
     "Wall026": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall027": {
       "visible": false
     },
     "Wall030": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall12": {
       "visible": false,
       "side_visible": false
     },
     "Wall18": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall19": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall228": {
       "visible": false,
       "side_visible": false
     },
     "Wall24": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall25": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall3": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall30": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall31": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall33": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall34": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall350": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall39": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall4": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall5": {
       "visible": false,
       "side_visible": false
     },
     "Wall5bottom": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall5top": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "Wall7": {
       "visible": false,
       "side_visible": false
     },
     "Wall78": {
-      "side_visible": false,
-      "visible": false
+      "visible": false,
+      "side_visible": false
     },
     "bbl1": {
       "visible": false
