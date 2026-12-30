@@ -1063,3 +1063,97 @@ Sub DmdTick_Match(entry)
         .SetAlignedPosition 64, 16, FlexDMD_Align_Center
     End With
 End Sub
+
+Sub DmdBuild_StatusReport(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "Stars Hollow Showdown", smallFont, "STATUS REPORT", largeFont, border
+End Sub
+
+Sub DmdBuild_JessDeanSuperJackpot(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "JESS/DEAN MB S. JACKPOT", smallFont, FormatNumber(JDSuperJackpotScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_JessDeanComplete(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "JESS/DEAN MB COMPLETE", smallFont, FormatNumber(JDWinScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_LoganTotallyBashed(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LOGAN TOTALLY BASHED", smallFont, FormatNumber(LoganTotallyBashedScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_LoganLockedAway(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LOGAN LOCKED AWAY", smallFont, FormatNumber(LoganLockedAwayScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_BonusStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "BONUS STATUS", smallFont, "", largeFont, border
+End Sub
+
+Sub DmdTick_BonusStatus(entry)
+    DmdTick_TwoLine entry, FlexDmd_Kwarg(entry.Kwargs(), "bonus_multiplier", 0) & "x BONUS", FormatNumber(FlexDmd_Kwarg(entry.Kwargs(), "bonus_total", 0), 0)
+End Sub
+
+Sub DmdBuild_ShootScoop(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "SHOOT SCOOP", mediumFont, "TO START MODES", mediumFont, border
+End Sub
+
+Sub DmdBuild_LoopRightRamp(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LOOP RIGHT RAMP 4X", mediumFont, "LITES EXTRA BALL", mediumFont, border
+End Sub
+
+Sub DmdBuild_LitReturnLanes(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LIT RETURN LANES", mediumFont, "LITE MYSTERY", mediumFont, border
+End Sub
+
+Sub DmdBuild_CompleteStarTargets(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "COMPLETE STAR TARGETS", mediumFont, "FOR HURRY-UP", mediumFont, border
+End Sub
+
+Sub DmdBuild_SookieStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_SookieStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "SOOKIE COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "SOOKIE LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " SPINNERS ADVANCE"
+    end if
+End Sub
+
+' shoot scoop / to start modes
+' loop right ramp 4x / lites extra ball
+' lit return lanes / lite mystery
+' complete star targets / for hurry-up
+' N more captive ball shots / lite multiball
+' sookie level N / M spinners to advance
+' kirk level N / M bumpers to advance
+' lane level N / M slings to advance
+' paris level N / M ramps to advance
+
+' credits/ball
+
+' then every high score/grand champion slide from attract

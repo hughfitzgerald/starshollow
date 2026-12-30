@@ -87,6 +87,15 @@ Sub CreateCharactersMode()
         End With
         With .VariablePlayer()
             For x = 0 To UBound(characters)
+                ' <name>_level: how many of the character's lights are lit (status-report.vbs)
+                For y = 0 To UBound(characters(x).Lights)
+                    With .EventName(characters(x).Name & "_" & (y+1) & "_lit")
+                        With .Variable(characters(x).Name & "_level")
+                            .Action = "set"
+                            .Int = y + 1
+                        End With
+                    End With
+                Next
                 With .EventName(characters(x).Name & "_complete")
                     With .Variable(characters(x).Name & "_reward_ready")
                         .Action = "set"

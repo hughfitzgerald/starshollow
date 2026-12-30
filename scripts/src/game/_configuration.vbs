@@ -311,6 +311,12 @@ Sub ConfigureGlfDevices()
     Glf_SetInitialPlayerVar "replay_awarded", 0       ' set once this player has earned the replay this game
     Glf_SetInitialPlayerVar "scoring_multiplier", 1
 
+    ' Character levels (characters.vbs): how many of the character's lights are lit, 0-3
+    Glf_SetInitialPlayerVar "sookie_level", 0
+    Glf_SetInitialPlayerVar "kirk_level", 0
+    Glf_SetInitialPlayerVar "lane_level", 0
+    Glf_SetInitialPlayerVar "paris_level", 0
+
     ' Character rewards (characters.vbs): <name>_reward_ready is 1 from completing a
     ' character until its reward is collected at Luke's. Kept for the game.
     Glf_SetInitialPlayerVar "sookie_reward_ready", 0
@@ -394,6 +400,8 @@ Sub ConfigureGlfDevices()
 
     CreateTownMeetingDeerMode()    ' priority 900
     CreateTownMeetingCartKioskMode()    ' priority 905
+
+    CreateStatusReportMode()    ' priority 999
 
     CreateMatchMode()          ' priority 1000 (GLF's built-in match mode)
     CreateGameEndPauseMode()   ' priority 1600 (holds game_ending before high scores and match)

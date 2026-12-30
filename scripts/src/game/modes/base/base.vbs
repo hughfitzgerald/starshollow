@@ -1064,6 +1064,13 @@ Sub CreateBaseMode()
             .EventsWhenActive = Array("glf_game_cancel")
         End With
 
+        With .TimedSwitches("status_report")
+            .Switches         = Array("s_left_flipper", "s_right_flipper")
+            .Time             = 2000
+            .EventsWhenActive = Array("start_status_report")
+            .EventsWhenReleased = Array("stop_status_report")
+        End With
+
     End With
 
 End Sub

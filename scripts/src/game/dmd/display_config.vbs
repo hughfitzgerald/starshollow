@@ -292,6 +292,56 @@ Sub CreateFlexDmdDisplay()
         .Ticker        = "DmdTick_Match"
     End With
 
+    With CreateDmdSlide("status_report")
+        .Builder       = "DmdBuild_StatusReport"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("jess_dean_super_jackpot")
+        .Builder       = "DmdBuild_JessDeanSuperJackpot"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("jess_dean_complete")
+        .Builder       = "DmdBuild_JessDeanComplete"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("logan_totally_bashed")
+        .Builder       = "DmdBuild_LoganTotallyBashed"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("bonus_status")
+        .Builder       = "DmdBuild_BonusStatus"
+        .Ticker        = "DmdTick_BonusStatus"
+    End With
+
+    With CreateDmdSlide("shoot_scoop")
+        .Builder       = "DmdBuild_ShootScoop"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("loop_right_ramp")
+        .Builder       = "DmdBuild_LoopRightRamp"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("lit_return_lanes")
+        .Builder       = "DmdBuild_LitReturnLanes"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("complete_star_targets")
+        .Builder       = "DmdBuild_CompleteStarTargets"
+        .Ticker        = "DmdTick_Static"
+    End With
+
+    With CreateDmdSlide("sookie_status")
+        .Builder       = "DmdBuild_SookieStatus"
+        .Ticker        = "DmdTick_SookieStatus"
+    End With
+
     ' A LAYER over the mode panel: two portraits that slide in from the
     ' edges and sit on top of it, rather than replacing it. Played and
     ' removed like any other slide - .Action = "remove", an .Expire, or
