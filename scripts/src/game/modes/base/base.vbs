@@ -943,6 +943,10 @@ Sub CreateBaseMode()
                 .Slide = "welcome_to_gilmore_mansion"
                 .Action = "play"
             End With
+            With .EventName("welcome_to_lukes")
+                .Slide = "welcome_to_lukes"
+                .Action = "play"
+            End With
         End With
 
         With .WidgetPlayer()
@@ -961,11 +965,6 @@ Sub CreateBaseMode()
             End With
             With .EventName("ball_save_new_ball_saving_ball")
                 .Widget = "ball_save"
-                .Action = "play"
-                .Expire = 1.3
-            End With
-            With .EventName("welcome_to_lukes")
-                .Widget = "welcome_to_lukes"
                 .Action = "play"
                 .Expire = 1.3
             End With

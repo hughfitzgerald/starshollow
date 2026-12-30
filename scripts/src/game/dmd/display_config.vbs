@@ -354,6 +354,13 @@ Sub CreateFlexDmdDisplay()
         .Effect = "solid"
     End With
 
+    With CreateDmdSlide("welcome_to_lukes")
+        .Text = "WELCOME TO LUKES DINER"
+        .Image = "coffee.png"
+        .Hold = 3
+        .Effect = "solid"
+    End With
+
     With CreateDmdSlide("hurryup_achieved")
         .Text = "HURRY-UP BONUS (points:,)"
     End With
@@ -415,7 +422,6 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdWidget("team_dean")            : .Text = "TEAM DEAN"               : End With
     With CreateDmdWidget("jess_wins")            : .Text = "TEAM JESS WINS"          : End With
     With CreateDmdWidget("dean_wins")            : .Text = "TEAM DEAN WINS"          : End With
-    With CreateDmdWidget("welcome_to_lukes")     : .Text = "WELCOME TO LUKES"       : End With
 
     ' With CreateDmdWidget("insert_coins")         : .Text = "INSERT COINS" : End With
 
