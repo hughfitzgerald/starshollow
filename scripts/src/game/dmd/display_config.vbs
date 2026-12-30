@@ -84,6 +84,9 @@
 '   .Gif        animated file in StarsHollowDMD/; the scene is built for you
 '   .Image      still image, same - or, alongside .Text, a picture drawn
 '               at the left with the text fitted into the space beside it
+'   .ImageText  short caption (about 8 characters), centered on a black
+'               strip over the bottom of the .Image; needs .Image and
+'               .Text. Takes (name) tokens too
 '   .Text       literal text, with (name) tokens from the event's kwargs;
 '               (name:,) adds thousands commas to a number
 '   .Builder    Sub name, builds the scene once at Flex_Init
@@ -331,13 +334,17 @@ Sub CreateFlexDmdDisplay()
     End With
 
     With CreateDmdSlide("secret_skillshot_babette")
-        .Text = "SECRET SKILLSHOT: BABETTE " & Skillshot1Score
-        .Hold = 1.8
+        .Text = "SECRET SKILLSHOT"
+        .Image = "babette.png"
+        .ImageText = "BABETTE"
+        .Hold = 3
     End With
 
     With CreateDmdSlide("secret_skillshot_tom")
-        .Text = "SECRET SKILLSHOT: TOM " & Skillshot2Score
-        .Hold = 1.8
+        .Text = "SECRET SKILLSHOT"
+        .Image = "tom.png"
+        .ImageText = "TOM"
+        .Hold = 3
     End With
 
     With CreateDmdSlide("hurryup_achieved")

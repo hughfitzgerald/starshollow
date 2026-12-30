@@ -10,7 +10,7 @@
 ' Update DMDTimer_Timer Sub to allow DMD to update remaining balls and credit: find ("Ball") and ("Credit")
 '
 ' Commands :
-'	 DMDBigText "LAUNCH","",77,1  : display text instead of score : "text",image,frames(x17ms),effect  0=solid 1=blink
+'	 DMDBigText "LAUNCH","","",77,1  : display text instead of score : "text",image,imageText,frames(x17ms),effect  0=solid 1=blink
 '	DMDBGFlash=15 : will light up background with new image for xx frames
 '	DMDFire=Flexframe+50  : will animate the font for 50 frames
 '
@@ -263,8 +263,12 @@ Dim DMDBigTextGroup
 ' an image, it sits at the left and the text is fitted into the 100
 ' pixels to its right; without one the text gets the whole DMD.
 '
+' imageText is a short caption, or "" for none. It needs an image: it is
+' drawn in smallFont, centered on a black strip across the image's bottom
+' rows. The strip is 32 pixels wide, so about 8 characters fit.
+'
 ' Time is in frames (x17ms), as in the header; 0 or less means 2s.
-Sub DMDBigText(text,image,Time,effect)
+Sub DMDBigText(text,image,imageText,Time,effect)
 	' If UseFlexDMD = 0 Then Exit Sub
 	' DMDTextOnScore = text
 	' DMDTextDisplayTime = FLEXframe + Time
@@ -274,10 +278,28 @@ Sub DMDBigText(text,image,Time,effect)
     Set jp = FlexDMD.NewGroup("Jackpot")
     jp.SetSize 128, 32
     jp.ClearBackground = True
-    Dim lbl, font, shown, frame
+    Dim lbl, font, shown, frame, captionBox, strip, caption
     shown = text
     If image <> "" Then
         jp.AddActor FlexDMD.NewImage("Image", image)
+        If imageText <> "" Then
+            ' A Frame can't hold other actors, so the strip and the
+            ' caption share a group, and the caption aligns to that.
+            Set captionBox = FlexDMD.NewGroup("ImageTextBox")
+            captionBox.SetBounds 3, 25, 32, 7
+            jp.AddActor captionBox
+            Set strip = FlexDMD.NewFrame("ImageTextBG")
+            strip.SetBounds -3, 0, 32, 7
+            strip.Fill = True
+            strip.Thickness = 0
+            strip.FillColor = RGB(0, 0, 0)
+            captionBox.AddActor strip
+            Set caption = FlexDMD.NewLabel("ImageText", smallFont, imageText)
+            caption.AutoPack = False
+            caption.FillParent = True
+            caption.Alignment = FlexDMD_Align_Bottom
+            captionBox.AddActor caption
+        End If
         Set frame = FlexDMD.NewGroup("TextFrame")
         frame.SetBounds DMDBigTextImageInset, 0, 128 - DMDBigTextImageInset, 32
         jp.AddActor frame
@@ -293,7 +315,9 @@ Sub DMDBigText(text,image,Time,effect)
     frame.AddActor lbl
     If effect = 1 Then
         Set af = lbl.ActionFactory
-        lbl.AddAction af.Blink(0.15, 0.1, 6)
+        ' -1 = blink until the text is removed. A Blink with a count
+        ' ends on a hide, leaving the text off for the rest of the hold.
+        lbl.AddAction af.Blink(0.15, 0.1, -1)
     End If
     ' Show the scene on top of the stage, then remove it after Time
     Dim secs : secs = Time * 0.017
