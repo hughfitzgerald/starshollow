@@ -933,22 +933,23 @@ Sub CreateBaseMode()
                 .Slide = "skillshot"
                 .Action = "play"
                 ' Lift it above the character slides (characters mode, 230) (B22)
-                .Priority = 200
+                .Priority = 201
                 ' .Expire = 1.3
             End With
             With .EventName("secret_skillshot_callout_1")
                 .Slide = "secret_skillshot_babette"
                 .Action = "play"
-                .Priority = 200
+                .Priority = 201
             End With
             With .EventName("secret_skillshot_callout_2")
                 .Slide = "secret_skillshot_tom"
                 .Action = "play"
-                .Priority = 200
+                .Priority = 201
             End With
             With .EventName("welcome_to_gilmore_mansion")
                 .Slide = "welcome_to_gilmore_mansion"
                 .Action = "play"
+                .Priority = 200
             End With
             With .EventName("welcome_to_lukes")
                 .Slide = "welcome_to_lukes"
