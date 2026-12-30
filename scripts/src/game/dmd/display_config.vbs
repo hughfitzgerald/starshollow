@@ -350,14 +350,14 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdSlide("welcome_to_gilmore_mansion")
         .Text = "WELCOME TO GILMORE MANSION"
         .Image = "mansion.png"
-        .Hold = 3
+        .Hold = 2
         .Effect = "solid"
     End With
 
     With CreateDmdSlide("welcome_to_lukes")
         .Text = "WELCOME TO LUKES DINER"
         .Image = "coffee.png"
-        .Hold = 3
+        .Hold = 2
         .Effect = "solid"
     End With
 
