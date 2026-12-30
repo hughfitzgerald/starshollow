@@ -9,7 +9,7 @@ How to prepare a Visual Pinball X table for baking with **VPX Light Mapper (VLM)
 
 > **Source versions checked for this guide (30 Nov 2026)**
 > - `vbousquet/vpx_lightmapper` @ `7c3ca5e` (17 Oct 2026). Add-on version **3.0.21**. Its `bl_info` says it supports Blender **4.5–5.2**. **Blender 5.3 is not declared**, so treat 5.3 as untested (§9).
-> - **Installed on Stephen's Mac since 1 Dec 2026: the `perf-prs` build**, `~/code/vpx_lightmapper` branch `perf-prs` (symlinked into Blender's add-ons): `7c3ca5e` plus the open PRs #55 (reach skip), #54 (joined unwrapped bakes + bake crop), #45 (per-light AOI radius), #44 (AREA-light AOI) and #46 (influence first). #46 conflicts with #54 and was ported by hand onto #54's bake loop; it is the one piece nobody upstream has run. Every option is a scene or light custom property, set by prep (§2.5).
+> - **Installed on Stephen's Mac since 1 Dec 2026: the `perf-prs` build**, `~/code/vpx_lightmapper` branch `perf-prs` (symlinked into Blender's add-ons): `7c3ca5e` plus the open PRs #55 (reach skip), #54 (joined unwrapped bakes + bake crop), #45 (per-light AOI radius), #44 (AREA-light AOI) and #46 (influence first). #46 conflicts with #54 and was ported by hand onto #54's bake loop; it is the one piece nobody upstream has run. It also carries our own patches (listed in `VLM_UPSTREAM_ISSUES.md`) and, since `8595bab` (30 Dec 2026), `vlm_cut_threshold` and `vlm_lightmap_gain`. Every option is a scene or light custom property, set by prep (§2.5).
 > - `vpinball/vpinball` @ `1a2196c` (30 Nov 2026): `docs/VPZ File Format.md`, `src/utils/JSONSerializer.cpp`, `src/core/AppCommands.cpp`, `src/parts/primitive.cpp`, `src/renderer/Texture.cpp`.
 > - `hughfitzgerald/starshollow` @ `5d3190b` (30 Nov 2026).
 > - Beat the Clock: `beattheclock_100.blend`, inspected live in Blender 5.3.0.
@@ -171,6 +171,7 @@ Consequences:
   | `vlm_crop_bake` | #54 | on | on | Crops unwrapped lightmap bakes to the faces the scenario's lights reach. |
   | `vlm_influence_first` | #46 | off | on | One proxy render per batch decides which (unwrapped part, insert scenario) bakes would be black; those are skipped and write no file. Decisions are cached in `Influence First.json` in the Renders folder. |
   | `vlm_area_aoi` | #44 | off | **off** | Automatic AOI for every AREA light. It would size the 0.0785 W disks at ~35 in, most of the table; `vlm_aoi_radius_in` is used instead. |
+  | `vlm_cut_threshold` | ours | 0.1 | **0.02** | Longest edge, as a fraction of the render height, before the Meshes step cuts it. Unlit lightmap faces are dropped a whole triangle at a time, so shorter edges leave less unlit area to draw. On the same renders, lightmap area in playfields / triangles: 0.1 → 24.2 / 1.56M, 0.05 → 17.9 / 1.58M, 0.02 → 13.7 / 1.70M (VPW's tables: 28–35). The 30 Dec bake came to 13.0 / 1.61M. Reuses the renders; Meshes, Nestmaps and Export run again. |
 
   Prep checks which of these the installed add-on actually has and writes a WARNING to `blender-report.md` for any missing one. A skipped (part, scenario) pair produces no `LM_` part; finish only writes `VLM_Add` for `BL_` arrays that exist, so that is safe. **[pipeline]**
 - The cache lives in `<blend> - Bakes/`. The **Clear Entire Batch** button (VLM panel) now wipes Groups, Renders, Meshes, Nestmaps, Export and the checkpoint state in one go. **Reset Batch State** clears checkpoints but keeps cached files.
@@ -405,6 +406,8 @@ Both lights are **parented to the insert body**, both have **`vpx_object = "lNN"
 Recommendation: turn Mesh **and** Transform import **off on both** lights (§2.4). Beat the Clock leaves them on for the POINT, which only works as long as nobody runs Update with that light classified a different way.
 
 The AREA light under the clear plastic produces the lit body of the insert. The coloured POINT on top adds the glow spilling onto the playfield and ball. Both bake into one lightmap per VPX light.
+
+**Making one insert brighter. [pipeline]** Raising its energy hardly works: Cycles' indirect clamp (10) already caps what is seen through the plastic (l7: 3× the energy gave 1.16× the brightness; unclamped it would be 3×). `insert.lightmap_gain` (`{'^l[7-9]$': 2.0}`) sets `vlm_lightmap_gain` on both of the insert's lights, and the add-on multiplies their lightmaps when it copies the renders to the nestmaps. No re-render: Meshes, Nestmaps and Export are enough.
 
 **Render cost:** every insert scenario renders full frame, because AREA lights have no AOI (§2.5). Beat the Clock accepted this at render height 4096 with 72 inserts.
 
@@ -649,6 +652,8 @@ Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev
 
    The pipeline applies these on the first import only (`initial_settings` in the spec).
 
+**Normals. [pipeline]** On Blender 4.1+ the importer drops VPX's normals, so every imported primitive bakes faceted (`VLM_UPSTREAM_ISSUES.md` #21). Prep's `restore_primitive_normals()` puts them back from the pack's meshes after every Update, matched by position and nearest face normal so hard edges stay hard. `check_primitive_normals()` reports any that a later step lost. `Scoop` is always listed as skipped: its mesh comes from the parts library.
+
 ### 5.2 Organise collections
 
 - Rename the light collections short: `All Lights` → split into `GI`, `L`, `FL` (each **Split**).
@@ -681,7 +686,9 @@ For any **bulb** light with a `surface` that you do bake:
 
 **GI**
 - Energy from import = 0.1349 × intensity W. Beat the Clock uses 0.2 W.
-- **[pipeline]** `gi.energy_mult` scales single GI lights (regex on the name). Stars Hollow's sling and inlane GI (gi015–gi022) is at 0.45×: next to the bright pink art it made flat, saturated pools. GI radius 11 mm: at 5.4 mm the posts threw hard, spiky shadows across the lower playfield.
+- **[pipeline]** `gi.energy_mult` scales single GI lights (regex on the name). Stars Hollow's sling and inlane GI (gi015–gi022) is at 0.45×: next to the bright pink art it made flat, saturated pools. GI radius 11 mm: at 5.4 mm the posts threw hard, spiky shadows across the lower playfield. The bonus lane guides' GI (gi006–gi009) is at 0.3× so the lit bonus inserts stand out (30 Dec 2026).
+- **[pipeline] A GI light's sphere can show as a white disc.** The 22 mm sphere is hidden from the camera, but not from glossy or transmission rays, so it showed through the clear ramp and mirrored in the playfield at gi058. Adding a bulb mesh doesn't cover it, and hiding it from transmission leaves the reflection. `gi.radius_by_light` makes single lights bulb-sized (gi058: 4.5 mm), which reads as a lit bulb. The lane guides show the same discs and were left alone.
+- **[pipeline] Boxed-in bulbs.** `gi.boxed_in` reports the share of each GI light's rays blocked within 16 mm (`blender-report.md`) and warns from 60%. It never moves a light. It found the right sling rubber running through gi015 (83%); the light moved in the pack to (686, 1537), now 21%, like its left twin gi022. gi011 (60%) sits inside the Mansion on purpose.
 - Add a Blackbody node (2700 K) for colour, with base colour white. **Or bake GI white and colour it in VPX** (Stars Hollow since 2 Dec 2026, below).
 - **[pipeline] White-baked GI.** `gi.white_bake` gives each GI light a plain white emission and *RGB Led*; finish binds it with VLM_Sync mode 1, so the lightmaps take GLF's GI colour and GI colour can change without a re-bake. **VPX multiplies a lightmap by its `Color` bytes / 255 as linear values, with no sRGB decode** **[code: `utils/color.h` `convertColor`, `primitive.cpp` ~L1021]**. So a colour byte string means something cooler than its sRGB reading: GLF's `GIColor2700k` = `ffa957` (the sRGB of 2700 K) tints like a **~4000 K** light. Cycles' Blackbody output has luminance 1 (measured); normalised to max channel 1 it gives the VPX bytes for a temperature: 2700 K `ff6a19`, 3000 K `ff7a27`, 3200 K `ff8331`, 3500 K `ff9242`, 4000 K `ffa760`. Prep divides the bake energy by the luminance of the play colour read the VPX way (`gi.play_color_const`, resolved from `scripts/src` by derive; `ffa957`: ×1.406), so in play the GI is as bright as `energy_w` of luminance-1 light, the brightness Combo C was tuned at. Look-dev shows white GI in the play colour (`gi_color` / `gi_kelvin` preview other play colours at the same luminance). This also applies to unbaked VPX lights: `ffa957` on a VPX light is ~4000 K there too.
 - Real bulbs: append `Bulb.R555` from `pinball-parts-main/Bulbs/Bulbs.blend` (real scale ≈10×10×23 mm) and place linked duplicates at each GI light in `Parts`. Origin and rotation alignment are **unverified**; check one first.
@@ -717,7 +724,7 @@ For any **bulb** light with a `surface` that you do bake:
 2. Set the `Playfield` bake collection to **non-opaque**.
 3. Duplicate the playfield as `Playfield.Mask`, 0.1 mm below it, with a camera-only holdout material. Put it in an excluded collection and set it as the playfield's **Bake Mask**.
 4. Add an **Indirect only** light-stopper box under the playfield.
-5. Render: Film Transparent + Transparent Glass, roughness threshold 1.0, transparent bounces 16 (VPW: 16–32; 8 vs 32 made no difference on Stars Hollow, 16 is headroom).
+5. Render: Film Transparent + Transparent Glass, roughness threshold 1.0, transparent bounces 16 (VPW: 16–32; 8 vs 32 made no difference on Stars Hollow, 16 is headroom; 16 vs 32 checked again on 30 Dec 2026 with the 2 mm ramp shells: no visible difference).
 6. **No pure black in the playfield art [pipeline].** Black bounces no light, and VLM prunes lightmaps whose influence is under its threshold. `playfield.black_floor_srgb: 17` (#111111, the VPW minimum) lifts the material's base colour with a Lighten mix.
 
 ### 5.8 Materials
@@ -770,6 +777,8 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
 - **Variant knobs** (temporary; everything is restored after the render): `world_diffuse`, `world_strength`, `gi_mult`, `gi_mult_re` (`{regex: x}`), `gi_kelvin`, `insert_mult`, `flasher_mult`, `plastic_translucency`.
 - **Output:** `build/vlm/lookdev/<tag>/<scene>.png`. 128 spp at 2000 px tall, denoised: 15–21 s per scene, ~90 s per set. 32 spp draft: ~5 s.
 - Nothing in the scene or the bake setup changes, and it refuses to run while a render or bake is running.
+- **Comparing light levels without rendering:** each scenario has its own render, so add up the last bake's EXRs instead (world × room level + each light × its colour bytes / 255), per render group, then tone map. That shows what the bake shows, from the bake camera, which a look-dev render from another angle doesn't (inserts look different at a slant). Used for the bonus lanes on 30 Dec 2026; use the pack's `tonemapper` (AgX), not Reinhard as that round did.
+- **Own test scripts:** loop over `list(collection.all_objects)` when setting `hide_render`. Looping over `all_objects` directly skips most of the objects, so "off" lights stay on.
 - Once a variant wins, put its values into `spec.yaml`, run derive → prep, and clear renders as §A.3 says (a world change needs a full re-render).
 
 **2 Dec 2026 round** (top-down, GI + inserts): room fill was the only knob that fixed the dark upper playfield; raising GI or sling GI brightened only the lower half; 3500K vs 2700K was subtle; plastic translucency 0.6 barely showed from above. The pick ("Combo C"): `diffuse_strength` 0.30, GI 0.39 W at 3200K, slings 0.45×. The red/blue backboard flashers (`bbl`/`bsl`) still flood the top corners, and the slings may be slightly hot.
@@ -779,7 +788,7 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
 ### ▶ Stars Hollow — Phase B
 
 - **Light collections:**
-  - `GI`: `gi006`–`gi027`, `gi050`.
+  - `GI`: `gi006`–`gi027`, `gi050`, `gi053`–`gi058`.
   - `L`: the 46 insert lights.
   - `FL`: `FL1`–`FL5`, `bbl1/5`, `bsl1/5`.
 - **Delete these lights:** `f_FL1_`–`f_FL5_`, `bumperhighlight1/5`, `Flasherbloom4`, all 33 `LM_*` flasher lights, `bg_flash_*`, `bg_logo`.
@@ -809,6 +818,8 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
    - Or use **Clear Entire Batch**.
 
 **Timing reference:** a 25% bake on an M3 Max took ~24–33 min, mostly render. Paired inserts render full frame (§2.5).
+
+**Full bake, 30 Dec 2026:** 6 h 44 min after *Clear Entire Batch* (render 6 h 26 min, meshes 5 min, nestmaps 10 min, export 1 min).
 
 **Where the time went (1 Dec 2026, stock 3.0.21).** Preview bake (87 scenarios, 730×1504): camera groups 3 min, unwrapped bakes ~11 min (4 parts × 87 scenarios, ~2.7 s fixed cost per bake call), meshes 2 min, nest 5 min. 100% bake (79 scenarios, 2 spinners unwrapped): render 2 h 28 min, of which ~60 min camera passes (30–60 s per pass of 11 scenarios) and **~80 min in five 15–17 min stalls** (one pass in group 2, the single `L-l9` render of group 9, SpinL `FL-bbl5` / `L-l24`, SpinR `FL-bbl5`). The same bakes took seconds at preview size, so the stalls are not render cost. Unexplained so far: check for macOS sleep / App Nap (`caffeinate -dims`), Metal kernel recompiles (Preferences → System → Cycles kernel optimization) and swap, and `sample Blender 10` during one.
 

@@ -153,3 +153,10 @@ Checked against `vpx_lightmapper` @ `7c3ca5e` (add-on 3.0.21) and `vpinball` @ `
 - **Symptom.** Stars Hollow, 26 Dec 2026: the clear and pink ramps' bevels were in the exported meshes but not in their baked textures (same for the shaped rails and the left spinner's cut-out). No error.
 - **Code.** `vlm_render_baker.py`, `use_bake` parts: `context.temp_override(active_object=dup, selected_objects=[dup])` around `bpy.ops.object.modifier_apply`. That operator acts on the context's `object`, which the override leaves alone, so it returns `{'CANCELLED'}` (no exception, nothing logged), or applies the modifier to whatever object is active. The loop also walks `dup.modifiers` while removing from it.
 - **Fix.** Add `object=dup, selected_editable_objects=[dup]`, loop over `list(dup.modifiers)`, and log anything that doesn't return `{'FINISHED'}`. Patched in the perf-prs build.
+
+## 21. Imported primitives lose VPX's normals (faceted shading)
+
+- **Symptom.** Every mesh primitive imported on Blender 5.x is flat-shaded: 0% smooth faces, no custom normals. Screws, nuts, posts, the gazebo and the mug baked with visible facets.
+- **Code.** `vlm_import.py`: `mesh.use_auto_smooth` and `normals_split_custom_set_from_vertices(normals)` run only `if bpy.app.version < (4, 1, 0)`, and `from_pydata()` leaves faces flat. The bmesh merge / dissolve after it would drop custom normals anyway.
+- **Fix.** Set the normals on 4.1+ too, after the merge.
+- **Workaround.** `restore_primitive_normals()` in prep puts them back from the pack's meshes after every Update.
