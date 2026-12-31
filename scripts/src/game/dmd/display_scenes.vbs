@@ -1128,6 +1128,20 @@ Sub DmdBuild_CompleteStarTargets(entry)
     DmdBuild_TwoLine entry, "COMPLETE STAR TARGETS", mediumFont, "FOR HURRY-UP", mediumFont, border
 End Sub
 
+' N more captive ball shots / lite multiball
+
+Sub DmdBuild_CaptiveBallShots(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_CaptiveBallShots(entry)
+    Dim shots_remaining
+    shots_remaining = FlexDmd_Kwarg(entry.Kwargs(), "shots_remaining", 0)
+    DmdTick_TwoLine entry, shots_remaining & " MORE LOGAN HITS", "TO LITE MULTIBALL"
+End Sub
+
 Sub DmdBuild_SookieStatus(entry)
     Dim border
     border = True
@@ -1192,16 +1206,14 @@ Sub DmdTick_ParisStatus(entry)
     end if
 End Sub
 
-' shoot scoop / to start modes
-' loop right ramp 4x / lites extra ball
-' lit return lanes / lite mystery
-' complete star targets / for hurry-up
-' N more captive ball shots / lite multiball
-' sookie level N / M spinners to advance
-' kirk level N / M bumpers to advance
-' lane level N / M slings to advance
-' paris level N / M ramps to advance
+Sub DmdBuild_StatusCreditsBall(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
 
-' credits/ball
-
-' then every high score/grand champion slide from attract
+Sub DmdTick_StatusCreditsBall(entry)
+    Dim credits
+    credits = FlexDmd_Kwarg(entry.Kwargs(), "credits", 0)
+    DmdTick_TwoLine entry, "BALL " & GetPlayerState("ball"), glf_machine_vars("credits_string").GetValue()
+End Sub

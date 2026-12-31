@@ -337,6 +337,11 @@ Sub CreateFlexDmdDisplay()
         .Ticker        = "DmdTick_Static"
     End With
 
+    With CreateDmdSlide("captive_ball_shots")
+        .Builder       = "DmdBuild_CaptiveBallShots"
+        .Ticker        = "DmdTick_CaptiveBallShots"
+    End With
+
     With CreateDmdSlide("sookie_status")
         .Builder       = "DmdBuild_SookieStatus"
         .Ticker        = "DmdTick_SookieStatus"
@@ -355,6 +360,11 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdSlide("paris_status")
         .Builder       = "DmdBuild_ParisStatus"
         .Ticker        = "DmdTick_ParisStatus"
+    End With
+
+    With CreateDmdSlide("status_credits_ball")
+        .Builder       = "DmdBuild_StatusCreditsBall"
+        .Ticker        = "DmdTick_StatusCreditsBall"
     End With
 
     ' A LAYER over the mode panel: two portraits that slide in from the
