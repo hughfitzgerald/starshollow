@@ -1,4 +1,4 @@
-' GLF build: hughfitzgerald/vpx-glf starshollow @ d1a7e47 (2026-12-31). Do not edit; see FORK.md in that repo.
+' GLF build: hughfitzgerald/vpx-glf starshollow @ 44710de (2026-12-31). Do not edit; see FORK.md in that repo.
 ' VPX BCP script API v1, compatibility release 1.0.0.
 ' Standalone client extracted from GLF at 4f7719f; no GLF runtime required.
 ' Message serialization and cache behavior intentionally match that baseline.
@@ -893,8 +893,13 @@ Public Sub Glf_Init(ByRef table)
 							End If
 						Next
 					End If
-					cached_show = Glf_ConvertShow(state.Show, mergedTokens)
-					glf_cached_shows.Add mode.name & "_" & x & "_" & mode_shot.Name & "_" & state.Key & "_" & mode_shot.InternalCacheId & "_" & state.InternalCacheId, cached_show
+					If IsNull(state.Show) Then
+						' As in MPF, a state does not need a show
+						glf_debugLog.WriteToLog "Init", mode_shot.Name & ": profile " & mode_shot.Profile & " state " & shot_profile.StateName(x) & " has no show"
+					Else
+						cached_show = Glf_ConvertShow(state.Show, mergedTokens)
+						glf_cached_shows.Add mode.name & "_" & x & "_" & mode_shot.Name & "_" & state.Key & "_" & mode_shot.InternalCacheId & "_" & state.InternalCacheId, cached_show
+					End If
 				Next
 			Next
 		End If
@@ -2710,10 +2715,25 @@ Function GlfKwargs()
 	Set GlfKwargs = CreateObject("Scripting.Dictionary")
 End Function
 
+' Whether an event carries named values. Switch events carry a ball, and some
+' others a plain value. TypeName would say, but on a dictionary it can crash the
+' VBScript engine VPX uses on macOS and Linux.
+Function Glf_IsKwargs(kwargs)
+	Glf_IsKwargs = False
+	If Not IsObject(kwargs) Then Exit Function
+	Dim found
+	On Error Resume Next
+	Err.Clear
+	found = kwargs.Exists("")
+	Glf_IsKwargs = (Err.Number = 0)
+	Err.Clear
+	On Error GoTo 0
+End Function
+
 Function Glf_ConvertShow(show, tokens)
 
 	Dim showStep, light, lightsCount, x,tagLight, tagLights, lightParts, token, stepIdx
-	Dim newShow, lightsInShow
+	Dim newShow, lightsInShow, stepLights
 	Set lightsInShow = CreateObject("Scripting.Dictionary")
 
 	ReDim newShow(UBound(show.Steps().Keys()))
@@ -2733,8 +2753,9 @@ Function Glf_ConvertShow(show, tokens)
 			Next 
 		End If
 
+		stepLights = Glf_LightsWithTokens(show.Name, showStep.Lights, tokens)
 		lightsCount = 0 
-		For Each light in showStep.Lights
+		For Each light in stepLights
 			lightParts = Split(light, "|")
 			If IsArray(lightParts) Then
 				token = Glf_IsToken(lightParts(0))
@@ -2761,7 +2782,7 @@ Function Glf_ConvertShow(show, tokens)
 		Dim seqArray
 		ReDim seqArray(lightsCount-1)
 		x=0
-		For Each light in showStep.Lights
+		For Each light in stepLights
 			lightParts = Split(light, "|")
 			Dim lightColor : lightColor = ""
 			Dim fadeMs : fadeMs = ""
@@ -2916,6 +2937,38 @@ Function Glf_ConvertShow(show, tokens)
 		stepIdx = stepIdx + 1
 	Next
 	Glf_ConvertShow = Array(newShow, lightsInShow)
+End Function
+
+' The lights of a show step, without those whose light or color is a token that
+' was not supplied. As in MPF, they show nothing.
+Private Function Glf_LightsWithTokens(show_name, lights, tokens)
+	Dim light, lightParts, token, i, found, supplied, count
+	Dim result : result = Array()
+	count = 0
+	For Each light in lights
+		lightParts = Split(light, "|")
+		found = True
+		For i = 0 To UBound(lightParts)
+			' Part 0 is the light and part 2 the color. The others may be left out.
+			If i = 0 Or i = 2 Then
+				token = Glf_IsToken(lightParts(i))
+				If Not IsNull(token) Then
+					supplied = False
+					If IsObject(tokens) Then supplied = tokens.Exists(token)
+					If Not supplied Then
+						found = False
+						glf_debugLog.WriteToLog "Convert Show", show_name & ": token (" & token & ") not supplied, skipping " & light
+					End If
+				End If
+			End If
+		Next
+		If found Then
+			ReDim Preserve result(count)
+			result(count) = light
+			count = count + 1
+		End If
+	Next
+	Glf_LightsWithTokens = result
 End Function
 
 Private Function Glf_IsToken(mainString)
@@ -3090,7 +3143,7 @@ End Function
 
 With CreateGlfShow("on")
 	With .AddStep(Null, Null, -1)
-		.Lights = Array("(lights)|100")
+		.Lights = Array("(lights)|100|ffffff")
 	End With
 End With
 
@@ -3102,7 +3155,7 @@ End With
 
 With CreateGlfShow("flash")
 	With .AddStep(Null, Null, 1)
-		.Lights = Array("(lights)|100")
+		.Lights = Array("(lights)|100|ffffff")
 	End With
 	With .AddStep(Null, Null, 1)
 		.Lights = Array("(lights)|100|000000")
@@ -3590,8 +3643,17 @@ Class GlfVpxBcpController
         If m_connected Then m_bcpController.StopSound sound
     End Sub
 
-    Public Sub PlayWidget(widget, context, calling_context, priorty, expire)
-        If m_connected Then m_bcpController.PlayWidget widget, Replace(context, "mode_", ""), calling_context, priorty, expire
+    Public Sub PlayWidget(widget, context, calling_context, priorty, expire, action, kwargs)
+        If m_connected = False Then Exit Sub
+        Dim kwargs_json : kwargs_json = Glf_BcpKwargsJson(kwargs)
+        If action = "play" And kwargs_json = "" Then
+            m_bcpController.PlayWidget widget, Replace(context, "mode_", ""), calling_context, priorty, expire
+            Exit Sub
+        End If
+        ' Script API v1 of the client can only play a widget, without values, so this message is built here.
+        Dim expire_json : expire_json = "null"
+        If Not IsEmpty(expire) Then expire_json = Glf_BcpJsonValue(expire)
+        m_bcpController.Send "trigger?json={""name"": ""widgets_play"", ""settings"": {""" & widget & """: {""action"": """ & action & """, ""expire"": " & expire_json & ", ""x"": 0, ""y"": 0}}, ""context"": """ & Replace(context, "mode_", "") & """, ""calling_context"": """ & calling_context & """, ""priority"": " & priorty & kwargs_json & "}"
     End Sub
 
     Public Sub SlidesClear(context)
@@ -3630,6 +3692,48 @@ Class GlfVpxBcpController
         End If
     End Sub
 End Class
+
+' The values of an event as further members of a JSON message, each with a comma in
+' front. Leaves out what JSON cannot hold and the names the message itself uses.
+Function Glf_BcpKwargsJson(kwargs)
+    Dim key, value
+    Glf_BcpKwargsJson = ""
+    If Not Glf_IsKwargs(kwargs) Then Exit Function
+    Dim json : json = ""
+    For Each key In kwargs.Keys
+        Select Case key
+            Case "name", "settings", "context", "calling_context", "priority"
+            Case Else
+                If Not IsObject(kwargs(key)) Then
+                    value = Glf_BcpJsonValue(kwargs(key))
+                    If value <> "" Then json = json & ", """ & key & """: " & value
+                End If
+        End Select
+    Next
+    Glf_BcpKwargsJson = json
+End Function
+
+' Empty string for a value that JSON cannot hold
+Function Glf_BcpJsonValue(value)
+    Select Case VarType(value)
+        Case vbByte, vbInteger, vbLong, vbSingle, vbDouble, vbCurrency
+            ' CStr writes the decimal sign of the user's locale
+            Glf_BcpJsonValue = Replace(CStr(value), ",", ".")
+        Case vbBoolean
+            If value Then : Glf_BcpJsonValue = "true" : Else : Glf_BcpJsonValue = "false" : End If
+        Case vbEmpty, vbNull
+            Glf_BcpJsonValue = "null"
+        Case vbString
+            Dim text : text = Replace(value, "\", "\\")
+            text = Replace(text, """", "\""")
+            text = Replace(text, vbCr, "\r")
+            text = Replace(text, vbLf, "\n")
+            text = Replace(text, vbTab, "\t")
+            Glf_BcpJsonValue = """" & text & """"
+        Case Else
+            Glf_BcpJsonValue = ""
+    End Select
+End Function
 
 Sub Glf_BcpSendPlayerVar(args)
     If useBcp=False Then
@@ -8525,6 +8629,8 @@ Class GlfLightPlayer
     Private m_priority
     Private m_mode
     Private m_events
+    Private m_eventValues
+    Private m_light_events
     Private m_debug
     Private m_name
     Private m_value
@@ -8534,11 +8640,14 @@ Class GlfLightPlayer
     
     Public Property Get EventNames() : EventNames = m_events.Keys() : End Property    
     Public Property Get EventName(name)
-        If m_events.Exists(name) Then
-            Set EventName = m_events(name)
+        If m_eventValues.Exists(name) Then
+            Set EventName = m_eventValues(name)
         Else
+            Dim raw_name : raw_name = name
+            Dim newEvent : Set newEvent = (new GlfEvent)(raw_name)
+            m_events.Add newEvent.Raw, newEvent
             Dim new_event : Set new_event = (new GlfLightPlayerEventItem)()
-            m_events.Add name, new_event
+            m_eventValues.Add newEvent.Raw, new_event
             Set EventName = new_event
         End If
     End Property
@@ -8556,6 +8665,8 @@ Class GlfLightPlayer
         m_mode = mode.Name
         m_priority = mode.Priority
         Set m_events = CreateObject("Scripting.Dictionary")
+        Set m_eventValues = CreateObject("Scripting.Dictionary")
+        Set m_light_events = CreateObject("Scripting.Dictionary")
         
         Set m_base_device = (new GlfBaseModeDevice)(mode, "light_player", Me)
         Set Init = Me
@@ -8565,16 +8676,17 @@ Class GlfLightPlayer
         Dim evt
         For Each evt In m_events.Keys()
             Log "Adding Event Listener for event: " & evt
-            AddPinEventListener evt, m_mode & "_light_player_play", "LightPlayerEventHandler", m_priority, Array("play", Me, m_events(evt), evt)
+            AddPinEventListener m_events(evt).EventName, m_mode & "_" & evt & "_light_player_play", "LightPlayerEventHandler", m_priority+m_events(evt).Priority, Array("play", Me, m_eventValues(evt), evt)
         Next
     End Sub
 
     Public Sub Deactivate()
         Dim evt
         For Each evt In m_events.Keys()
-            RemovePinEventListener evt, m_mode & "_light_player_play"
-            PlayOff evt, m_events(evt)
+            RemovePinEventListener m_events(evt).EventName, m_mode & "_" & evt & "_light_player_play"
+            PlayOff evt, m_eventValues(evt)
         Next
+        m_light_events.RemoveAll
     End Sub
 
     Public Sub ReloadLights()
@@ -8584,8 +8696,8 @@ Class GlfLightPlayer
             Dim lightName, light,lightsCount,x,tagLight, tagLights
             'First get light counts
             lightsCount = 0
-            For Each lightName in m_events(evt).LightNames
-                Set light = m_events(evt).Lights(lightName)
+            For Each lightName in m_eventValues(evt).LightNames
+                Set light = m_eventValues(evt).Lights(lightName)
                 If Not glf_lightNames.Exists(lightName) Then
                     tagLights = glf_lightTags("T_"&lightName).Keys()
                     Log "Tag Lights: " & Join(tagLights)
@@ -8601,8 +8713,8 @@ Class GlfLightPlayer
             ReDim seqArray(lightsCount-1)
             x=0
             'Build Seq
-            For Each lightName in m_events(evt).LightNames
-                Set light = m_events(evt).Lights(lightName)
+            For Each lightName in m_eventValues(evt).LightNames
+                Set light = m_eventValues(evt).Lights(lightName)
 
                 If Not glf_lightNames.Exists(lightName) Then
                     tagLights = glf_lightTags("T_"&lightName).Keys()
@@ -8616,12 +8728,43 @@ Class GlfLightPlayer
                 End If
             Next
             Log "Light List: " & Join(seqArray)
-            m_events(evt).LightSeq = seqArray
+            m_eventValues(evt).LightSeq = seqArray
         Next   
     End Sub
 
     Public Sub Play(evt, lights)
+        If m_events(evt).Evaluate() = False Then
+            Exit Sub
+        End If
+
+        ' As in MPF, a light holds one color per light player: this event replaces
+        ' (or, with the color "stop", removes) what another event of the player set.
+        Dim light, lightName, taken_over
+        Set taken_over = CreateObject("Scripting.Dictionary")
+        For Each light In lights.LightSeq
+            lightName = Split(light, "|")(0)
+            If m_light_events.Exists(lightName) Then
+                If m_light_events(lightName) <> evt Then
+                    glf_lightStacks(lightName).PopByKey m_name & "_" & m_light_events(lightName)
+                    taken_over(lightName) = True
+                End If
+            End If
+            m_light_events(lightName) = evt
+        Next
+
         LightPlayerCallbackHandler evt, Array(lights.LightSeq), m_name, m_priority, True, 1, Empty
+
+        ' The handler compares with a stack that has already lost the old color, so
+        ' it can miss that the light itself still shows it.
+        Dim lightStack
+        For Each lightName In taken_over.Keys()
+            Set lightStack = glf_lightStacks(lightName)
+            If lightStack.IsEmpty() Then
+                Glf_SetLight lightName, "000000"
+            Else
+                Glf_SetLight lightName, lightStack.Peek()("Color")
+            End If
+        Next
     End Sub
 
     Public Sub PlayOff(evt, lights)
@@ -8640,7 +8783,7 @@ Class GlfLightPlayer
         If UBound(m_events.Keys) > -1 Then
             For Each key in m_events.keys
                 yaml = yaml & "  " & key & ": " & vbCrLf
-                yaml = yaml & m_events(key).ToYaml()
+                yaml = yaml & m_eventValues(key).ToYaml()
             Next
         End If
         ToYaml = yaml
@@ -8846,7 +8989,12 @@ Function LightPlayerCallbackHandler(key, lights, mode, priority, play, speed, co
 End Function
 
 Function LightPlayerEventHandler(args)
-    Dim ownProps : ownProps = args(0)
+    Dim ownProps, kwargs : ownProps = args(0)
+    If IsObject(args(1)) Then
+        Set kwargs = args(1)
+    Else
+        kwargs = args(1) 
+    End If
     Dim evt : evt = ownProps(0)
     Dim LightPlayer : Set LightPlayer = ownProps(1)
     Select Case evt
@@ -8857,7 +9005,11 @@ Function LightPlayerEventHandler(args)
         Case "play"
             LightPlayer.Play ownProps(3), ownProps(2)
     End Select
-    LightPlayerEventHandler = Null
+    If IsObject(args(1)) Then
+        Set LightPlayerEventHandler = kwargs
+    Else
+        LightPlayerEventHandler = kwargs
+    End If
 End Function
 
 Class GlfLightStack
@@ -13353,7 +13505,9 @@ Class GlfShotProfile
         For Each evt in m_states.Keys
             Set state = StateForIndex(x)
             yaml = yaml & "     - name: " & StateName(x) & vbCrLf
-            yaml = yaml & "       show: " & state.Show.Name & vbCrLf
+            If Not IsNull(state.Show) Then
+                yaml = yaml & "       show: " & state.Show.Name & vbCrLf
+            End If
             yaml = yaml & "       loops: " & m_states(evt).Loops & vbCrLf
             yaml = yaml & "       speed: " & m_states(evt).Speed & vbCrLf
             yaml = yaml & "       sync_ms: " & m_states(evt).SyncMs & vbCrLf
@@ -14515,7 +14669,7 @@ Function GlfShowStepHandler(args)
         Dim widget_items : widget_items = nextStep.WidgetsInStep().Items()
         For Each widget_item in widget_items
             If useBcp = True Then
-                bcpController.PlayWidget widget_item.Widget, running_show.Mode, "", running_show.Priority + running_show.ShowSettings.Priority, widget_item.Expire
+                bcpController.PlayWidget widget_item.Widget, running_show.Mode, "", running_show.Priority + running_show.ShowSettings.Priority, widget_item.Expire, widget_item.Action, Null
             End If
         Next
     End If
@@ -16097,6 +16251,7 @@ Class GlfTimer
             RemovePinEventListener m_control_events(evt).EventName.EventName, m_name & "_action"
         Next
         RemoveDelay m_name & "_tick"
+        RemoveDelay m_name & "_unpause"
         m_running = False
     End Sub
 
@@ -16164,6 +16319,7 @@ Class GlfTimer
         End With
         DispatchPinEvent m_name & "_stopped", kwargs
         RemoveDelay m_name & "_tick"
+        RemoveDelay m_name & "_unpause"
     End Sub
 
     Public Sub Pause(pause_ms)
@@ -16308,6 +16464,7 @@ Class GlfTimer
         m_ticks = new_value
         timer_value = new_value - timer_value
 
+        Dim kwargs : Set kwargs = GlfKwargs()
         With kwargs
             .Add "ticks", m_ticks
             .Add "ticks_added", timer_value
@@ -16386,7 +16543,14 @@ End Function
 Class GlfTimerControlEvent
 	Private m_event, m_action, m_value
   
-	Public Property Get EventName(): Set EventName = m_event: End Property
+	Public Property Get EventName()
+        ' Null for the start that ends a timed pause: no event triggers it
+        If IsNull(m_event) Then
+            EventName = Null
+        Else
+            Set EventName = m_event
+        End If
+    End Property
     Public Property Let EventName(input)
         Dim newEvent : Set newEvent = (new GlfEvent)(input)
         Set m_event = newEvent
@@ -16755,12 +16919,15 @@ Class GlfWidgetPlayer
         Next
     End Sub
 
-    Public Function Play(evt)
+    Public Function Play(evt, kwargs)
         Play = Empty
         If m_events(evt).Evaluate() Then
             'Fire Widget
             If useBcp = True Then
-                bcpController.PlayWidget m_eventValues(evt).Widget, m_mode, m_events(evt).EventName, m_priority+m_eventValues(evt).Priority, m_eventValues(evt).Expire
+                ' Switch events carry a ball and some others a plain value. Only named values can fill in a widget.
+                Dim widget_kwargs : widget_kwargs = Null
+                If Glf_IsKwargs(kwargs) Then Set widget_kwargs = kwargs
+                bcpController.PlayWidget m_eventValues(evt).Widget, m_mode, m_events(evt).EventName, m_priority+m_eventValues(evt).Priority, m_eventValues(evt).Expire, m_eventValues(evt).Action, widget_kwargs
             End If
         End If
     End Function
@@ -16801,7 +16968,7 @@ Function WidgetPlayerEventHandler(args)
         Case "deactivate"
             widget_player.Deactivate
         Case "play"
-            widget_player.Play(ownProps(2))
+            widget_player.Play ownProps(2), kwargs
     End Select
     If IsObject(args(1)) Then
         Set WidgetPlayerEventHandler = kwargs

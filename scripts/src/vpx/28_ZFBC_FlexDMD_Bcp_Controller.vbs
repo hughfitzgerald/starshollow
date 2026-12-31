@@ -67,9 +67,9 @@
 '   slide player passes the triggering event's kwargs through, so a slide
 '   can show live data, and .Action = "remove" takes it back off.
 '
-'   A WIDGET is fired and forgotten. The widget player passes no kwargs
-'   and has no remove, so a widget only ever leaves by its .Expire
-'   running out or by its mode stopping.
+'   A WIDGET is meant to be fired and forgotten: it leaves when its
+'   .Expire runs out or its mode stops. It gets the triggering event's
+'   kwargs too, and .Action = "remove" takes it off early.
 '
 ' Neither says anything about what gets drawn. Either one can be a GIF,
 ' a still, a line of text or a built scene, and either one can be a LAYER
@@ -411,18 +411,22 @@ Class GlfFlexDmdBcpController
 
 
     '--- Widgets -------------------------------------------------------
-    ' Same stack, different registry. The widget player passes no kwargs
-    ' and no action, so a widget has no (token) text to fill in and no
-    ' way to be removed early - its .Expire, or its mode stopping.
+    ' Same stack, different registry. action and kwargs come last, not
+    ' where PlaySlide has them: GLF added them to the end of its call.
 
-    Public Sub PlayWidget(widget, context, calling_context, priority, expire)
+    Public Sub PlayWidget(widget, context, calling_context, priority, expire, action, kwargs)
         If m_connected = False Then Exit Sub
         If FlexBcp_Str(widget) = "" Then Exit Sub
+
+        If LCase(FlexBcp_Str(action)) = "remove" Then
+            RemoveStackItem FlexBcp_StackKey(widget, True)
+            Exit Sub
+        End If
 
         Dim secs : secs = FlexBcp_Num(expire)
         If secs <= 0 Then secs = FlexDmdDefaultWidgetExpire
 
-        Push widget, True, context, secs, priority, Null
+        Push widget, True, context, secs, priority, kwargs
     End Sub
 
 
@@ -850,7 +854,7 @@ Class GlfFlexDmdStackItem
     End Function
 
     ' kwargs is whatever the event carried - a Scripting.Dictionary, or
-    ' Null from a show step or the widget player. Property Let cannot
+    ' Null from a show step. Property Let cannot
     ' take an object, hence the pair of methods.
     Public Sub SetKwargs(input)
         If IsObject(input) Then
@@ -1025,7 +1029,7 @@ Class GlfDmdEntry
     ' The kwargs of the event that put this entry on the stack - a
     ' Scripting.Dictionary - or Null: when nothing on the stack names it
     ' (a backdrop brought up by some other entry's .Over), when it was
-    ' played from a show step or the widget player, or when it has not
+    ' played from a show step, or when it has not
     ' been played at all. This is what lets a Ticker show live data out
     ' of the event, the way a .Text token does. Read it with FlexDmd_Kwarg,
     ' which copes with the Null:
@@ -1206,9 +1210,8 @@ End Sub
 ' expireSeconds is the .Expire from config (or FlexDmdDefaultWidgetExpire
 ' when none was set), and is what a text overlay is held for.
 '
-' The widget player does not pass event kwargs today, so kwargs is Null
-' from that path; a show step's .Widgets(...) is the same. It is passed
-' through anyway so a widget's (token) text works if that ever changes.
+' kwargs is the kwargs of the event that played the widget, for its
+' (token) text, or Null from a show step's .Widgets(...).
 Sub FlexDmd_ShowWidget(widget, expireSeconds, kwargs)
     If UseFlexDMD = 0 Then Exit Sub
 
