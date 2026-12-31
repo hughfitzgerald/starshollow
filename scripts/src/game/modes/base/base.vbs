@@ -993,6 +993,7 @@ Sub CreateBaseMode()
             .AutoLaunch   = True
             .EnableEvents = Array("new_ball_active")
             .TimerStartEvents = Array("balldevice_plunger_ball_eject_success")
+            .EarlyBallSaveEvents = Array("outlane_drain")
         End With
 
         'Shot created for the ball save light. 
