@@ -6,7 +6,7 @@
 ' (glf_logs\), and independent of its level.
 '
 ' Turned on and off with the "Score Log" table option (02_ZOPT). It is off by
-' default; dev builds (npm run build-dev) ship an ini that turns it on.
+' default; every build that isn't a release ships an ini that turns it on.
 '
 ' File: score_logs\<cGameName>_<yyyy-mm-dd_hh_mm_ss>_scores.tsv, one per
 ' session (VPX run), next to glf_logs\. Lines are buffered and written at the

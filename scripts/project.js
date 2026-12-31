@@ -69,6 +69,13 @@ function copyPack(src, dest) {
     });
 }
 
+// Stamp the build id into the score log (see _score_log.vbs), so a log says which build wrote it
+function stampBuild(script, build) {
+    const line = /^Const ScoreLog_Build = "local"(\r?)$/m;
+    if (!line.test(script)) die('Could not find the ScoreLog_Build line to stamp in script.vbs');
+    return script.replace(line, `Const ScoreLog_Build = "${build}"$1`);
+}
+
 // A .vpz is the pack's files zipped, with manifest.json at the top level
 function zipPack(pack, out) {
     if (!fs.existsSync(path.join(pack, 'manifest.json'))) die(`no pack at ${pack} (manifest.json missing)`);
@@ -98,7 +105,7 @@ function packageBuild({ pack, name, iniText, stageDir }) {
     return zipPath;
 }
 
-module.exports = { projectRoot, PACK, packDir, game, backglass, die, run, gitBuildId, copyPack, zipFolder, zipPack, packageBuild };
+module.exports = { projectRoot, PACK, packDir, game, backglass, die, run, gitBuildId, stampBuild, copyPack, zipFolder, zipPack, packageBuild };
 
 if (require.main === module) {
     const [cmd, pack, out] = process.argv.slice(2);
