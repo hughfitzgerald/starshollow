@@ -1,0 +1,206 @@
+#config_version=6
+# Logan multiball: bash Logan, then lock him away in the scoop.
+
+mode:
+  start_events: start_ll_multiball
+  stop_events: mode_base_stopping, captive_ball_is_home, bonus_start, ll_multiball_stop_for_drain, tilt
+  priority: 1005
+
+counters:
+  logan_bash:
+    count_events: logan_bumper_hit
+    restart_events: mode_ll_multiball_started
+    events_when_complete: logan_totally_bashed
+    count_complete_value: 25
+    starting_count: 0
+    count_interval: 1
+    direction: up
+    disable_on_complete: true
+    reset_on_complete: true
+    persist_state: false
+  logan_bash_progress:
+    count_events: logan_bumper_hit
+    restart_events: logan_bash_progress
+    events_when_complete: logan_bash_progress
+    count_complete_value: 10
+    starting_count: 0
+    count_interval: 1
+    direction: up
+    disable_on_complete: true
+    reset_on_complete: true
+    persist_state: false
+
+event_player:
+  mode_ll_multiball_started:
+    base_music_stop: {}
+    play_multiball_slide: {}
+    play_llmb_mode_slide: {text: LOCK-AWAY LOGAN, instructions: HIT BUMPERS TO BASH LOGAN}
+  mode_ll_multiball_stopping: open_orbit_gate2
+  ll_multiball_end_callout_done: base_music_start
+  timer_ll_multiball_end_callout_timeout_complete: ll_multiball_end_callout_done
+  initiate_ll_multiball: close_orbit_gate2, release_scoop_hold, clear_multiball_locks, open_captive_diverter
+  logan_bumper_hit{current_player.kirk_super_bumpers == 0}: score_50000_flat
+  logan_bumper_hit{current_player.kirk_super_bumpers == 1}: score_150000_flat
+  logan_totally_bashed:
+    score_7500000_flat: {}
+    play_llmb_mode_slide: {text: LOCK-AWAY LOGAN, instructions: LOCK-AWAY LOGAN IN THE SCOOP}
+    logan_totally_bashed_callouts: {}
+    jackpot_sweep: {}
+  logan_ball_captured: score_7500000_flat, jackpot_sweep
+  captive_ball_is_home: close_captive_diverter
+  multiball_locks_cleared: free_captive_ball
+  auto_fire_coil_bumper1_activate{current_player.shot_win_logan_light==0}: logan_bumper_hit
+  auto_fire_coil_bumper5_activate{current_player.shot_win_logan_light==0}: logan_bumper_hit
+  auto_fire_coil_top_sling_activate{current_player.shot_win_logan_light==0}: logan_bumper_hit
+  balldevice_scoop_ball_entered{current_player.shot_win_logan_light==0 and current_player.shot_mystery_ready!=1}: release_scoop_hold
+  balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_capture_pending==0 and machine.captive_drain_return_pending==0}: logan_ball_captured
+  balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_drain_return_pending==1 and current_player.shot_mystery_ready!=1}: release_scoop_hold
+  balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==1 and current_player.shot_mystery_ready!=1}: release_scoop_hold
+  balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_capture_pending==1}: capture_captive_ball
+
+multiballs:
+  llmb:
+    start_events: llmb_ready
+    ball_count: 1
+    ball_count_type: add
+    shoot_again: 15000
+    hurry_up_time: 3000
+    grace_period: 2000
+
+random_event_player:
+  logan_bumper_hit:
+    events:
+      logan_bumper_callout1: 1
+      logan_bumper_callout2: 1
+      logan_bumper_callout3: 1
+  logan_bash_progress:
+    events:
+      logan_bash_progress_callout1: 1
+      logan_bash_progress_callout2: 1
+      logan_bash_progress_callout3: 1
+      logan_bash_progress_callout4: 1
+  logan_totally_bashed_callouts:
+    events:
+      logan_totally_bashed_callout1: 1
+      logan_totally_bashed_callout2: 1
+      logan_totally_bashed_callout3: 1
+  ll_multiball_end_callout{current_player.llmb_won == 0}:
+    events:
+      ll_multiball_lost_callout1: 1
+      ll_multiball_lost_callout2: 1
+  ll_multiball_end_callout{current_player.llmb_won == 1}:
+    events:
+      ll_multiball_won_callout1: 1
+      ll_multiball_won_callout2: 1
+      ll_multiball_won_callout3: 1
+
+queue_relay_player:
+  mode_ll_multiball_stopping:
+    post: ll_multiball_end_callout
+    wait_for: ll_multiball_end_callout_done
+  ball_ending:
+    post: ll_multiball_stop_for_drain
+    wait_for: mode_ll_multiball_stopped
+
+shots:
+  win_logan_light:
+    profile: llmb
+    show_tokens: {lights: l72, color: ff1493}
+    control_events:
+      - {events: 'mode_ll_multiball_started, mode_base_stopping, ball_ending', state: 0}
+      - {events: logan_totally_bashed, state: 1}
+  win_logan_arrow:
+    profile: llmb
+    show_tokens: {lights: l59, color: ff0040}
+    control_events:
+      - {events: 'mode_ll_multiball_started, mode_base_stopping, ball_ending', state: 0}
+      - {events: logan_totally_bashed, state: 1}
+  ll_orbit_left:
+    profile: llmb
+    show_tokens: {lights: l51, color: ff0040}
+    control_events:
+      - {events: initiate_ll_multiball, state: 1}
+      - {events: 'logan_totally_bashed, mode_ll_multiball_stopping', state: 0}
+  ll_orbit_right:
+    profile: llmb
+    show_tokens: {lights: l52, color: ff0040}
+    control_events:
+      - {events: initiate_ll_multiball, state: 1}
+      - {events: 'logan_totally_bashed, mode_ll_multiball_stopping', state: 0}
+  ll_mb_shoot_again:
+    profile: shoot_again
+    restart_events: multiball_llmb_shoot_again_ended
+    show_tokens: {color: 1a8cff}
+    control_events:
+      - {events: multiball_llmb_started, state: 1}
+      - {events: multiball_llmb_hurry_up, state: 2}
+
+timers:
+  ll_multiball_end_callout_timeout:
+    start_value: 10
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: ll_multiball_end_callout, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_ll_multiball_started:
+    mode_display_score: {action: set, int: current_player.mode_llmb_score}
+    mode_display_timer: {action: set, string: ("")}
+    llmb_won: {action: set, int: '0'}
+  logan_totally_bashed:
+    mode_display_score: {action: add, int: '7500000'}
+    mode_llmb_score: {action: add, int: '7500000'}
+  logan_ball_captured:
+    llmb_won: {action: set, int: '1'}
+    mode_display_score: {action: add, int: '7500000'}
+    mode_llmb_score: {action: add, int: '7500000'}
+  logan_bumper_hit{current_player.kirk_super_bumpers == 0}:
+    mode_display_score: {action: add, int: '50000'}
+    mode_llmb_score: {action: add, int: '50000'}
+  logan_bumper_hit{current_player.kirk_super_bumpers == 1}:
+    mode_display_score: {action: add, int: '150000'}
+    mode_llmb_score: {action: add, int: '150000'}
+  multiball_llmb_shoot_again:
+    llmb_shoot_again_active: {action: set, int: '1'}
+  multiball_llmb_shoot_again_ended:
+    llmb_shoot_again_active: {action: set, int: '0'}
+  multiball_llmb_reset_event:
+    llmb_shoot_again_active: {action: set, int: '0'}
+  multiball_llmb_ended:
+    llmb_shoot_again_active: {action: set, int: '0'}
+
+sound_player:
+  ll_multiball_lost_callout1:
+    voc_logan_cmonroryletsforget: {key: key_voc_ll_multiball_lost_callout1, events_when_stopped: [ll_multiball_end_callout_done], priority: 3}
+  ll_multiball_lost_callout2:
+    voc_logan_seeyaace: {key: key_voc_ll_multiball_lost_callout2, events_when_stopped: [ll_multiball_end_callout_done], priority: 3}
+  ll_multiball_won_callout1:
+    voc_logan_onedoor: {key: key_voc_ll_multiball_won_callout1, events_when_stopped: [ll_multiball_end_callout_done], priority: 3}
+  ll_multiball_won_callout2:
+    voc_logan_porschedealer: {key: key_voc_ll_multiball_won_callout2, events_when_stopped: [ll_multiball_end_callout_done], priority: 3}
+  ll_multiball_won_callout3:
+    voc_logan_wasteofatrustfund: {key: key_voc_ll_multiball_won_callout3, events_when_stopped: [ll_multiball_end_callout_done], priority: 3}
+  logan_bumper_callout1: {voc_logan_hit1: {key: key_voc_logan_hit1}}
+  logan_bumper_callout2: {voc_logan_hit2: {key: key_voc_logan_hit2}}
+  logan_bumper_callout3: {voc_logan_hit3: {key: key_voc_logan_hit3}}
+  logan_bash_progress_callout1: {voc_logan_notsurehowwell: {key: key_voc_logan_bash_progress_callout1, priority: 1}}
+  logan_bash_progress_callout2: {voc_logan_inmymind: {key: key_voc_logan_bash_progress_callout2, priority: 1}}
+  logan_bash_progress_callout3: {voc_logan_roryiloveyou: {key: key_voc_logan_bash_progress_callout3, priority: 1}}
+  logan_bash_progress_callout4: {voc_logan_ivebeenfaithful: {key: key_voc_logan_bash_progress_callout4, priority: 1}}
+  logan_totally_bashed_callout1: {voc_logan_onedoor: {key: key_voc_logan_totally_bashed_callout1, priority: 2}}
+  logan_totally_bashed_callout2: {voc_logan_porschedealer: {key: key_voc_logan_totally_bashed_callout2, priority: 2}}
+  logan_totally_bashed_callout3: {voc_logan_wasteofatrustfund: {key: key_voc_logan_totally_bashed_callout3, priority: 2}}
+  mode_ll_multiball_started:
+    voc_logan_multiballintro: {key: key_voc_logan_multiballintro, events_when_stopped: [initiate_ll_multiball]}
+  initiate_ll_multiball: {mus_llmb: {key: key_mus_llmb}}
+  ll_multiball_end_callout: {mus_llmb: {key: key_mus_llmb, action: stop}}
+
+slide_player:
+  logan_bumper_hit: {logan-hit: {expire: 1s, priority: 1010}}
+  play_multiball_slide: {multiball: {expire: 3s, priority: 1010}}
+  play_llmb_mode_slide: {mode: {priority: 1000}}
+  mode_ll_multiball_stopping: {mode: {action: remove}}

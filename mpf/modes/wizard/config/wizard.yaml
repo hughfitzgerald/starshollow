@@ -1,0 +1,10 @@
+#config_version=6
+# Wizard mode: only a shell. Nothing starts it yet.
+
+mode:
+  start_events: start_wizard
+  stop_events: stop_wizard
+  priority: 1500
+
+event_player:
+  mode_wizard_started: gi_lights_off, kill_flippers, magnet_enable

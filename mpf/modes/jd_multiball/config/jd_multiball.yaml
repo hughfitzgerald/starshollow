@@ -1,0 +1,306 @@
+#config_version=6
+# Jess/Dean multiball.
+
+mode:
+  start_events: start_jd_multiball
+  stop_events: mode_base_stopping, bonus_start, multiball_jdmb_ended, jd_multiball_stop_for_drain, jess_wins, dean_wins, tilt
+  priority: 1020
+
+event_player:
+  mode_jd_multiball_started:
+    base_music_stop: {}
+    play_jdmb_mode_slide:
+      text:
+        value: '"JESS VS. DEAN" & ":" & " TO THE DEATH"'
+        type: str
+      instructions: SHOOT RAMPS TO SCORE
+  initiate_jd_multiball: release_scoop_hold
+  voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1}: initiate_jd_multiball
+  jd_multiball_end_callout_done: base_music_start
+  timer_jd_multiball_end_callout_timeout_complete: jd_multiball_end_callout_done
+  s_complete_left_ramp_active: jess_ramp, jackpot_sweep
+  s_complete_right_ramp_active: dean_ramp, jackpot_sweep
+  jess_unlit_hit:
+    score_1250000_flat: {}
+    jd_jackpot: {}
+    jess_lit: {light: 1}
+  dean_unlit_hit:
+    score_1250000_flat: {}
+    jd_jackpot: {}
+    dean_lit: {light: 1}
+  jess_hit1_hit:
+    score_4000000_flat: {}
+    jd_super_jackpot: {}
+    jess_lit: {light: 2}
+  dean_hit1_hit:
+    score_4000000_flat: {}
+    jd_super_jackpot: {}
+    dean_lit: {light: 2}
+  jess_hit2_hit:
+    score_4000000_flat: {}
+    jd_super_jackpot: {}
+    jess_lit: {light: 3}
+  dean_hit2_hit:
+    score_4000000_flat: {}
+    jd_super_jackpot: {}
+    dean_lit: {light: 3}
+  jess_hit3_hit:
+    score_4000000_flat: {}
+    score_7500000_flat: {}
+    jess_lit: {light: 4}
+    jd_super_jackpot: {}
+    jd_win_score: {}
+    jess_wins: {}
+  dean_hit3_hit:
+    score_4000000_flat: {}
+    score_7500000_flat: {}
+    dean_lit: {light: 4}
+    jd_super_jackpot: {}
+    jd_win_score: {}
+    dean_wins: {}
+  timer_jd_multiball_intro_timeout_complete{current_player.jdmb_intro==1}: initiate_jd_multiball
+  balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1 and current_player.jdmb_intro==0}: release_scoop_hold
+
+multiballs:
+  jdmb:
+    start_events: initiate_jd_multiball
+    ball_count: 3
+    ball_count_type: total
+    shoot_again: 15000
+    hurry_up_time: 3000
+    grace_period: 2000
+    ball_locks: lock1, lock2
+
+random_event_player:
+  dean_ramp:
+    events:
+      dean_ramp_callout1: 1
+      dean_ramp_callout2: 1
+      dean_ramp_callout3: 1
+      dean_ramp_callout4: 1
+      dean_ramp_callout5: 1
+      dean_ramp_callout6: 1
+      dean_ramp_callout7: 1
+      dean_ramp_callout8: 1
+      dean_ramp_callout9: 1
+      dean_ramp_callout10: 1
+  jess_ramp:
+    events:
+      jess_ramp_callout1: 1
+      jess_ramp_callout2: 1
+      jess_ramp_callout3: 1
+      jess_ramp_callout4: 1
+      jess_ramp_callout5: 1
+      jess_ramp_callout6: 1
+      jess_ramp_callout7: 1
+      jess_ramp_callout8: 1
+  jd_multiball_end_callout{current_player.jd_winner == 1}:
+    events:
+      jess_wins_callout1: 1
+      jess_wins_callout2: 1
+      jess_wins_callout3: 1
+      jess_wins_callout4: 1
+  jd_multiball_end_callout{current_player.jd_winner == 2}:
+    events:
+      dean_wins_callout1: 1
+      dean_wins_callout2: 1
+  jd_multiball_end_callout{current_player.jd_winner == 0}:
+    events:
+      jd_multiball_end_callout1: 1
+      jd_multiball_end_callout2: 1
+      jd_multiball_end_callout3: 1
+      jd_multiball_end_callout4: 1
+      jd_multiball_end_callout5: 1
+
+queue_relay_player:
+  mode_jd_multiball_stopping:
+    post: jd_multiball_end_callout
+    wait_for: jd_multiball_end_callout_done
+  ball_ending:
+    post: jd_multiball_stop_for_drain
+    wait_for: mode_jd_multiball_stopped
+
+shots:
+  jd_mb_shoot_again:
+    profile: shoot_again
+    restart_events: multiball_jdmb_shoot_again_ended
+    show_tokens: {color: 1a8cff}
+    control_events:
+      - {events: multiball_jdmb_started, state: 1}
+      - {events: multiball_jdmb_hurry_up, state: 2}
+  jess:
+    switch: s_complete_left_ramp
+    profile: jd_ramp
+    show_tokens: {color: ff0040, lights: l53}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+  dean:
+    switch: s_complete_right_ramp
+    profile: jd_ramp
+    show_tokens: {color: 1eff6b, lights: l55}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+  jess0:
+    profile: jd_sign_light
+    show_tokens: {lights: JessLight1, color: ff0000}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 1}
+      - {events: 'jess_lit{light == 0}', state: 1}
+      - {events: 'jess_lit{light == 1}', state: 2}
+  jess1:
+    profile: jd_sign_light
+    show_tokens: {lights: JessLight2, color: ff0000}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+      - {events: 'jess_lit{light == 1}', state: 1}
+      - {events: 'jess_lit{light == 2}', state: 2}
+  jess2:
+    profile: jd_sign_light
+    show_tokens: {lights: JessLight3, color: ff0000}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+      - {events: 'jess_lit{light == 2}', state: 1}
+      - {events: 'jess_lit{light == 3}', state: 2}
+  jess3:
+    profile: jd_sign_light
+    show_tokens: {lights: JessLight4, color: ff0000}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+      - {events: 'jess_lit{light == 3}', state: 1}
+      - {events: 'jess_lit{light == 4}', state: 2}
+  dean0:
+    profile: jd_sign_light
+    show_tokens: {lights: DeanLight1, color: 00ff00}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 1}
+      - {events: 'dean_lit{light == 0}', state: 1}
+      - {events: 'dean_lit{light == 1}', state: 2}
+  dean1:
+    profile: jd_sign_light
+    show_tokens: {lights: DeanLight2, color: 00ff00}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+      - {events: 'dean_lit{light == 1}', state: 1}
+      - {events: 'dean_lit{light == 2}', state: 2}
+  dean2:
+    profile: jd_sign_light
+    show_tokens: {lights: DeanLight3, color: 00ff00}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+      - {events: 'dean_lit{light == 2}', state: 1}
+      - {events: 'dean_lit{light == 3}', state: 2}
+  dean3:
+    profile: jd_sign_light
+    show_tokens: {lights: DeanLight4, color: 00ff00}
+    disable_events: mode_jd_multiball_stopping
+    control_events:
+      - {events: multiball_jdmb_started, state: 0}
+      - {events: 'dean_lit{light == 3}', state: 1}
+      - {events: 'dean_lit{light == 4}', state: 2}
+
+timers:
+  jd_multiball_intro_timeout:
+    start_value: 7
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: mode_jd_multiball_started, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  jd_multiball_end_callout_timeout:
+    start_value: 12
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: jd_multiball_end_callout, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_jd_multiball_started:
+    mode_display_score: {action: set, int: current_player.mode_jdmb_score}
+    mode_display_timer: {action: set, string: ("")}
+    jd_winner: {action: set, int: '0'}
+    jdmb_intro: {action: set, int: '1'}
+  initiate_jd_multiball:
+    jdmb_intro: {action: set, int: '0'}
+  jess_wins:
+    jd_winner: {action: set, int: '1'}
+  dean_wins:
+    jd_winner: {action: set, int: '2'}
+  jd_jackpot:
+    mode_jdmb_score: {action: add, int: '1250000'}
+    mode_display_score: {action: add, int: '1250000'}
+  jd_super_jackpot:
+    mode_jdmb_score: {action: add, int: '4000000'}
+    mode_display_score: {action: add, int: '4000000'}
+  jd_win_score:
+    mode_jdmb_score: {action: add, int: '7500000'}
+    mode_display_score: {action: add, int: '7500000'}
+
+sound_player:
+  mode_jd_multiball_started: {voc_rory_deanmeetjess: {key: key_voc_rory_deanmeetjess}}
+  dean_ramp_callout1: {voc_tall: {key: key_voc_tall}}
+  dean_ramp_callout2: {voc_exboyfriend: {key: key_voc_exboyfriend}}
+  dean_ramp_callout3: {voc_dean_yousaidboyfriend: {key: key_voc_dean_yousaidboyfriend}}
+  dean_ramp_callout4: {voc_dean_imgoingwithyou: {key: key_voc_dean_imgoingwithyou}}
+  dean_ramp_callout5: {voc_dean_sawyoustandinginline: {key: key_voc_dean_sawyoustandinginline}}
+  dean_ramp_callout6: {voc_dean_necklace: {key: key_voc_dean_necklace}}
+  dean_ramp_callout7: {voc_dean_pinkmoon: {key: key_voc_dean_pinkmoon}}
+  dean_ramp_callout8: {voc_dean_notgoinganywhere: {key: key_voc_dean_notgoinganywhere}}
+  dean_ramp_callout9: {voc_dean_ifyouhateme: {key: key_voc_dean_ifyouhateme}}
+  dean_ramp_callout10: {voc_dean_dontyoudaremove: {key: key_voc_dean_dontyoudaremove}}
+  initiate_jd_multiball: {mus_jdmb: {key: key_mus_jdmb}}
+  jd_multiball_end_callout: {mus_jdmb: {key: key_mus_jdmb, action: stop}}
+  jess_ramp_callout1: {voc_jess_areyounervous: {key: key_voc_jess_areyounervous}}
+  jess_ramp_callout2: {voc_jess_crazyprobably: {key: key_voc_jess_crazyprobably}}
+  jess_ramp_callout3: {voc_jess_doesheknowbjork: {key: key_voc_jess_doesheknowbjork}}
+  jess_ramp_callout4: {voc_jess_dropoutofyale: {key: key_voc_jess_dropoutofyale}}
+  jess_ramp_callout5: {voc_jess_gladyourehere: {key: key_voc_jess_gladyourehere}}
+  jess_ramp_callout6: {voc_jess_iknowyoubetterthananyone: {key: key_voc_jess_iknowyoubetterthananyone}}
+  jess_ramp_callout7: {voc_jess_meanttobetogether: {key: key_voc_jess_meanttobetogether}}
+  jess_ramp_callout8: {voc_jess_youherealone: {key: key_voc_jess_youherealone}}
+  jess_wins_callout1:
+    voc_jess_andyouloveit: {key: key_voc_jess_andyouloveit, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jess_wins_callout2:
+    voc_jess_couldnthavedoneitwithoutyou: {key: key_voc_jess_couldnthavedoneitwithoutyou, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jess_wins_callout3:
+    voc_jess_drivingaround: {key: key_voc_jess_drivingaround, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jess_wins_callout4:
+    voc_jess_thisonewasnthalfbad: {key: key_voc_jess_thisonewasnthalfbad, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  dean_wins_callout1:
+    voc_dean_iloveyourory: {key: key_voc_dean_iloveyourory, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  dean_wins_callout2:
+    voc_dean_perfectmoment: {key: key_voc_dean_perfectmoment, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jd_multiball_end_callout1:
+    voc_jess_idontdeservethisrory: {key: key_voc_jess_idontdeservethisrory, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jd_multiball_end_callout2:
+    voc_jess_lovehuh: {key: key_voc_jess_lovehuh, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jd_multiball_end_callout3:
+    voc_jess_youkissedme: {key: key_voc_jess_youkissedme, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jd_multiball_end_callout4:
+    voc_dean_gladyouenjoyedit: {key: key_voc_dean_gladyouenjoyedit, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+  jd_multiball_end_callout5:
+    voc_dean_goodbyelorelaigilmore: {key: key_voc_dean_goodbyelorelaigilmore, events_when_stopped: [jd_multiball_end_callout_done], priority: 1}
+
+slide_player:
+  multiball_jdmb_started: {multiball: {expire: 3s}}
+  play_jdmb_mode_slide: {mode: {priority: 1000}}
+  mode_jd_multiball_stopping: {mode: {action: remove}}
+
+widget_player:
+  jess_ramp: {team_jess: {expire: 1.3s}}
+  dean_ramp: {team_dean: {expire: 1.3s}}
+  jess_wins: {jess_wins: {expire: 1.3s}}
+  dean_wins: {dean_wins: {expire: 1.3s}}

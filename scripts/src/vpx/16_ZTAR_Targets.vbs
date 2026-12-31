@@ -2,11 +2,8 @@
 '********************************************
 '   ZTAR: Targets
 '********************************************
-' The s_ST11_Hit .. s_ST18_Hit subs are GONE - GLF generates them from the
-' CreateGlfStanduptarget config (UseRothStanduptarget + RothSTSwitchID).
-' Only the TargetBouncer subs for the bounce-detection walls remain.
-' Those objects keep their original names (sw11o..sw18o) - they are not
-' switches and must NOT go in any collection.
+' The s_ST11_Hit .. s_ST18_Hit subs are in game/switches.vbs. Here are only the TargetBouncer subs
+' for the bounce-detection walls (sw11o..sw18o), which are not switches.
 
 Sub sw11o_Hit
 	TargetBouncer ActiveBall, 1

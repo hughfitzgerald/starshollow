@@ -1,14 +1,14 @@
 // build-vlm.js
 // Like build-dev.js, but packages the VLM table: table/ with the baked layer (table-vlm/)
 // on top, assembled by vlm/vlm_assemble.py from the current table and game script. Needs no
-// bake files or VPinball. Glf stays in dev mode; debug logging and the score log are on.
+// bake files or VPinball.
 // Output: build/<game>-vlm-<count>-<sha>.zip, with the table as a .vpz
 
 const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
-const { projectRoot, game, die, run, gitBuildId, stampBuild, copyPack, packageBuild } = require('./project');
-const { LOGGING, buildIni } = require('./table-options');
+const { projectRoot, game, die, run, gitBuildId, copyPack, packageBuild } = require('./project');
+const { buildIni } = require('./table-options');
 
 const stageDir = path.join(projectRoot, 'build', 'vlm-release');
 
@@ -19,7 +19,7 @@ function main() {
 
     const build = `vlm-${gitBuildId()}`;
     const name = `${game}-${build}`;
-    const ini = buildIni({ extra: LOGGING });
+    const ini = buildIni();
     if (ini.errors.length) die(ini.errors.join('\nerror: '));
 
     // Stage a copy of the assembled pack with the script in LF, like the repo (even when built on Windows)
@@ -27,7 +27,7 @@ function main() {
     const staged = path.join(stageDir, 'pack');
     copyPack(assembled, staged);
     const scriptPath = path.join(staged, 'script.vbs');
-    const script = stampBuild(fs.readFileSync(scriptPath, 'utf8'), build);
+    const script = fs.readFileSync(scriptPath, 'utf8');
     fs.writeFileSync(scriptPath, script.replace(/\r\n/g, '\n'));
 
     const zipPath = packageBuild({ pack: staged, name, iniText: ini.text, stageDir });

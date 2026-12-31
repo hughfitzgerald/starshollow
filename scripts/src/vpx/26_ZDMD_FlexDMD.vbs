@@ -17,15 +17,12 @@
 ' For another demo, see the following from the FlexDMD developer:
 '   https://github.com/vbousquet/flexdmd/tree/master/FlexDemo
 '
-' --- CHANGES FOR GLF -------------------------------------------------
-' 1. PlayerScore(i) / CurrentPlayer no longer exist - GLF owns player
-'    state now. The scoreboard (DmdTick_Score, in display_scenes.vbs)
-'    reads GetPlayerStateForPlayer(n, "score") / Getglf_currentPlayerNumber()
-'    instead. See Score2Num() below for the False-until-first-set case.
-' 2. Nothing in here listens for GLF events. ZFBC hands GLF a stand-in
-'    bcpController, so the slide player and widget player drive the DMD
-'    straight from mode config - .Slide = "score", .Widget = "ball_save".
-'    See the note at the bottom.
+' --- CHANGES FOR THIS TABLE -----------------------------------------------
+' 1. PlayerScore(i) / CurrentPlayer no longer exist. The scoreboard
+'    (DmdTick_Score, in display_scenes.vbs) reads RulesPlayerVar(n, "score")
+'    and RulesPlayer instead.
+' 2. The rules say which slide or widget to show, and when; RulesMessage
+'    hands it to ZFBC, which draws it. See the note at the bottom.
 ' 3. No scenes are built here any more, and there is no FlexMode. What
 '    the DMD can show is listed in src/game/dmd/display_config.vbs, and
 '    the two scenes that are real code live in display_scenes.vbs. This
@@ -124,7 +121,7 @@ Sub Flex_Init
 	CreateFlexDmdDisplay()
 	FlexDmd_BuildScenes()
 	
-	' Nothing is hooked to a GLF event from here - the slide and widget
+	' Nothing is hooked to an event of the rules from here - the slide and widget
 	' players do that from mode config now. See the note at the bottom of
 	' this file.
 	
@@ -347,7 +344,7 @@ Sub DMDBigTextClear()
 	FlexDMD.UnlockRenderThread
 End Sub
 
-' GLF: GetPlayerStateForPlayer / GetPlayerState return False (not 0)
+' The rules: GetPlayerStateForPlayer / GetPlayerState return False (not 0)
 ' until something has actually set the key - which won't happen until
 ' you have a score mode. Score2Num keeps the DMD showing "0" instead of
 ' erroring or printing "False" in the meantime.
@@ -383,11 +380,11 @@ End Sub
 
 
 '*******************************************
-'  Triggering the DMD from GLF
+'  Triggering the DMD from the rules
 '*******************************************
-' Nothing here listens for GLF events. Every slide and widget is listed
+' Nothing here listens to the rules. Every slide and widget is listed
 ' in src/game/dmd/display_config.vbs and reached through the slide player
-' and widget player, with the events chosen in mode config:
+' and widget player of the modes in mpf/, which choose the events:
 '
 '   base            score slide, launch + ball saved widgets
 '   multiball       multiball slide, ball 1/2 locked widgets
@@ -408,10 +405,4 @@ End Sub
 '     widget carrying live data is not possible; the dance marathon
 '     countdown is a slide for exactly that reason.
 '
-' If you ever do need a scene on an event no running mode can see, the
-' hand-wired route still works:
-'
-'     AddPinEventListener "some_event", "dmd_key", "SomeCallback", 100, Null
-'
-' registered at the end of Flex_Init (it needs Glf_Init to have run), with
-' a matching Function SomeCallback(args). Prefer mode config.
+' mpf/config/config.yaml can have a slide_player too, for a scene that no mode owns.

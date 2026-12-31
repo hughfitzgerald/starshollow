@@ -2,8 +2,7 @@
 '****************************************************************
 '   ZSLG: Slingshots
 '****************************************************************
-' Slingshot bodies migrated to GLF autofire callbacks.
-' ActiveBall is NOT reliable inside GLF dispatch - use args(1).
+' Called by RulesBallAt (game/rules.vbs) when a ball hits one: args is Array(1, the ball).
 ' The _Timer animation subs stay as normal VPX timers.
 
 ' RStep and LStep are the variables that increment the animation
@@ -256,9 +255,3 @@ Class SlingshotCorrection
 		End If
 	End Sub
 End Class
-
-
-
-
-
-

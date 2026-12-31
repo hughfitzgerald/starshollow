@@ -1,0 +1,501 @@
+#config_version=6
+# Base: runs for every ball. Playfield scoring, ball save, music, callouts, and the events the other modes start on.
+
+mode:
+  start_events: ball_started
+  stop_events: ball_ended, tilt
+  priority: 110
+
+ball_saves:
+  new_ball:
+    active_time: 15000ms
+    grace_period: 3000ms
+    hurry_up_time: 5000ms
+    enable_events: new_ball_active
+    timer_start_events: balldevice_plunger_ball_eject_success
+    auto_launch: true
+    balls_to_save: 1
+    early_ball_save_events: outlane_drain
+
+event_player:
+  mode_base_started: new_ball_started, base_music_start, backglass_on, open_orbit_gate2, close_orbit_gate
+  mode_base_stopping: base_music_stop, backglass_off
+  new_ball_started{current_player.ball == 3}: replay_slide
+  s_RightOutlane_active: outlane_drain, total_switches_hit_increment, score_5010
+  s_LeftOutlane_active: outlane_drain, total_switches_hit_increment, score_5010
+  s_right_flipper_active{machine.plunger_has_ball == 1 and mode.skillshots.active == True}: flipper_select_minigame
+  s_left_flipper_active{machine.plunger_has_ball == 1 and mode.skillshots.active == True}: flipper_select_minigame
+  s_LeftInlane_active: score_1010
+  s_RightInlane_active: score_1010
+  s_sw7_active: score_2510
+  s_sw8_active: score_2510
+  s_sw9_active: score_2510
+  s_Trigger1_inactive{current_player.ball_just_started == 1}: new_ball_active
+  new_ball_active: clear_ball_just_started, coffee_callout
+  drop_target_drop1_down{mode.fd_punch.active==False}: score_12500
+  s_DropTargetKicker_active: check_start_wizard, diner_callout, diner_count_increment, total_switches_hit_increment, score_20000, welcome_to_lukes
+  s_HiddenUpperRightKicker_active:
+    - grandparents_callout
+    - grandparents_count_increment
+    - total_switches_hit_increment
+    - score_25000
+    - jackpot_sweep
+    - welcome_to_gilmore_mansion
+  s_Bumper1_active: bumper_score, play_bumper1_show, bumper_count_increment, total_switches_hit_increment, backglass_flash1, any_bumper_hit
+  s_Bumper5_active: bumper_score, play_bumper5_show, bumper_count_increment, total_switches_hit_increment, backglass_flash3, any_bumper_hit
+  s_TopSlingShot_active: bumper_score, play_top_sling_show, bumper_count_increment, total_switches_hit_increment, any_bumper_hit
+  bumper_score{current_player.kirk_super_bumpers == 0}: score_5010
+  bumper_score{current_player.kirk_super_bumpers == 1}: score_15010
+  s_LeftSlingShot_active: score_2510, total_switches_hit_increment, backglass_flash2, any_sling_hit
+  s_RightSlingShot_active: score_2510, total_switches_hit_increment, backglass_flash4, any_sling_hit
+  s_left_spinner_active: score_1510, play_spin1_show, spinner_count_increment, total_switches_hit_increment, any_spinner_hit
+  s_right_spinner_active: score_1510, play_spin2_show, spinner_count_increment, total_switches_hit_increment, any_spinner_hit
+  s_complete_left_ramp_active: score_25000, total_switches_hit_increment, any_ramp_hit
+  s_complete_right_ramp_active: score_25000, total_switches_hit_increment, any_ramp_hit
+  s_left_ramp_gate_active: ramp_sfx
+  s_right_ramp_gate_active: ramp_sfx
+  s_slim_target_ramp1_active: star_target_hit, total_switches_hit_increment
+  s_slim_target_ramp2_active: star_target_hit, total_switches_hit_increment
+  s_slim_target_ramp3_active: star_target_hit, total_switches_hit_increment
+  s_slim_target_ramp4_active: star_target_hit, total_switches_hit_increment
+  s_slim_target_hidden1_active: star_target_hit, total_switches_hit_increment
+  s_slim_target_hidden2_active: star_target_hit, total_switches_hit_increment
+  s_ST11_active: play_jess_letter_show
+  s_ST12_active: play_jess_letter_show
+  s_ST13_active: play_jess_letter_show
+  s_ST14_active: play_jess_letter_show
+  s_ST15_active: play_dean_letter_show
+  s_ST16_active: play_dean_letter_show
+  s_ST17_active: play_dean_letter_show
+  s_ST18_active: play_dean_letter_show
+  jd_target_11_unlit_hit: jess_target_unlit_hit
+  jd_target_12_unlit_hit: jess_target_unlit_hit
+  jd_target_13_unlit_hit: jess_target_unlit_hit
+  jd_target_14_unlit_hit: jess_target_unlit_hit
+  jd_target_15_unlit_hit: dean_target_unlit_hit
+  jd_target_16_unlit_hit: dean_target_unlit_hit
+  jd_target_17_unlit_hit: dean_target_unlit_hit
+  jd_target_18_unlit_hit: dean_target_unlit_hit
+  jess_target_unlit_hit: score_10010
+  dean_target_unlit_hit: score_10010
+  jess_targets_lit_complete: score_50000, jackpot_sweep
+  dean_targets_lit_complete: score_50000, jackpot_sweep
+  jess_and_dean_targets_lit_complete: lock_qualified
+  bonus_start: base_music_stop
+  base_music_stop: mus_go_stop, mus_happy_stop, mus_alternate_stop, mus_book_stop, mus_longer_stop, mus_maybe_stop, mus_popcorn_stop
+  release_scoop_hold: play_scoop_eject_show
+  timer_base_music_complete{mode.bonus.active == False and mode.dance_marathon.active == False and mode.town_meeting.active == False and mode.dinner.active == False and mode.fd_punch.active == False and mode.kims_antiques.active == False and mode.lbtb.active == False}: base_music_stop, start_new_song
+  start_new_song: base_music_start
+  lukes_mansion_hit{mode.fd_punch.active == False and (mode.dinner.active == False or current_player.shot_dinner_jackpot == 0)}: score_200000_flat
+  scoop_eject_show_complete{current_player.add_a_ball == 1}: add_a_ball
+  mus_go_start: base_music_start_at_new_duration
+  mus_happy_start: base_music_start_at_new_duration
+  mus_alternate_start: base_music_start_at_new_duration
+  mus_book_start: base_music_start_at_new_duration
+  mus_longer_start: base_music_start_at_new_duration
+  mus_maybe_start: base_music_start_at_new_duration
+  mus_popcorn_start: base_music_start_at_new_duration
+
+light_player:
+  mode_base_started:
+    GI: {color: ffA957, fade: 300}
+
+multiballs:
+  add_a_ball:
+    start_events: add_a_ball
+    ball_count: 1
+    ball_count_type: add
+    shoot_again: 5000
+    hurry_up_time: 3000
+    grace_period: 2000
+
+random_event_player:
+  base_music_start:
+    events:
+      mus_go_start: 1
+      mus_happy_start: 1
+      mus_alternate_start: 1
+      mus_book_start: 1
+      mus_longer_start: 1
+      mus_maybe_start: 1
+      mus_popcorn_start: 1
+  outlane_drain:
+    events:
+      poodles1_callout: 1
+      poodles2_callout: 1
+      poodles3_callout: 1
+  ramp_sfx:
+    events:
+      play_whoosh1: 1
+      play_whoosh2: 1
+  grandparents_callout{mode.fd_punch.active==False and mode.dinner.active==False}:
+    events:
+      mansion1_callout: 1
+      mansion2_callout: 1
+      mansion3_callout: 1
+      mansion4_callout: 1
+  jess_target_unlit_hit:
+    events:
+      jess_target_callout1: 1
+      jess_target_callout2: 1
+      jess_target_callout3: 1
+      jess_target_callout4: 1
+      jess_target_callout5: 1
+      jess_target_callout6: 1
+      jess_target_callout7: 1
+      jess_target_callout8: 1
+      jess_target_callout9: 1
+      jess_target_callout10: 1
+      jess_target_callout11: 1
+      jess_target_callout12: 1
+  dean_target_unlit_hit:
+    events:
+      dean_target_callout1: 1
+      dean_target_callout2: 1
+      dean_target_callout3: 1
+      dean_target_callout4: 1
+      dean_target_callout5: 1
+      dean_target_callout6: 1
+      dean_target_callout7: 1
+      dean_target_callout8: 1
+      dean_target_callout9: 1
+      dean_target_callout10: 1
+      dean_target_callout11: 1
+      dean_target_callout12: 1
+  jess_targets_lit_complete:
+    events:
+      jess_targets_complete_callout1: 1
+      jess_targets_complete_callout2: 1
+      jess_targets_complete_callout3: 1
+  dean_targets_lit_complete:
+    events:
+      dean_targets_complete_callout1: 1
+      dean_targets_complete_callout2: 1
+      dean_targets_complete_callout3: 1
+  secret_skillshot_callout:
+    events:
+      secret_skillshot_callout_1: 1
+      secret_skillshot_callout_2: 1
+
+sequence_shots:
+  left_orbit_sequence:
+    event_sequence:
+      - s_left_orbit_active
+      - s_left_orbit_high_active
+    sequence_timeout: 2000ms
+  right_orbit_sequence:
+    event_sequence:
+      - s_right_orbit_active
+      - s_right_orbit_high_active
+    sequence_timeout: 2000ms
+  lukes_mansion:
+    event_sequence:
+      - s_DropTargetKicker_active
+      - s_HiddenUpperRightKicker_active
+    sequence_timeout: 2000ms
+
+shot_groups:
+  jess_targets:
+    shots: jd_target_11,jd_target_12,jd_target_13,jd_target_14
+    restart_events: mode_jd_multiball_started
+  dean_targets:
+    shots: jd_target_15,jd_target_16,jd_target_17,jd_target_18
+    restart_events: mode_jd_multiball_started
+  jess_and_dean_targets:
+    shots: jd_target_11,jd_target_12,jd_target_13,jd_target_14,jd_target_15,jd_target_16,jd_target_17,jd_target_18
+
+shots:
+  base_shoot_again:
+    profile: shoot_again
+    restart_events: ball_save_new_ball_grace_period, ball_save_new_ball_saving_ball
+    show_tokens: {color: 1a8cff}
+    control_events:
+      - {events: ball_save_new_ball_enabled, state: 1}
+      - {events: ball_save_new_ball_hurry_up, state: 2}
+  jd_target_11:
+    switch: s_ST11
+    profile: jd_target_jess
+    show_tokens: {lights: l11}
+  jd_target_12:
+    switch: s_ST12
+    profile: jd_target_jess
+    show_tokens: {lights: l12}
+  jd_target_13:
+    switch: s_ST13
+    profile: jd_target_jess
+    show_tokens: {lights: l13}
+  jd_target_14:
+    switch: s_ST14
+    profile: jd_target_jess
+    show_tokens: {lights: l14}
+  jd_target_15:
+    switch: s_ST15
+    profile: jd_target_dean
+    show_tokens: {lights: l15}
+  jd_target_16:
+    switch: s_ST16
+    profile: jd_target_dean
+    show_tokens: {lights: l16}
+  jd_target_17:
+    switch: s_ST17
+    profile: jd_target_dean
+    show_tokens: {lights: l17}
+  jd_target_18:
+    switch: s_ST18
+    profile: jd_target_dean
+    show_tokens: {lights: l18}
+
+show_player:
+  jackpot_sweep:
+    psc_jackpot_sweep: {key: key_show_jackpot_sweep, priority: 2000, loops: 0}
+  s_DropTargetKicker_active:
+    flash_color_with_fade:
+      key: key_show_lukes_mansion
+      speed: 10
+      show_tokens:
+        lights: l61
+        fade: '50'
+        color: ff0040
+  lukes_mansion_hit:
+    flash_color_with_fade: {action: stop, key: key_show_lukes_mansion}
+  sequence_shot_lukes_mansion_timeout:
+    off: {action: stop, key: key_show_lukes_mansion}
+  gi_lights_on:
+    on_color: {key: key_show_gi_lights_on, show_tokens: {lights: GI, color: ffA957}}
+  gi_lights_off:
+    off: {key: key_show_gi_lights_off, show_tokens: {lights: GI}}
+  play_spin1_show:
+    flash_color_with_fade:
+      key: key_spin1_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL1
+        fade: '50'
+        color: ff0000
+  play_spin2_show:
+    flash_color_with_fade:
+      key: key_spin2_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL2
+        fade: '50'
+        color: 00ff00
+  play_jess_letter_show:
+    flash_color_with_fade:
+      key: key_jess_letter_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL1
+        fade: '50'
+        color: ff0000
+  play_dean_letter_show:
+    flash_color_with_fade:
+      key: key_dean_letter_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL2
+        fade: '50'
+        color: 00ff00
+  play_bumper1_show:
+    flash_color_with_fade:
+      key: key_bumper1_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL1
+        fade: '50'
+        color: ff0000
+  play_bumper5_show:
+    flash_color_with_fade:
+      key: key_bumper5_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL4
+        fade: '50'
+        color: ffa500
+  play_top_sling_show:
+    flash_color_with_fade:
+      key: key_top_sling_show
+      loops: 0
+      speed: 10
+      show_tokens:
+        lights: FL3
+        fade: '50'
+        color: 0000ff
+  play_scoop_eject_show:
+    flash_color:
+      key: key_scoop_eject_show
+      loops: 5
+      speed: 20
+      show_tokens:
+        lights: FL5
+        color: ffea00
+      events_when_completed: scoop_eject_show_complete
+
+timers:
+  base_music:
+    start_value: 200
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: base_music_stop, action: stop}
+      - {event: mode_base_started, action: start}
+      - {event: timer_base_music_complete, action: restart}
+      - {event: base_music_start_at_new_duration, action: start}
+      - {event: mus_go_start, action: jump, value: 244.8}
+      - {event: mus_happy_start, action: jump, value: 51.293333}
+      - {event: mus_alternate_start, action: jump, value: 36.506667}
+      - {event: mus_book_start, action: jump, value: 188.866667}
+      - {event: mus_longer_start, action: jump, value: 53.04}
+      - {event: mus_maybe_start, action: jump, value: 234.826667}
+      - {event: mus_popcorn_start, action: jump, value: 332.76}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_base_started:
+    ball_just_started: {action: set, int: '1'}
+    scoring_multiplier: {action: set, int: '1'}
+    total_switches_hit: {action: set, int: '0'}
+    bumper_count: {action: set, int: '0'}
+    spinner_count: {action: set, int: '0'}
+    diner_count: {action: set, int: '0'}
+    grandparents_count: {action: set, int: '0'}
+    bonus_total: {action: set, int: '0'}
+    mode_llmb_score: {action: set, int: '0'}
+    mode_jdmb_score: {action: set, int: '0'}
+    mode_fd_punch_score: {action: set, int: '0'}
+    mode_dance_marathon_score: {action: set, int: '0'}
+    mode_town_meeting_score: {action: set, int: '0'}
+    mode_dinner_score: {action: set, int: '0'}
+    mode_kims_antiques_score: {action: set, int: '0'}
+    mode_lbtb_score: {action: set, int: '0'}
+    add_a_ball: {action: set, int: '0'}
+  queue_add_a_ball:
+    add_a_ball: {action: set, int: '1'}
+  add_a_ball:
+    add_a_ball: {action: set, int: '0'}
+  clear_ball_just_started:
+    ball_just_started: {action: set, int: '0'}
+  total_switches_hit_increment:
+    total_switches_hit: {action: add, int: '1'}
+  bumper_count_increment:
+    bumper_count: {action: add, int: '1'}
+  spinner_count_increment:
+    spinner_count: {action: add, int: '1'}
+  diner_count_increment:
+    diner_count: {action: add, int: '1'}
+  grandparents_count_increment:
+    grandparents_count: {action: add, int: '1'}
+  lock_qualified:
+    is_lock_qualified: {action: set, int: '1'}
+  lock_unqualified:
+    is_lock_qualified: {action: set, int: '0'}
+  player_score{value >= 15000000}:
+    replay_awarded: {int: 1, action: set}
+  s_start_active:
+    start_pressed_in_game: {action: set_machine, int: 1}
+
+timed_switches:
+  abandon:
+    switches: s_start
+    time: 2s
+    events_when_active: abandon_hold
+  status_report:
+    switches: s_left_flipper, s_right_flipper
+    time: 2s
+    events_when_active: start_status_report
+    events_when_released: stop_status_report
+
+sound_player:
+  mus_go_start: {mus_go: {key: key_mus_go}}
+  mus_go_stop: {mus_go: {key: key_mus_go, action: stop}}
+  mus_happy_start: {mus_happy: {key: key_mus_happy}}
+  mus_happy_stop: {mus_happy: {key: key_mus_happy, action: stop}}
+  mus_alternate_start: {mus_alternate: {key: key_mus_alternate}}
+  mus_alternate_stop: {mus_alternate: {key: key_mus_alternate, action: stop}}
+  mus_book_start: {mus_book: {key: key_mus_book}}
+  mus_book_stop: {mus_book: {key: key_mus_book, action: stop}}
+  mus_longer_start: {mus_longer: {key: key_mus_longer}}
+  mus_longer_stop: {mus_longer: {key: key_mus_longer, action: stop}}
+  mus_maybe_start: {mus_maybe: {key: key_mus_maybe}}
+  mus_maybe_stop: {mus_maybe: {key: key_mus_maybe, action: stop}}
+  mus_popcorn_start: {mus_popcorn: {key: key_mus_popcorn}}
+  mus_popcorn_stop: {mus_popcorn: {key: key_mus_popcorn, action: stop}}
+  outlane_drain: {sfx_lowtrill: {key: key_sfx_lowtrill}}
+  play_whoosh1: {sfx_whoosh1: {key: key_sfx_whoosh1}}
+  play_whoosh2: {sfx_whoosh2: {key: key_sfx_whoosh2}}
+  poodles1_callout: {voc_poodles1: {key: key_voc_poodles1}}
+  poodles2_callout: {voc_poodles2: {key: key_voc_poodles2}}
+  poodles3_callout: {voc_poodles3: {key: key_voc_poodles3}}
+  coffee_callout: {voc_coffeecoffeecoffee: {key: key_voc_coffeecoffeecoffee}}
+  drop_target_drop1_down{mode.fd_punch.active==False}: {voc_wereclosed: {key: key_voc_hollow}}
+  diner_callout{mode.fd_punch.active==False}: {sfx_dinerdoor: {key: key_sfx_dinerdoor}}
+  mansion1_callout: {voc_mansion_richardtheyrehere: {key: key_voc_mansion_richardtheyrehere, priority: 1}}
+  mansion2_callout: {voc_mansion_banks: {key: key_voc_mansion_banks, priority: 1}}
+  mansion3_callout: {voc_mansion_rightontime: {key: key_voc_mansion_rightontime, priority: 1}}
+  mansion4_callout: {voc_mansion_treat: {key: key_voc_mansion_treat, priority: 1}}
+  jess_target_callout1: {voc_jess_dayofsurprises: {key: key_voc_jess_dayofsurprises}}
+  jess_target_callout2: {voc_jess_hihilater: {key: key_voc_jess_hihilater}}
+  jess_target_callout3: {voc_jess_howyadoin: {key: key_voc_jess_howyadoin}}
+  jess_target_callout4: {voc_jess_iwannabegood: {key: key_voc_jess_iwannabegood}}
+  jess_target_callout5: {voc_jess_jeez: {key: key_voc_jess_jeez}}
+  jess_target_callout6: {voc_jess_jeezman: {key: key_voc_jess_jeezman}}
+  jess_target_callout7: {voc_jess_rory: {key: key_voc_jess_rory}}
+  jess_target_callout8: {voc_jess_rorywhatdoyouwant: {key: key_voc_jess_rorywhatdoyouwant}}
+  jess_target_callout9: {voc_jess_shetriedtokissme: {key: key_voc_jess_shetriedtokissme}}
+  jess_target_callout10: {voc_jess_youlookgood: {key: key_voc_jess_youlookgood}}
+  jess_target_callout11: {voc_jess_youlooknice: {key: key_voc_jess_youlooknice}}
+  jess_target_callout12: {voc_jess_notesinthemargins: {key: key_voc_jess_notesinthemargins}}
+  jess_targets_complete_callout1: {voc_jess_iloveyou: {key: key_voc_jess_iloveyou, priority: 1}}
+  jess_targets_complete_callout2: {voc_jess_seeyoucomewithme: {key: key_voc_jess_seeyoucomewithme, priority: 1}}
+  jess_targets_complete_callout3: {voc_jess_whataboutdean: {key: key_voc_jess_whataboutdean, priority: 1}}
+  dean_target_callout1: {voc_dean_roryiloveyou: {key: key_voc_dean_roryiloveyou}}
+  dean_target_callout2: {voc_dean_rory: {key: key_voc_dean_rory}}
+  dean_target_callout3: {voc_dean_nicetomeetyou: {key: key_voc_dean_nicetomeetyou}}
+  dean_target_callout4: {voc_dean_rosemarysbaby: {key: key_voc_dean_rosemarysbaby}}
+  dean_target_callout5: {voc_dean_thatsagreatmovie: {key: key_voc_dean_thatsagreatmovie}}
+  dean_target_callout6: {voc_dean_yougotgoodtaste: {key: key_voc_dean_yougotgoodtaste}}
+  dean_target_callout7: {voc_dean_imdean: {key: key_voc_dean_imdean}}
+  dean_target_callout8: {voc_dean_rory2: {key: key_voc_dean_rory2}}
+  dean_target_callout9: {voc_dean_inoticedyou: {key: key_voc_dean_inoticedyou}}
+  dean_target_callout10: {voc_dean_niceapron: {key: key_voc_dean_niceapron}}
+  dean_target_callout11: {voc_dean_nicechicken: {key: key_voc_dean_nicechicken}}
+  dean_target_callout12: {voc_dean_ilikeyourhair: {key: key_voc_dean_ilikeyourhair}}
+  dean_targets_complete_callout1: {voc_dean_igotkissed: {key: key_voc_dean_igotkissed, priority: 1}}
+  dean_targets_complete_callout2: {voc_dean_nicetolookat: {key: key_voc_dean_nicetolookat, priority: 1}}
+  dean_targets_complete_callout3: {voc_dean_agoodaisle: {key: key_voc_dean_agoodaisle, priority: 1}}
+  auto_fire_coil_bumper1_activate{mode.ll_multiball.active==False}: {sfx_bumper1: {key: key_sfx_bumper1}}
+  auto_fire_coil_bumper5_activate{mode.ll_multiball.active==False}: {sfx_bumper2: {key: key_sfx_bumper2}}
+  auto_fire_coil_top_sling_activate{mode.ll_multiball.active==False}: {sfx_bumper3: {key: key_sfx_bumper3}}
+  auto_fire_coil_right_sling_activate{mode.lbtb.active==False}: {sfx_copperboom1: {key: key_sfx_copperboom1}}
+  auto_fire_coil_left_sling_activate{mode.lbtb.active==False}: {sfx_copperboom2: {key: key_sfx_copperboom2}}
+  ball_save_new_ball_saving_ball: {voc_yousavedme: {key: key_voc_yousavedme}}
+  skillshot_callout: {voc_pureskill: {key: key_voc_pureskill, priority: 5}}
+  secret_skillshot_callout_1: {voc_babette_meteorologists: {key: key_secret_skillshot_callout_1, priority: 6}}
+  secret_skillshot_callout_2: {voc_tom_suitguy: {key: key_secret_skillshot_callout_2, priority: 6}}
+  stars_callout: {voc_stars: {key: key_voc_stars, priority: -1}}
+  hollow_callout: {voc_hollow: {key: key_voc_hollow, priority: -1}}
+
+slide_player:
+  mode_base_started: {score: {action: play}}
+  replay_slide: {replay_attract: {expire: 2s}}
+  skillshot_callout: {skillshot: {priority: 201}}
+  secret_skillshot_callout_1: {secret_skillshot_babette: {priority: 201}}
+  secret_skillshot_callout_2: {secret_skillshot_tom: {priority: 201}}
+  welcome_to_gilmore_mansion: {welcome_to_gilmore_mansion: {priority: 200}}
+  welcome_to_lukes: {welcome_to_lukes: {action: play}}
+
+widget_player:
+  mode_base_started{game.num_players > 1 and current_player.number == 1}: {player_1_up: {expire: 2s}}
+  mode_base_started{game.num_players > 1 and current_player.number == 2}: {player_2_up: {expire: 2s}}
+  mode_base_started{game.num_players > 1 and current_player.number == 3}: {player_3_up: {expire: 2s}}
+  mode_base_started{game.num_players > 1 and current_player.number == 4}: {player_4_up: {expire: 2s}}
+  balldevice_plunger_ball_exiting: {launch: {expire: 1.3s}}
+  ball_save_new_ball_saving_ball: {ball_save: {expire: 1.3s}}

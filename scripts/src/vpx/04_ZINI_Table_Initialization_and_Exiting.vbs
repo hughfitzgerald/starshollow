@@ -2,14 +2,7 @@
 '*******************************************
 '  ZINI: Table Initialization and Exiting
 '*******************************************
-' Deleted vs. the original:
-'   ETBall1..5 creation  - Glf_Init calls DestroyBall and makes its own
-'   vpmMapLights AllLamps - ROM lamp mapping, meaningless with no ROM
-'   For Each xx In GI     - GI is now a glf_lights show
-'   PlayerScore/BonusX    - GLF player vars
-'   Flex_Init / ShowScene - FlexDMD removed
-'   queue.QueueEmpty      - ZQUE removed
-'   ShadowDT loop         - no drop targets on this table
+
 
 Sub LoadCoreFiles
 	On Error Resume Next
@@ -31,16 +24,14 @@ Sub Table1_Init
         .CreateEvents "GrabMag"
     End With
 
-	' GLF - ConfigureGlfDevices must run first; Glf_Init consumes it
-	ConfigureGlfDevices()
-	Glf_Init(Table1)
+	RulesInit
 
 	Set LoganBall = LoganBallKicker.CreateBall
 	LoganBallKicker.Kick 0, 0
-	' GLF filled gBOT with the five trough balls in Glf_Init and never resets it. Put
+	' RulesInit filled gBOT with the five trough balls, and nothing resets it. Put
 	' LoganBall on the end so the gBOT loops (rolling/drop sounds, flipper nudge and
 	' cradle fix, drop-target pop) cover it too, e.g. when Logan MB frees it. tnob
-	' stays 5 because GLF counts the trough against it.
+	' stays 5, for the trough.
 	Dim gbIdx, gbAll
 	ReDim gbAll(UBound(gBOT) + 1)
 	For gbIdx = 0 To UBound(gBOT)
@@ -67,17 +58,14 @@ Sub Table1_Init
 	' FlexDmd_ShowSlide "welcome", Null
 	LoadB2S()
 
-	' GLF slide/widget player -> FlexDMD, in place of a Godot media
-	' controller over BCP. Must come after Flex_Init (the scenes have to
-	' exist before a slide can render) and after Glf_Init (Glf_Options
-	' clears bcpController on its way through). See ZFBC.
-	FlexBcp_Attach()
+	' The rules' slides and widgets go to FlexDMD from here on. After Flex_Init: the
+	' scenes have to exist before a slide can render. See ZFBC.
+	FlexDmd_Attach()
 End Sub
 
 
 Sub Table1_Exit
-	ScoreLog_Flush()
-	Glf_Exit()
+	RulesExit
 	If B2SOn Then
 		Controller.Pause = False
 		Controller.Stop
@@ -95,6 +83,7 @@ Sub Table1_Exit
     ' End If
 End Sub
 
+' Nothing to do for the rules: they go by the game's time
 Sub Table1_Paused
 End Sub
 

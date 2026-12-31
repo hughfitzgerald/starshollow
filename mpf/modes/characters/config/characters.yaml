@@ -1,0 +1,477 @@
+#config_version=6
+# Characters: Sookie (spinners), Kirk (bumpers), Lane (slings) and Paris (ramps), three lights each. Completing one readies a reward for the next Luke's shot.
+
+mode:
+  start_events: mode_base_started
+  stop_events: mode_base_stopped, mode_wizard_started
+  priority: 230
+
+counters:
+  sookie_hit_events:
+    count_events: any_spinner_hit
+    restart_events: sookie_lit{light < 3}
+    events_when_hit: sookie_hit
+    events_when_complete: sookie_counter_complete
+    count_complete_value: 50
+    starting_count: 0
+    count_interval: 1
+    direction: up
+    disable_on_complete: true
+    reset_on_complete: true
+    persist_state: true
+  kirk_hit_events:
+    count_events: any_bumper_hit
+    restart_events: kirk_lit{light < 3}
+    events_when_hit: kirk_hit
+    events_when_complete: kirk_counter_complete
+    count_complete_value: 10
+    starting_count: 0
+    count_interval: 1
+    direction: up
+    disable_on_complete: true
+    reset_on_complete: true
+    persist_state: true
+  lane_hit_events:
+    count_events: any_sling_hit
+    restart_events: lane_lit{light < 3}
+    events_when_hit: lane_hit
+    events_when_complete: lane_counter_complete
+    count_complete_value: 10
+    starting_count: 0
+    count_interval: 1
+    direction: up
+    disable_on_complete: true
+    reset_on_complete: true
+    persist_state: true
+  paris_hit_events:
+    count_events: any_ramp_hit
+    restart_events: paris_lit{light < 3}
+    events_when_hit: paris_hit
+    events_when_complete: paris_counter_complete
+    count_complete_value: 5
+    starting_count: 0
+    count_interval: 1
+    direction: up
+    disable_on_complete: true
+    reset_on_complete: true
+    persist_state: true
+
+event_player:
+  sookie_1_lit:
+    sookie_lit: {light: 1}
+  sookie_2_lit:
+    sookie_lit: {light: 2}
+  sookie_3_lit:
+    sookie_lit: {light: 3}
+  sookie_lit{light == 1}: score_50000_flat, jackpot_sweep
+  sookie_lit{light == 2}: score_100000_flat, jackpot_sweep
+  sookie_lit{light == 3}: sookie_complete, score_250000_flat, jackpot_sweep
+  sookie_complete: character_reward_update
+  s_DropTargetKicker_active{current_player.sookie_reward_ready == 1}: sookie_reward_collected
+  sookie_reward_collected: character_reward_update, character_reward_collected, jackpot_sweep
+  kirk_1_lit:
+    kirk_lit: {light: 1}
+  kirk_2_lit:
+    kirk_lit: {light: 2}
+  kirk_3_lit:
+    kirk_lit: {light: 3}
+  kirk_lit{light == 1}: score_50000_flat, jackpot_sweep
+  kirk_lit{light == 2}: score_100000_flat, jackpot_sweep
+  kirk_lit{light == 3}: kirk_complete, score_250000_flat, jackpot_sweep
+  kirk_complete: character_reward_update
+  s_DropTargetKicker_active{current_player.kirk_reward_ready == 1 and current_player.sookie_reward_ready == 0}: kirk_reward_collected
+  kirk_reward_collected: character_reward_update, character_reward_collected, jackpot_sweep
+  lane_1_lit:
+    lane_lit: {light: 1}
+  lane_2_lit:
+    lane_lit: {light: 2}
+  lane_3_lit:
+    lane_lit: {light: 3}
+  lane_lit{light == 1}: score_50000_flat, jackpot_sweep
+  lane_lit{light == 2}: score_100000_flat, jackpot_sweep
+  lane_lit{light == 3}: lane_complete, score_250000_flat, jackpot_sweep
+  lane_complete: character_reward_update
+  s_DropTargetKicker_active{current_player.lane_reward_ready == 1 and current_player.sookie_reward_ready == 0 and current_player.kirk_reward_ready == 0}: lane_reward_collected
+  lane_reward_collected: character_reward_update, character_reward_collected, jackpot_sweep
+  paris_1_lit:
+    paris_lit: {light: 1}
+  paris_2_lit:
+    paris_lit: {light: 2}
+  paris_3_lit:
+    paris_lit: {light: 3}
+  paris_lit{light == 1}: score_50000_flat, jackpot_sweep
+  paris_lit{light == 2}: score_100000_flat, jackpot_sweep
+  paris_lit{light == 3}: paris_complete, score_250000_flat, jackpot_sweep
+  paris_complete: character_reward_update
+  s_DropTargetKicker_active{current_player.paris_reward_ready == 1 and current_player.sookie_reward_ready == 0 and current_player.kirk_reward_ready == 0 and current_player.lane_reward_ready == 0}: paris_reward_collected
+  paris_reward_collected: character_reward_update, character_reward_collected, jackpot_sweep
+  mode_characters_started: character_reward_update
+
+random_event_player:
+  sookie_lit:
+    events:
+      sookie_callout_1: 1
+      sookie_callout_2: 1
+      sookie_callout_3: 1
+      sookie_callout_4: 1
+  kirk_lit:
+    events:
+      kirk_callout_1: 1
+      kirk_callout_2: 1
+      kirk_callout_3: 1
+      kirk_callout_4: 1
+      kirk_callout_5: 1
+      kirk_callout_6: 1
+      kirk_callout_7: 1
+      kirk_callout_8: 1
+  lane_lit:
+    events:
+      lane_callout_1: 1
+      lane_callout_2: 1
+      lane_callout_3: 1
+      lane_callout_4: 1
+      lane_callout_5: 1
+  paris_lit:
+    events:
+      paris_callout_1: 1
+      paris_callout_2: 1
+      paris_callout_3: 1
+      paris_callout_4: 1
+
+shots:
+  lukes_character_reward:
+    profile: character_reward
+    show_tokens: {lights: l60}
+    control_events:
+      - {events: 'character_reward_update{current_player.sookie_reward_ready == 0 and current_player.kirk_reward_ready == 0 and current_player.lane_reward_ready == 0 and current_player.paris_reward_ready == 0}', state: 0}
+      - {events: 'character_reward_update{current_player.sookie_reward_ready == 1}', state: 1}
+      - {events: 'character_reward_update{current_player.kirk_reward_ready == 1 and current_player.sookie_reward_ready == 0}', state: 2}
+      - {events: 'character_reward_update{current_player.lane_reward_ready == 1 and current_player.sookie_reward_ready == 0 and current_player.kirk_reward_ready == 0}', state: 3}
+      - {events: 'character_reward_update{current_player.paris_reward_ready == 1 and current_player.sookie_reward_ready == 0 and current_player.kirk_reward_ready == 0 and current_player.lane_reward_ready == 0}', state: 4}
+  sookie_1:
+    profile: flicker_on
+    show_tokens: {lights: Light001, color: 49c1c4}
+    control_events:
+      - {events: 'sookie_lit{light == 1}', state: 1}
+  sookie_2:
+    profile: flicker_on
+    show_tokens: {lights: Light002, color: 49c1c4}
+    control_events:
+      - {events: 'sookie_lit{light == 2}', state: 1}
+  sookie_3:
+    profile: flicker_on
+    show_tokens: {lights: Light003, color: 49c1c4}
+    control_events:
+      - {events: 'sookie_lit{light == 3}', state: 1}
+  kirk_1:
+    profile: flicker_on
+    show_tokens: {lights: Light004, color: bae046}
+    control_events:
+      - {events: 'kirk_lit{light == 1}', state: 1}
+  kirk_2:
+    profile: flicker_on
+    show_tokens: {lights: Light005, color: bae046}
+    control_events:
+      - {events: 'kirk_lit{light == 2}', state: 1}
+  kirk_3:
+    profile: flicker_on
+    show_tokens: {lights: Light006, color: bae046}
+    control_events:
+      - {events: 'kirk_lit{light == 3}', state: 1}
+  lane_1:
+    profile: flicker_on
+    show_tokens: {lights: Light007, color: f502da}
+    control_events:
+      - {events: 'lane_lit{light == 1}', state: 1}
+  lane_2:
+    profile: flicker_on
+    show_tokens: {lights: Light008, color: f502da}
+    control_events:
+      - {events: 'lane_lit{light == 2}', state: 1}
+  lane_3:
+    profile: flicker_on
+    show_tokens: {lights: Light009, color: f502da}
+    control_events:
+      - {events: 'lane_lit{light == 3}', state: 1}
+  paris_1:
+    profile: flicker_on
+    show_tokens: {lights: Light010, color: d40231}
+    control_events:
+      - {events: 'paris_lit{light == 1}', state: 1}
+  paris_2:
+    profile: flicker_on
+    show_tokens: {lights: Light011, color: d40231}
+    control_events:
+      - {events: 'paris_lit{light == 2}', state: 1}
+  paris_3:
+    profile: flicker_on
+    show_tokens: {lights: Light012, color: d40231}
+    control_events:
+      - {events: 'paris_lit{light == 3}', state: 1}
+
+show_player:
+  character_reward_update{current_player.sookie_reward_ready == 1}:
+    flash_color_with_fade_triple:
+      key: key_show_sookie_reward_ready
+      priority: 100
+      speed: 2
+      show_tokens:
+        color: 49c1c4
+        fade: '250'
+        lights: Light001
+        lights2: Light002
+        lights3: Light003
+      sync_ms: 1000
+  sookie_reward_collected:
+    flash_color_with_fade_triple: {action: stop, key: key_show_sookie_reward_ready}
+  character_reward_update{current_player.kirk_reward_ready == 1}:
+    flash_color_with_fade_triple:
+      key: key_show_kirk_reward_ready
+      priority: 100
+      speed: 2
+      show_tokens:
+        color: bae046
+        fade: '250'
+        lights: Light004
+        lights2: Light005
+        lights3: Light006
+      sync_ms: 1000
+  kirk_reward_collected:
+    flash_color_with_fade_triple: {action: stop, key: key_show_kirk_reward_ready}
+  character_reward_update{current_player.lane_reward_ready == 1}:
+    flash_color_with_fade_triple:
+      key: key_show_lane_reward_ready
+      priority: 100
+      speed: 2
+      show_tokens:
+        color: f502da
+        fade: '250'
+        lights: Light007
+        lights2: Light008
+        lights3: Light009
+      sync_ms: 1000
+  lane_reward_collected:
+    flash_color_with_fade_triple: {action: stop, key: key_show_lane_reward_ready}
+  character_reward_update{current_player.paris_reward_ready == 1}:
+    flash_color_with_fade_triple:
+      key: key_show_paris_reward_ready
+      priority: 100
+      speed: 2
+      show_tokens:
+        color: d40231
+        fade: '250'
+        lights: Light010
+        lights2: Light011
+        lights3: Light012
+      sync_ms: 1000
+  paris_reward_collected:
+    flash_color_with_fade_triple: {action: stop, key: key_show_paris_reward_ready}
+
+state_machines:
+  sookie_state:
+    starting_state: light_0
+    persist_state: true
+    states:
+      light_0:
+        label: Light 0
+        events_when_started: sookie_0_lit
+      light_1:
+        label: Light 1
+        events_when_started: sookie_1_lit
+      light_2:
+        label: Light 2
+        events_when_started: sookie_2_lit
+      light_3:
+        label: Light 3
+        events_when_started: sookie_3_lit
+    transitions:
+      - source: light_0
+        target: light_1
+        events:
+          - sookie_counter_complete
+      - source: light_1
+        target: light_2
+        events:
+          - sookie_counter_complete
+      - source: light_2
+        target: light_3
+        events:
+          - sookie_counter_complete
+  kirk_state:
+    starting_state: light_0
+    persist_state: true
+    states:
+      light_0:
+        label: Light 0
+        events_when_started: kirk_0_lit
+      light_1:
+        label: Light 1
+        events_when_started: kirk_1_lit
+      light_2:
+        label: Light 2
+        events_when_started: kirk_2_lit
+      light_3:
+        label: Light 3
+        events_when_started: kirk_3_lit
+    transitions:
+      - source: light_0
+        target: light_1
+        events:
+          - kirk_counter_complete
+      - source: light_1
+        target: light_2
+        events:
+          - kirk_counter_complete
+      - source: light_2
+        target: light_3
+        events:
+          - kirk_counter_complete
+  lane_state:
+    starting_state: light_0
+    persist_state: true
+    states:
+      light_0:
+        label: Light 0
+        events_when_started: lane_0_lit
+      light_1:
+        label: Light 1
+        events_when_started: lane_1_lit
+      light_2:
+        label: Light 2
+        events_when_started: lane_2_lit
+      light_3:
+        label: Light 3
+        events_when_started: lane_3_lit
+    transitions:
+      - source: light_0
+        target: light_1
+        events:
+          - lane_counter_complete
+      - source: light_1
+        target: light_2
+        events:
+          - lane_counter_complete
+      - source: light_2
+        target: light_3
+        events:
+          - lane_counter_complete
+  paris_state:
+    starting_state: light_0
+    persist_state: true
+    states:
+      light_0:
+        label: Light 0
+        events_when_started: paris_0_lit
+      light_1:
+        label: Light 1
+        events_when_started: paris_1_lit
+      light_2:
+        label: Light 2
+        events_when_started: paris_2_lit
+      light_3:
+        label: Light 3
+        events_when_started: paris_3_lit
+    transitions:
+      - source: light_0
+        target: light_1
+        events:
+          - paris_counter_complete
+      - source: light_1
+        target: light_2
+        events:
+          - paris_counter_complete
+      - source: light_2
+        target: light_3
+        events:
+          - paris_counter_complete
+
+variable_player:
+  sookie_1_lit:
+    sookie_level: {action: set, int: '1'}
+  sookie_2_lit:
+    sookie_level: {action: set, int: '2'}
+  sookie_3_lit:
+    sookie_level: {action: set, int: '3'}
+  sookie_complete:
+    sookie_reward_ready: {action: set, int: '1'}
+  sookie_reward_collected:
+    sookie_reward_ready: {action: set, int: '0'}
+    sookie_bonus_held: {action: set, int: '1'}
+  kirk_1_lit:
+    kirk_level: {action: set, int: '1'}
+  kirk_2_lit:
+    kirk_level: {action: set, int: '2'}
+  kirk_3_lit:
+    kirk_level: {action: set, int: '3'}
+  kirk_complete:
+    kirk_reward_ready: {action: set, int: '1'}
+  kirk_reward_collected:
+    kirk_reward_ready: {action: set, int: '0'}
+    kirk_super_bumpers: {action: set, int: '1'}
+  lane_1_lit:
+    lane_level: {action: set, int: '1'}
+  lane_2_lit:
+    lane_level: {action: set, int: '2'}
+  lane_3_lit:
+    lane_level: {action: set, int: '3'}
+  lane_complete:
+    lane_reward_ready: {action: set, int: '1'}
+  lane_reward_collected:
+    lane_reward_ready: {action: set, int: '0'}
+    lane_extra_mode_time: {action: set, int: '10'}
+  paris_1_lit:
+    paris_level: {action: set, int: '1'}
+  paris_2_lit:
+    paris_level: {action: set, int: '2'}
+  paris_3_lit:
+    paris_level: {action: set, int: '3'}
+  paris_complete:
+    paris_reward_ready: {action: set, int: '1'}
+  paris_reward_collected:
+    paris_reward_ready: {action: set, int: '0'}
+    paris_2x_active: {action: set, int: '1'}
+  paris_reward_collected{mode.kims_antiques.active == False}:
+    scoring_multiplier: {action: set, int: '2'}
+  mode_characters_started:
+    paris_2x_active: {action: set, int: '0'}
+
+sound_player:
+  sookie_callout_1: {voc_sookie1: {key: key_sookie_callout_1}}
+  sookie_callout_2: {voc_sookie2: {key: key_sookie_callout_2}}
+  sookie_callout_3: {voc_sookie3: {key: key_sookie_callout_3}}
+  sookie_callout_4: {voc_sookie4: {key: key_sookie_callout_4}}
+  kirk_callout_1: {voc_kirk_15000jobs: {key: key_kirk_callout_1}}
+  kirk_callout_2: {voc_kirk_animal: {key: key_kirk_callout_2}}
+  kirk_callout_3: {voc_kirk_crazy: {key: key_kirk_callout_3}}
+  kirk_callout_4: {voc_kirk_dadsuit: {key: key_kirk_callout_4}}
+  kirk_callout_5: {voc_kirk_makinglove: {key: key_kirk_callout_5}}
+  kirk_callout_6: {voc_kirk_naked: {key: key_kirk_callout_6}}
+  kirk_callout_7: {voc_kirk_pants: {key: key_kirk_callout_7}}
+  kirk_callout_8: {voc_kirk_townsashmaker: {key: key_kirk_callout_8}}
+  lane_callout_1: {voc_lane_damnation: {key: key_lane_callout_1}}
+  lane_callout_2: {voc_lane_musicstore: {key: key_lane_callout_2}}
+  lane_callout_3: {voc_lane_stereos: {key: key_lane_callout_3}}
+  lane_callout_4: {voc_lane_thelord: {key: key_lane_callout_4}}
+  lane_callout_5: {voc_lane_writingasong: {key: key_lane_callout_5}}
+  paris_callout_1: {voc_paris_marx: {key: key_paris_callout_1}}
+  paris_callout_2: {voc_paris_monkey: {key: key_paris_callout_2}}
+  paris_callout_3: {voc_paris_nothing: {key: key_paris_callout_3}}
+  paris_callout_4: {voc_paris_patient: {key: key_paris_callout_4}}
+
+slide_player:
+  sookie_lit{light == 3}: {sookie_complete: {priority: 2}}
+  sookie_lit{light < 3}: {sookie_advance: {priority: 1}}
+  sookie_hit: {sookie: {action: play}}
+  sookie_reward_collected: {sookie_reward: {priority: 3}}
+  kirk_lit{light == 3}: {kirk_complete: {priority: 2}}
+  kirk_lit{light < 3}: {kirk_advance: {priority: 1}}
+  kirk_hit: {kirk: {action: play}}
+  kirk_reward_collected: {kirk_reward: {priority: 3}}
+  lane_lit{light == 3}: {lane_complete: {priority: 2}}
+  lane_lit{light < 3}: {lane_advance: {priority: 1}}
+  lane_hit: {lane: {action: play}}
+  lane_reward_collected: {lane_reward: {priority: 3}}
+  paris_lit{light == 3}: {paris_complete: {priority: 2}}
+  paris_lit{light < 3}: {paris_advance: {priority: 1}}
+  paris_hit: {paris: {action: play}}
+  paris_reward_collected: {paris_reward: {priority: 3}}

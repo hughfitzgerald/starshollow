@@ -1,0 +1,68 @@
+#config_version=6
+# Right ramp combo: repeated ramps light the extra ball.
+
+mode:
+  start_events: ball_started{machine.game_modes_enabled == 1}, mode_jd_multiball_stopped, start_rampshot
+  stop_events: mode_base_stopping, mode_jd_multiball_started, stop_rampshot, mode_wizard_started
+  priority: 660
+
+event_player:
+  s_complete_right_ramp_active: light_ramp
+  rampshot_lit_ramp_award: score_150000
+
+shots:
+  ramp:
+    profile: ramp_profile
+    control_events:
+      - {events: 'timer_ramp_complete, mode_rampshot_started', state: 0}
+      - {events: light_ramp, state: 1}
+
+state_machines:
+  ramp:
+    starting_state: shot1
+    persist_state: true
+    states:
+      shot1:
+        label: Ramp Shot 1
+        events_when_started: light_ramp
+      shot2:
+        label: Ramp Shot 2
+        events_when_started: light_ramp
+      shot3:
+        label: Ramp Shot 3
+        events_when_started: light_ramp
+      completed:
+        label: Ramp Shots Completed
+        events_when_started: eb_now_lit, jackpot_sweep
+    transitions:
+      - source: shot1
+        target: shot2
+        events:
+          - s_complete_right_ramp_active{current_player.shot_ramp == 1}
+        events_when_transitioning: rampshot_lit_ramp_award, add_bonus, play_sfx_alert1
+      - source: shot2
+        target: shot3
+        events:
+          - s_complete_right_ramp_active{current_player.shot_ramp == 1}
+        events_when_transitioning: rampshot_lit_ramp_award, add_bonus, play_sfx_alert1
+      - source: shot3
+        target: completed
+        events:
+          - s_complete_right_ramp_active{current_player.shot_ramp == 1}
+        events_when_transitioning: eb_now_lit, rampshot_lit_ramp_award, add_bonus, play_sfx_alert1
+      - source: completed
+        target: shot1
+        events:
+          - eb_achieved
+        events_when_transitioning: reset_ramp_shots
+
+timers:
+  ramp:
+    start_value: 0
+    end_value: 4
+    direction: up
+    control_events:
+      - {event: light_ramp, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms

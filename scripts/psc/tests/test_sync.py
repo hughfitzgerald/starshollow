@@ -77,7 +77,7 @@ backglass:
     assert proxy["visible"] is False
     assert proxy["blink_pattern"] == "bgfx"
     assert [p["center"]["x"] for p in proxy["dragpoints"]] == [510.0, 490.0]
-    assert "bg_a" in table.collection_items("glf_lights")
+    assert "bg_a" in table.collection_items("RuleLights")
     assert json.loads((project / "table" / "table.json").read_text())["parts"][-1] == "bg_a"
     assert plan_sync(cfg, table) == []
 

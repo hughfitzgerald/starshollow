@@ -1,13 +1,13 @@
 // build-dev.js
-// Local build of the plain table, without the baked lighting (build-vlm.js has it). Glf stays in dev mode.
+// Local build of the plain table, without the baked lighting (build-vlm.js has it).
 // Works on a staged copy of the table pack so the working tree isn't modified.
 // The table ships as a .vpz (the pack, zipped), so VPinball isn't needed.
 // Output: build/<game>-dev-<count>-<sha>.zip
 
 const fs = require('fs');
 const path = require('path');
-const { projectRoot, packDir, game, die, run, gitBuildId, stampBuild, copyPack, packageBuild } = require('./project');
-const { LOGGING, buildIni } = require('./table-options');
+const { projectRoot, packDir, game, die, run, gitBuildId, copyPack, packageBuild } = require('./project');
+const { buildIni } = require('./table-options');
 
 const stageDir = path.join(projectRoot, 'build', 'dev');
 
@@ -15,12 +15,12 @@ function main() {
     const build = `dev-${gitBuildId()}`;
     const name = `${game}-${build}`;
 
-    // Concat the dev-mode script into table/script.vbs (no cached functions, glf_production_mode stays False)
+    // Concat the script into table/script.vbs
     run('npx', ['grunt', 'concat:vpx', 'linemap:vpx'], { cwd: __dirname });
-    const script = stampBuild(fs.readFileSync(path.join(packDir, 'script.vbs'), 'utf8'), build);
+    const script = fs.readFileSync(path.join(packDir, 'script.vbs'), 'utf8');
 
-    // Release overrides (release_ini_overrides.txt) plus the debug and score logs. See table-options.js.
-    const ini = buildIni({ extra: LOGGING });
+    // Turns on the LibMPF plugin, plus any overrides in release_ini_overrides.txt. See table-options.js.
+    const ini = buildIni();
     if (ini.errors.length) die(ini.errors.join('\nerror: '));
 
     // Stage a copy of the pack with the script in LF, like the repo (even when built on Windows)

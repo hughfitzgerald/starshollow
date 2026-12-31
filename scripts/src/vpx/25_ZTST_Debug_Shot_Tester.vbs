@@ -3,7 +3,7 @@
 '   ZTST: Debug Shot Tester v3.2
 '******************************************************
 '
-' Restored from the VPW example table and adapted for GLF.
+' From the VPW example table.
 '
 '  2         cycle the outlane / drain blocking posts (4 states:
 '            none -> all -> outlanes only -> centre drain only)
@@ -17,18 +17,15 @@
 ' Set DebugShotMode = 0 below to disable the shot tester (the blocker
 ' posts on key 2 keep working either way).
 '
-' --- GLF notes -------------------------------------------------------
+' --- Notes -----------------------------------------------------------------
 ' The kicker object is s_debugKicker on this table (it got the blanket
 ' s_ prefix). The blocker walls/posts/rubbers were not renamed.
 '
 ' This code drives s_debugKicker.Enabled / .Kick directly - it does NOT
-' go through GLF events - so it works whether or not s_debugKicker is a
-' member of glf_switches. It is currently in that collection; removing it
-' is harmless and stops it dispatching pointless s_debugKicker_active
-' events during play.
+' report it to the rules.
 '
 ' Holding a shot key and tapping a flipper will also flip that flipper,
-' because GLF owns the flipper keys now. Same as stock VPW - live with it
+' because RulesKeyDown moves the flippers. Same as stock VPW - live with it
 ' or nudge the angle with the ball already captured.
 
 Const DebugShotMode = 1        'Set to 0 to disable the shot tester
@@ -80,7 +77,6 @@ Dim TestKickAngleS, TestKickAngleF, TestKickAngleG
 
 Dim DebugShotKeys, DebugShotAngles
 ' keycodes: W=17 E=18 R=19 Y=21 U=22 I=23 P=25 A=30 S=31 F=33 G=34
-' (D=32 is deliberately skipped - it is the GLF diagnostic key)
 DebugShotKeys   = Array(17, 18, 19, 21, 22, 23, 25, 30, 31, 33, 34)
 DebugShotAngles = Array(-27, -20, -14, -8, -3, 1, 5, 11, 17, 19, 5)   'defaults
 
@@ -98,7 +94,7 @@ End Function
 
 Sub DebugShotTableKeyDownCheck(Keycode)
     'Cycle the outlane / drain blocking posts - works even with the shot
-    'tester disabled, since that is the part you want during GLF debugging.
+    'tester disabled, since that is the part you want during the rules debugging.
     If Keycode = DebugBlockerKey Then
         BlockerWalls
         Exit Sub

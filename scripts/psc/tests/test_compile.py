@@ -1,8 +1,7 @@
-import re
 
 import pytest
 
-from conftest import write_config, write_show
+from conftest import read_show, write_config, write_show
 from psc.compiler import compile_all, compile_show
 from psc.errors import PscError
 from psc.hwmap import build_map
@@ -30,13 +29,7 @@ def timeline(project, hw, name, body):
     """Compile one show; return {light: [(t, string)]} plus the compiled show."""
     show = parse_show(write_show(project, name, body), hw)
     compiled = compile_show(show, hw)
-    steps, current = [], None
-    for line in compiled.vbs.splitlines():
-        line = line.strip()
-        if line.startswith("With .AddStep"):
-            current = int(round(float(line.split("t=")[1].rstrip("s")) * 1000))
-        elif not line.startswith("With"):
-            steps += [(current, part) for part in re.findall(r'"([^"]+)"', line)]
+    steps = [(step["t"], light) for step in read_show(compiled.text) for light in step["lights"]]
     by_light = {}
     for t, s in steps:
         by_light.setdefault(s.split("|")[0], []).append((t, s))
@@ -270,17 +263,20 @@ def test_compile_all_writes_file_and_detects_collisions(env):
     write_show(project, "hello", "layers:\n  - { target: pair, pattern: flash, on: 100ms }\n")
     compiled, changed = compile_all(cfg)
     assert changed
-    text = cfg.output_file.read_text()
-    assert "Sub CreatePscShows()" in text and 'CreateGlfShow("hello")' in text
-    assert "PscBackglassBulbs = Array()" in text
-    assert "Function PscColor(name)" in text
-    for name in hw.order:
-        assert f'Case LCase("{hw.light(name).name}"): PscColor = "{hw.light(name).color.lower()}"' in text
+    assert read_show((cfg.output_dir / "hello.yaml").read_text()) == read_show(compiled[0].text)
+    assert "PscBackglassBulbs = Array()" in cfg.backglass_file.read_text()
     assert compile_all(cfg)[1] is False  # unchanged on rerun
 
-    (project / "src" / "game" / "old.vbs").write_text('With CreateGlfShow("hello")\nEnd With\n')
+    # a show that isn't PSC's own is never overwritten or removed; PSC's go when their source goes
+    own = cfg.output_dir / "wave.yaml"
+    own.write_text("#show_version=6\n- duration: 1s\n")
+    write_show(project, "wave", "layers:\n  - { target: pair, pattern: flash, on: 100ms }\n")
     with pytest.raises(PscError, match="already exists"):
         compile_all(cfg)
+    (project / "src" / "psc" / "shows" / "wave.yaml").unlink()
+    (project / "src" / "psc" / "shows" / "hello.yaml").unlink()
+    assert compile_all(cfg)[1]
+    assert [p.name for p in cfg.output_dir.iterdir()] == ["wave.yaml"]
 
 
 def test_compile_refuses_stale_json(env):
@@ -298,9 +294,9 @@ def test_steps_cover_full_length_with_end_marker(env):
                  "length: 1s\nlayers:\n  - { target: l1, pattern: solid }\n"]:
         show = parse_show(write_show(project, "m", body), hw)
         compiled = compile_show(show, hw)
-        durations = [float(x) for x in re.findall(r"AddStep\(Null, Null, ([0-9.]+)\)", compiled.vbs)]
-        assert round(sum(durations) * 1000) == compiled.length
-        assert compiled.vbs.splitlines()[-3].strip() == "' end of show"
+        steps = read_show(compiled.text)
+        assert sum(step["duration"] for step in steps) == compiled.length
+        assert not steps[-1]["lights"]
 
 
 def test_resolution_coarsens_timing(env):
@@ -432,14 +428,7 @@ def pulses(project, hw, name, body):
     """Compile one show; return ([(t, event)], the compiled show)."""
     show = parse_show(write_show(project, name, body), hw)
     compiled = compile_show(show, hw)
-    found, current = [], None
-    for line in compiled.vbs.splitlines():
-        line = line.strip()
-        if line.startswith("With .AddStep"):
-            current = int(round(float(line.split("t=")[1].rstrip("s")) * 1000))
-        elif line.startswith("With .DOFEvent"):
-            found.append((current, int(re.search(r"\((\d+)\)", line).group(1))))
-    return found, compiled
+    return [(step["t"], event) for step in read_show(compiled.text) for event in step["pulses"]], compiled
 
 
 def test_dof_pulse_on_each_flash(dof_env):
@@ -449,7 +438,6 @@ layers:
   - { target: l1, pattern: flash, count: 3, on: 100ms }
 """)
     assert found == [(0, 125), (200, 125), (400, 125)]
-    assert c.vbs.count('.Action = "DOF_PULSE"') == 3
 
 
 def test_dof_pulse_only_for_mapped_lights(dof_env):
@@ -459,7 +447,6 @@ layers:
   - { target: l10, pattern: flash, count: 3, on: 100ms }
 """)
     assert found == []
-    assert "DOFEvent" not in c.vbs
 
 
 def test_dof_pulse_ignores_dim_baseline_but_not_hits_above_it(dof_env):
@@ -517,7 +504,7 @@ layers:
 """), hw)
     child = parse_show(project / "src" / "psc" / "shows" / "child.yaml", hw)
     compiled = compile_show(parent, hw, {"parent": parent, "child": child})
-    assert compiled.vbs.count("With .DOFEvent(125)") == 2
+    assert [p for step in read_show(compiled.text) for p in step["pulses"]] == [125, 125]
 
 
 def test_dof_pulses_false_opts_out(dof_env):
@@ -548,14 +535,12 @@ length: 1000ms
 layers:
   - { target: l1, pattern: solid, fade: 400ms, duration: 800ms }
 """)
-    step = next(block for block in c.vbs.split("With .AddStep")[1:] if "t=0.20s" in block)
-    assert ".Lights" not in step
-    assert "' end of show" not in step
-    assert "t=0.20s" in c.vbs
-    assert c.vbs.split("With .AddStep")[-1].count("' end of show") == 1
+    steps = read_show(c.text)
+    step = next(s for s in steps if s["t"] == 200)
+    assert step["pulses"] and not step["lights"]
+    assert not steps[-1]["pulses"] and not steps[-1]["lights"]
     # step durations still add up to the show length
-    durations = re.findall(r"With \.AddStep\(Null, Null, ([\d.]+)\)", c.vbs)
-    assert round(sum(float(d) for d in durations) * 1000) == c.length
+    assert sum(s["duration"] for s in steps) == c.length
 
 
 @pytest.mark.parametrize("section, message", [

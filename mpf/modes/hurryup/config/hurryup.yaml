@@ -1,0 +1,91 @@
+#config_version=6
+# Hurry-up: started by the star targets, collected at Luke's.
+
+mode:
+  start_events: mode_base_started
+  stop_events: mode_base_stopping, bonus_start, mode_wizard_started
+  priority: 1100
+
+event_player:
+  star_light_group_on_complete: start_hurryup_timer
+  start_hurryup_timer:
+    play_hurryup_slide: {points: 500000}
+  star_light_1_unlit_hit: score_5010
+  star_light_2_unlit_hit: score_5010
+  star_light_3_unlit_hit: score_5010
+  star_light_4_unlit_hit: score_5010
+  star_light_5_unlit_hit: score_5010
+  star_light_6_unlit_hit: score_5010
+  timer_hurryup_tick:
+    hurryup_value_updated: {points: {value: 500000 + device.timers.hurryup.ticks * 7500, type: int}}
+  s_DropTargetKicker_active{device.timers.hurryup.ticks != 0}:
+    score_dynamic_flat: {points: {value: 500000 + device.timers.hurryup.ticks * 7500, type: int}}
+    hurryup_achieved: {points: {value: 500000 + device.timers.hurryup.ticks * 7500, type: int}}
+  timer_hurryup_complete: hurryup_is_over
+  hurryup_achieved: hurryup_is_over, jackpot_sweep
+
+random_event_player:
+  star_target_hit:
+    events:
+      stars_callout: 11
+      hollow_callout: 10
+
+shot_groups:
+  star_light_group:
+    shots: star_light_1,star_light_2,star_light_3,star_light_4,star_light_5,star_light_6
+    restart_events: star_light_group_on_complete
+
+shots:
+  star_light_1:
+    switch: s_slim_target_ramp1
+    profile: star_lights
+    show_tokens: {lights: l66}
+  star_light_2:
+    switch: s_slim_target_ramp2
+    profile: star_lights
+    show_tokens: {lights: l67}
+  star_light_3:
+    switch: s_slim_target_ramp3
+    profile: star_lights
+    show_tokens: {lights: l68}
+  star_light_4:
+    switch: s_slim_target_ramp4
+    profile: star_lights
+    show_tokens: {lights: l69}
+  star_light_5:
+    switch: s_slim_target_hidden1
+    profile: star_lights
+    show_tokens: {lights: l70}
+  star_light_6:
+    switch: s_slim_target_hidden2
+    profile: star_lights
+    show_tokens: {lights: l71}
+
+show_player:
+  start_hurryup_timer:
+    flash_color_with_fade: {key: key_hurryup_lukes, speed: 5, show_tokens: {lights: l60, fade: '20', color: ff0040}}
+  hurryup_is_over:
+    off: {action: stop, key: key_hurryup_lukes}
+
+timers:
+  hurryup:
+    start_value: 0
+    end_value: 200
+    direction: up
+    control_events:
+      - {event: start_hurryup_timer, action: start}
+      - {event: hurryup_achieved, action: stop}
+      - {event: hurryup_is_over, action: reset}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 100ms
+
+sound_player:
+  start_hurryup_timer: {voc_justhurry: {key: key_voc_justhurry}}
+  hurryup_achieved: {voc_shocksme: {key: key_voc_shocksme}}
+
+slide_player:
+  play_hurryup_slide: {hurryup: {priority: 1000}}
+  hurryup_value_updated: {hurryup: {action: update}}
+  hurryup_is_over: {hurryup: {action: remove}}
+  hurryup_achieved: {hurryup_achieved: {action: play}}

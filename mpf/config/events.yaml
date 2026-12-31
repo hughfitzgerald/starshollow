@@ -1,0 +1,48 @@
+#config_version=6
+# Shorter names for some of MPF's own events, which the modes use.
+
+event_player:
+  balldevice_scoop_ejecting_ball{num_attempts == 0}: balldevice_scoop_ball_exiting
+  balldevice_lock1_ejecting_ball{num_attempts == 0}: balldevice_lock1_ball_exiting
+  balldevice_lock2_ejecting_ball{num_attempts == 0}: balldevice_lock2_ball_exiting
+  s_DT1_active: drop_target_drop1_down
+  s_DT3_active: drop_target_drop3_down
+  s_DT4_active: drop_target_drop4_down
+  s_DT5_active: drop_target_drop5_down
+  s_DT6_active: drop_target_drop6_down
+  s_DT7_active: drop_target_drop7_down
+  s_DT8_active: drop_target_drop8_down
+  carousel_item_highlighted{carousel == "attract" and item == "score"}: attract_score_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "title1"}: attract_title1_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "insert_coins"}: attract_insert_coins_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "grand_champion"}: attract_grand_champion_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "high_scores_1"}: attract_high_scores_1_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "high_scores_2"}: attract_high_scores_2_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "replay"}: attract_replay_highlighted
+  carousel_item_highlighted{carousel == "attract" and item == "game_over"}: attract_game_over_highlighted
+  lukes_mansion_timeout: sequence_shot_lukes_mansion_timeout
+  carousel_item_highlighted{carousel == "status_report" and item == "status_report"}: status_report_status_report_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "replay"}: status_report_replay_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "jd_super_jackpot"}: status_report_jd_super_jackpot_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "jd_complete"}: status_report_jd_complete_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "logan_totally_bashed"}: status_report_logan_totally_bashed_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "bonus_status"}: status_report_bonus_status_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "shoot_scoop"}: status_report_shoot_scoop_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "loop_right_ramp"}: status_report_loop_right_ramp_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "lit_return_lanes"}: status_report_lit_return_lanes_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "complete_star_targets"}: status_report_complete_star_targets_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "captive_ball_shots"}: status_report_captive_ball_shots_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "sookie_status"}: status_report_sookie_status_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "kirk_status"}: status_report_kirk_status_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "lane_status"}: status_report_lane_status_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "paris_status"}: status_report_paris_status_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "status_credits_ball"}: status_report_status_credits_ball_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "grand_champion"}: status_report_grand_champion_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "high_scores_1"}: status_report_high_scores_1_highlighted
+  carousel_item_highlighted{carousel == "status_report" and item == "high_scores_2"}: status_report_high_scores_2_highlighted
+  s_Trigger1_inactive: balldevice_plunger_ball_exiting
+  s_Bumper1_active: auto_fire_coil_bumper1_activate
+  s_Bumper5_active: auto_fire_coil_bumper5_activate
+  s_TopSlingShot_active: auto_fire_coil_top_sling_activate
+  s_LeftSlingShot_active: auto_fire_coil_left_sling_activate
+  s_RightSlingShot_active: auto_fire_coil_right_sling_activate

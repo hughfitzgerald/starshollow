@@ -1,0 +1,37 @@
+#config_version=6
+# Extra ball: lights and awards it.
+
+mode:
+  start_events: ball_started
+  stop_events: mode_base_stopping, mode_wizard_started
+  priority: 510
+
+event_player:
+  mode_extra_ball_started: check_eb
+  check_eb{current_player.extra_balls == 0}: eb_reset
+  check_eb{current_player.extra_balls > 0}: eb_lit
+  s_complete_right_ramp_active{current_player.shot_eb_ready == 1}: play_eb_show, eb_achieved, score_100000
+
+extra_balls:
+  eb:
+    award_events: eb_achieved
+    max_per_game: 3
+
+shots:
+  eb_ready:
+    profile: eb_ready
+    restart_events: eb_achieved
+    control_events:
+      - {events: 'eb_now_lit{current_player.extra_ball_eb_awarded < 3}', state: 1}
+  eb_shoot_again:
+    profile: eb_shoot_again
+    restart_events: eb_reset
+    control_events:
+      - {events: 'eb_achieved, eb_lit', state: 1}
+
+sound_player:
+  eb_achieved: {voc_rory_lukeanotherround: {key: key_voc_rory_lukeanotherround}}
+
+widget_player:
+  eb_now_lit: {extra_ball_lit: {expire: 1.3s}}
+  eb_achieved: {extra_ball: {expire: 1.3s}}

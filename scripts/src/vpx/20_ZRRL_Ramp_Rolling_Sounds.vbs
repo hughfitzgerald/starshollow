@@ -46,14 +46,9 @@ Sub WireRampOff()
 End Sub
 
 '*******************************************
-'  GLF wiring
+'  Where the sounds start and end
 '*******************************************
-' This was never connected to the ramp enter/complete switches, so no ramp
-' roll sound ever played. ActiveBall is NOT reliable inside GLF dispatch
-' (the event is queued and processed on the next timer tick), so these
-' listeners use args(1) - the ball GLF captured at the moment of the real
-' VPX hit - instead of calling WireRampOn/WireRampOff, which both read the
-' global ActiveBall.
+' RulesBallAt (game/rules.vbs) calls these for the ramp switches, with Array(Null, the ball).
 '
 ' Left ramp (s_enter_left_ramp / s_complete_left_ramp) runs entirely over
 ' Ramp009 and Ramp004, both ramp_type "flat" - plastic ramp for the whole shot.
@@ -95,7 +90,7 @@ Function CompleteRightRampListener(args)
 	If IsObject(args(1)) Then WRemoveBall args(1).id
 End Function
 
-' Plain VPX Hit event, not a GLF pin event, so ActiveBall is reliable here -
+' A plain VPX Hit event, so ActiveBall is reliable here -
 ' this fires synchronously at the moment of collision, same as any other
 ' _Hit sub in the Fleep/ZDMP files.
 Sub Ramp003_Hit()

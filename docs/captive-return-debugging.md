@@ -1,5 +1,8 @@
 # Captive ball return through the drain subway: debugging handoff
 
+> This describes the script on `main` (GLF). On the `libmpf` branch the same decisions are rules in
+> `mpf/modes/basement`, and the test bed described below is not there.
+
 What one session learned (Nov 26 – Dec 7 2026) about the Logan captive ball getting lost on its
 way home through the drain subway. Use this to keep troubleshooting or to build a testbed script.
 Code locations were correct on branch `claude/sharp-davinci-mgkvpa`; check them before relying on them.

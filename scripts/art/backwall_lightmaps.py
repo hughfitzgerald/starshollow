@@ -294,7 +294,7 @@ def cmd_render(args):
 def cmd_build(t, args):
     """One additive flasher per light, stood upright (rotation_x -90, like the DMD
     and backglass flashers) just in front of the wall. Light Map points at the
-    light, and the name contains _LightNNN_ so GLF copies the light's colour to
+    light, and the name contains _LightNNN_ so the script (ShowLight) copies the light's colour to
     it as it fades."""
     from PIL import Image
 

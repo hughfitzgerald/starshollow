@@ -9,7 +9,7 @@
 '
 '     "push left 0.4 out_cubic"    "fade 0.5"    "move_in down out_bounce"
 '
-' This file knows nothing about GLF. ZFBC decides WHICH transition a
+' This file knows nothing about the rules. ZFBC decides WHICH transition a
 ' scene change gets (FlexDmd_PickTransition, and the .Transition /
 ' .TransitionOut fields on each entry in display_config.vbs); this file
 ' only plays it.
@@ -90,7 +90,7 @@ Dim DmdTx_Shade(2)
 '
 '   .TransitionType   none, push, move_in, move_out, wipe, fade, flash,
 '                     curtain. ("Type" is reserved in VBScript - this is
-'                     the same name GLF's segment player uses.)
+'                     the same name the rules' segment player uses.)
 '   .Direction        left, right, up, down - the way the content
 '                     TRAVELS, so "left" brings the new scene in from
 '                     the right. Ignored by fade, flash and curtain.

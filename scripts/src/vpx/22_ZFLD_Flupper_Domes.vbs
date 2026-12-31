@@ -4,8 +4,8 @@
 '******************************************************
 ' Based on FlupperDoms2.2
 
-' Updated to work with GLF: 
-'    - The flasher lights must be in the glf_lights collection. Must be named "FLx" where x is the flasher number
+' Updated to work with the rules: 
+'    - The flasher lights must be in the lights collection. Must be named "FLx" where x is the flasher number
 '    - Flasher lit domes must be named "p_FLx_"
 '    - Flasher flares must be named "f_FLx_"
 
@@ -185,6 +185,3 @@ End Sub
 
 
 ' END FLUPPER DOMES
-
-
-

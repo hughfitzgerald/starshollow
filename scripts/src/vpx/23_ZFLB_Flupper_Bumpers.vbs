@@ -268,4 +268,3 @@ Sub BumperTimer_Timer
 		End If
 	Next
 End Sub
-

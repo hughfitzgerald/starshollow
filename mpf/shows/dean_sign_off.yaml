@@ -1,0 +1,7 @@
+#show_version=6
+- duration: -1s
+  lights:
+    DeanLight1: 000000%100
+    DeanLight2: 000000%100
+    DeanLight3: 000000%100
+    DeanLight4: 000000%100

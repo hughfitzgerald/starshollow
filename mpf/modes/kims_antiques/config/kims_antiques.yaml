@@ -1,0 +1,283 @@
+#config_version=6
+# Minigame: Kim's Antiques. Miss Kim (solid red) roams the six shots; hitting her ends the mode.
+
+mode:
+  start_events: start_kims_antiques
+  stop_events: timer_kims_antiques_mode_complete, miss_kim_shot_hit, mode_base_stopping, bonus_start
+  priority: 710
+
+event_player:
+  kims_antiques_shot_hit:
+    mode_score_deferred: {points: 100000}
+    kims_jackpot_shows_start: {}
+  kims_jackpot_hit:
+    mode_score_deferred: {points: 500000}
+    kims_jackpot_shows_stop: {}
+    jackpot_sweep: {}
+  mode_kims_antiques_started:
+    mode_score_deferred: {points: 100000}
+    base_music_stop: {}
+    play_kims_antiques_mode_slide: {text: AVOID MS. KIM, instructions: 3X SCORING - RIGHT RAMP JACKPOT}
+    kims_jackpot_shows_stop: {}
+  mode_kims_antiques_stopping: kims_antiques_shots_off, kims_jackpot_shows_stop
+  timer_kims_antiques_mode_complete:
+    base_music_start: {}
+    mode_score_deferred: {points: 1000000}
+  timer_kims_antiques_intro_delay_complete:
+    - release_scoop_hold
+    - start_kims_antiques_music
+    - prime_move_miss_kim
+    - start_move_miss_kim
+    - play_voc_ka_kimsantiques
+    - kims_jackpot_shows_start
+  timer_move_miss_kim_tick{ticks == 1 and current_player.kims_warning_active == 0}: choose_next_miss_kim
+  timer_move_miss_kim_complete: clear_miss_kim, set_miss_kim
+  kims_antiques_left_ramp_unlit_hit: kims_antiques_shot_hit
+  kims_antiques_left_ramp_warning_hit: kims_antiques_shot_hit
+  kims_antiques_left_ramp_miss_kim_hit: miss_kim_shot_hit
+  kims_antiques_right_ramp_unlit_hit{current_player.shot_kims_jackpot == 1}: kims_jackpot_hit
+  kims_antiques_right_ramp_warning_hit{current_player.shot_kims_jackpot == 1}: kims_jackpot_hit
+  kims_antiques_right_ramp_miss_kim_hit: miss_kim_shot_hit
+  kims_antiques_captive_unlit_hit: kims_antiques_shot_hit
+  kims_antiques_captive_warning_hit: kims_antiques_shot_hit
+  kims_antiques_captive_miss_kim_hit: miss_kim_shot_hit
+  kims_antiques_scoop_unlit_hit: kims_antiques_shot_hit
+  kims_antiques_scoop_warning_hit: kims_antiques_shot_hit
+  kims_antiques_scoop_miss_kim_hit: miss_kim_shot_hit
+  kims_antiques_orbit_left_unlit_hit: kims_antiques_shot_hit
+  kims_antiques_orbit_left_warning_hit: kims_antiques_shot_hit
+  kims_antiques_orbit_left_miss_kim_hit: miss_kim_shot_hit
+  kims_antiques_orbit_right_unlit_hit: kims_antiques_shot_hit
+  kims_antiques_orbit_right_warning_hit: kims_antiques_shot_hit
+  kims_antiques_orbit_right_miss_kim_hit: miss_kim_shot_hit
+  miss_kim_shot_hit: base_music_start
+
+random_event_player:
+  kims_antiques_shot_hit:
+    events:
+      kims_antiques_voc_1: 1
+      kims_antiques_voc_2: 1
+      kims_antiques_voc_3: 1
+  choose_next_miss_kim:
+    events:
+      warn_kims_antiques_left_ramp{current_player.shot_kims_antiques_left_ramp != 2}: 1
+      warn_kims_antiques_right_ramp{current_player.shot_kims_antiques_right_ramp != 2}: 1
+      warn_kims_antiques_captive{current_player.shot_kims_antiques_captive != 2}: 1
+      warn_kims_antiques_scoop{current_player.shot_kims_antiques_scoop != 2}: 1
+      warn_kims_antiques_orbit_left{current_player.shot_kims_antiques_orbit_left != 2}: 1
+      warn_kims_antiques_orbit_right{current_player.shot_kims_antiques_orbit_right != 2}: 1
+    force_all: false
+    force_different: false
+
+shots:
+  kims_antiques_left_ramp:
+    profile: kims_antiques
+    show_tokens: {lights: l53}
+    hit_events: s_complete_left_ramp_active
+    control_events:
+      - {events: warn_kims_antiques_left_ramp, state: 1}
+      - {events: 'set_miss_kim{current_player.shot_kims_antiques_left_ramp == 1}', state: 2}
+      - {events: 'clear_miss_kim{current_player.shot_kims_antiques_left_ramp == 2}, mode_kims_antiques_started, mode_kims_antiques_stopping', state: 0}
+  kims_antiques_right_ramp:
+    profile: kims_antiques
+    show_tokens: {lights: l55}
+    hit_events: s_complete_right_ramp_active
+    control_events:
+      - {events: warn_kims_antiques_right_ramp, state: 1}
+      - {events: 'set_miss_kim{current_player.shot_kims_antiques_right_ramp == 1}', state: 2}
+      - {events: 'clear_miss_kim{current_player.shot_kims_antiques_right_ramp == 2}, mode_kims_antiques_started, mode_kims_antiques_stopping', state: 0}
+  kims_antiques_captive:
+    profile: kims_antiques
+    show_tokens: {lights: l57}
+    hit_events: s_captive_ball_active
+    control_events:
+      - {events: warn_kims_antiques_captive, state: 1}
+      - {events: 'set_miss_kim{current_player.shot_kims_antiques_captive == 1}', state: 2}
+      - {events: 'clear_miss_kim{current_player.shot_kims_antiques_captive == 2}, mode_kims_antiques_started, mode_kims_antiques_stopping', state: 0}
+  kims_antiques_scoop:
+    profile: kims_antiques
+    show_tokens: {lights: l59}
+    hit_events: s_VUK1_active
+    control_events:
+      - {events: warn_kims_antiques_scoop, state: 1}
+      - {events: 'set_miss_kim{current_player.shot_kims_antiques_scoop == 1}', state: 2}
+      - {events: 'clear_miss_kim{current_player.shot_kims_antiques_scoop == 2}, mode_kims_antiques_started, mode_kims_antiques_stopping', state: 0}
+  kims_antiques_orbit_left:
+    profile: kims_antiques
+    show_tokens: {lights: l51}
+    hit_events: left_orbit_sequence_hit
+    control_events:
+      - {events: warn_kims_antiques_orbit_left, state: 1}
+      - {events: 'set_miss_kim{current_player.shot_kims_antiques_orbit_left == 1}', state: 2}
+      - {events: 'clear_miss_kim{current_player.shot_kims_antiques_orbit_left == 2}, mode_kims_antiques_started, mode_kims_antiques_stopping', state: 0}
+  kims_antiques_orbit_right:
+    profile: kims_antiques
+    show_tokens: {lights: l52}
+    hit_events: right_orbit_sequence_hit
+    control_events:
+      - {events: warn_kims_antiques_orbit_right, state: 1}
+      - {events: 'set_miss_kim{current_player.shot_kims_antiques_orbit_right == 1}', state: 2}
+      - {events: 'clear_miss_kim{current_player.shot_kims_antiques_orbit_right == 2}, mode_kims_antiques_started, mode_kims_antiques_stopping', state: 0}
+  kims_jackpot:
+    profile: kims_jackpot
+    show_tokens: {color: ff0040}
+    control_events:
+      - {events: kims_jackpot_shows_start, state: 1}
+      - {events: kims_jackpot_shows_stop, state: 0}
+
+show_player:
+  kims_jackpot_shows_start:
+    flash_color_with_fade:
+      key: key_kims_jackpot_shows_start
+      priority: 2
+      speed: 5
+      show_tokens:
+        lights: l55
+        fade: '20'
+        color: 1eff6b
+      sync_ms: 400
+  kims_jackpot_shows_stop:
+    flash_color_with_fade: {action: stop, key: key_kims_jackpot_shows_start}
+  mode_kims_antiques_started.1:
+    flash_color_with_fade:
+      key: key_ka_shotflash_kims_antiques_left_ramp
+      priority: 1
+      speed: 5
+      show_tokens:
+        lights: l53
+        fade: '20'
+        color: ffc000
+      sync_ms: 400
+  mode_kims_antiques_started.2:
+    flash_color_with_fade:
+      key: key_ka_shotflash_kims_antiques_right_ramp
+      priority: 1
+      speed: 5
+      show_tokens:
+        lights: l55
+        fade: '20'
+        color: ffc000
+      sync_ms: 400
+  mode_kims_antiques_started.3:
+    flash_color_with_fade:
+      key: key_ka_shotflash_kims_antiques_captive
+      priority: 1
+      speed: 5
+      show_tokens:
+        lights: l57
+        fade: '20'
+        color: ffc000
+      sync_ms: 400
+  mode_kims_antiques_started.4:
+    flash_color_with_fade:
+      key: key_ka_shotflash_kims_antiques_scoop
+      priority: 1
+      speed: 5
+      show_tokens:
+        lights: l59
+        fade: '20'
+        color: ffc000
+      sync_ms: 400
+  mode_kims_antiques_started.5:
+    flash_color_with_fade:
+      key: key_ka_shotflash_kims_antiques_orbit_left
+      priority: 1
+      speed: 5
+      show_tokens:
+        lights: l51
+        fade: '20'
+        color: ffc000
+      sync_ms: 400
+  mode_kims_antiques_started.6:
+    flash_color_with_fade:
+      key: key_ka_shotflash_kims_antiques_orbit_right
+      priority: 1
+      speed: 5
+      show_tokens:
+        lights: l52
+        fade: '20'
+        color: ffc000
+      sync_ms: 400
+
+timers:
+  kims_antiques_intro_delay:
+    start_value: 7
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: 'skip_minigame_intro{device.timers.kims_antiques_intro_delay.ticks > 0}', action: jump, value: 0}
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 1000ms
+  move_miss_kim:
+    start_value: 5
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: prime_move_miss_kim, action: jump, value: 1}
+      - {event: start_move_miss_kim, action: start}
+      - {event: timer_move_miss_kim_complete, action: restart}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  kims_antiques_mode:
+    start_value: 60 + current_player.lane_extra_mode_time
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: timer_kims_antiques_intro_delay_complete, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_kims_antiques_stopping:
+    timed_mode_outro: {action: set, int: '0'}
+  mode_kims_antiques_started:
+    timed_mode_outro: {action: set, int: '0'}
+    kims_warning_active: {action: set, int: '0'}
+    mode_kims_antiques_score: {action: add, int: '100000'}
+    mode_display_score: {action: set, int: current_player.mode_kims_antiques_score}
+    mode_display_timer: {action: set, string: (60 + current_player.lane_extra_mode_time)}
+  timer_kims_antiques_mode_tick:
+    mode_display_timer: {action: set, string: (ticks_remaining)}
+  timer_kims_antiques_mode_complete:
+    mode_kims_antiques_score: {action: add, int: '1000000'}
+    mode_display_score: {action: add, int: '1000000'}
+  kims_antiques_shot_hit:
+    mode_display_score: {action: add, int: '100000'}
+    mode_kims_antiques_score: {action: add, int: '100000'}
+  kims_jackpot_hit:
+    mode_display_score: {action: add, int: '500000'}
+    mode_kims_antiques_score: {action: add, int: '500000'}
+  choose_next_miss_kim:
+    kims_warning_active: {action: set, int: '1'}
+  set_miss_kim:
+    kims_warning_active: {action: set, int: '0'}
+  timer_kims_antiques_intro_delay_complete:
+    scoring_multiplier: {action: set, int: '3'}
+  mode_kims_antiques_stopping{current_player.paris_2x_active == 0}:
+    scoring_multiplier: {action: set, int: '1'}
+  mode_kims_antiques_stopping{current_player.paris_2x_active == 1}:
+    scoring_multiplier: {action: set, int: '2'}
+
+sound_player:
+  mode_kims_antiques_started: {voc_ka_mothercanhear: {key: key_voc_ka_mothercanhear}}
+  play_voc_ka_kimsantiques: {voc_ka_kimsantiques: {key: key_voc_ka_kimsantiques, priority: 100}}
+  start_kims_antiques_music: {mus_ka: {key: key_mus_ka}}
+  mode_kims_antiques_stopping: {mus_ka: {key: key_mus_ka, action: stop}}
+  kims_antiques_voc_1: {voc_ka_belleandsebastian: {key: key_voc_ka_belleandsebastian}}
+  kims_antiques_voc_2: {voc_ka_cage: {key: key_voc_ka_cage}}
+  kims_antiques_voc_3: {voc_ka_cautionarytale: {key: key_voc_ka_cautionarytale}}
+
+slide_player:
+  play_kims_antiques_mode_slide: {mode: {priority: 1000}}
+  mode_kims_antiques_stopping: {mode: {action: remove}}

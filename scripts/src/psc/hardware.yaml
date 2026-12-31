@@ -9,14 +9,14 @@
 paths:
   table: ../../../table # vpinball table pack folder
   shows: shows # show YAML files
-  output: ../game/shows/psc_shows.vbs # generated, concatenated by Grunt
-  script_src: .. # scanned for show-name collisions
+  output: ../../../mpf/shows # generated: one MPF show per file here (npm run rules compiles them in)
+  backglass_output: ../game/psc_backglass.vbs # generated, concatenated by Grunt
 
 anchors: # table coordinates (x right, y down)
   drain: [476, 2050]
 
 # Default color for every light. Shows use it whenever a layer doesn't set
-# `color:`. Every GLF light must get a color from here: its own entry below,
+# `color:`. Every light in RuleLights must get a color from here: its own entry below,
 # or a group's `color:` (GI and slim_inserts use group colors). `psc map`
 # shows where each light's color comes from.
 #
@@ -159,12 +159,12 @@ groups:
 
   all_flashers: # playfield and backglass together
     members: ["@flashers", "@backglass_flashers"]
-  all_lights: # every GLF light, backglass included
+  all_lights: # every light of the rules, backglass included
     members: ["*"]
-  all_lights_no_flashers: # every GLF light except flashers
+  all_lights_no_flashers: # every light of the rules except flashers
     members: ["@all_lights"]
     exclude: ["@flashers"]
-  all_lights_no_gi: # every GLF light except the GI
+  all_lights_no_gi: # every light of the rules except the GI
     members: ["@all_lights"]
     exclude: ["@GI"]
 

@@ -24,7 +24,7 @@ The layer is the difference between the export and the pack VLM imported, plus d
 changes, plus the finish section of the spec:
   - baked lights (hide_after_bake_roles) and parts replaced in the bake -> visible: false
   - reflections, materials, render probes, field overrides, the room's shadow light
-  - vlm.vbs: VLM's arrays, the VLM_Sync table so lightmaps follow GLF light colours, and the code
+  - vlm.vbs: VLM's arrays, the VLM_Sync table so lightmaps follow the lights' colours, and the code
     that moves the baked moving parts with their VPX objects (blender.movables)
 """
 

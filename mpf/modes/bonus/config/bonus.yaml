@@ -1,0 +1,321 @@
+#config_version=6
+# Bonus: MPF's bonus mode counts the lines at the end of each ball; the rest here shows them. Timed modes pay their score here.
+
+mode:
+  start_events: ball_ending{machine.game_abandoned == 0}
+  priority: 500
+  use_wait_queue: true
+
+mode_settings:
+  display_delay_ms: 1300
+  hurry_up_delay_ms: 150
+  hurry_up_event: skip_bonus_tally
+  end_bonus_event: bonus_finished
+  keep_multiplier: false
+  bonus_entries:
+    - entry: switches
+      score: current_player.bonus_x * 1000
+      player_score_entry: total_switches_hit
+    - entry: coffee
+      score: 2000
+      player_score_entry: bumper_count
+    - entry: diners
+      score: 5000
+      player_score_entry: diner_count
+    - entry: grandparents
+      score: 7500
+      player_score_entry: grandparents_count
+    - entry: talking
+      score: 1000
+      player_score_entry: spinner_count
+    - entry: held
+      score: current_player.bonus_x * 1000
+      player_score_entry: bonus_held_total
+    - entry: dm
+      score: 1
+      player_score_entry: mode_dance_marathon_score
+    - entry: tm
+      score: 1
+      player_score_entry: mode_town_meeting_score
+    - entry: lbtb
+      score: 1
+      player_score_entry: mode_lbtb_score
+    - entry: kims_antiques
+      score: 1
+      player_score_entry: mode_kims_antiques_score
+    - entry: dinner
+      score: 1
+      player_score_entry: mode_dinner_score
+    - entry: fd_punch
+      score: 1
+      player_score_entry: mode_fd_punch_score
+
+combo_switches:
+  bonus_skip:
+    switches_1: s_left_flipper
+    switches_2: s_right_flipper
+    events_when_both:
+      - skip_bonus_tally
+
+event_player:
+  bonus_start: gi_lights_off, show_bonus_text
+  bonus_entry{entry == "switches"}:
+    bonus_count1_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide:
+      text:
+        value: '"BONUS " & current_player.bonus_x & "x"'
+        type: str
+      score:
+        value: current_player.bonus_x * 1000 * current_player.total_switches_hit
+        type: int
+  bonus_entry{entry == "coffee"}:
+    bonus_count2_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide:
+      text: COFFEE COFFEE COFFEE
+      score:
+        value: current_player.bumper_count & " CUPS x " & 2000
+        type: str
+  bonus_entry{entry == "diners"}:
+    bonus_count3_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide:
+      text: LUKE'S DINER
+      score:
+        value: current_player.diner_count & " MEALS x " & 5000
+        type: str
+  bonus_entry{entry == "grandparents"}:
+    bonus_count4_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide:
+      text: GRANDPARENTS
+      score:
+        value: current_player.grandparents_count & " VISITS x " & 7500
+        type: str
+  bonus_entry{entry == "talking"}:
+    bonus_count5_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide:
+      text: FAST TALKING
+      score:
+        value: current_player.spinner_count & " QUIPS x " & 1000
+        type: str
+  bonus_entry{entry == "held"}:
+    bonus_count6_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide:
+      text: BONUS HELD
+      score:
+        value: current_player.bonus_x * 1000 * current_player.bonus_held_total
+        type: int
+  bonus_entry{entry == "dm"}:
+    bonus_count7_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide: {text: DANCE MARATHON, score: {value: current_player.mode_dance_marathon_score, type: int}}
+  bonus_entry{entry == "tm"}:
+    bonus_count8_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide: {text: TOWN MEETING, score: {value: current_player.mode_town_meeting_score, type: int}}
+  bonus_entry{entry == "lbtb"}:
+    bonus_count9_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide: {text: LUKE BREAKS THE BELLS, score: {value: current_player.mode_lbtb_score, type: int}}
+  bonus_entry{entry == "kims_antiques"}:
+    bonus_count10_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide: {text: KIM'S ANTIQUES, score: {value: current_player.mode_kims_antiques_score, type: int}}
+  bonus_entry{entry == "dinner"}:
+    bonus_count11_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide: {text: FRIDAY NIGHT DINNER, score: {value: current_player.mode_dinner_score, type: int}}
+  bonus_entry{entry == "fd_punch"}:
+    bonus_count12_show: {}
+    do_sfx_bonus: {}
+    show_bonus_slide: {text: FOUNDER'S DAY PUNCH, score: {value: current_player.mode_fd_punch_score, type: int}}
+  bonus_entry{entry == "total" and current_player.bonus_skip == 0}: play_bonus_show1
+  bonus_entry{entry == "total" and current_player.bonus_skip == 1}: bonus_finished
+  play_bonus_show1{current_player.mode_llmb_score > 0 and current_player.bonus_skip == 0}: bonus_light1_show, do_sfx_bonus, show_bonus_llmb
+  play_bonus_show1{current_player.mode_llmb_score == 0 and current_player.bonus_skip == 0}: play_bonus_show2
+  show_bonus_llmb:
+    show_bonus_slide: {text: LOCK-AWAY LOGAN, score: {value: current_player.mode_llmb_score, type: int}}
+  play_bonus_show2{current_player.mode_jdmb_score > 0 and current_player.bonus_skip == 0}: bonus_light2_show, do_sfx_bonus, show_bonus_jdmb
+  play_bonus_show2{current_player.mode_jdmb_score == 0 and current_player.bonus_skip == 0}: play_bonus_show3
+  show_bonus_jdmb:
+    show_bonus_slide:
+      text:
+        value: '"JESS & DEAN" & ":" & " TO THE DEATH"'
+        type: str
+      score:
+        value: current_player.mode_jdmb_score
+        type: int
+  play_bonus_show3{current_player.bonus_total > 0 and current_player.bonus_skip == 0}: bonus_light3_show, do_sfx_bonus, show_bonus_total
+  play_bonus_show3{current_player.bonus_total == 0 and current_player.bonus_skip == 0}: play_bonus_show4
+  show_bonus_total:
+    show_bonus_slide: {text: TOTAL BONUS, score: {value: current_player.bonus_total, type: int}}
+  play_bonus_show4: bonus_finished
+  timer_bonus_skip_complete{current_player.bonus_counted == 1}: bonus_finished
+  do_sfx_bonus: stop_sfx_eob_bonus
+  stop_sfx_eob_bonus: play_sfx_eob_bonus
+
+show_player:
+  bonus_count1_show:
+    psc_eob_sweep:
+      key: key_bonus_count1_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count2_show:
+    psc_eob_sweep:
+      key: key_bonus_count2_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count3_show:
+    psc_eob_sweep:
+      key: key_bonus_count3_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count4_show:
+    psc_eob_sweep:
+      key: key_bonus_count4_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count5_show:
+    psc_eob_sweep:
+      key: key_bonus_count5_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count6_show:
+    psc_eob_sweep:
+      key: key_bonus_count6_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count7_show:
+    psc_eob_sweep:
+      key: key_bonus_count7_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count8_show:
+    psc_eob_sweep:
+      key: key_bonus_count8_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count9_show:
+    psc_eob_sweep:
+      key: key_bonus_count9_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count10_show:
+    psc_eob_sweep:
+      key: key_bonus_count10_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count11_show:
+    psc_eob_sweep:
+      key: key_bonus_count11_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_count12_show:
+    psc_eob_sweep:
+      key: key_bonus_count12_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+  bonus_light1_show:
+    psc_eob_sweep:
+      key: key_bonus_light1_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+      events_when_completed: play_bonus_show2
+  bonus_light2_show:
+    psc_eob_sweep:
+      key: key_bonus_light2_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+      events_when_completed: play_bonus_show3
+  bonus_light3_show:
+    psc_eob_sweep_up_and_down:
+      key: key_bonus_light3_show
+      priority: 2000
+      loops: 0
+      show_tokens:
+        lights: GI
+        color: ff8c3a
+      events_when_completed: play_bonus_show4
+
+timers:
+  bonus_skip:
+    start_value: 0
+    end_value: 1
+    direction: up
+    control_events:
+      - {event: skip_bonus_tally, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1200ms
+
+variable_player:
+  bonus_start:
+    bonus_skip: {action: set, int: '0'}
+    bonus_counted: {action: set, int: '0'}
+  bonus_entry{entry == "total"}:
+    bonus_total: {action: set, int: score}
+    bonus_counted: {action: set, int: '1'}
+  skip_bonus_tally:
+    bonus_skip: {action: set, int: '1'}
+  mode_bonus_stopping{current_player.sookie_bonus_held == 0}:
+    bonus_held_total: {action: set, int: '0'}
+  mode_bonus_stopping{current_player.sookie_bonus_held == 1}:
+    bonus_held_total: {action: set, int: current_player.total_switches_hit}
+    sookie_bonus_held: {action: set, int: '0'}
+
+sound_player:
+  play_sfx_eob_bonus: {sfx_eob_bonus: {key: key_sfx_eob_bonus}}
+  stop_sfx_eob_bonus: {sfx_eob_bonus: {key: key_sfx_eob_bonus, action: stop}}
+  show_bonus_total: {voc_isthatgood: {key: key_show_bonus_total}}
+  bonus_start: {mus_shoo: {key: key_mus_shoo}}
+  mode_bonus_stopped: {mus_shoo: {key: key_mus_shoo, action: stop}}
+
+slide_player:
+  show_bonus_text: {bonus_text: {action: play}}
+  show_bonus_slide: {eob_bonus: {action: play}}

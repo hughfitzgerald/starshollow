@@ -1,0 +1,79 @@
+#config_version=6
+# Score: the only place where the player's score changes. Everything else posts
+#     score_<points>                        points x the playfield multiplier
+#     score_<points>_flat                   points
+#     score_dynamic, score_dynamic_flat     the same with the argument `points`
+#   A new value needs a pair of entries here.
+
+mode:
+  start_events: ball_starting
+  priority: 2000
+
+variable_player:
+  score_1010:
+    score: {action: add, int: 1010 * current_player.scoring_multiplier}
+  score_2510:
+    score: {action: add, int: 2510 * current_player.scoring_multiplier}
+  score_5010:
+    score: {action: add, int: 5010 * current_player.scoring_multiplier}
+  score_1510:
+    score: {action: add, int: 1510 * current_player.scoring_multiplier}
+  score_15010:
+    score: {action: add, int: 15010 * current_player.scoring_multiplier}
+  score_25000:
+    score: {action: add, int: 25000 * current_player.scoring_multiplier}
+  score_12500:
+    score: {action: add, int: 12500 * current_player.scoring_multiplier}
+  score_20000:
+    score: {action: add, int: 20000 * current_player.scoring_multiplier}
+  score_10010:
+    score: {action: add, int: 10010 * current_player.scoring_multiplier}
+  score_50000:
+    score: {action: add, int: 50000 * current_player.scoring_multiplier}
+  score_50000_flat:
+    score: {action: add, int: '50000'}
+  score_150000:
+    score: {action: add, int: 150000 * current_player.scoring_multiplier}
+  score_150000_flat:
+    score: {action: add, int: '150000'}
+  score_100000:
+    score: {action: add, int: 100000 * current_player.scoring_multiplier}
+  score_100000_flat:
+    score: {action: add, int: '100000'}
+  score_250000:
+    score: {action: add, int: 250000 * current_player.scoring_multiplier}
+  score_250000_flat:
+    score: {action: add, int: '250000'}
+  score_200000:
+    score: {action: add, int: 200000 * current_player.scoring_multiplier}
+  score_200000_flat:
+    score: {action: add, int: '200000'}
+  score_750000:
+    score: {action: add, int: 750000 * current_player.scoring_multiplier}
+  score_400000:
+    score: {action: add, int: 400000 * current_player.scoring_multiplier}
+  score_1000000:
+    score: {action: add, int: 1000000 * current_player.scoring_multiplier}
+  score_2500000:
+    score: {action: add, int: 2500000 * current_player.scoring_multiplier}
+  score_1250000_flat:
+    score: {action: add, int: '1250000'}
+  score_4000000_flat:
+    score: {action: add, int: '4000000'}
+  score_7500000_flat:
+    score: {action: add, int: '7500000'}
+  score_dynamic:
+    score: {action: add, int: points * current_player.scoring_multiplier}
+  score_dynamic_flat:
+    score: {action: add, int: points}
+  2x_qualified:
+    bonus_x: {action: set, int: '2'}
+  3x_qualified:
+    bonus_x: {action: set, int: '4'}
+  4x_qualified:
+    bonus_x: {action: set, int: '6'}
+  5x_qualified:
+    bonus_x: {action: set, int: '8'}
+
+widget_player:
+  replay_awarded: {replay: {expire: 2s}}

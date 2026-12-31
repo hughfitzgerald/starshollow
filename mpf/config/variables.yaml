@@ -1,0 +1,89 @@
+#config_version=6
+# What is remembered: for a player during a game, and for the machine (persist: true, also after it is closed).
+
+player_vars:
+  ball_just_started: {initial_value: 1, value_type: int}
+  timed_mode_score_at_start: {initial_value: 0, value_type: int}
+  timed_mode_outro: {initial_value: 0, value_type: int}
+  kims_warning_active: {initial_value: 0, value_type: int}
+  replay_awarded: {initial_value: 0, value_type: int}
+  scoring_multiplier: {initial_value: 1, value_type: int}
+  sookie_level: {initial_value: 0, value_type: int}
+  kirk_level: {initial_value: 0, value_type: int}
+  lane_level: {initial_value: 0, value_type: int}
+  paris_level: {initial_value: 0, value_type: int}
+  sookie_reward_ready: {initial_value: 0, value_type: int}
+  kirk_reward_ready: {initial_value: 0, value_type: int}
+  lane_reward_ready: {initial_value: 0, value_type: int}
+  paris_reward_ready: {initial_value: 0, value_type: int}
+  sookie_bonus_held: {initial_value: 0, value_type: int}
+  kirk_super_bumpers: {initial_value: 0, value_type: int}
+  lane_extra_mode_time: {initial_value: 0, value_type: int}
+  paris_2x_active: {initial_value: 0, value_type: int}
+  bonus_held_total: {initial_value: 0, value_type: int}
+  fd_punch_jackpot_shot: {initial_value: -1, value_type: int}
+  ss1_started: {initial_value: 0, value_type: int}
+  bonus_x: {initial_value: 1, value_type: int}
+  total_switches_hit: {initial_value: 0, value_type: int}
+  bumper_count: {initial_value: 0, value_type: int}
+  spinner_count: {initial_value: 0, value_type: int}
+  diner_count: {initial_value: 0, value_type: int}
+  grandparents_count: {initial_value: 0, value_type: int}
+  bonus_total: {initial_value: 0, value_type: int}
+  bonus_skip: {initial_value: 0, value_type: int}
+  bonus_counted: {initial_value: 0, value_type: int}
+  mode_display_score: {initial_value: 0, value_type: int}
+  mode_display_timer: {initial_value: '', value_type: str}
+  mode_llmb_score: {initial_value: 0, value_type: int}
+  mode_jdmb_score: {initial_value: 0, value_type: int}
+  mode_dance_marathon_score: {initial_value: 0, value_type: int}
+  mode_town_meeting_score: {initial_value: 0, value_type: int}
+  mode_lbtb_score: {initial_value: 0, value_type: int}
+  mode_kims_antiques_score: {initial_value: 0, value_type: int}
+  mode_dinner_score: {initial_value: 0, value_type: int}
+  mode_fd_punch_score: {initial_value: 0, value_type: int}
+  is_lock_qualified: {initial_value: 0, value_type: int}
+  llmb_shoot_again_active: {initial_value: 0, value_type: int}
+  llmb_won: {initial_value: 0, value_type: int}
+  logan_cooldown_active: {initial_value: 0, value_type: int}
+  bells_not_hit: {initial_value: 0, value_type: int}
+  fd_punch_left_redirect: {initial_value: 0, value_type: int}
+  mystery_award: {initial_value: 0, value_type: int}
+  extra_ball_eb_awarded: {initial_value: 0, value_type: int}
+
+machine_vars:
+  game_modes_enabled: {initial_value: 1, persist: false, value_type: int}
+  last_score: {initial_value: 0, persist: false, value_type: int}
+  high_score_initials: {initial_value: '', persist: false, value_type: str}
+  high_score_initials_index: {initial_value: 0, persist: false, value_type: int}
+  high_score_initials_chars: {initial_value: 0, persist: false, value_type: int}
+  high_score_music_started: {initial_value: 0, persist: false, value_type: int}
+  high_score_player_num: {initial_value: 1, persist: false, value_type: int}
+  num_balls_locked: {initial_value: 0, persist: false, value_type: int}
+  captive_ball_captive: {initial_value: 1, persist: false, value_type: int}
+  captive_returning: {initial_value: 0, persist: false, value_type: int}
+  llmb_running: {initial_value: 0, persist: false, value_type: int}
+  captive_capture_pending: {initial_value: 0, persist: false, value_type: int}
+  captive_drain_return_pending: {initial_value: 0, persist: false, value_type: int}
+  plunger_has_ball: {initial_value: 0, persist: false, value_type: int}
+  hs_input_ready: {initial_value: 1, value_type: int, persist: false}
+  balls_per_game: {initial_value: 3, value_type: int, persist: false}
+  last_game_players: {initial_value: 0, value_type: int, persist: true}
+  player1_score: {initial_value: 0, value_type: int, persist: true}
+  player2_score: {initial_value: 0, value_type: int, persist: true}
+  player3_score: {initial_value: 0, value_type: int, persist: true}
+  player4_score: {initial_value: 0, value_type: int, persist: true}
+  lock_off_pending: {initial_value: 0, value_type: int, persist: false}
+  lock_clear_pending: {initial_value: 0, value_type: int, persist: false}
+  llmb_balls_returned: {initial_value: 0, value_type: int, persist: false}
+  llmb_captive_freed: {initial_value: 0, value_type: int, persist: false}
+  captive_capture_on_ramp: {initial_value: 0, value_type: int, persist: false}
+  scoop_kick_to_play: {initial_value: 0, value_type: int, persist: false}
+  captive_kick_recent: {initial_value: 0, value_type: int, persist: false}
+  captive_free_pending: {initial_value: 0, value_type: int, persist: false}
+  captive_free_tries: {initial_value: 0, value_type: int, persist: false}
+  captive_upper_waiting: {initial_value: 0, value_type: int, persist: false}
+  minigame_just_chosen: {initial_value: 0, value_type: int, persist: false}
+  game_abandoned: {initial_value: 0, value_type: int, persist: false}
+  start_pressed_in_game: {initial_value: 0, value_type: int, persist: false}
+  ball_pause: {initial_value: 0, value_type: int, persist: false}

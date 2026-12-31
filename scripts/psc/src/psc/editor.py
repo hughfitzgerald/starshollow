@@ -1,6 +1,6 @@
 """`psc edit`: a local web editor for light groups.
 
-Serves editor.html on localhost. The page draws every GLF light on the
+Serves editor.html on localhost. The page draws every light of the rules on the
 playfield image (and backglass bulbs on the backglass image), shows the
 groups from hardware.yaml, and lets you select lights by clicking or
 dragging a box to create groups or change their members. Edits go through

@@ -1,26 +1,11 @@
 '*******************************************
 '   ZTRI: Triggers
 '*******************************************
-' All _Hit subs deleted - GLF generates them for glf_switches members.
-' The speed-limit helpers survive, wired via AddPinEventListener in
-' _configuration.vbs - see the "GLF wiring" block at the bottom of this
-' file for why and how.
-'
-' NOTE: the original had "Sub RighttInlane_Hit" (double t), so the right
-' inlane speed limit has never actually run. Both are intact here.
+' The _Hit subs are in game/switches.vbs. The speed limits below are called by RulesBallAt.
 
 ' Inlane switch speedlimit code
 '
-' GLF change: these took no parameters and read the global ActiveBall
-' directly. That is fine inside a real VPX _Hit sub (called synchronously
-' at the moment of collision) but NOT once the trigger goes through GLF's
-' event queue - a GLF switch event is dispatched, then only actually
-' processed on the next Glf_GameTimer_Timer tick, and ActiveBall can have
-' moved on to a different ball if anything else collided in between.
-'
-' GLF preserves the correct ball through the queue as part of the event's
-' own arguments though, so taking it as a parameter instead of reading the
-' global is both correct and just as simple. b replaces every activeball.
+' b is the ball that rolls over the switch.
 
 Sub leftInlaneSpeedLimit(b)
 	'Wylte's implementation
@@ -64,21 +49,5 @@ Sub rightInlaneSpeedLimit(b)
 End Sub
 
 
-'*******************************************
-'  GLF wiring
-'*******************************************
-' AddPinEventListener callbacks always receive one array argument:
-'   args(0) = whatever you pass as the listener's own args (Null here)
-'   args(1) = the ball GLF captured at the moment of the real VPX hit -
-'             the correct ball, preserved through the queue
-'   args(2) = the event name
-
-Function LeftInlaneSpeedLimitListener(args)
-	If IsObject(args(1)) Then leftInlaneSpeedLimit args(1)
-End Function
-
-Function RightInlaneSpeedLimitListener(args)
-	If IsObject(args(1)) Then rightInlaneSpeedLimit args(1)
-End Function
 
 '*******************************************

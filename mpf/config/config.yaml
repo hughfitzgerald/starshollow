@@ -1,0 +1,81 @@
+#config_version=6
+# Stars Hollow Showdown: the rules of the table, as a Mission Pinball Framework machine folder. Start with ../README.md.
+# After a change: npm run rules (in scripts/).
+
+config:
+  - hardware.yaml
+  - lights.yaml
+  - variables.yaml
+  - shot_profiles.yaml
+  - events.yaml
+
+game:
+  end_game_event: abandon_game
+  balls_per_game: machine.balls_per_game
+  max_players: 4
+  wait_for_empty_playfields_on_ball_start: false
+
+machine:
+  balls_installed: 5
+  min_balls: 5
+
+credits:
+  free_play: false
+  credits_string: CREDITS
+  free_play_string: FREE PLAY
+  switches:
+    - switch: s_add_credit
+      type: money
+      value: 1
+  pricing_tiers:
+    - price: 1
+      credits: 1
+  events:
+    - event: replay_awarded
+      type: award
+      credits: 1
+    - event: match_has_match
+      type: award
+      credits: 1
+    - event: high_score_award_display
+      type: award
+      credits: 1
+    - event: second_knock
+      type: award
+      credits: 1
+
+modes:
+  - attract
+  - base
+  - basement
+  - bonus
+  - bonus_lanes
+  - characters
+  - credits
+  - dance_marathon
+  - dinner
+  - extra_ball
+  - fd_punch
+  - game_end_pause
+  - high_score_entry
+  - high_scores
+  - hurryup
+  - jd_multiball
+  - jd_multiball_qualify
+  - kims_antiques
+  - lbtb
+  - ll_multiball
+  - ll_multiball_qualify
+  - match
+  - minigame
+  - mystery
+  - post_game
+  - rampshot
+  - score
+  - skillshots
+  - status_report
+  - tilt
+  - town_meeting
+  - town_meeting_cartkiosk
+  - town_meeting_deer
+  - wizard

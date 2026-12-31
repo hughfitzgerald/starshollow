@@ -1,0 +1,87 @@
+#config_version=6
+# Attract: the slides, GI pulse and music between games. MPF's own attract mode, which is a carousel, with the table's presentation.
+
+mode:
+  start_events: reset_complete, game_ended
+  stop_events: game_start, service_mode_entered
+  game_mode: false
+  priority: 10
+
+mode_settings:
+  selectable_items: score, title1, insert_coins, grand_champion, high_scores_1, high_scores_2, replay, game_over
+  next_item_events: timer_attract_screens_complete, manual_advance_attract_slide
+  previous_item_events: s_left_flipper_active
+
+event_player:
+  mode_attract_started{mode.post_game.active == False}: attract_intro
+  stop_post_game_mode: attract_intro
+  attract_intro: play_mus_married
+  timer_attract_pulse_tick{device.timers.attract_pulse.ticks == 1}: attract_gi_dim
+  timer_attract_pulse_tick{device.timers.attract_pulse.ticks == 3}: attract_gi_bright
+  credits_added{device.timers.attract_insert_coins.ticks == 4}: show_insert_coins
+  not_enough_credits{device.timers.attract_insert_coins.ticks == 4}: show_insert_coins
+  s_right_flipper_active{device.timers.attract_insert_coins.ticks == 4}: manual_advance_attract_slide
+
+light_player:
+  attract_intro:
+    GI: {color: ff8c3a, fade: 1200}
+  attract_gi_dim:
+    GI: {color: 5a3010, fade: 1200}
+  attract_gi_bright:
+    GI: {color: ff8c3a, fade: 1200}
+
+show_player:
+  attract_intro:
+    psc_attract: {key: key_mode_attract_started}
+
+timers:
+  attract_screens:
+    start_value: 0
+    end_value: 6
+    direction: up
+    control_events:
+      - {event: mode_attract_started, action: jump, value: 3}
+      - {event: manual_advance_attract_slide, action: restart}
+      - {event: show_insert_coins, action: pause}
+      - {event: timer_attract_insert_coins_complete, action: start}
+    restart_on_complete: true
+    start_running: true
+    tick_interval: 1000ms
+  attract_insert_coins:
+    start_value: 4
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: show_insert_coins, action: restart}
+      - {event: mode_attract_started, action: jump, value: 0}
+      - {event: timer_attract_insert_coins_complete, action: reset}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  attract_pulse:
+    start_value: 0
+    end_value: 4
+    direction: up
+    control_events:
+      - {event: attract_intro, action: start}
+      - {event: timer_attract_pulse_complete, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+sound_player:
+  play_mus_married: {mus_married: {key: key_mus_married}}
+  mode_attract_stopped: {mus_married: {key: key_mus_married, action: stop}}
+
+slide_player:
+  attract_score_highlighted: {score: {action: play}}
+  attract_insert_coins_highlighted: {insert_coins: {action: play}}
+  attract_title1_highlighted: {title1: {action: play}}
+  attract_game_over_highlighted: {game_over_attract: {action: play}}
+  attract_grand_champion_highlighted: {grand_champion: {action: play}}
+  attract_high_scores_1_highlighted: {high_scores_1: {action: play}}
+  attract_high_scores_2_highlighted: {high_scores_2: {action: play}}
+  attract_replay_highlighted: {replay_attract: {action: play}}
+  show_insert_coins: {insert_coins: {action: play}}
+  timer_attract_insert_coins_complete: {insert_coins: {action: remove}}
+  player_will_add: {insert_coins: {action: remove}}

@@ -4,9 +4,7 @@
 //   table.ini            drops [TableOption] (your option menu choices) and
 //                        [TableOverride] (your difficulty/exposure/tone mapper);
 //                        window placement, plugins, etc. are kept
-//   starshollow_glf.ini  drops [HighScores] and [MachineVars] (high scores,
-//                        credits, last game's scores)
-//   <old name>_glf.ini   deleted if it's left over from before a rename
+//   libmpf/starshollow.scores.txt   deleted (high scores, credits, last game's scores)
 // Each changed file is backed up to <file>.bak first.
 //
 // Usage: npm run reset-local-state [-- --dry-run]
@@ -49,14 +47,15 @@ function removeSections(file, sections) {
 }
 
 removeSections(path.join(projectRoot, `${PACK}.ini`), ['TableOption', 'TableOverride']);
-removeSections(path.join(projectRoot, `${game}_glf.ini`), ['HighScores', 'MachineVars']);
 
-// glf names its ini after cGameName; any other *_glf.ini is from an old name
-for (const f of fs.readdirSync(projectRoot)) {
-    if (f.endsWith('_glf.ini') && f !== `${game}_glf.ini`) {
-        console.log(`${f}: stale (game is now "${game}"), deleting`);
-        if (!dryRun) fs.rmSync(path.join(projectRoot, f));
+// Where the LibMPF plugin keeps what outlasts a session, next to the compiled rules
+const scores = path.join(projectRoot, 'libmpf', `${game}.scores.txt`);
+if (fs.existsSync(scores)) {
+    console.log(`${path.relative(projectRoot, scores)}: deleting`);
+    if (!dryRun) {
+        fs.copyFileSync(scores, `${scores}.bak`);
+        fs.rmSync(scores);
     }
-}
+} else console.log(`${path.relative(projectRoot, scores)}: not found, nothing to do`);
 
 if (dryRun) console.log('\nDry run; nothing changed.');

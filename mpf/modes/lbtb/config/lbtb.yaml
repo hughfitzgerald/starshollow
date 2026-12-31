@@ -1,0 +1,169 @@
+#config_version=6
+# Minigame: Luke Breaks the Bells.
+
+mode:
+  start_events: start_lbtb
+  stop_events: mode_base_stopping, bonus_start, timer_lbtb_post_mode_complete
+  priority: 720
+
+event_player:
+  mode_lbtb_started:
+    mode_score_deferred: {points: 100000}
+    base_music_stop: {}
+    reset_bells: {}
+    play_lbtb_luke_and_lorelei: {}
+    play_lbtb_mode_slide: {text: LUKE BREAKS THE BELLS!, instructions: BREAK BELLS TO SCORE}
+  mode_lbtb_stopping: lbtb_shots_off, bells_down, stop_bells_loop, stop_guitar_music, stop_lbtb_luke_and_lorelei
+  timer_lbtb_post_mode_complete: base_music_start
+  timer_shuffle_bells_complete{current_player.timed_mode_outro == 0}: reset_bells
+  reset_bells: bells_down, choose_bell_one
+  choose_bell_one: choose_bell, choose_bell_two
+  choose_bell_two: choose_bell, choose_bell_three
+  choose_bell_three: choose_bell
+  timer_lbtb_mode_complete{current_player.timed_mode_outro == 0}: lbtb_post_mode
+  timer_lbtb_mode_complete{current_player.mode_lbtb_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_score_deferred: {points: 500000}
+  lbtb_post_mode: lbtb_shots_off, bells_down, stop_bells_loop, stop_guitar_music, play_lbtb_post_mode
+  timer_lbtb_intro_delay_complete: release_scoop_hold, start_bells_loop, start_guitar_music, stop_bells_intro
+  lbtb_shot_hit:
+    play_bells_sfx: {}
+    mode_score_deferred: {points: 250000}
+  drop_target_drop3_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}: lbtb_shot_hit
+  drop_target_drop4_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}: lbtb_shot_hit
+  drop_target_drop5_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}: lbtb_shot_hit
+  drop_target_drop6_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}: lbtb_shot_hit
+  drop_target_drop7_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}: lbtb_shot_hit
+  drop_target_drop8_down{current_player.bells_not_hit == 0 and current_player.timed_mode_outro == 0}: lbtb_shot_hit
+
+random_event_player:
+  choose_bell:
+    events:
+      drop3_reset{device.switches.s_DT3.state == 1}: 1
+      drop4_reset{device.switches.s_DT4.state == 1}: 1
+      drop5_reset{device.switches.s_DT5.state == 1}: 1
+      drop6_reset{device.switches.s_DT6.state == 1}: 1
+      drop7_reset{device.switches.s_DT7.state == 1}: 1
+      drop8_reset{device.switches.s_DT8.state == 1}: 1
+  lbtb_shot_hit:
+    events:
+      lbtb_voc_1: 1
+      lbtb_voc_2: 1
+      lbtb_voc_3: 1
+      lbtb_voc_4: 1
+      lbtb_voc_5: 1
+      lbtb_voc_6: 1
+      lbtb_voc_7: 1
+      lbtb_voc_8: 1
+      lbtb_voc_9: 1
+  play_bells_sfx:
+    events:
+      sfx_bells_break1: 1
+      sfx_bells_break2: 1
+      sfx_bells_break3: 1
+
+timers:
+  lbtb_post_mode:
+    start_value: 7
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: lbtb_post_mode, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  lbtb_intro_delay:
+    start_value: 12
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: 'skip_minigame_intro{device.timers.lbtb_intro_delay.ticks > 0}', action: jump, value: 0}
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 1000ms
+  points_delay:
+    start_value: 1
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: bells_down, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 250ms
+  shuffle_bells:
+    start_value: 5
+    end_value: 1
+    direction: down
+    control_events:
+      - {event: timer_lbtb_intro_delay_complete, action: start}
+      - {event: timer_shuffle_bells_complete, action: restart}
+      - {event: lbtb_post_mode, action: stop}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  lbtb_mode:
+    start_value: 60 + current_player.lane_extra_mode_time
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: timer_lbtb_intro_delay_complete, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  lbtb_post_mode:
+    timed_mode_outro: {action: set, int: '1'}
+  mode_lbtb_stopping:
+    timed_mode_outro: {action: set, int: '0'}
+  timer_lbtb_mode_complete{current_player.mode_lbtb_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_lbtb_score: {action: add, int: '500000'}
+    mode_display_score: {action: add, int: '500000'}
+  bells_down:
+    bells_not_hit: {action: set, int: '1'}
+  timer_points_delay_complete:
+    bells_not_hit: {action: set, int: '0'}
+  mode_lbtb_started:
+    timed_mode_outro: {action: set, int: '0'}
+    mode_lbtb_score: {action: add, int: '100000'}
+    timed_mode_score_at_start: {action: set, int: current_player.mode_lbtb_score}
+    mode_display_score: {action: set, int: current_player.mode_lbtb_score}
+    mode_display_timer: {action: set, string: (60 + current_player.lane_extra_mode_time)}
+  timer_lbtb_mode_tick:
+    mode_display_timer: {action: set, string: (ticks_remaining)}
+  lbtb_shot_hit:
+    mode_display_score: {action: add, int: '250000'}
+    mode_lbtb_score: {action: add, int: '250000'}
+
+sound_player:
+  mode_lbtb_started: {voc_bells_intro: {key: key_voc_bells_intro, priority: 100}}
+  stop_bells_intro: {voc_bells_intro: {key: key_voc_bells_intro, action: stop}}
+  start_bells_loop: {mus_bells_loop: {key: key_mus_bells_loop}}
+  stop_bells_loop: {mus_bells_loop: {key: key_mus_bells_loop, action: stop}}
+  start_guitar_music: {mus_guitarmode: {key: key_mus_guitarmode}}
+  stop_guitar_music: {mus_guitarmode: {key: key_mus_guitarmode, action: stop}}
+  play_lbtb_post_mode: {voc_bells_what_happened: {key: key_voc_bells_what_happened, priority: 100}}
+  lbtb_voc_1: {voc_bells_thankgod: {key: key_voc_bells_thankgod}}
+  lbtb_voc_2: {voc_bells_hammer: {key: key_voc_bells_hammer}}
+  lbtb_voc_3: {voc_bells_jamorwedge: {key: key_voc_bells_jamorwedge}}
+  lbtb_voc_4: {voc_bells_clappers: {key: key_voc_bells_clappers}}
+  lbtb_voc_6: {voc_bells_ruintheset: {key: key_voc_bells_ruintheset}}
+  lbtb_voc_7: {voc_bells_needapush: {key: key_voc_bells_needapush}}
+  lbtb_voc_8: {voc_bells_hunchback: {key: key_voc_bells_hunchback}}
+  lbtb_voc_9: {voc_bells_youre_welcome: {key: key_voc_bells_youre_welcome}}
+  sfx_bells_break1: {sfx_bells_break1: {key: key_sfx_bells_break1}}
+  sfx_bells_break2: {sfx_bells_break2: {key: key_sfx_bells_break2}}
+  sfx_bells_break3: {sfx_bells_break3: {key: key_sfx_bells_break3}}
+
+slide_player:
+  play_lbtb_mode_slide: {mode: {priority: 1000}}
+  mode_lbtb_stopping: {mode: {action: remove}}
+  play_lbtb_luke_and_lorelei: {luke_and_lorelei: {action: play}}
+  stop_lbtb_luke_and_lorelei: {luke_and_lorelei: {action: remove}}

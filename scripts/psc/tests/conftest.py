@@ -13,7 +13,7 @@ LIGHTS = {  # name: (x, y, color, blink_pattern)
     "l10": (300, 800, "#ffffff", "inserts"),
     "gi1": (50, 1500, "#ffb464", "GI"),
     "FL1": (400, 400, "#ffffff", "10"),
-    "other": (0, 0, "#ffffff", "10"),   # not in glf_lights
+    "other": (0, 0, "#ffffff", "10"),   # not in RuleLights
 }
 
 
@@ -42,7 +42,7 @@ def project(tmp_path: Path):
     (table / "collections").mkdir()
     for name, (x, y, color, blink) in LIGHTS.items():
         (table / "parts" / f"{name}.json").write_text(dump(light_json(x, y, color, blink)))
-    collections = {"glf_lights": ["l1", "l2", "l10", "gi1", "FL1"], "GI": ["gi1"]}
+    collections = {"RuleLights": ["l1", "l2", "l10", "gi1", "FL1"], "GI": ["gi1"]}
     for name, parts in collections.items():
         (table / "collections" / f"{name}.json").write_text(dump({"$type": "collection", "parts": parts}))
     (table / "table.json").write_text(dump({
@@ -58,7 +58,8 @@ def write_config(project: Path, body: str):
     path.write_text(textwrap.dedent("""\
         paths:
           table: ../../table
-          output: ../game/psc_shows.vbs
+          output: ../../mpf/shows
+          backglass_output: ../game/psc_backglass.vbs
         """) + textwrap.dedent(body))
     return load_config(path)
 
@@ -67,3 +68,28 @@ def write_show(project: Path, name: str, body: str):
     path = project / "src" / "psc" / "shows" / f"{name}.yaml"
     path.write_text(f"show: {name}\n" + textwrap.dedent(body))
     return path
+
+
+def read_show(text: str) -> list[dict]:
+    """A compiled MPF show as steps: t, duration (ms), lights as "name|brightness|color[|fade]" (or
+    "name|100|stop"), and DOF pulses."""
+    steps, t = [], 0
+    for line in text.splitlines():
+        if line.startswith("- duration: "):
+            duration = int(round(float(line.split()[2].rstrip("s")) * 1000))
+            assert line.endswith(f"# t={t / 1000:.2f}s")
+            steps.append({"t": t, "duration": duration, "lights": [], "pulses": []})
+            t += duration
+        elif line.startswith("    "):
+            name, value = line.strip().split(": ")
+            if value == "stop":
+                steps[-1]["lights"].append(f"{name}|100|stop")
+            else:
+                value, _, fade = value.partition("-f")
+                color, brightness = value.split("%")
+                steps[-1]["lights"].append(f"{name}|{brightness}|{color}" + (f"|{fade}" if fade else ""))
+        elif line.startswith("  events: "):
+            steps[-1]["pulses"] = [int(e.removeprefix("dof_pulse_")) for e in line[10:].split(", ")]
+        else:
+            assert line.startswith("#") or line == "  lights:", line
+    return steps

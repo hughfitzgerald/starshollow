@@ -56,7 +56,7 @@ def cmd_compile(cfg, args) -> int:
     for c in compiled:
         print(f"{c.name}: {c.steps} steps, {c.lights} lights, {c.length / 1000:.2f}s")
     state = "wrote" if changed else "unchanged"
-    print(f"{state} {cfg.output_file} ({len(compiled)} show(s))")
+    print(f"{state} {cfg.output_dir} ({len(compiled)} show(s))")
     return 0
 
 
@@ -90,7 +90,7 @@ def main(argv=None) -> int:
     p.set_defaults(func=cmd_sync)
     sub.add_parser("import-groups", help="print a groups: block built from the tags in the JSON").set_defaults(func=cmd_import_groups)
     sub.add_parser("map", help="print the hardware map").set_defaults(func=cmd_map)
-    sub.add_parser("compile", help="compile show YAML to GLF VBScript").set_defaults(func=cmd_compile)
+    sub.add_parser("compile", help="compile show YAML to MPF shows").set_defaults(func=cmd_compile)
     p = sub.add_parser("edit", help="open the light group editor in a browser")
     p.add_argument("--port", type=int, default=8765, help="port on 127.0.0.1 (default 8765; 0 picks a free one)")
     p.add_argument("--no-open", action="store_true", help="don't open a browser; just print the URL")

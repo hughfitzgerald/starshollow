@@ -1,19 +1,20 @@
 # Every push to main and pull request: check the pack, build the VLM table (table/ with the
-# baked layer, table-vlm/, on top) as a .vpz and upload it as an artifact. These builds turn
-# on GLF's debug log and the score log. A version tag (v0.3.0) leaves both off, and also makes
-# a draft GitHub release, with a .vpx next to the .vpz for players whose VPX can't open packs.
-# Both run glf in production mode, so a release never runs a mode that wasn't tried before.
+# baked layer, table-vlm/, on top) as a .vpz and upload it as an artifact, with the compiled
+# rules (libmpf/) next to it. A version tag (v0.3.0) also makes a draft GitHub release, with a
+# .vpx next to the .vpz for players whose VPX can't open packs.
+# This branch is the table without GLF: its rules are MPF config files (mpf/) that the LibMPF
+# plugin runs. They are compiled before they are committed (npm run rules); CI only checks that.
 name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "libmpf"]
     tags: ["v*"]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "libmpf"]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
@@ -70,33 +71,22 @@ jobs:
       - name: Validate Table Pack
         run: node scripts/validate-pack.js
 
-      # Production mode relies on the functions glf cached during a local dev-mode run
-      - name: Check Cached Functions
-        run: node scripts/check-cached-functions.js
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Check Compiled Rules
+        run: uv run --no-project scripts/rules.py --check
 
       - name: Install Grunt CLI
         run: npm install -g grunt-cli
 
-      - name: Run Grunt to Concat VPX Files and Set Production Mode
-        env:
-          BUILD: ${{ steps.version.outputs.build }}
+      - name: Run Grunt to Concat VPX Files
         run: |
           cd scripts
           npm install
-          grunt concat:prod
-          cd ..
-
-          # Switch glf to production mode, with LF line endings like the repo
-          sed -e 's/\r$//' \
-              -e 's/^Dim glf_production_mode : glf_production_mode = False$/Dim glf_production_mode : glf_production_mode = True/' \
-              -e 's/^Dim glf_FuncCount : glf_FuncCount = 0$/Dim glf_FuncCount : glf_FuncCount = 9999/' \
-              -e "s/^Const ScoreLog_Build = \"local\"\$/Const ScoreLog_Build = \"$BUILD\"/" \
-              scripts/dest/script.prod.vbs > "$PACK/script.vbs"
-
-          # Fail rather than ship a dev-mode table if glf's lines ever change
-          grep -q '^Dim glf_production_mode : glf_production_mode = True' "$PACK/script.vbs" || { echo "::error::Could not enable glf_production_mode"; exit 1; }
-          grep -q '^Dim glf_FuncCount : glf_FuncCount = 9999' "$PACK/script.vbs" || { echo "::error::Could not set glf_FuncCount"; exit 1; }
-          grep -q "^Const ScoreLog_Build = \"$BUILD\"" "$PACK/script.vbs" || { echo "::error::Could not stamp ScoreLog_Build"; exit 1; }
+          grunt script
 
       # The baked meshes and lightmaps are in Git LFS, whose downloads count against a monthly
       # quota: keep them in the Actions cache, so only a new bake downloads them
@@ -113,12 +103,7 @@ jobs:
       - name: Get Baked Files
         run: git lfs pull
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: false
-
-      # --no-concat: use the production script made above
+      # --no-concat: use the script made above
       - name: Assemble VLM Table
         run: |
           uv run scripts/vlm/vlm_assemble.py --no-concat
@@ -140,12 +125,12 @@ jobs:
           [ -f "$b2s" ] || { echo "::error::Backglass not found at $b2s"; exit 1; }
           cp "$b2s" "release/$NAME.directb2s"
 
-          # Releases get an ini only if release_ini_overrides.txt has entries; otherwise the
-          # Table1.Option defaults in the script apply. Other builds also turn on the debug
-          # and score logs (--logging). Also fails on a bad override.
-          logging=--logging
-          if [ "$GITHUB_REF_TYPE" = tag ]; then logging=; fi
-          node scripts/table-options.js $logging --out "release/$NAME.ini"
+          # The rules, which the LibMPF plugin looks for in libmpf/ next to the table
+          mkdir release/libmpf
+          cp "libmpf/$GAME.mpfr" release/libmpf/
+
+          # The ini turns the plugin on. Also fails on a bad override in release_ini_overrides.txt.
+          node scripts/table-options.js --out "release/$NAME.ini"
 
           # Add DMD assets, credits and license
           cp -r StarsHollowDMD CREDITS.md LICENSE release/
@@ -201,7 +186,7 @@ jobs:
         run: |
           (cd bundle && zip -rq "../$NAME.zip" .)
           cat > notes.md <<EOF
-          Unzip \`$NAME.zip\` into its own folder in your tables folder and open the \`.vpz\`. It needs VPX 10.9.
+          Unzip \`$NAME.zip\` into its own folder in your tables folder and open the \`.vpz\`. It needs VPX 10.9 with the LibMPF plugin.
 
           If your frontend can't open \`.vpz\` files yet, also download \`$NAME.vpx\` into the same folder and use that instead.
           EOF

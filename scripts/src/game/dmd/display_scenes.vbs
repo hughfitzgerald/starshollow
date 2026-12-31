@@ -23,8 +23,8 @@
 ' render thread itself, must not play or remove a slide (that would take
 ' the lock again), and must not do anything slow.
 '
-' Both take a single argument - the GlfDmdEntry they belong to, matching
-' the GetRef(name)(args) callback convention GLF uses everywhere. Every
+' Both take a single argument - the DmdEntry they belong to, matching
+' the GetRef(name)(args) callback convention RulesLater uses too. Every
 ' ticker reaches its actors through entry.Scene(), never FlexDMD.Stage:
 ' during a transition two scenes are on the stage at once, and a Stage
 ' lookup can find the other one's label of the same name.
@@ -138,14 +138,14 @@ Sub DmdTick_Score(entry)
   ' No players means no game is running: we're in attract, so show the
   ' last game's scores (from machine vars) and skip the ball number.
   Dim gameActive, numPlayers
-  gameActive = glf_playerState.Count > 0
+  gameActive = RulesPlayers > 0
   If gameActive Then
-    numPlayers = glf_playerState.Count
-    scene.GetLabel("BallCredits").Text = "BALL " & GetPlayerState("ball") & "   " & glf_machine_vars("credits_string").GetValue()
+    numPlayers = RulesPlayers
+    scene.GetLabel("BallCredits").Text = "BALL " & RulesPlayerVar(RulesPlayer, "ball") & "   " & RulesVar("credits_string")
     scene.GetLabel("BallCredits").SetAlignedPosition 64, 29, 4
   Else
-    numPlayers = glf_machine_vars("last_game_players").GetValue()
-    scene.GetLabel("BallCredits").Text = glf_machine_vars("credits_string").GetValue()
+    numPlayers = RulesVar("last_game_players")
+    scene.GetLabel("BallCredits").Text = RulesVar("credits_string")
     scene.GetLabel("BallCredits").SetAlignedPosition 64, 29, 4
   End If
 
@@ -156,9 +156,9 @@ Sub DmdTick_Score(entry)
   Dim x
   For x = 1 To numPlayers
     If gameActive Then
-      scoreValue = GetPlayerStateForPlayer(x - 1, "score")
+      scoreValue = RulesPlayerVar(x, "score")
     Else
-      scoreValue = Score2Num(glf_machine_vars("player" & x & "_score").GetValue())
+      scoreValue = Score2Num(RulesVar("player" & x & "_score"))
     End If
     Set scoreLabel = scene.GetLabel("P" & x)
     scoreLabel.Visible = True
@@ -177,8 +177,8 @@ Sub DmdTick_Score(entry)
       Else
         scoreLabel.Font = mediumFontDim
       End If
-    ElseIf glf_playerState.Count > 1 Then
-      If Getglf_currentPlayerNumber() = x - 1 Then
+    ElseIf RulesPlayers > 1 Then
+      If RulesPlayer = x Then
         If x = 1 or x = 3 Then
           scene.RemoveActor scoreLabel
           activeLeftScore.addActor scoreLabel
@@ -375,9 +375,9 @@ Sub DmdTick_HighScore(entry)
     Dim text, initials, time, scene
     Set scene = entry.Scene()
     Set text = scene.GetLabel("high_score_text")
-    text.Text = "P" & glf_machine_vars("high_score_player_num").GetValue() & " INITIALS"
+    text.Text = "P" & RulesVar("high_score_player_num") & " INITIALS"
     Set initials = scene.GetLabel("high_score_initials")
-    initials.Text = glf_machine_vars("high_score_initials").GetValue() & AZLookup(glf_machine_vars("high_score_initials_index").GetValue())
+    initials.Text = RulesVar("high_score_initials") & AZLookup(RulesVar("high_score_initials_index"))
     ' Set time = scene.GetLabel("high_score_time")
     ' time.Text = "00:00"
 End Sub
@@ -493,7 +493,7 @@ Sub DmdTick_Initials(entry)
   playerScore.Text = FormatNumber(FlexDmd_Kwarg(entry.Kwargs(), "value", 0), 0)
 
   Dim idx
-  idx = glf_machine_vars("high_score_initials_index").GetValue()
+  idx = RulesVar("high_score_initials_index")
 
   Dim InitialValues
   InitialValues = Array("A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","0","1","2","3","4","5","6","7","8","9","_")
@@ -511,7 +511,7 @@ Sub DmdTick_Initials(entry)
   Dim initials
   Set initials = scene.GetLabel("Initials")
   Dim highScoreInitials
-  highScoreInitials = glf_machine_vars("high_score_initials").GetValue()
+  highScoreInitials = RulesVar("high_score_initials")
   
   If Len(highScoreInitials) > 2 Then
     initials.Text = highScoreInitials
@@ -583,7 +583,7 @@ Sub DmdTick_Mode(entry)
     text.Alignment = FlexDMD_Align_Center
 
     Set score = scene.GetLabel("mode_score")
-    score.Text = FormatNumber(GetPlayerState("mode_display_score"), 0)
+    score.Text = FormatNumber(RulesPlayerVar(RulesPlayer, "mode_display_score"), 0)
     score.SetBounds 0, 9, 128, 14
     score.Alignment = FlexDMD_Align_Center
 
@@ -593,7 +593,7 @@ Sub DmdTick_Mode(entry)
     instructions.Alignment = FlexDMD_Align_Center
 
     Set timer = scene.GetLabel("mode_timer")
-    timer.Text = GetPlayerState("mode_display_timer")
+    timer.Text = RulesPlayerVar(RulesPlayer, "mode_display_timer")
     timer.SetBounds 0, 1, 128, 8
     timer.Alignment = FlexDMD_Align_Right
 End Sub
@@ -640,8 +640,8 @@ End Sub
 '*******************************************
 '  game_over - final scores
 '*******************************************
-' Reads the player1_score..player4_score machine vars, which GLF fills in
-' Glf_EndGame just before game_ended (player state is gone by then).
+' Reads the player1_score..player4_score machine vars, which the rules set
+' just before game_ended (player state is gone by then).
 ' One player gets the big font; two or more share a 2x2 grid.
 
 Sub DmdBuild_GameOver(entry)
@@ -666,11 +666,11 @@ Sub DmdTick_GameOver(entry)
     label.SetBounds 0, 2, 128, 8
     label.Alignment = FlexDMD_Align_Center
 
-    numPlayers = glf_machine_vars("last_game_players").GetValue()
+    numPlayers = RulesVar("last_game_players")
 
     Set label = scene.GetLabel("go_big")
     If numPlayers <= 1 Then
-        label.Text = FormatNumber(Score2Num(glf_machine_vars("player1_score").GetValue()), 0)
+        label.Text = FormatNumber(Score2Num(RulesVar("player1_score")), 0)
     Else
         label.Text = ""
     End If
@@ -680,7 +680,7 @@ Sub DmdTick_GameOver(entry)
     For i = 1 To 4
         Set label = scene.GetLabel("go_p" & i)
         If numPlayers > 1 And i <= numPlayers Then
-            score = Score2Num(glf_machine_vars("player" & i & "_score").GetValue())
+            score = Score2Num(RulesVar("player" & i & "_score"))
             label.Text = "P" & i & " " & FormatNumber(score, 0)
         Else
             label.Text = ""
@@ -864,12 +864,12 @@ Sub DmdTick_InsertCoins(entry)
     Set freePlay  = entry.Scene.GetGroup("FreePlay")
     Set coinGroup = entry.Scene.GetGroup("CoinGroup")
 
-    freePlay.Visible  = glf_machine_vars("free_play").GetValue()
+    freePlay.Visible  = RulesVar("free_play")
     coinGroup.Visible = Not freePlay.Visible
     If freePlay.Visible Then Exit Sub
 
-    coinGroup.GetLabel("Line1").Text = glf_machine_vars("credits_string").GetValue()
-    If glf_machine_vars("credits_whole_num").GetValue() = 0 Then
+    coinGroup.GetLabel("Line1").Text = RulesVar("credits_string")
+    If RulesVar("credits_whole_num") = 0 Then
         coinGroup.GetLabel("Line2").Text = "INSERT COINS"
     Else
         coinGroup.GetLabel("Line2").Text = "PRESS START"
@@ -948,8 +948,8 @@ End Sub
 
 ' One "N)NAME SCORE" line of the high score table, from machine var score_<slot>
 Function HighScoreLine(rank, slot)
-    HighScoreLine = rank & ")" & glf_machine_vars("score_" & slot & "_name").GetValue() & " " & _
-                    FormatNumber(glf_machine_vars("score_" & slot & "_value").GetValue(), 0)
+    HighScoreLine = rank & ")" & RulesVar("score_" & slot & "_name") & " " & _
+                    FormatNumber(RulesVar("score_" & slot & "_value"), 0)
 End Function
 
 ' The high score slides read their machine vars every frame, so a score
@@ -964,8 +964,8 @@ End Sub
 
 Sub DmdTick_GrandChampion(entry)
     DmdTick_TwoLine entry, _
-        glf_machine_vars("score_1_label").GetValue(), _
-        glf_machine_vars("score_1_name").GetValue() & "  " & FormatNumber(glf_machine_vars("score_1_value").GetValue(), 0)
+        RulesVar("score_1_label"), _
+        RulesVar("score_1_name") & "  " & FormatNumber(RulesVar("score_1_value"), 0)
 End Sub
 
 Sub DmdBuild_HighScores1(entry)
@@ -1027,11 +1027,11 @@ Sub DmdTick_Match(entry)
 
     ' Match usually runs while the game is ending, so player state may still
     ' exist; fall back to the saved last-game scores if it doesn't.
-    inGame = glf_playerState.Count > 0
+    inGame = RulesPlayers > 0
     If inGame Then
-        numPlayers = glf_playerState.Count
+        numPlayers = RulesPlayers
     Else
-        numPlayers = glf_machine_vars("last_game_players").GetValue()
+        numPlayers = RulesVar("last_game_players")
     End If
 
     For x = 1 To 4
@@ -1039,9 +1039,9 @@ Sub DmdTick_Match(entry)
         scoreLabel.Visible = (x <= numPlayers)
         If x <= numPlayers Then
             If inGame Then
-                scoreValue = GetPlayerStateForPlayer(x - 1, "score")
+                scoreValue = RulesPlayerVar(x, "score")
             Else
-                scoreValue = Score2Num(glf_machine_vars("player" & x & "_score").GetValue())
+                scoreValue = Score2Num(RulesVar("player" & x & "_score"))
             End If
 
             If scoreValue = 0 Then
@@ -1059,7 +1059,7 @@ Sub DmdTick_Match(entry)
     Next
 
     With scene.GetLabel("MatchValue")
-        .Text = Right("0" & glf_machine_vars("match_number").GetValue(), 2)
+        .Text = Right("0" & RulesVar("match_number"), 2)
         .SetAlignedPosition 64, 16, FlexDMD_Align_Center
     End With
 End Sub
@@ -1213,5 +1213,5 @@ End Sub
 Sub DmdTick_StatusCreditsBall(entry)
     Dim credits
     credits = FlexDmd_Kwarg(entry.Kwargs(), "credits", 0)
-    DmdTick_TwoLine entry, "BALL " & GetPlayerState("ball"), glf_machine_vars("credits_string").GetValue()
+    DmdTick_TwoLine entry, "BALL " & RulesPlayerVar(RulesPlayer, "ball"), RulesVar("credits_string")
 End Sub

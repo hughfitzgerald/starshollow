@@ -1,0 +1,102 @@
+#config_version=6
+# Skill shots, from the plunge until the ball is in play.
+
+mode:
+  start_events: new_ball_started{machine.game_modes_enabled == 1}
+  stop_events: mode_base_stopping, stop_skillshots, mode_wizard_started
+  priority: 400
+
+event_player:
+  mode_skillshots_started{current_player.ball_just_started == 1}: light_skillshots
+  mode_skillshots_started{current_player.ball_just_started == 0}: stop_skillshots
+  light_skillshots: open_skillshot_diverter
+  stop_skillshots: close_skillshot_diverter
+  s_skillshot_active: ss1_achieved, ss_achieved
+  balldevice_scoop_ball_entered{current_player.ss1_started == 1}: release_scoop_hold, stop_skillshots
+  balldevice_scoop_ball_entered{current_player.ss1_started == 0}: stop_skillshots, check_mystery, unlight_scoop_minigame
+  s_HiddenUpperRightKicker_active: ss2_achieved, ss_achieved
+  s_sw7_active{current_player.shot_ss_bonus_lane_7 == 0}: stop_skillshots
+  s_sw7_active{current_player.shot_ss_bonus_lane_7 == 1}: ss3_achieved, ss_achieved
+  s_sw8_active{current_player.shot_ss_bonus_lane_8 == 0}: stop_skillshots
+  s_sw8_active{current_player.shot_ss_bonus_lane_8 == 1}: ss3_achieved, ss_achieved
+  s_sw9_active{current_player.shot_ss_bonus_lane_9 == 0}: stop_skillshots
+  s_sw9_active{current_player.shot_ss_bonus_lane_9 == 1}: ss3_achieved, ss_achieved
+  ss1_achieved:
+    score_750000: {}
+    secret_skillshot_callout: {points: 750000}
+  ss2_achieved:
+    score_200000: {}
+    skillshot_callout: {points: 200000}
+    stop_skillshots: {}
+  ss3_achieved:
+    score_400000: {}
+    skillshot_callout: {points: 400000}
+    stop_skillshots: {}
+  timer_skillshots_complete: stop_skillshots
+  balldevice_scoop_ball_exiting: stop_skillshots
+  ss_achieved: jackpot_sweep
+  s_right_orbit_active: stop_skillshots
+
+random_event_player:
+  light_skillshots:
+    events:
+      light_ss_bonus_lane_7{current_player.shot_bonus_lane_7 == 0}: 1
+      light_ss_bonus_lane_8{current_player.shot_bonus_lane_8 == 0}: 1
+      light_ss_bonus_lane_9{current_player.shot_bonus_lane_9 == 0}: 1
+    force_all: false
+    force_different: false
+
+shot_groups:
+  ss_bonus_lane_group:
+    shots: ss_bonus_lane_7,ss_bonus_lane_8,ss_bonus_lane_9
+    rotate_left_events: s_right_flipper_active
+    rotate_right_events: s_left_flipper_active
+
+shots:
+  ss1:
+    profile: ss_ready
+    show_tokens: {lights: SSLight}
+    control_events:
+      - {events: 'stop_skillshots, clear_skillshots', state: 0}
+      - {events: light_skillshots, state: 1}
+  ss2:
+    profile: ss_ready
+    show_tokens: {lights: l61}
+    control_events:
+      - {events: 'stop_skillshots, clear_skillshots', state: 0}
+      - {events: light_skillshots, state: 1}
+  ss_bonus_lane_7:
+    profile: ss_ready
+    show_tokens: {lights: l7}
+    control_events:
+      - {events: 'stop_skillshots, clear_skillshots', state: 0}
+      - {events: light_ss_bonus_lane_7, state: 1}
+  ss_bonus_lane_8:
+    profile: ss_ready
+    show_tokens: {lights: l8}
+    control_events:
+      - {events: 'stop_skillshots, clear_skillshots', state: 0}
+      - {events: light_ss_bonus_lane_8, state: 1}
+  ss_bonus_lane_9:
+    profile: ss_ready
+    show_tokens: {lights: l9}
+    control_events:
+      - {events: 'stop_skillshots, clear_skillshots', state: 0}
+      - {events: light_ss_bonus_lane_9, state: 1}
+
+timers:
+  skillshots:
+    start_value: 0
+    end_value: 2
+    direction: up
+    control_events:
+      - {event: OrbitGate_active, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_skillshots_started:
+    ss1_started: {action: set, int: '0'}
+  ss1_achieved:
+    ss1_started: {action: set, int: '1'}

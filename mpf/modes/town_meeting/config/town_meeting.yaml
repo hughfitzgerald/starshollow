@@ -1,0 +1,186 @@
+#config_version=6
+# Minigame: Town Meeting.
+
+mode:
+  start_events: start_town_meeting
+  stop_events: mode_base_stopping, bonus_start, timer_town_meeting_post_mode_complete
+  priority: 680
+
+event_player:
+  tm_shot_hit:
+    mode_score_deferred: {points: 250000}
+  mode_town_meeting_started:
+    mode_score_deferred: {points: 100000}
+    base_music_stop: {}
+    play_town_meeting_mode_slide: {text: TOWN MEETING, instructions: HIT FLASHING SHOTS TO SCORE}
+  mode_town_meeting_stopping: tm_shots_off
+  timer_tm_mode_complete{current_player.timed_mode_outro == 0}: town_meeting_post_mode
+  timer_tm_mode_complete{current_player.mode_town_meeting_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_score_deferred: {points: 500000}
+  town_meeting_post_mode: tm_shots_off, stop_tm_music, play_town_meeting_post_mode
+  timer_town_meeting_post_mode_complete: base_music_start
+  timer_town_meeting_intro_delay_complete: start_tm_music
+  timer_onestepbeyond_complete: release_scoop_hold, tm_start_shots
+  tm_lukes_lit_hit{current_player.timed_mode_outro == 0}:
+    tm_start_shots: {}
+    mode_score_deferred: {points: 750000}
+  timer_tm_lukes_complete{current_player.timed_mode_outro == 0}: tm_shots_off, light_lukes, play_tm_coffee, jackpot_sweep
+  skip_minigame_intro{device.timers.town_meeting_intro_delay.ticks > 0}: skip_town_meeting_intro, stop_town_meeting_intro1, stop_town_meeting_intro2
+  tm_left_ramp_lit_hit{current_player.timed_mode_outro == 0}: tm_shot_hit
+  tm_right_ramp_lit_hit{current_player.timed_mode_outro == 0}: tm_shot_hit
+  tm_captive_lit_hit{current_player.timed_mode_outro == 0}: tm_shot_hit
+  tm_left_orbit_lit_hit{current_player.timed_mode_outro == 0}: tm_shot_hit
+  tm_right_orbit_lit_hit{current_player.timed_mode_outro == 0}: tm_shot_hit
+
+random_event_player:
+  mode_town_meeting_started:
+    events:
+      play_voc_tm_punctuality_dirty: 1
+      play_voc_tm_gavelx3: 1
+  tm_start_shots:
+    events:
+      town_meeting_deer_start: 1
+      town_meeting_cartkiosk_start: 1
+
+shot_groups:
+  tm_shot_group:
+    shots: tm_left_ramp,tm_right_ramp,tm_captive,tm_left_orbit,tm_right_orbit
+
+shots:
+  tm_lukes:
+    switch: s_DropTargetKicker
+    profile: tm_profile
+    show_tokens: {lights: l60, color: ff0040}
+    control_events:
+      - {events: 'tm_lukes_lit_hit, tm_shots_off', state: 0}
+      - {events: light_lukes, state: 1}
+  tm_left_ramp:
+    profile: tm_profile
+    show_tokens: {lights: l53}
+    hit_events: s_complete_left_ramp_active
+    control_events:
+      - {events: 'tm_left_ramp_lit_hit, tm_shots_off', state: 0}
+      - {events: tm_start_shots, state: 1}
+  tm_right_ramp:
+    profile: tm_profile
+    show_tokens: {lights: l55}
+    hit_events: s_complete_right_ramp_active
+    control_events:
+      - {events: 'tm_right_ramp_lit_hit, tm_shots_off', state: 0}
+      - {events: tm_start_shots, state: 1}
+  tm_captive:
+    profile: tm_profile
+    show_tokens: {lights: l57}
+    hit_events: s_captive_ball_active
+    control_events:
+      - {events: 'tm_captive_lit_hit, tm_shots_off', state: 0}
+      - {events: tm_start_shots, state: 1}
+  tm_left_orbit:
+    profile: tm_profile
+    show_tokens: {lights: l51}
+    hit_events: left_orbit_sequence_hit
+    control_events:
+      - {events: 'tm_left_orbit_lit_hit, tm_shots_off', state: 0}
+      - {events: tm_start_shots, state: 1}
+  tm_right_orbit:
+    profile: tm_profile
+    show_tokens: {lights: l52}
+    hit_events: right_orbit_sequence_hit
+    control_events:
+      - {events: 'tm_right_orbit_lit_hit, tm_shots_off', state: 0}
+      - {events: tm_start_shots, state: 1}
+
+timers:
+  onestepbeyond:
+    start_value: 3
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: start_tm_music, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  town_meeting_post_mode:
+    start_value: 6
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: town_meeting_post_mode, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  town_meeting_intro_delay:
+    start_value: 5
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: play_voc_tm_punctuality_dirty, action: jump, value: 4}
+      - {event: play_voc_tm_gavelx3, action: jump, value: 7}
+      - {event: skip_town_meeting_intro, action: jump, value: 0}
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 1000ms
+  tm_lukes:
+    start_value: 20
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: tm_start_shots, action: restart}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  tm_mode:
+    start_value: 60 + current_player.lane_extra_mode_time
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: timer_onestepbeyond_complete, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  town_meeting_post_mode:
+    timed_mode_outro: {action: set, int: '1'}
+  mode_town_meeting_stopping:
+    timed_mode_outro: {action: set, int: '0'}
+  timer_tm_mode_complete{current_player.mode_town_meeting_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_town_meeting_score: {action: add, int: '500000'}
+    mode_display_score: {action: add, int: '500000'}
+  mode_town_meeting_started:
+    timed_mode_outro: {action: set, int: '0'}
+    mode_town_meeting_score: {action: add, int: '100000'}
+    timed_mode_score_at_start: {action: set, int: current_player.mode_town_meeting_score}
+    mode_display_score: {action: set, int: current_player.mode_town_meeting_score}
+    mode_display_timer: {action: set, string: (60 + current_player.lane_extra_mode_time)}
+  timer_tm_mode_tick:
+    mode_display_timer: {action: set, string: (ticks_remaining)}
+  tm_shot_hit:
+    mode_display_score: {action: add, int: '250000'}
+    mode_town_meeting_score: {action: add, int: '250000'}
+  tm_lukes_lit_hit:
+    mode_display_score: {action: add, int: '750000'}
+    mode_town_meeting_score: {action: add, int: '750000'}
+
+sound_player:
+  start_tm_music: {mus_tm: {key: key_mus_tm}}
+  stop_tm_music: {mus_tm: {key: key_mus_tm, action: stop}}
+  play_voc_tm_punctuality_dirty: {voc_tm_punctuality_dirty: {key: key_voc_tm_punctuality_dirty}}
+  stop_town_meeting_intro1: {voc_tm_punctuality_dirty: {key: key_voc_tm_punctuality_dirty, action: stop}}
+  play_voc_tm_gavelx3: {voc_tm_gavelx3: {key: key_voc_tm_gavelx3}}
+  stop_town_meeting_intro2: {voc_tm_gavelx3: {key: key_voc_tm_gavelx3, action: stop}}
+  tm_start_shots: {sfx_tm_gavel: {key: key_sfx_tm_gavel}}
+  play_tm_coffee: {voc_tm_coffee_in_an_iv: {key: key_voc_tm_coffee_in_an_iv, priority: 50}}
+  play_town_meeting_post_mode: {voc_tm_meetingadjourned: {key: key_voc_tm_meetingadjourned, priority: 100}}
+
+slide_player:
+  play_town_meeting_mode_slide: {mode: {priority: 1000}}
+  mode_town_meeting_stopping: {mode: {action: remove}}

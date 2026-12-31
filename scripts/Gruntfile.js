@@ -4,7 +4,7 @@ const path = require('path');
 // "Runtime error on line N" against script.vbs. linemap:<target> writes a map of which
 // source file each line range came from, and vpinball.js uses it to rewrite those
 // errors to point at scripts/src/... (see the "vpx-script" problem matcher in .vscode/tasks.json).
-const vpxSrc = ['src/vpx/**/*.vbs', 'src/game/**/*.vbs', 'src/glf/glf.vbs', 'src/glf/shows/*.vbs','src/glf/yamlshows/*.vbs', '!src/glf/yamlshows/*.yaml', '!src/unittests/**/*.vbs', '!src/**/*.test.vbs', '!src/**/*-mpf.vbs', '!src/**/*-ignore.vbs'];
+const vpxSrc = ['src/vpx/**/*.vbs', 'src/game/**/*.vbs'];
 const repoRoot = path.join(__dirname, '..');
 const linemapPath = (dest) => path.join(__dirname, 'dest', path.basename(dest) + '.linemap.json');
 
@@ -22,13 +22,8 @@ module.exports = function (grunt) {
     },
     concat: {
       vpx: {
-        src: [...vpxSrc, '!cached-functions.vbs'],
+        src: vpxSrc,
         dest: '../table/script.vbs', // untracked; vpinball plays/edits the pack folder directly
-      },
-      prod: {
-        src: [...vpxSrc, '../cached-functions.vbs'],
-        // dest: 'dest/vpx/tablescript.vbs',
-        dest: 'dest/script.prod.vbs', // CI finishes it and writes it to table/script.vbs
       },
     },
     watch: {

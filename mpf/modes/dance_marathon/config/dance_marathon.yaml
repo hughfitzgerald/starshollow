@@ -1,0 +1,240 @@
+#config_version=6
+# Minigame: Dance Marathon.
+
+mode:
+  start_events: start_dance_marathon
+  stop_events: timer_dm_mode_complete, mode_base_stopping, bonus_start
+  priority: 670
+
+event_player:
+  dm_first_shot_hit:
+    mode_score_deferred: {points: 250000}
+  dm_second_shot_hit:
+    mode_score_deferred: {points: 1250000}
+  mode_dance_marathon_started:
+    mode_score_deferred: {points: 100000}
+    base_music_stop: {}
+    gi_lights_off: {}
+    open_orbit_gate: {}
+  mode_dance_marathon_stopping: dm_shots_off, close_orbit_gate
+  timer_dm_mode_complete: base_music_start
+  timer_dm_mode_complete{current_player.mode_dance_marathon_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_score_deferred: {points: 500000}
+  timer_dm_intro_delay_tick{device.timers.dm_intro_delay.ticks == 27}: dm_intro_show
+  timer_dm_intro_delay_complete: release_scoop_hold, dm_start_shots, dm_show_off, gi_lights_on
+  timer_dm_shot_complete: dm_reset_shots
+  dm_reset_shots: dm_shots_off, dm_start_shots
+  dm_start_shots:
+    play_dance_marathon_mode_slide: {text: DANCE MARATHON, instructions: HIT FLASHING SHOTS TO SCORE}
+  dm_captive_lit_hit: dm_shot_hit
+  dm_captive_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_right_orbit_2_lit_hit: dm_shot_hit
+  dm_right_orbit_2_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_hidden_kicker_lit_hit: dm_shot_hit
+  dm_hidden_kicker_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_drop_target_kicker_lit_hit: dm_shot_hit
+  dm_drop_target_kicker_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_left_orbit_lit_hit: dm_shot_hit
+  dm_left_orbit_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_right_orbit_lit_hit: dm_shot_hit
+  dm_right_orbit_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_right_ramp_lit_hit: dm_shot_hit
+  dm_right_ramp_jackpot_hit: dm_shot_hit, jackpot_sweep
+  dm_left_ramp_lit_hit: dm_shot_hit
+  dm_left_ramp_jackpot_hit: dm_shot_hit, jackpot_sweep
+
+random_event_player:
+  dm_start_shots:
+    events:
+      dm_captive_orbit: 1
+      dm_kickers: 1
+      dm_orbits: 1
+      dm_ramps: 1
+  dm_shot_hit:
+    events:
+      dm_voc_1: 1
+      dm_voc_2: 1
+      dm_voc_3: 1
+      dm_voc_4: 1
+      dm_voc_5: 1
+      dm_voc_6: 1
+      dm_voc_7: 1
+      dm_voc_8: 1
+
+shots:
+  dm_captive:
+    profile: dm_profile
+    show_tokens: {lights: l57}
+    hit_events: s_captive_ball_active
+    control_events:
+      - {events: 'dm_captive_lit_hit, dm_captive_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_captive_orbit, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_captive == 1}', state: 2}
+  dm_right_orbit_2:
+    profile: dm_profile
+    show_tokens: {lights: l52}
+    hit_events: right_orbit_sequence_hit
+    control_events:
+      - {events: 'dm_right_orbit_2_lit_hit, dm_right_orbit_2_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_captive_orbit, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_right_orbit_2 == 1}', state: 2}
+  dm_hidden_kicker:
+    profile: dm_profile
+    show_tokens: {lights: l61}
+    hit_events: s_HiddenUpperRightKicker_active
+    control_events:
+      - {events: 'dm_hidden_kicker_lit_hit, dm_hidden_kicker_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_kickers, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_hidden_kicker == 1}', state: 2}
+  dm_drop_target_kicker:
+    profile: dm_profile
+    show_tokens: {lights: l60}
+    hit_events: s_DropTargetKicker_active
+    control_events:
+      - {events: 'dm_drop_target_kicker_lit_hit, dm_drop_target_kicker_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_kickers, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_drop_target_kicker == 1}', state: 2}
+  dm_left_orbit:
+    profile: dm_profile
+    show_tokens: {lights: l51}
+    hit_events: left_orbit_sequence_hit
+    control_events:
+      - {events: 'dm_left_orbit_lit_hit, dm_left_orbit_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_orbits, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_left_orbit == 1}', state: 2}
+  dm_right_orbit:
+    profile: dm_profile
+    show_tokens: {lights: l52}
+    hit_events: right_orbit_sequence_hit
+    control_events:
+      - {events: 'dm_right_orbit_lit_hit, dm_right_orbit_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_orbits, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_right_orbit == 1}', state: 2}
+  dm_right_ramp:
+    profile: dm_profile
+    show_tokens: {lights: l55}
+    hit_events: s_complete_right_ramp_active
+    control_events:
+      - {events: 'dm_right_ramp_lit_hit, dm_right_ramp_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_ramps, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_right_ramp == 1}', state: 2}
+  dm_left_ramp:
+    profile: dm_profile
+    show_tokens: {lights: l53}
+    hit_events: s_complete_left_ramp_active
+    control_events:
+      - {events: 'dm_left_ramp_lit_hit, dm_left_ramp_jackpot_hit, dm_shots_off', state: 0}
+      - {events: dm_ramps, state: 1}
+      - {events: 'dm_first_shot_hit{current_player.shot_dm_left_ramp == 1}', state: 2}
+
+show_player:
+  dm_intro_show:
+    psc_dance_intro: {key: key_dm_intro_show}
+  dm_show_off:
+    psc_dance_intro: {action: stop, key: key_dm_intro_show}
+
+state_machines:
+  dm_state_machine:
+    starting_state: dm_unlit
+    states:
+      dm_unlit:
+        label: Unlit
+      dm_two_shots_lit:
+        label: Two Shots Lit
+      dm_one_shot_lit:
+        label: One Shot Lit
+    transitions:
+      - source: dm_unlit
+        target: dm_two_shots_lit
+        events:
+          - dm_start_shots
+      - source: dm_two_shots_lit
+        target: dm_one_shot_lit
+        events:
+          - dm_shot_hit
+        events_when_transitioning: dm_first_shot_hit
+      - source: dm_one_shot_lit
+        target: dm_two_shots_lit
+        events:
+          - dm_shot_hit
+        events_when_transitioning: dm_second_shot_hit, dm_reset_shots
+      - source: dm_two_shots_lit, dm_one_shot_lit
+        target: dm_unlit
+        events:
+          - dm_shots_off
+
+timers:
+  dm_intro_delay:
+    start_value: 28
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: 'skip_minigame_intro{device.timers.dm_intro_delay.ticks > 0}', action: jump, value: 0}
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 500ms
+  dm_mode:
+    start_value: 60 + current_player.lane_extra_mode_time
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: dm_start_shots, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  dm_shot:
+    start_value: 15
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: dm_shots_off, action: reset}
+      - {event: dm_start_shots, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_dance_marathon_stopping:
+    timed_mode_outro: {action: set, int: '0'}
+  timer_dm_mode_complete{current_player.mode_dance_marathon_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_dance_marathon_score: {action: add, int: '500000'}
+    mode_display_score: {action: add, int: '500000'}
+  mode_dance_marathon_started:
+    timed_mode_outro: {action: set, int: '0'}
+    mode_dance_marathon_score: {action: add, int: '100000'}
+    timed_mode_score_at_start: {action: set, int: current_player.mode_dance_marathon_score}
+    mode_display_score: {action: set, int: current_player.mode_dance_marathon_score}
+    mode_display_timer: {action: set, string: (60 + current_player.lane_extra_mode_time)}
+  timer_dm_mode_tick:
+    mode_display_timer: {action: set, string: (ticks_remaining)}
+  dm_first_shot_hit:
+    mode_display_score: {action: add, int: '250000'}
+    mode_dance_marathon_score: {action: add, int: '250000'}
+  dm_second_shot_hit:
+    mode_display_score: {action: add, int: '1250000'}
+    mode_dance_marathon_score: {action: add, int: '1250000'}
+
+sound_player:
+  mode_dance_marathon_started: {mus_dm: {key: key_mus_dm}}
+  mode_dance_marathon_stopping: {mus_dm: {key: key_mus_dm, action: stop}}
+  dm_voc_1: {voc_dancingfun: {key: key_voc_dancingfun}}
+  dm_voc_2: {voc_flipallyouwant: {key: key_voc_flipallyouwant}}
+  dm_voc_3: {voc_justkeepdancing: {key: key_voc_justkeepdancing}}
+  dm_voc_4: {voc_letmeflipyou: {key: key_voc_letmeflipyou}}
+  dm_voc_5: {voc_lookgreat: {key: key_voc_lookgreat}}
+  dm_voc_6: {voc_neeson: {key: key_voc_neeson}}
+  dm_voc_7: {voc_prostrate: {key: key_voc_prostrate}}
+  dm_voc_8: {voc_dean_idontdance: {key: key_voc_dean_idontdance}}
+
+slide_player:
+  mode_dance_marathon_started: {kirk-dances: {action: play}}
+  play_dance_marathon_mode_slide: {mode: {priority: 1000}}
+  mode_dance_marathon_stopping: {mode: {action: remove}}

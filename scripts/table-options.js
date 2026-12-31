@@ -1,10 +1,11 @@
 // table-options.js
-// Builds the <table>.ini [TableOption] section that ships next to the .vpx.
+// Builds the <table>.ini that ships next to the table. It turns on the LibMPF plugin, which runs
+// the rules, and has a [TableOption] section if there is anything to override.
 //
 // A table option's default lives in exactly one place: the 5th argument of its
 // Table1.Option(...) call in scripts/src. VPX falls back to that default for any
 // key missing from the ini, so the shipped ini only needs the values that should
-// differ, listed in release_ini_overrides.txt. If there are none, no ini ships.
+// differ, listed in release_ini_overrides.txt.
 //
 // The scan also fails the build if:
 //   - an override names an option no Table1.Option call declares
@@ -13,9 +14,8 @@
 //
 // Usage:
 //   node table-options.js --check               scan and validate only
-//   node table-options.js --out <file.ini>      also write the release ini (only if there are overrides)
-//   node table-options.js --logging --out ...   with LOGGING on: CI builds that aren't releases
-// From build-dev.js and build-vlm.js: require('./table-options').buildIni({ extra: LOGGING })
+//   node table-options.js --out <file.ini>      also write the ini
+// From build-dev.js and build-vlm.js: require('./table-options').buildIni()
 
 const fs = require('fs');
 const path = require('path');
@@ -24,8 +24,8 @@ const projectRoot = path.join(__dirname, '..');
 const srcRoot = path.join(__dirname, 'src');
 const overridesFile = path.join(projectRoot, 'release_ini_overrides.txt');
 
-// Turned on in every build except a release: glf's debug log at Debug level, and the score log
-const LOGGING = { 'Glf Debug Log': 1, 'Glf Debug Log Level': 1, 'Score Log': 1 };
+// VPX has its plugins turned off unless an ini says otherwise
+const PLUGIN = ['[Plugin.LibMPF]', 'Enable = 1', ''];
 
 // VPX stores an option under its display name with every character other than
 // a letter, digit or underscore replaced by '_':
@@ -126,7 +126,7 @@ function scanOptions() {
 }
 
 // release_ini_overrides.txt: "Key = value" lines, optionally under [TableOption].
-// Keys may be the display name ("Glf Debug Log") or the VPX key ("Glf_Debug_Log").
+// Keys may be the display name ("Mech Volume") or the VPX key ("Mech_Volume").
 // Lines starting with ; or # are comments.
 function readOverrides() {
     const overrides = {};
@@ -141,11 +141,10 @@ function readOverrides() {
     return overrides;
 }
 
-// Returns { text, errors }. text is null when there is nothing to override.
-function buildIni({ extra = {} } = {}) {
+// Returns { text, errors, options }
+function buildIni() {
     const { options, errors } = scanOptions();
     const values = { ...readOverrides() };
-    for (const [k, v] of Object.entries(extra)) values[vpxKey(k)] = String(v);
 
     for (const [key, value] of Object.entries(values)) {
         const opt = options.get(key);
@@ -160,29 +159,23 @@ function buildIni({ extra = {} } = {}) {
     }
 
     const keys = Object.keys(values);
-    const text = keys.length
-        ? ['[TableOption]', ...keys.map(k => `${k} = ${values[k]}`), ''].join('\n')
-        : null;
+    const text = [...PLUGIN, ...(keys.length ? ['[TableOption]', ...keys.map(k => `${k} = ${values[k]}`), ''] : [])].join('\n');
     return { text, errors, options };
 }
 
-module.exports = { LOGGING, vpxKey, scanOptions, readOverrides, buildIni };
+module.exports = { vpxKey, scanOptions, readOverrides, buildIni };
 
 if (require.main === module) {
     const outIdx = process.argv.indexOf('--out');
     const out = outIdx > 0 ? process.argv[outIdx + 1] : null;
-    const { text, errors, options } = buildIni({ extra: process.argv.includes('--logging') ? LOGGING : {} });
+    const { text, errors, options } = buildIni();
     if (errors.length) {
         for (const e of errors) console.error(`error: ${e}`);
         process.exit(1);
     }
-    console.log(`${options.size} table options found, ${text ? 'ini values present' : 'no overrides'}`);
+    console.log(`${options.size} table options found, ${text.includes('[TableOption]') ? 'overrides present' : 'no overrides'}`);
     if (out) {
-        if (text) {
-            fs.writeFileSync(out, text);
-            console.log(`Wrote ${out}`);
-        } else {
-            console.log('No overrides; not shipping an ini');
-        }
+        fs.writeFileSync(out, text);
+        console.log(`Wrote ${out}`);
     }
 }

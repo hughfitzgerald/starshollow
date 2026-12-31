@@ -1,0 +1,171 @@
+#config_version=6
+# Minigame: Friday Night Dinner.
+
+mode:
+  start_events: start_dinner
+  stop_events: timer_dinner_post_mode_complete, mode_base_stopping, bonus_start
+  priority: 690
+
+event_player:
+  dinner_shot_hit:
+    mode_score_deferred: {points: 250000}
+  s_HiddenUpperRightKicker_active{current_player.shot_dinner_jackpot == 1}: dinner_jackpot_hit
+  dinner_jackpot_hit:
+    mode_score_deferred: {points: 1000000}
+    dinner_jackpot_unlight: {}
+    jackpot_sweep: {}
+  lukes_mansion_hit{current_player.shot_dinner_jackpot == 1}:
+    dinner_super_jackpot: {}
+    mode_score_deferred: {points: 1500000}
+  mode_dinner_started:
+    mode_score_deferred: {points: 100000}
+    base_music_stop: {}
+    play_dinner_mode_slide: {text: FRIDAY NIGHT DINNER, instructions: ORBITS RELIGHT MANSION JACKPOT}
+  timer_dinner_mode_complete{current_player.timed_mode_outro == 0}: dinner_post_mode
+  timer_dinner_mode_complete{current_player.mode_dinner_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_score_deferred: {points: 500000}
+  dinner_post_mode: dinner_shots_off, stop_dinner_music, play_dinner_post_mode
+  timer_dinner_post_mode_complete: base_music_start
+  timer_dinner_intro_delay_complete: release_scoop_hold, start_dinner_music
+  dinner_orbit_left_hit{current_player.timed_mode_outro == 0}: dinner_shot_hit
+  dinner_orbit_right_hit{current_player.timed_mode_outro == 0}: dinner_shot_hit
+
+random_event_player:
+  dinner_shot_hit:
+    events:
+      dinner_voc_1: 1
+      dinner_voc_2: 1
+      dinner_voc_3: 1
+      dinner_voc_4: 1
+      dinner_voc_5: 1
+      dinner_voc_6: 1
+      dinner_voc_7: 1
+      dinner_voc_8: 1
+      dinner_voc_9: 1
+      dinner_voc_10: 1
+  dinner_jackpot_hit:
+    events:
+      dinner_jackpot_voc_1: 1
+      dinner_jackpot_voc_2: 1
+      dinner_jackpot_voc_3: 1
+
+shots:
+  dinner_jackpot:
+    profile: mode_shot_flash
+    show_tokens: {lights: l61, color: ff0040}
+    control_events:
+      - {events: 'mode_dinner_started, dinner_shot_hit', state: 1}
+      - {events: 'mode_dinner_stopping, dinner_post_mode, dinner_jackpot_unlight', state: 0}
+  dinner_orbit_left:
+    profile: mode_shot_flash
+    show_tokens: {lights: l51, color: ffc000}
+    hit_events: left_orbit_sequence_hit
+    control_events:
+      - {events: mode_dinner_started, state: 1}
+      - {events: 'mode_dinner_stopping, dinner_post_mode', state: 0}
+  dinner_orbit_right:
+    profile: mode_shot_flash
+    show_tokens: {lights: l52, color: ffc000}
+    hit_events: right_orbit_sequence_hit
+    control_events:
+      - {events: mode_dinner_started, state: 1}
+      - {events: 'mode_dinner_stopping, dinner_post_mode', state: 0}
+
+show_player:
+  s_DropTargetKicker_active{current_player.shot_dinner_jackpot == 1}:
+    flash_color_with_fade:
+      key: key_dinner_super_jackpot
+      priority: 6
+      speed: 20
+      show_tokens:
+        lights: l61
+        fade: '2'
+        color: ff0040
+  lukes_mansion_hit:
+    off: {action: stop, key: key_dinner_super_jackpot}
+  sequence_shot_lukes_mansion_timeout:
+    off: {action: stop, key: key_dinner_super_jackpot}
+  dinner_post_mode:
+    off: {action: stop, key: key_dinner_super_jackpot}
+
+timers:
+  dinner_post_mode:
+    start_value: 6
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: dinner_post_mode, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  dinner_intro_delay:
+    start_value: 9
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: 'skip_minigame_intro{device.timers.dinner_intro_delay.ticks > 0}', action: jump, value: 0}
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 1000ms
+  dinner_mode:
+    start_value: 60 + current_player.lane_extra_mode_time
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: timer_dinner_intro_delay_complete, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  dinner_post_mode:
+    timed_mode_outro: {action: set, int: '1'}
+  mode_dinner_stopping:
+    timed_mode_outro: {action: set, int: '0'}
+  timer_dinner_mode_complete{current_player.mode_dinner_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_dinner_score: {action: add, int: '500000'}
+    mode_display_score: {action: add, int: '500000'}
+  mode_dinner_started:
+    timed_mode_outro: {action: set, int: '0'}
+    mode_dinner_score: {action: add, int: '100000'}
+    timed_mode_score_at_start: {action: set, int: current_player.mode_dinner_score}
+    mode_display_score: {action: set, int: current_player.mode_dinner_score}
+    mode_display_timer: {action: set, string: (60 + current_player.lane_extra_mode_time)}
+  timer_dinner_mode_tick:
+    mode_display_timer: {action: set, string: (ticks_remaining)}
+  dinner_shot_hit:
+    mode_display_score: {action: add, int: '250000'}
+    mode_dinner_score: {action: add, int: '250000'}
+  dinner_jackpot_hit:
+    mode_display_score: {action: add, int: '1000000'}
+    mode_dinner_score: {action: add, int: '1000000'}
+  dinner_super_jackpot:
+    mode_display_score: {action: add, int: '1500000'}
+    mode_dinner_score: {action: add, int: '1500000'}
+
+sound_player:
+  mode_dinner_started: {voc_dinner_lastchancetorun: {key: key_voc_dinner_lastchancetorun, priority: 100}}
+  start_dinner_music: {mus_dinner: {key: key_mus_dinner}}
+  stop_dinner_music: {mus_dinner: {key: key_mus_dinner, action: stop}}
+  dinner_voc_1: {voc_dinner_menken: {key: key_voc_dinner_menken}}
+  dinner_voc_2: {voc_dinner_reno: {key: key_voc_dinner_reno}}
+  dinner_voc_3: {voc_dinner_ruthless: {key: key_voc_dinner_ruthless}}
+  dinner_voc_4: {voc_dinner_sorbet: {key: key_voc_dinner_sorbet}}
+  dinner_voc_5: {voc_dinner_spaghetti: {key: key_voc_dinner_spaghetti}}
+  dinner_voc_6: {voc_dinner_uglymen: {key: key_voc_dinner_uglymen}}
+  dinner_voc_7: {voc_dinner_cahoots: {key: key_voc_dinner_cahoots}}
+  dinner_voc_8: {voc_dinner_deepdown: {key: key_voc_dinner_deepdown}}
+  dinner_voc_9: {voc_dinner_dirtylibrarian: {key: key_voc_dinner_dirtylibrarian}}
+  dinner_voc_10: {voc_dinner_heartfelt: {key: key_voc_dinner_heartfelt}}
+  dinner_jackpot_voc_1: {voc_emily_spasareexploding: {key: key_voc_emily_spasareexploding}}
+  dinner_jackpot_voc_2: {voc_trix_imnotabee: {key: key_voc_trix_imnotabee}}
+  dinner_jackpot_voc_3: {voc_richard_twoglassesofwine: {key: key_voc_richard_twoglassesofwine}}
+  play_dinner_post_mode: {voc_dinner_outro: {key: key_voc_dinner_outro, priority: 100}}
+
+slide_player:
+  play_dinner_mode_slide: {mode: {priority: 1000}}
+  mode_dinner_stopping: {mode: {action: remove}}

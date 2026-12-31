@@ -2,7 +2,9 @@
 ' Stars Hollow Showdown
 '*********************************************************************
 '
-' Built on GLF (https://github.com/mpcarr/vpx-glf), which is itself an
+' The rules (modes, scores, shows, ball handling) are MPF config files in mpf/, run by the LibMPF
+' plugin (https://github.com/hughfitzgerald/mpf-pinmame-rom). This script moves the table's parts.
+' The table was first built with GLF (https://github.com/mpcarr/vpx-glf), which is itself an
 ' adaptation of the VPW example table scripting approach.
 '
 ' This file is concatenated FIRST - the leading underscore matters, the
@@ -34,15 +36,10 @@
 '   ZFLB: Flupper Bumpers
 '   ZVRR: VR Room
 '   ZDMD: FlexDMD
-'   ZFBC: FlexDMD BCP Controller (GLF slide/widget player -> FlexDMD)
-'   ZGCF: GLF Configurations  (src/game/_configuration.vbs)
+'   ZFBC: FlexDMD player (the rules' slides and widgets -> FlexDMD)
+'   Rules: switches, coils, lights and messages  (src/game/rules.vbs, switches.vbs, rules_tables.vbs)
 '   ZDSP: DMD slide/widget list      (src/game/dmd/display_config.vbs)
 '   ZDSC: DMD scenes that are code   (src/game/dmd/display_scenes.vbs)
-'
-' DELETED in the GLF migration - do not re-add:
-'   ZTUT (tutorial links)                      ZDRN (GLF owns the trough)
-'   ZSCR (GLF player vars) ZLIS (ROM listener) ZRDT (no drop targets)
-'   ZTST (shot tester)     ZQUE (GLF SetDelay) ZLOG   ZCRD   ZPHY
 '
 ' DOF IDs
 ' ------------

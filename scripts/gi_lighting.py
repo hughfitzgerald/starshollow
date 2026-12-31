@@ -384,7 +384,7 @@ def cmd_plastic_halos(t, **overrides):
             created.append(l["name"])
             print(f"{l['name']}: on {wall['name']} (bulb {gi['name']} at {cx:.0f},{cy:.0f})")
     t.collection_add("GI", created)
-    t.collection_add("glf_lights", created)
+    t.collection_add("RuleLights", created)
     t.save_table()
     print(f"{len(created)} plastic halo lights")
 
@@ -407,8 +407,8 @@ def cmd_lightmaps(t, render_dir, **overrides):
     the plastics art masked to that bulb's glow (rendered from playfield.svg by
     gi_lightmaps_render.py). The flasher sits just above the plastic, its Light
     Map points at the bulb (ball shadows, and intensity if State is ever used),
-    and its name contains _giNNN_ so GLF copies the bulb's colour to it every
-    time the bulb fades (GLF fades by Color with State fixed at 1)."""
+    and its name contains _giNNN_ so the script (ShowLight) copies the bulb's colour to it every
+    time the bulb fades (lights fade by Color with State fixed at 1)."""
     from PIL import Image, ImageChops, ImageDraw
 
     params = dict(LIGHTMAP_FLASHER, **overrides)

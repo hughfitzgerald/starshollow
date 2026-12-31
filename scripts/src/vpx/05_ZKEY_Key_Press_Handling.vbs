@@ -2,20 +2,12 @@
 '*******************************************
 '  ZKEY: Key Press Handling
 '*******************************************
-' GLF now owns: both flipper keys, staged flippers, magna-save, start
-' button, add-credit, and NUDGE. The Nudge calls below are deliberately
-' commented out - GLF applies the nudge itself; only the sound stays.
-'
-' Deleted vs. the original:
-'   ScoreCard / CardTimer                        (ZCRD removed)
-'   SolLFlipper/SolRFlipper calls                (GLF flipper devices)
-'   Diverter.RotateToEnd/Start                   (GLF diverter device)
-'   DMDBigText / ShowScene / FlexMode            (ZDMD removed)
-'   BIP / BIPL / SolRelease multiball test       (GLF owns ball state)
+' RulesKeyDown and RulesKeyUp (game/rules.vbs) report the keys to the rules, move the flippers and
+' nudge the table. Here are only the sounds, the plunger and the shot tester.
 
 Sub Table1_KeyDown(ByVal keycode)
-	' GLF's credits mode refuses a start or add-player press with no credit.
-	Glf_KeyDown(keycode)
+	' The rules' credits mode refuses a start or add-player press with no credit.
+	RulesKeyDown keycode
 
 	' Debug shot tester (ZTST): 2 = blocker posts, W/E/R/Y/U/I/P/A/S/F/G = shots
 	DebugShotTableKeyDownCheck keycode
@@ -23,11 +15,6 @@ Sub Table1_KeyDown(ByVal keycode)
 	If keycode = 18 Then KickBall ActiveBall, 0, 35.1, 0, 0 ' Kick the ball to the skillshot
 	' If keycode = 18 Then KickBall ActiveBall, 0, 35.7, 0, 0 ' Kick the ball to the bonus lanes
 
-	'Fire button: one-press launch. Goes through the GLF plunger device so
-	'PlungerEjectCallback does the kick + sounds and GLF tracks the eject.
-	If keycode = LockbarKey Then
-		If glf_gameStarted And glf_plunger.HasBall() Then glf_plunger.Eject
-	End If
 
 	'Plunger
 	If keycode = PlungerKey Then
@@ -35,17 +22,14 @@ Sub Table1_KeyDown(ByVal keycode)
 		SoundPlungerPull
 	End If
 
-	'Nudging - GLF applies the nudge, we only play the sound
+	'Nudging - RulesKeyDown does the nudge, here is only the sound
 	If keycode = LeftTiltKey Then
-		'Nudge 90, 1     'This is set in GLF
 		SoundNudgeLeft
 	End If
 	If keycode = RightTiltKey Then
-		'Nudge 270, 1    'This is set in GLF
 		SoundNudgeRight
 	End If
 	If keycode = CenterTiltKey Then
-		'Nudge 0, 1      'This is set in GLF
 		SoundNudgeCenter
 	End If
 	If keycode = MechanicalTilt Then
@@ -65,13 +49,13 @@ End Sub
 
 
 Sub Table1_KeyUp(ByVal keycode)
-	Glf_KeyUp(keycode)
+	RulesKeyUp keycode
 
 	DebugShotTableKeyUpCheck keycode
 
 	If keycode = PlungerKey Then
 		Plunger.Fire
-		' PlungerHasBall is maintained by listeners in _configuration.vbs.
+		' PlungerHasBall is maintained by RulesBallAt and RulesBallLeaves.
 		' Do NOT use s_Trigger1.BallCntOver here - that is a Kicker
 		' property and this table's plunger switch is a Trigger.
 		If PlungerHasBall Then

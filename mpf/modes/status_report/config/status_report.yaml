@@ -1,0 +1,86 @@
+#config_version=6
+# Status report: slides while a flipper is held for two seconds.
+
+mode:
+  start_events: start_status_report
+  stop_events: stop_status_report
+  priority: 999
+  code: mpf.modes.carousel.code.carousel.Carousel
+
+mode_settings:
+  selectable_items: status_report, replay, jd_super_jackpot, jd_complete, logan_totally_bashed, bonus_status, shoot_scoop, loop_right_ramp, lit_return_lanes, complete_star_targets, captive_ball_shots, sookie_status, kirk_status, lane_status, paris_status, status_credits_ball, grand_champion, high_scores_1, high_scores_2
+  next_item_events: timer_status_report_complete
+
+event_player:
+  status_report_bonus_status_highlighted:
+    show_bonus_status_slide:
+      bonus_multiplier:
+        value: current_player.bonus_x
+        type: int
+      bonus_total:
+        value: current_player.bonus_x * 1000 * current_player.total_switches_hit + 2000 * current_player.bumper_count + 5000 * current_player.diner_count + 7500 * current_player.grandparents_count + 1000 * current_player.spinner_count + current_player.bonus_x * 1000 * current_player.bonus_held_total + 1 * current_player.mode_dance_marathon_score + 1 * current_player.mode_town_meeting_score + 1 * current_player.mode_lbtb_score + 1 * current_player.mode_kims_antiques_score + 1 * current_player.mode_dinner_score + 1 * current_player.mode_fd_punch_score
+        type: int
+  status_report_captive_ball_shots_highlighted:
+    show_captive_ball_shots_slide: {shots_remaining: {value: 3 - current_player.shot_logan_qualify, type: int}}
+  status_report_sookie_status_highlighted:
+    show_sookie_status_slide:
+      level:
+        value: current_player.sookie_level
+        type: int
+      to_advance:
+        value: 50 - device.counters.sookie_hit_events.value
+        type: int
+  status_report_kirk_status_highlighted:
+    show_kirk_status_slide:
+      level:
+        value: current_player.kirk_level
+        type: int
+      to_advance:
+        value: 10 - device.counters.kirk_hit_events.value
+        type: int
+  status_report_lane_status_highlighted:
+    show_lane_status_slide:
+      level:
+        value: current_player.lane_level
+        type: int
+      to_advance:
+        value: 10 - device.counters.lane_hit_events.value
+        type: int
+  status_report_paris_status_highlighted:
+    show_paris_status_slide:
+      level:
+        value: current_player.paris_level
+        type: int
+      to_advance:
+        value: 5 - device.counters.paris_hit_events.value
+        type: int
+
+timers:
+  status_report:
+    start_value: 0
+    end_value: 2
+    direction: up
+    restart_on_complete: true
+    start_running: true
+    tick_interval: 1000ms
+
+slide_player:
+  status_report_status_report_highlighted: {status_report: {action: play}}
+  status_report_replay_highlighted: {replay_attract: {action: play}}
+  status_report_jd_super_jackpot_highlighted: {jess_dean_super_jackpot: {action: play}}
+  status_report_jd_complete_highlighted: {jess_dean_complete: {action: play}}
+  status_report_logan_totally_bashed_highlighted: {logan_totally_bashed: {action: play}}
+  show_bonus_status_slide: {bonus_status: {action: play}}
+  status_report_shoot_scoop_highlighted: {shoot_scoop: {action: play}}
+  status_report_loop_right_ramp_highlighted: {loop_right_ramp: {action: play}}
+  status_report_lit_return_lanes_highlighted: {lit_return_lanes: {action: play}}
+  status_report_complete_star_targets_highlighted: {complete_star_targets: {action: play}}
+  show_captive_ball_shots_slide: {captive_ball_shots: {action: play}}
+  show_sookie_status_slide: {sookie_status: {action: play}}
+  show_kirk_status_slide: {kirk_status: {action: play}}
+  show_lane_status_slide: {lane_status: {action: play}}
+  show_paris_status_slide: {paris_status: {action: play}}
+  status_report_status_credits_ball_highlighted: {status_credits_ball: {action: play}}
+  status_report_grand_champion_highlighted: {grand_champion: {action: play}}
+  status_report_high_scores_1_highlighted: {high_scores_1: {action: play}}
+  status_report_high_scores_2_highlighted: {high_scores_2: {action: play}}

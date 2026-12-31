@@ -65,7 +65,7 @@ class HardwareMap:
             if members is None:
                 light = self.light(item)
                 if light is None:
-                    raise PscError(f"{where}: unknown target {item!r} (not a group or GLF light)")
+                    raise PscError(f"{where}: unknown target {item!r} (not a group or a light of the rules)")
                 members = [light.name]
             for m in members:
                 if m not in out:
@@ -160,7 +160,7 @@ def build_map(cfg: Config, table: Table) -> HardwareMap:
         if key in lights:
             dof_pulses[lights[key].name] = pulse
         else:
-            errors.add(f"dof_pulses: {pulse.light} is not a GLF light")
+            errors.add(f"dof_pulses: {pulse.light} is not a light of the rules")
     errors.raise_if_any()
 
     order = [lights[n.lower()].name for n in universe if n.lower() in lights]

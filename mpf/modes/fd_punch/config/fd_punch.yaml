@@ -1,0 +1,319 @@
+#config_version=6
+# Minigame: Founder's Day Punch.
+
+mode:
+  start_events: start_fd_punch
+  stop_events: mode_base_stopping, bonus_start, timer_fd_punch_post_mode_complete
+  priority: 700
+
+event_player:
+  fd_punch_shot_hit:
+    mode_score_deferred: {points: 250000}
+  mode_fd_punch_started:
+    mode_score_deferred: {points: 100000}
+    base_music_stop: {}
+    open_left_orbit_diverter: {}
+    open_right_orbit_diverter: {}
+    dt1_knockdown: {}
+    play_fd_punch_mode_slide: {text: FOUNDER'S DAY PUNCH, instructions: SHOOT LUKE'S OR MANSION TO SCORE}
+  mode_fd_punch_stopping: fd_punch_shots_off, close_left_orbit_diverter, close_right_orbit_diverter, stop_fd_punch_music
+  fd_punch_post_mode:
+    - fd_punch_shots_off
+    - close_left_orbit_diverter
+    - close_right_orbit_diverter
+    - stop_fd_punch_music
+    - play_fd_punch_post_mode
+    - fd_punch_jackpot_off
+  timer_fd_punch_post_mode_complete: base_music_start
+  timer_fd_punch_mode_complete{current_player.timed_mode_outro == 0}: fd_punch_post_mode
+  timer_fd_punch_mode_complete{current_player.mode_fd_punch_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_score_deferred: {points: 500000}
+  s_complete_left_ramp_active: fd_punch_right_redirect
+  fd_punch_right_redirect: close_right_orbit_diverter
+  timer_fd_punch_right_redirect_complete: open_right_orbit_diverter
+  timer_fd_punch_intro_delay_complete: release_scoop_hold, start_fd_punch_music, fd_punch_jackpot_move
+  s_HiddenUpperRightKicker_active{current_player.fd_punch_jackpot_shot != 4 and current_player.timed_mode_outro == 0}: fd_punch_shot_hit
+  s_DropTargetKicker_active{current_player.fd_punch_jackpot_shot != 3 and current_player.timed_mode_outro == 0}: fd_punch_shot_hit
+  lukes_mansion_hit{current_player.timed_mode_outro == 0}:
+    fd_punch_super_jackpot: {}
+    mode_score_deferred: {points: 1500000}
+  timer_fd_punch_roaming_jackpot_complete: fd_punch_jackpot_move
+  fd_punch_roaming_jackpot_hit:
+    mode_score_deferred: {points: 750000}
+    fd_punch_jackpot_move: {}
+    jackpot_sweep: {}
+  s_complete_left_ramp_active{current_player.fd_punch_jackpot_shot == 0}: fd_punch_roaming_jackpot_hit
+  s_complete_right_ramp_active{current_player.fd_punch_jackpot_shot == 1}: fd_punch_roaming_jackpot_hit
+  s_VUK1_active{current_player.fd_punch_jackpot_shot == 2}: fd_punch_roaming_jackpot_hit
+  s_DropTargetKicker_active{current_player.fd_punch_jackpot_shot == 3}: fd_punch_roaming_jackpot_hit
+  s_HiddenUpperRightKicker_active{current_player.fd_punch_jackpot_shot == 4}: fd_punch_roaming_jackpot_hit
+  s_captive_ball_active{current_player.fd_punch_jackpot_shot == 5}: fd_punch_roaming_jackpot_hit
+
+random_event_player:
+  fd_punch_jackpot_move:
+    events:
+      fd_punch_jackpot_to_0: 1
+      fd_punch_jackpot_to_1: 1
+      fd_punch_jackpot_to_2: 1
+      fd_punch_jackpot_to_3: 1
+      fd_punch_jackpot_to_4: 1
+      fd_punch_jackpot_to_5: 1
+    force_all: false
+  s_DropTargetKicker_active:
+    events:
+      fd_punch_left_redirect: 1
+      fd_punch_no_left_redirect: 1
+    force_all: false
+    force_different: false
+  s_HiddenUpperRightKicker_active:
+    events:
+      fd_punch_right_redirect: 1
+      fd_punch_no_redirect: 1
+    force_all: false
+    force_different: false
+  fd_punch_shot_hit:
+    events:
+      fd_punch_voc_1: 1
+      fd_punch_voc_2: 1
+      fd_punch_voc_3: 1
+      fd_punch_voc_4: 1
+      fd_punch_voc_5: 1
+      fd_punch_voc_6: 1
+      fd_punch_voc_7: 1
+      fd_punch_voc_8: 1
+      fd_punch_voc_9: 1
+      fd_punch_voc_10: 1
+      fd_punch_voc_11: 1
+      fd_punch_voc_12: 1
+      fd_punch_voc_13: 1
+      fd_punch_voc_14: 1
+      fd_punch_voc_15: 1
+
+shots:
+  fd_punch_orbit_left:
+    profile: mode_shot_flash
+    show_tokens: {lights: l51, color: ffc000}
+    hit_events: s_DropTargetKicker_active
+    control_events:
+      - {events: mode_fd_punch_started, state: 1}
+      - {events: 'mode_fd_punch_stopping, fd_punch_post_mode', state: 0}
+  fd_punch_lukes:
+    profile: mode_shot_flash
+    show_tokens: {lights: l60, color: ffc000}
+    hit_events: s_DropTargetKicker_active
+    control_events:
+      - {events: mode_fd_punch_started, state: 1}
+      - {events: 'mode_fd_punch_stopping, fd_punch_post_mode', state: 0}
+  fd_punch_orbit_right:
+    profile: mode_shot_flash
+    show_tokens: {lights: l52, color: ffc000}
+    hit_events: s_HiddenUpperRightKicker_active
+    control_events:
+      - {events: mode_fd_punch_started, state: 1}
+      - {events: 'mode_fd_punch_stopping, fd_punch_post_mode', state: 0}
+  fd_punch_mansion:
+    profile: mode_shot_flash
+    show_tokens: {lights: l61, color: ffc000}
+    hit_events: s_HiddenUpperRightKicker_active
+    control_events:
+      - {events: mode_fd_punch_started, state: 1}
+      - {events: 'mode_fd_punch_stopping, fd_punch_post_mode', state: 0}
+
+show_player:
+  fd_punch_jackpot_to_0:
+    flash_color_with_fade:
+      key: key_fd_punch_roaming_jackpot
+      priority: 5
+      speed: 5
+      show_tokens:
+        lights: l53
+        fade: '20'
+        color: ff0040
+  fd_punch_jackpot_to_1:
+    flash_color_with_fade:
+      key: key_fd_punch_roaming_jackpot
+      priority: 5
+      speed: 5
+      show_tokens:
+        lights: l55
+        fade: '20'
+        color: ff0040
+  fd_punch_jackpot_to_2:
+    flash_color_with_fade:
+      key: key_fd_punch_roaming_jackpot
+      priority: 5
+      speed: 5
+      show_tokens:
+        lights: l59
+        fade: '20'
+        color: ff0040
+  fd_punch_jackpot_to_3:
+    flash_color_with_fade_pair:
+      key: key_fd_punch_roaming_jackpot
+      priority: 5
+      speed: 5
+      show_tokens:
+        lights: l60
+        lights2: l51
+        fade: '20'
+        color: ff0040
+  fd_punch_jackpot_to_4:
+    flash_color_with_fade_pair:
+      key: key_fd_punch_roaming_jackpot
+      priority: 5
+      speed: 5
+      show_tokens:
+        lights: l61
+        lights2: l52
+        fade: '20'
+        color: ff0040
+  fd_punch_jackpot_to_5:
+    flash_color_with_fade:
+      key: key_fd_punch_roaming_jackpot
+      priority: 5
+      speed: 5
+      show_tokens:
+        lights: l57
+        fade: '20'
+        color: ff0040
+  fd_punch_jackpot_off:
+    off: {action: stop, key: key_fd_punch_roaming_jackpot}
+  s_DropTargetKicker_active{current_player.timed_mode_outro == 0}:
+    flash_color_with_fade_pair:
+      key: key_fd_punch_super_jackpot
+      priority: 6
+      speed: 20
+      show_tokens:
+        lights: l61
+        lights2: l52
+        fade: '2'
+        color: ff0040
+  lukes_mansion_hit:
+    off: {action: stop, key: key_fd_punch_super_jackpot}
+  sequence_shot_lukes_mansion_timeout:
+    off: {action: stop, key: key_fd_punch_super_jackpot}
+
+timers:
+  fd_punch_roaming_jackpot:
+    start_value: 4
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: fd_punch_jackpot_move, action: restart}
+      - {event: fd_punch_jackpot_off, action: stop}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: 'scoop_eject_show_complete{current_player.fd_punch_jackpot_shot >= 0}', action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  fd_punch_post_mode:
+    start_value: 5
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: fd_punch_post_mode, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  fd_punch_intro_delay:
+    start_value: 5
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: 'skip_minigame_intro{device.timers.fd_punch_intro_delay.ticks > 0}', action: jump, value: 0}
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 1000ms
+  fd_punch_right_redirect:
+    start_value: 1
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: fd_punch_right_redirect, action: restart}
+      - {event: mode_fd_punch_stopping, action: stop}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  fd_punch_mode:
+    start_value: 60 + current_player.lane_extra_mode_time
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: timer_fd_punch_intro_delay_complete, action: start}
+      - {event: balldevice_scoop_ball_entered, action: pause}
+      - {event: scoop_eject_show_complete, action: start}
+      - {event: start_hurryup_timer, action: pause}
+      - {event: hurryup_is_over, action: start}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  fd_punch_post_mode:
+    timed_mode_outro: {action: set, int: '1'}
+  mode_fd_punch_stopping:
+    timed_mode_outro: {action: set, int: '0'}
+  timer_fd_punch_mode_complete{current_player.mode_fd_punch_score > current_player.timed_mode_score_at_start and current_player.timed_mode_outro == 0}:
+    mode_fd_punch_score: {action: add, int: '500000'}
+    mode_display_score: {action: add, int: '500000'}
+  fd_punch_left_redirect:
+    fd_punch_left_redirect: {action: set, int: '1'}
+  fd_punch_no_left_redirect:
+    fd_punch_left_redirect: {action: set, int: '0'}
+  mode_fd_punch_started:
+    timed_mode_outro: {action: set, int: '0'}
+    fd_punch_jackpot_shot: {action: set, int: '-1'}
+    mode_fd_punch_score: {action: add, int: '100000'}
+    timed_mode_score_at_start: {action: set, int: current_player.mode_fd_punch_score}
+    mode_display_score: {action: set, int: current_player.mode_fd_punch_score}
+    mode_display_timer: {action: set, string: (60 + current_player.lane_extra_mode_time)}
+  timer_fd_punch_mode_tick:
+    mode_display_timer: {action: set, string: (ticks_remaining)}
+  fd_punch_shot_hit:
+    mode_display_score: {action: add, int: '250000'}
+    mode_fd_punch_score: {action: add, int: '250000'}
+  fd_punch_super_jackpot:
+    mode_display_score: {action: add, int: '1500000'}
+    mode_fd_punch_score: {action: add, int: '1500000'}
+  fd_punch_roaming_jackpot_hit:
+    mode_display_score: {action: add, int: '750000'}
+    mode_fd_punch_score: {action: add, int: '750000'}
+  fd_punch_jackpot_to_0:
+    fd_punch_jackpot_shot: {action: set, int: '0'}
+  fd_punch_jackpot_to_1:
+    fd_punch_jackpot_shot: {action: set, int: '1'}
+  fd_punch_jackpot_to_2:
+    fd_punch_jackpot_shot: {action: set, int: '2'}
+  fd_punch_jackpot_to_3:
+    fd_punch_jackpot_shot: {action: set, int: '3'}
+  fd_punch_jackpot_to_4:
+    fd_punch_jackpot_shot: {action: set, int: '4'}
+  fd_punch_jackpot_to_5:
+    fd_punch_jackpot_shot: {action: set, int: '5'}
+  fd_punch_jackpot_off:
+    fd_punch_jackpot_shot: {action: set, int: '-1'}
+
+sound_player:
+  mode_fd_punch_started: {voc_fd_punch_intro: {key: key_voc_fd_punch_intro, priority: 100}}
+  play_fd_punch_post_mode: {voc_fd_punch_idontfeelgood: {key: key_voc_fd_punch_idontfeelgood, priority: 100}}
+  start_fd_punch_music: {mus_fd_punch: {key: key_mus_fd_punch}}
+  stop_fd_punch_music: {mus_fd_punch: {key: key_mus_fd_punch, action: stop}}
+  fd_punch_voc_1: {voc_fd_punch_bathroom: {key: key_voc_fd_punch_bathroom}}
+  fd_punch_voc_2: {voc_fd_punch_fallinahole: {key: key_voc_fd_punch_fallinahole}}
+  fd_punch_voc_3: {voc_fd_punch_ifwegetmarried: {key: key_voc_fd_punch_ifwegetmarried}}
+  fd_punch_voc_4: {voc_fd_punch_keepwalking: {key: key_voc_fd_punch_keepwalking}}
+  fd_punch_voc_5: {voc_fd_punch_myface: {key: key_voc_fd_punch_myface}}
+  fd_punch_voc_6: {voc_fd_punch_pattys_punch: {key: key_voc_fd_punch_pattys_punch}}
+  fd_punch_voc_7: {voc_fd_punch_spank: {key: key_voc_fd_punch_spank}}
+  fd_punch_voc_8: {voc_fd_punch_spreaditaround: {key: key_voc_fd_punch_spreaditaround}}
+  fd_punch_voc_9: {voc_fd_punch_takemyshoes: {key: key_voc_fd_punch_takemyshoes}}
+  fd_punch_voc_10: {voc_fd_punch_tasty: {key: key_voc_fd_punch_tasty}}
+  fd_punch_voc_11: {voc_fd_punch_thirsty: {key: key_voc_fd_punch_thirsty}}
+  fd_punch_voc_12: {voc_fd_punch_touchingmystuff: {key: key_voc_fd_punch_touchingmystuff}}
+  fd_punch_voc_13: {voc_fd_punch_twoplustwo: {key: key_voc_fd_punch_twoplustwo}}
+  fd_punch_voc_14: {voc_fd_punch_wherehewasgoing: {key: key_voc_fd_punch_wherehewasgoing}}
+  fd_punch_voc_15: {voc_fd_punch_atmisspattys: {key: key_voc_fd_punch_atmisspattys}}
+
+slide_player:
+  play_fd_punch_mode_slide: {mode: {priority: 1000}}
+  mode_fd_punch_stopping: {mode: {action: remove}}

@@ -1,0 +1,211 @@
+#config_version=6
+# The machine: switches, coils and the places that hold balls. A switch has the name of the table's part.
+# What a coil moves is in RulesCoil, scripts/src/game/rules.vbs. The numbers only have to differ.
+
+switches:
+  s_Bumper1: {number: 1, tags: playfield_active}
+  s_Bumper5: {number: 2, tags: playfield_active}
+  s_VUK1: {number: 3}
+  s_LeftInlane: {number: 4, tags: playfield_active}
+  s_RightInlane: {number: 5, tags: playfield_active}
+  s_sw8: {number: 6, tags: playfield_active}
+  s_sw9: {number: 7, tags: playfield_active}
+  s_Trigger1: {number: 8}
+  s_Lock1: {number: 9}
+  s_Lock2: {number: 10}
+  s_enter_right_ramp: {number: 11, tags: playfield_active}
+  s_enter_left_ramp: {number: 12, tags: playfield_active}
+  s_complete_left_ramp: {number: 13, tags: playfield_active}
+  s_complete_right_ramp: {number: 14, tags: playfield_active}
+  s_left_orbit: {number: 15, tags: playfield_active}
+  s_TriggerLF2: {number: 16, tags: playfield_active}
+  s_right_orbit: {number: 17, tags: playfield_active}
+  s_skillshot: {number: 18, tags: playfield_active}
+  s_subway_trough_kicker: {number: 19}
+  s_sw7: {number: 20, tags: playfield_active}
+  s_DropTargetKicker: {number: 21}
+  s_HiddenUpperRightKicker: {number: 22}
+  s_RightOutlane: {number: 23, tags: playfield_active}
+  s_LeftOutlane: {number: 24, tags: playfield_active}
+  s_captive_ball: {number: 25, tags: playfield_active}
+  s_lock3_trigger: {number: 26, tags: playfield_active}
+  OrbitGate: {number: 27, tags: playfield_active}
+  s_left_ramp_gate: {number: 28, tags: playfield_active}
+  s_right_ramp_gate: {number: 29, tags: playfield_active}
+  s_CaptiveRampKicker: {number: 30}
+  s_CaptiveRampUpperKicker: {number: 31}
+  s_DrainSubwayKicker: {number: 32}
+  s_left_orbit_high: {number: 33, tags: playfield_active}
+  s_right_orbit_high: {number: 34, tags: playfield_active}
+  s_ST11: {number: 35, tags: playfield_active}
+  s_ST12: {number: 36, tags: playfield_active}
+  s_ST13: {number: 37, tags: playfield_active}
+  s_ST14: {number: 38, tags: playfield_active}
+  s_ST15: {number: 39, tags: playfield_active}
+  s_ST16: {number: 40, tags: playfield_active}
+  s_ST17: {number: 41, tags: playfield_active}
+  s_ST18: {number: 42, tags: playfield_active}
+  s_slim_target_ramp1: {number: 43, tags: playfield_active}
+  s_slim_target_ramp2: {number: 44, tags: playfield_active}
+  s_slim_target_ramp3: {number: 45, tags: playfield_active}
+  s_slim_target_ramp4: {number: 46, tags: playfield_active}
+  s_slim_target_hidden1: {number: 47, tags: playfield_active}
+  s_slim_target_hidden2: {number: 48, tags: playfield_active}
+  s_DT1: {number: 49, tags: playfield_active}
+  s_DT2: {number: 50, tags: playfield_active}
+  s_DT3: {number: 51, tags: playfield_active}
+  s_DT4: {number: 52, tags: playfield_active}
+  s_DT5: {number: 53, tags: playfield_active}
+  s_DT6: {number: 54, tags: playfield_active}
+  s_DT7: {number: 55, tags: playfield_active}
+  s_DT8: {number: 56, tags: playfield_active}
+  s_left_spinner: {number: 57, tags: playfield_active}
+  s_right_spinner: {number: 58, tags: playfield_active}
+  s_LeftSlingShot: {number: 59, tags: playfield_active}
+  s_RightSlingShot: {number: 60, tags: playfield_active}
+  s_TopSlingShot: {number: 61, tags: playfield_active}
+  s_trough1: {number: 62}
+  s_trough2: {number: 63}
+  s_trough3: {number: 64}
+  s_trough4: {number: 65}
+  s_trough5: {number: 66}
+  s_start: {number: 67, tags: start}
+  s_left_flipper: {tags: left_flipper, number: 68}
+  s_right_flipper: {tags: right_flipper, number: 69}
+  s_lockbar_key: {number: 70}
+  s_plunger_key: {number: 71}
+  s_right_magna_key: {number: 72}
+  s_drain: {number: 73}
+  s_drain_company: {number: 74}
+  s_add_credit: {number: 75}
+  s_tilt_warning: {tags: tilt_warning, number: 76}
+
+coils:
+  c_trough_eject: {number: 1}
+  c_balldevice_plunger_eject: {number: 2}
+  c_balldevice_scoop_eject: {number: 3}
+  c_balldevice_drop_target_kicker_eject: {number: 4}
+  c_balldevice_hidden_upper_right_kicker_eject: {number: 5}
+  c_balldevice_lock1_eject: {number: 6}
+  c_balldevice_lock2_eject: {number: 7}
+  c_balldevice_subway_trough_eject: {number: 8}
+  c_balldevice_captive_ramp_kicker_eject: {number: 9}
+  c_balldevice_captive_ramp_upper_kicker_eject: {number: 10}
+  c_balldevice_drain_subway_kicker_eject: {number: 11}
+  c_game_on: {allow_enable: true, number: 12}
+  c_ramp_diverter: {allow_enable: true, number: 13}
+  c_captive_diverter: {allow_enable: true, number: 14}
+  c_left_orbit_diverter: {allow_enable: true, number: 15}
+  c_right_orbit_diverter: {allow_enable: true, number: 16}
+  c_skillshot_diverter: {allow_enable: true, number: 17}
+  c_orbit_gate: {allow_enable: true, number: 18}
+  c_orbit_gate2: {allow_enable: true, number: 19}
+  c_subway_diverter: {allow_enable: true, number: 20}
+  c_dt2_keep_up: {allow_enable: true, number: 21}
+  c_lock1_on: {allow_enable: true, number: 22}
+  c_lock2_on: {allow_enable: true, number: 23}
+  c_locks_to_subway: {allow_enable: true, number: 24}
+  c_scoop_up: {allow_enable: true, number: 25}
+  c_ramp_kicker_out: {allow_enable: true, number: 26}
+  c_captive_upper_on: {allow_enable: true, number: 27}
+  c_drain_subway_gate: {allow_enable: true, number: 28}
+  c_drop_kicker_left: {allow_enable: true, number: 29}
+  c_magnet: {allow_enable: true, number: 30}
+  c_dt1_down: {default_pulse_ms: 50, number: 31}
+  c_dt1_up: {default_pulse_ms: 50, number: 32}
+  c_dt2_down: {default_pulse_ms: 50, number: 33}
+  c_dt2_up: {default_pulse_ms: 50, number: 34}
+  c_dt3_down: {default_pulse_ms: 50, number: 35}
+  c_dt3_up: {default_pulse_ms: 50, number: 36}
+  c_dt4_down: {default_pulse_ms: 50, number: 37}
+  c_dt4_up: {default_pulse_ms: 50, number: 38}
+  c_dt5_down: {default_pulse_ms: 50, number: 39}
+  c_dt5_up: {default_pulse_ms: 50, number: 40}
+  c_dt6_down: {default_pulse_ms: 50, number: 41}
+  c_dt6_up: {default_pulse_ms: 50, number: 42}
+  c_dt7_down: {default_pulse_ms: 50, number: 43}
+  c_dt7_up: {default_pulse_ms: 50, number: 44}
+  c_dt8_down: {default_pulse_ms: 50, number: 45}
+  c_dt8_up: {default_pulse_ms: 50, number: 46}
+  c_drain_to_subway: {default_pulse_ms: 50, number: 47}
+  c_knocker: {default_pulse_ms: 50, number: 48}
+
+ball_devices:
+  bd_trough:
+    ball_switches: s_trough1, s_trough2, s_trough3, s_trough4, s_trough5, s_drain
+    eject_coil: c_trough_eject
+    tags: trough, home, drain
+    eject_targets: plunger
+    entrance_count_delay: 40ms
+  plunger:
+    ball_switches: s_Trigger1
+    mechanical_eject: true
+    eject_coil: c_balldevice_plunger_eject
+    entrance_count_delay: 100ms
+  scoop:
+    ball_switches: s_VUK1
+    eject_coil: c_balldevice_scoop_eject
+    eject_timeouts: 600ms
+    exit_count_delay: 50ms
+  drop_target_kicker:
+    ball_switches: s_DropTargetKicker
+    eject_coil: c_balldevice_drop_target_kicker_eject
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  hidden_upper_right_kicker:
+    ball_switches: s_HiddenUpperRightKicker
+    eject_coil: c_balldevice_hidden_upper_right_kicker_eject
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  lock1:
+    ball_switches: s_Lock1
+    eject_coil: c_balldevice_lock1_eject
+    eject_all_events: locks_clear_now
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  lock2:
+    ball_switches: s_Lock2
+    eject_coil: c_balldevice_lock2_eject
+    eject_all_events: locks_clear_now
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  subway_trough:
+    ball_switches: s_subway_trough_kicker
+    eject_coil: c_balldevice_subway_trough_eject
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  captive_ramp_kicker:
+    ball_switches: s_CaptiveRampKicker
+    eject_coil: c_balldevice_captive_ramp_kicker_eject
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  captive_ramp_upper_kicker:
+    ball_switches: s_CaptiveRampUpperKicker
+    eject_coil: c_balldevice_captive_ramp_upper_kicker_eject
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+  drain_subway_kicker:
+    ball_switches: s_DrainSubwayKicker
+    eject_coil: c_balldevice_drain_subway_kicker_eject
+    eject_timeouts: 1s
+    exit_count_delay: 50ms
+
+playfields:
+  playfield:
+    tags: default
+    default_source_device: plunger
+
+magnets:
+  mag1:
+    magnet_coil: c_magnet
+    grab_switch: s_TriggerLF2
+    grab_time: 2s
+    enable_events: magnet_enable
+    disable_events: magnet_disable, ball_ended
+
+virtual_platform_start_active_switches:
+  - s_trough1
+  - s_trough2
+  - s_trough3
+  - s_trough4
+  - s_trough5

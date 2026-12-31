@@ -3,8 +3,8 @@
 '   ZBMP: Bumpers
 '*******************************************
 ' Bumpers 1, 3, 5 only - Bumper2 and Bumper4 do not exist on this table.
-' Scoring removed; award points from an EventPlayer on s_BumperN_active.
-' Threshold pairs are how GLF switches a bumper off - there is no other way.
+' Points for a hit are in the rules (s_BumperN_active in mpf/modes/base).
+' Threshold pairs are how a bumper is switched off - there is no other way.
 
 Sub Bumper1Action(args)
 	Dim enabled : enabled = args(0)

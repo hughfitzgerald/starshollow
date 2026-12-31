@@ -1,0 +1,341 @@
+#config_version=6
+# For the compiler (mpfrom): what MPF itself leaves to a media controller, and what the rules and the table's script tell each other.
+# sound_buses: how many sounds of a kind play at once; the volumes are in BusVolume, scripts/src/game/rules.vbs.
+# sounds: file is the sound's name in table/sounds if it differs; duration in ms.
+# script: hears = events the script is told of, posts = events it may post, player_vars and machine_vars = what it may show, sets = what it may set.
+
+sound_buses: {mus: 4, sfx: 8, voc: 1}
+
+sounds:
+  mus_go: {bus: mus, duration: 244800, events_when_stopped: [mus_go_stopped]}
+  mus_happy: {bus: mus, duration: 51293.333, events_when_stopped: [mus_happy_stopped]}
+  mus_alternate: {bus: mus, duration: 36506.667, events_when_stopped: [mus_alternate_stopped]}
+  mus_book: {bus: mus, duration: 188866.667, events_when_stopped: [mus_book_stopped]}
+  mus_longer: {bus: mus, duration: 53040, events_when_stopped: [mus_longer_stopped]}
+  mus_maybe: {bus: mus, duration: 234826.667, events_when_stopped: [mus_maybe_stopped]}
+  mus_popcorn: {bus: mus, duration: 332760, events_when_stopped: [mus_popcorn_stopped]}
+  mus_married: {bus: mus, duration: 216706.667, events_when_stopped: [mus_married_stopped], loops: -1}
+  mus_sad: {bus: mus, duration: 93346.667, events_when_stopped: [mus_sad_stopped]}
+  mus_shoo: {bus: mus, duration: 47640, events_when_stopped: [mus_shoo_stopped]}
+  mus_guitarmode: {bus: mus, duration: 33882.359, events_when_stopped: [mus_guitarmode_stopped], loops: -1}
+  voc_poodles1: {bus: voc, duration: 1380.031, events_when_stopped: [voc_poodles1_stopped]}
+  voc_poodles2: {bus: voc, duration: 1459.448, events_when_stopped: [voc_poodles2_stopped]}
+  voc_poodles3: {bus: voc, duration: 1409.625, events_when_stopped: [voc_poodles3_stopped]}
+  voc_mystery: {bus: voc, duration: 2633.333, events_when_stopped: [voc_mystery_stopped]}
+  voc_lorelai_womanofmystery: {bus: voc, duration: 2270.063, events_when_stopped: [voc_lorelai_womanofmystery_stopped]}
+  voc_coffeecoffeecoffee: {bus: voc, duration: 782.224, events_when_stopped: [voc_coffeecoffeecoffee_stopped]}
+  voc_truman: {bus: voc, duration: 1908.391, events_when_stopped: [voc_truman_stopped]}
+  voc_stars: {bus: voc, duration: 860.068, events_when_stopped: [voc_stars_stopped]}
+  voc_hollow: {bus: voc, duration: 496.916, events_when_stopped: [voc_hollow_stopped]}
+  voc_wereclosed: {bus: voc, duration: 834.24, events_when_stopped: [voc_wereclosed_stopped]}
+  voc_babette_meteorologists: {bus: voc, duration: 4941.938, events_when_stopped: [voc_babette_meteorologists_stopped]}
+  voc_tom_suitguy: {bus: voc, duration: 6467.625, events_when_stopped: [voc_tom_suitguy_stopped]}
+  voc_rory_lukeanotherround: {bus: voc, duration: 3015.188, events_when_stopped: [voc_rory_lukeanotherround_stopped]}
+  voc_mansion_richardtheyrehere: {bus: voc, duration: 1217.667, events_when_stopped: [voc_mansion_richardtheyrehere_stopped]}
+  voc_mansion_banks: {bus: voc, duration: 3780.188, events_when_stopped: [voc_mansion_banks_stopped]}
+  voc_mansion_rightontime: {bus: voc, duration: 2593.021, events_when_stopped: [voc_mansion_rightontime_stopped]}
+  voc_mansion_treat: {bus: voc, duration: 2949.958, events_when_stopped: [voc_mansion_treat_stopped]}
+  sfx_copperboom1: {bus: sfx, duration: 547.521, events_when_stopped: [sfx_copperboom1_stopped]}
+  sfx_copperboom2: {bus: sfx, duration: 564.51, events_when_stopped: [sfx_copperboom2_stopped]}
+  sfx_dinerdoor: {bus: sfx, duration: 4875, events_when_stopped: [sfx_dinerdoor_stopped]}
+  sfx_bumper1: {bus: sfx, duration: 533.229, events_when_stopped: [sfx_bumper1_stopped]}
+  sfx_bumper2: {bus: sfx, duration: 717.583, events_when_stopped: [sfx_bumper2_stopped]}
+  sfx_bumper3: {bus: sfx, duration: 493.729, events_when_stopped: [sfx_bumper3_stopped]}
+  sfx_eob_bonus: {bus: sfx, duration: 4000, events_when_stopped: [sfx_eob_bonus_stopped]}
+  sfx_bonuslane: {bus: sfx, duration: 458.688, events_when_stopped: [sfx_bonuslane_stopped]}
+  sfx_bonuslanecomplete: {bus: sfx, duration: 781, events_when_stopped: [sfx_bonuslanecomplete_stopped]}
+  sfx_lowtrill: {bus: sfx, duration: 1073.13, events_when_stopped: [sfx_lowtrill_stopped]}
+  sfx_lowdouble: {bus: sfx, duration: 1060.911, events_when_stopped: [sfx_lowdouble_stopped]}
+  sfx_whoosh1: {bus: sfx, duration: 574.698, events_when_stopped: [sfx_whoosh1_stopped]}
+  sfx_whoosh2: {bus: sfx, duration: 574.698, events_when_stopped: [sfx_whoosh2_stopped]}
+  sfx_victory: {bus: sfx, duration: 1431.089, events_when_stopped: [sfx_victory_stopped]}
+  voc_justhurry: {bus: voc, duration: 1018.438, events_when_stopped: [voc_justhurry_stopped]}
+  voc_pureskill: {bus: voc, duration: 3091, events_when_stopped: [voc_pureskill_stopped]}
+  voc_youaimedforme: {bus: voc, duration: 1458.375, events_when_stopped: [voc_youaimedforme_stopped]}
+  voc_shocksme: {bus: voc, duration: 3077.528, events_when_stopped: [voc_shocksme_stopped]}
+  voc_isthatgood: {bus: voc, duration: 1777.057, events_when_stopped: [voc_isthatgood_stopped]}
+  voc_yousavedme: {bus: voc, duration: 3740.354, events_when_stopped: [voc_yousavedme_stopped]}
+  voc_sookie1: {bus: voc, duration: 6291.202, events_when_stopped: [voc_sookie1_stopped]}
+  voc_sookie2: {bus: voc, duration: 3275.986, events_when_stopped: [voc_sookie2_stopped]}
+  voc_sookie3: {bus: voc, duration: 3960.499, events_when_stopped: [voc_sookie3_stopped]}
+  voc_sookie4: {bus: voc, duration: 4815.941, events_when_stopped: [voc_sookie4_stopped]}
+  voc_paris_marx: {bus: voc, duration: 1828.75, events_when_stopped: [voc_paris_marx_stopped]}
+  voc_paris_monkey: {bus: voc, duration: 6980.688, events_when_stopped: [voc_paris_monkey_stopped]}
+  voc_paris_nothing: {bus: voc, duration: 2578.563, events_when_stopped: [voc_paris_nothing_stopped]}
+  voc_paris_patient: {bus: voc, duration: 2315.271, events_when_stopped: [voc_paris_patient_stopped]}
+  voc_lane_damnation: {bus: voc, duration: 3845.188, events_when_stopped: [voc_lane_damnation_stopped]}
+  voc_lane_musicstore: {bus: voc, duration: 2258.167, events_when_stopped: [voc_lane_musicstore_stopped]}
+  voc_lane_stereos: {bus: voc, duration: 2547, events_when_stopped: [voc_lane_stereos_stopped]}
+  voc_lane_thelord: {bus: voc, duration: 2183.333, events_when_stopped: [voc_lane_thelord_stopped]}
+  voc_lane_writingasong: {bus: voc, duration: 1803.625, events_when_stopped: [voc_lane_writingasong_stopped]}
+  voc_kirk_15000jobs: {bus: voc, duration: 3917.417, events_when_stopped: [voc_kirk_15000jobs_stopped]}
+  voc_kirk_animal: {bus: voc, duration: 3080.729, events_when_stopped: [voc_kirk_animal_stopped]}
+  voc_kirk_crazy: {bus: voc, duration: 2574.292, events_when_stopped: [voc_kirk_crazy_stopped]}
+  voc_kirk_dadsuit: {bus: voc, duration: 3978.271, events_when_stopped: [voc_kirk_dadsuit_stopped]}
+  voc_kirk_makinglove: {bus: voc, duration: 4379.708, events_when_stopped: [voc_kirk_makinglove_stopped]}
+  voc_kirk_naked: {bus: voc, duration: 9878.125, events_when_stopped: [voc_kirk_naked_stopped]}
+  voc_kirk_pants: {bus: voc, duration: 2778.896, events_when_stopped: [voc_kirk_pants_stopped]}
+  voc_kirk_townsashmaker: {bus: voc, duration: 10121.271, events_when_stopped: [voc_kirk_townsashmaker_stopped]}
+  mus_jdmb: {bus: mus, duration: 194339.833, events_when_stopped: [mus_jdmb_stopped], loops: -1}
+  voc_lane_jessanddean: {bus: voc, duration: 3558.625, events_when_stopped: [voc_lane_jessanddean_stopped]}
+  voc_rory_deanmeetjess: {bus: voc, duration: 4787.333, events_when_stopped: [voc_rory_deanmeetjess_stopped]}
+  voc_tall: {bus: voc, duration: 2198.641, events_when_stopped: [voc_tall_stopped]}
+  voc_exboyfriend: {bus: voc, duration: 2998.188, events_when_stopped: [voc_exboyfriend_stopped]}
+  voc_dean_causeidkillyou: {bus: voc, duration: 3547.438, events_when_stopped: [voc_dean_causeidkillyou_stopped]}
+  voc_dean_gladyouenjoyedit: {bus: voc, duration: 1679.313, events_when_stopped: [voc_dean_gladyouenjoyedit_stopped]}
+  voc_dean_imnotfightingyou: {bus: voc, duration: 4850.063, events_when_stopped: [voc_dean_imnotfightingyou_stopped]}
+  voc_dean_roryiloveyou: {bus: voc, duration: 1528.521, events_when_stopped: [voc_dean_roryiloveyou_stopped]}
+  voc_dean_yousaidboyfriend: {bus: voc, duration: 3364.75, events_when_stopped: [voc_dean_yousaidboyfriend_stopped]}
+  voc_dean_imgoingwithyou: {bus: voc, duration: 2158.313, events_when_stopped: [voc_dean_imgoingwithyou_stopped]}
+  voc_dean_rory: {bus: voc, duration: 699.688, events_when_stopped: [voc_dean_rory_stopped]}
+  voc_dean_nicetomeetyou: {bus: voc, duration: 1121, events_when_stopped: [voc_dean_nicetomeetyou_stopped]}
+  voc_dean_rosemarysbaby: {bus: voc, duration: 975.375, events_when_stopped: [voc_dean_rosemarysbaby_stopped]}
+  voc_dean_thatsagreatmovie: {bus: voc, duration: 1070.542, events_when_stopped: [voc_dean_thatsagreatmovie_stopped]}
+  voc_dean_yougotgoodtaste: {bus: voc, duration: 1036.625, events_when_stopped: [voc_dean_yougotgoodtaste_stopped]}
+  voc_dean_imdean: {bus: voc, duration: 961.396, events_when_stopped: [voc_dean_imdean_stopped]}
+  voc_dean_rory2: {bus: voc, duration: 490.563, events_when_stopped: [voc_dean_rory2_stopped]}
+  voc_dean_inoticedyou: {bus: voc, duration: 911.646, events_when_stopped: [voc_dean_inoticedyou_stopped]}
+  voc_dean_nicetolookat: {bus: voc, duration: 1113.083, events_when_stopped: [voc_dean_nicetolookat_stopped]}
+  voc_dean_sawyoustandinginline: {bus: voc, duration: 3739.375, events_when_stopped: [voc_dean_sawyoustandinginline_stopped]}
+  voc_dean_goodbyelorelaigilmore: {bus: voc, duration: 1362.021, events_when_stopped: [voc_dean_goodbyelorelaigilmore_stopped]}
+  voc_dean_necklace: {bus: voc, duration: 7498.771, events_when_stopped: [voc_dean_necklace_stopped]}
+  voc_dean_niceapron: {bus: voc, duration: 1579.604, events_when_stopped: [voc_dean_niceapron_stopped]}
+  voc_dean_igotkissed: {bus: voc, duration: 2886, events_when_stopped: [voc_dean_igotkissed_stopped]}
+  voc_dean_agoodaisle: {bus: voc, duration: 2687.104, events_when_stopped: [voc_dean_agoodaisle_stopped]}
+  voc_dean_pinkmoon: {bus: voc, duration: 4327.125, events_when_stopped: [voc_dean_pinkmoon_stopped]}
+  voc_dean_nicechicken: {bus: voc, duration: 796.021, events_when_stopped: [voc_dean_nicechicken_stopped]}
+  voc_dean_notgoinganywhere: {bus: voc, duration: 2080.313, events_when_stopped: [voc_dean_notgoinganywhere_stopped]}
+  voc_dean_ifyouhateme: {bus: voc, duration: 2704.229, events_when_stopped: [voc_dean_ifyouhateme_stopped]}
+  voc_dean_iloveyourory: {bus: voc, duration: 2442.833, events_when_stopped: [voc_dean_iloveyourory_stopped]}
+  voc_dean_dontyoudaremove: {bus: voc, duration: 1717.75, events_when_stopped: [voc_dean_dontyoudaremove_stopped]}
+  voc_dean_perfectmoment: {bus: voc, duration: 5592.063, events_when_stopped: [voc_dean_perfectmoment_stopped]}
+  voc_dean_ilikeyourhair: {bus: voc, duration: 1590.583, events_when_stopped: [voc_dean_ilikeyourhair_stopped]}
+  voc_jess_andyouloveit: {bus: voc, duration: 3395.208, events_when_stopped: [voc_jess_andyouloveit_stopped]}
+  voc_jess_areyounervous: {bus: voc, duration: 3511.021, events_when_stopped: [voc_jess_areyounervous_stopped]}
+  voc_jess_areyouupset: {bus: voc, duration: 1216.667, events_when_stopped: [voc_jess_areyouupset_stopped]}
+  voc_jess_asyouwish: {bus: voc, duration: 819.729, events_when_stopped: [voc_jess_asyouwish_stopped]}
+  voc_jess_couldnthavedoneitwithoutyou: {bus: voc, duration: 4693.917, events_when_stopped: [voc_jess_couldnthavedoneitwithoutyou_stopped]}
+  voc_jess_crazyprobably: {bus: voc, duration: 3147.875, events_when_stopped: [voc_jess_crazyprobably_stopped]}
+  voc_jess_dayofsurprises: {bus: voc, duration: 1694.563, events_when_stopped: [voc_jess_dayofsurprises_stopped]}
+  voc_jess_didntbringasmiletoyourface: {bus: voc, duration: 3292.438, events_when_stopped: [voc_jess_didntbringasmiletoyourface_stopped]}
+  voc_jess_doesheknowbjork: {bus: voc, duration: 3417.604, events_when_stopped: [voc_jess_doesheknowbjork_stopped]}
+  voc_jess_drivingaround: {bus: voc, duration: 10406.75, events_when_stopped: [voc_jess_drivingaround_stopped]}
+  voc_jess_dropoutofyale: {bus: voc, duration: 2606.271, events_when_stopped: [voc_jess_dropoutofyale_stopped]}
+  voc_jess_gladyourehere: {bus: voc, duration: 2841.021, events_when_stopped: [voc_jess_gladyourehere_stopped]}
+  voc_jess_hihilater: {bus: voc, duration: 2682.354, events_when_stopped: [voc_jess_hihilater_stopped]}
+  voc_jess_howyadoin: {bus: voc, duration: 803.917, events_when_stopped: [voc_jess_howyadoin_stopped]}
+  voc_jess_idontdeservethisrory: {bus: voc, duration: 3368.938, events_when_stopped: [voc_jess_idontdeservethisrory_stopped]}
+  voc_jess_iknowyoubetterthananyone: {bus: voc, duration: 1907.375, events_when_stopped: [voc_jess_iknowyoubetterthananyone_stopped]}
+  voc_jess_iloveyou: {bus: voc, duration: 4148.917, events_when_stopped: [voc_jess_iloveyou_stopped]}
+  voc_jess_innocentboylikeme: {bus: voc, duration: 3998.75, events_when_stopped: [voc_jess_innocentboylikeme_stopped]}
+  voc_jess_iwannabegood: {bus: voc, duration: 1937.5, events_when_stopped: [voc_jess_iwannabegood_stopped]}
+  voc_jess_jeez: {bus: voc, duration: 1232.792, events_when_stopped: [voc_jess_jeez_stopped]}
+  voc_jess_jeezman: {bus: voc, duration: 916.167, events_when_stopped: [voc_jess_jeezman_stopped]}
+  voc_jess_lovehuh: {bus: voc, duration: 8697.167, events_when_stopped: [voc_jess_lovehuh_stopped]}
+  voc_jess_manipulator: {bus: voc, duration: 852.188, events_when_stopped: [voc_jess_manipulator_stopped]}
+  voc_jess_meanttobetogether: {bus: voc, duration: 4766.979, events_when_stopped: [voc_jess_meanttobetogether_stopped]}
+  voc_jess_missyaleeditor: {bus: voc, duration: 5298.604, events_when_stopped: [voc_jess_missyaleeditor_stopped]}
+  voc_jess_notgonnafightyadean: {bus: voc, duration: 1480.708, events_when_stopped: [voc_jess_notgonnafightyadean_stopped]}
+  voc_jess_rory: {bus: voc, duration: 474.625, events_when_stopped: [voc_jess_rory_stopped]}
+  voc_jess_rorywhatdoyouwant: {bus: voc, duration: 1234.896, events_when_stopped: [voc_jess_rorywhatdoyouwant_stopped]}
+  voc_jess_seeyoucomewithme: {bus: voc, duration: 6001.271, events_when_stopped: [voc_jess_seeyoucomewithme_stopped]}
+  voc_jess_shegotyouuncleluke: {bus: voc, duration: 2623.125, events_when_stopped: [voc_jess_shegotyouuncleluke_stopped]}
+  voc_jess_shetriedtokissme: {bus: voc, duration: 887.771, events_when_stopped: [voc_jess_shetriedtokissme_stopped]}
+  voc_jess_thisonewasnthalfbad: {bus: voc, duration: 4744.167, events_when_stopped: [voc_jess_thisonewasnthalfbad_stopped]}
+  voc_jess_wemadefunofguyslikethis: {bus: voc, duration: 1541.75, events_when_stopped: [voc_jess_wemadefunofguyslikethis_stopped]}
+  voc_jess_westsidestorydean: {bus: voc, duration: 1593.417, events_when_stopped: [voc_jess_westsidestorydean_stopped]}
+  voc_jess_whataboutdean: {bus: voc, duration: 3218.458, events_when_stopped: [voc_jess_whataboutdean_stopped]}
+  voc_jess_whatdoyouthinksgoingtohappen: {bus: voc, duration: 3626.792, events_when_stopped: [voc_jess_whatdoyouthinksgoingtohappen_stopped]}
+  voc_jess_youcancountonmenow: {bus: voc, duration: 6907.188, events_when_stopped: [voc_jess_youcancountonmenow_stopped]}
+  voc_jess_yougilmores: {bus: voc, duration: 1884.646, events_when_stopped: [voc_jess_yougilmores_stopped]}
+  voc_jess_youherealone: {bus: voc, duration: 3088.875, events_when_stopped: [voc_jess_youherealone_stopped]}
+  voc_jess_youkissedme: {bus: voc, duration: 1815.271, events_when_stopped: [voc_jess_youkissedme_stopped]}
+  voc_jess_youlookgood: {bus: voc, duration: 1046.25, events_when_stopped: [voc_jess_youlookgood_stopped]}
+  voc_jess_youlooknice: {bus: voc, duration: 1004.063, events_when_stopped: [voc_jess_youlooknice_stopped]}
+  voc_jess_yourhairlooksdifferent: {bus: voc, duration: 2117.188, events_when_stopped: [voc_jess_yourhairlooksdifferent_stopped]}
+  voc_jess_notesinthemargins: {bus: voc, duration: 3708.25, events_when_stopped: [voc_jess_notesinthemargins_stopped]}
+  mus_llmb: {bus: mus, duration: 172649.771, events_when_stopped: [mus_llmb_stopped], loops: -1}
+  voc_logan_hit1: {bus: voc, duration: 506.693, events_when_stopped: [voc_logan_hit1_stopped]}
+  voc_logan_hit2: {bus: voc, duration: 877.734, events_when_stopped: [voc_logan_hit2_stopped]}
+  voc_logan_hit3: {bus: voc, duration: 491.453, events_when_stopped: [voc_logan_hit3_stopped]}
+  voc_logan_arrogant: {bus: voc, duration: 533.938, events_when_stopped: [voc_logan_arrogant_stopped]}
+  voc_logan_ass: {bus: voc, duration: 515.896, events_when_stopped: [voc_logan_ass_stopped]}
+  voc_logan_buttfacedmiscreant: {bus: voc, duration: 1323.917, events_when_stopped: [voc_logan_buttfacedmiscreant_stopped]}
+  voc_logan_fratboylowlife: {bus: voc, duration: 1160.313, events_when_stopped: [voc_logan_fratboylowlife_stopped]}
+  voc_logan_inconsiderate: {bus: voc, duration: 1050.396, events_when_stopped: [voc_logan_inconsiderate_stopped]}
+  voc_logan_jerk: {bus: voc, duration: 565.625, events_when_stopped: [voc_logan_jerk_stopped]}
+  voc_logan_mindless: {bus: voc, duration: 645.146, events_when_stopped: [voc_logan_mindless_stopped]}
+  voc_logan_wasteofatrustfund: {bus: voc, duration: 4164.5, events_when_stopped: [voc_logan_wasteofatrustfund_stopped]}
+  voc_logan_seeyaace: {bus: voc, duration: 660.813, events_when_stopped: [voc_logan_seeyaace_stopped]}
+  voc_logan_roryiloveyou: {bus: voc, duration: 2086.104, events_when_stopped: [voc_logan_roryiloveyou_stopped]}
+  voc_logan_porschedealer: {bus: voc, duration: 4640.458, events_when_stopped: [voc_logan_porschedealer_stopped]}
+  voc_logan_onedoor: {bus: voc, duration: 8714.292, events_when_stopped: [voc_logan_onedoor_stopped]}
+  voc_logan_notsurehowwell: {bus: voc, duration: 2194.667, events_when_stopped: [voc_logan_notsurehowwell_stopped]}
+  voc_logan_multiballintro: {bus: voc, duration: 7522.5, events_when_stopped: [voc_logan_multiballintro_stopped]}
+  voc_logan_ladies: {bus: voc, duration: 3415.896, events_when_stopped: [voc_logan_ladies_stopped]}
+  voc_logan_ivebeenfaithful: {bus: voc, duration: 6877.396, events_when_stopped: [voc_logan_ivebeenfaithful_stopped]}
+  voc_logan_inmymind: {bus: voc, duration: 1875.708, events_when_stopped: [voc_logan_inmymind_stopped]}
+  voc_logan_heyloganheyace: {bus: voc, duration: 1096.479, events_when_stopped: [voc_logan_heyloganheyace_stopped]}
+  voc_logan_cmonroryletsforget: {bus: voc, duration: 3688.521, events_when_stopped: [voc_logan_cmonroryletsforget_stopped]}
+  voc_logan_60seconds: {bus: voc, duration: 1858.229, events_when_stopped: [voc_logan_60seconds_stopped]}
+  mus_dm: {bus: mus, duration: 304640, events_when_stopped: [mus_dm_stopped], loops: -1}
+  voc_dancingfun: {bus: voc, duration: 1888, events_when_stopped: [voc_dancingfun_stopped]}
+  voc_flipallyouwant: {bus: voc, duration: 2289.333, events_when_stopped: [voc_flipallyouwant_stopped]}
+  voc_justkeepdancing: {bus: voc, duration: 1420, events_when_stopped: [voc_justkeepdancing_stopped]}
+  voc_letmeflipyou: {bus: voc, duration: 3473.333, events_when_stopped: [voc_letmeflipyou_stopped]}
+  voc_lookgreat: {bus: voc, duration: 1554.667, events_when_stopped: [voc_lookgreat_stopped]}
+  voc_neeson: {bus: voc, duration: 2073.333, events_when_stopped: [voc_neeson_stopped]}
+  voc_prostrate: {bus: voc, duration: 5582.667, events_when_stopped: [voc_prostrate_stopped]}
+  voc_dean_idontdance: {bus: voc, duration: 3122.583, events_when_stopped: [voc_dean_idontdance_stopped]}
+  voc_dinner_lastchancetorun: {bus: voc, duration: 9125.833, events_when_stopped: [voc_dinner_lastchancetorun_stopped]}
+  voc_dinner_menken: {bus: voc, duration: 5254.167, events_when_stopped: [voc_dinner_menken_stopped]}
+  voc_dinner_reno: {bus: voc, duration: 2134.625, events_when_stopped: [voc_dinner_reno_stopped]}
+  voc_dinner_ruthless: {bus: voc, duration: 4477.646, events_when_stopped: [voc_dinner_ruthless_stopped]}
+  voc_dinner_sorbet: {bus: voc, duration: 9662.896, events_when_stopped: [voc_dinner_sorbet_stopped]}
+  voc_dinner_spaghetti: {bus: voc, duration: 4613.375, events_when_stopped: [voc_dinner_spaghetti_stopped]}
+  voc_dinner_uglymen: {bus: voc, duration: 4091.042, events_when_stopped: [voc_dinner_uglymen_stopped]}
+  voc_dinner_cahoots: {bus: voc, duration: 8156.688, events_when_stopped: [voc_dinner_cahoots_stopped]}
+  voc_dinner_deepdown: {bus: voc, duration: 6694.875, events_when_stopped: [voc_dinner_deepdown_stopped]}
+  voc_dinner_dirtylibrarian: {bus: voc, duration: 7516.458, events_when_stopped: [voc_dinner_dirtylibrarian_stopped]}
+  voc_dinner_heartfelt: {bus: voc, duration: 6999.146, events_when_stopped: [voc_dinner_heartfelt_stopped]}
+  voc_dinner_outro: {bus: voc, duration: 5585.979, events_when_stopped: [voc_dinner_outro_stopped]}
+  voc_emily_spasareexploding: {bus: voc, duration: 3856.333, events_when_stopped: [voc_emily_spasareexploding_stopped]}
+  voc_trix_imnotabee: {bus: voc, duration: 5552.708, events_when_stopped: [voc_trix_imnotabee_stopped]}
+  voc_richard_twoglassesofwine: {bus: voc, duration: 2505.5, events_when_stopped: [voc_richard_twoglassesofwine_stopped]}
+  mus_bells_loop: {bus: mus, duration: 3485.714, events_when_stopped: [mus_bells_loop_stopped], loops: -1}
+  voc_bells_intro: {bus: voc, duration: 12088.163, events_when_stopped: [voc_bells_intro_stopped]}
+  voc_bells_thankgod: {bus: voc, duration: 1863.651, events_when_stopped: [voc_bells_thankgod_stopped]}
+  voc_bells_what_happened: {bus: voc, duration: 6561.134, events_when_stopped: [voc_bells_what_happened_stopped]}
+  voc_bells_hammer: {bus: voc, duration: 2891.656, events_when_stopped: [voc_bells_hammer_stopped]}
+  voc_bells_jamorwedge: {bus: voc, duration: 2691.818, events_when_stopped: [voc_bells_jamorwedge_stopped]}
+  voc_bells_clappers: {bus: voc, duration: 2021.406, events_when_stopped: [voc_bells_clappers_stopped]}
+  voc_bells_dont_have_to_break_every: {bus: voc, duration: 1166.375, events_when_stopped: [voc_bells_dont_have_to_break_every_stopped]}
+  voc_bells_ruintheset: {bus: voc, duration: 2453.651, events_when_stopped: [voc_bells_ruintheset_stopped]}
+  voc_bells_needapush: {bus: voc, duration: 4862.585, events_when_stopped: [voc_bells_needapush_stopped]}
+  voc_bells_hunchback: {bus: voc, duration: 2514.219, events_when_stopped: [voc_bells_hunchback_stopped]}
+  voc_bells_youre_welcome: {bus: voc, duration: 2698.552, events_when_stopped: [voc_bells_youre_welcome_stopped]}
+  sfx_bells_break1: {bus: sfx, duration: 1033.99, events_when_stopped: [sfx_bells_break1_stopped]}
+  sfx_bells_break2: {bus: sfx, duration: 748.229, events_when_stopped: [sfx_bells_break2_stopped]}
+  sfx_bells_break3: {bus: sfx, duration: 1124.115, events_when_stopped: [sfx_bells_break3_stopped]}
+  mus_ka: {bus: mus, duration: 144353.719, events_when_stopped: [mus_ka_stopped], loops: -1}
+  mus_dinner: {bus: mus, duration: 192990.667, events_when_stopped: [mus_dinner_stopped], loops: -1}
+  mus_magictodo1: {bus: mus, duration: 47779.188, events_when_stopped: [mus_magictodo1_stopped], loops: -1}
+  mus_magictodo2: {bus: mus, duration: 15622.813, events_when_stopped: [mus_magictodo2_stopped], loops: -1}
+  mus_magictodo3: {bus: mus, duration: 35861.75, events_when_stopped: [mus_magictodo3_stopped], loops: -1}
+  mus_fd_punch: {bus: mus, duration: 250156, events_when_stopped: [mus_fd_punch_stopped], loops: -1}
+  voc_fd_punch_intro: {bus: voc, duration: 4962.608, events_when_stopped: [voc_fd_punch_intro_stopped]}
+  voc_fd_punch_bathroom: {bus: voc, duration: 1819.458, events_when_stopped: [voc_fd_punch_bathroom_stopped]}
+  voc_fd_punch_fallinahole: {bus: voc, duration: 1695.219, events_when_stopped: [voc_fd_punch_fallinahole_stopped]}
+  voc_fd_punch_idontfeelgood: {bus: voc, duration: 5196.712, events_when_stopped: [voc_fd_punch_idontfeelgood_stopped]}
+  voc_fd_punch_ifwegetmarried: {bus: voc, duration: 3521.859, events_when_stopped: [voc_fd_punch_ifwegetmarried_stopped]}
+  voc_fd_punch_keepwalking: {bus: voc, duration: 1358.12, events_when_stopped: [voc_fd_punch_keepwalking_stopped]}
+  voc_fd_punch_myface: {bus: voc, duration: 7664.921, events_when_stopped: [voc_fd_punch_myface_stopped]}
+  voc_fd_punch_pattys_punch: {bus: voc, duration: 2424.313, events_when_stopped: [voc_fd_punch_pattys_punch_stopped]}
+  voc_fd_punch_spank: {bus: voc, duration: 3055.306, events_when_stopped: [voc_fd_punch_spank_stopped]}
+  voc_fd_punch_spreaditaround: {bus: voc, duration: 2185.99, events_when_stopped: [voc_fd_punch_spreaditaround_stopped]}
+  voc_fd_punch_takemyshoes: {bus: voc, duration: 5170.544, events_when_stopped: [voc_fd_punch_takemyshoes_stopped]}
+  voc_fd_punch_tasty: {bus: voc, duration: 3076.44, events_when_stopped: [voc_fd_punch_tasty_stopped]}
+  voc_fd_punch_thirsty: {bus: voc, duration: 2779.755, events_when_stopped: [voc_fd_punch_thirsty_stopped]}
+  voc_fd_punch_touchingmystuff: {bus: voc, duration: 2059.891, events_when_stopped: [voc_fd_punch_touchingmystuff_stopped]}
+  voc_fd_punch_twoplustwo: {bus: voc, duration: 7306.757, events_when_stopped: [voc_fd_punch_twoplustwo_stopped]}
+  voc_fd_punch_wherehewasgoing: {bus: voc, duration: 4431.043, events_when_stopped: [voc_fd_punch_wherehewasgoing_stopped]}
+  voc_fd_punch_atmisspattys: {bus: voc, duration: 3202.789, events_when_stopped: [voc_fd_punch_atmisspattys_stopped]}
+  voc_ka_mothercanhear: {bus: voc, duration: 7106.042, events_when_stopped: [voc_ka_mothercanhear_stopped]}
+  voc_ka_belleandsebastian: {bus: voc, duration: 8469.604, events_when_stopped: [voc_ka_belleandsebastian_stopped]}
+  voc_ka_cage: {bus: voc, duration: 2240.25, events_when_stopped: [voc_ka_cage_stopped]}
+  voc_ka_cautionarytale: {bus: voc, duration: 5506.063, events_when_stopped: [voc_ka_cautionarytale_stopped]}
+  voc_ka_kimsantiques: {bus: voc, duration: 675.063, events_when_stopped: [voc_ka_kimsantiques_stopped]}
+  mus_tm: {bus: mus, duration: 114020.917, events_when_stopped: [mus_tm_stopped], loops: -1}
+  voc_tm_central_nervous_system: {bus: voc, duration: 2598.938, events_when_stopped: [voc_tm_central_nervous_system_stopped]}
+  voc_tm_coffee_in_an_iv: {bus: voc, duration: 1189.12, events_when_stopped: [voc_tm_coffee_in_an_iv_stopped]}
+  voc_tm_gavel_twinkle: {bus: voc, duration: 6525.125, events_when_stopped: [voc_tm_gavel_twinkle_stopped]}
+  voc_tm_gavelx3: {bus: voc, duration: 7678.299, events_when_stopped: [voc_tm_gavelx3_stopped]}
+  voc_tm_punctuality_dirty: {bus: voc, duration: 4695.941, events_when_stopped: [voc_tm_punctuality_dirty_stopped]}
+  voc_tm_meetingadjourned: {bus: voc, duration: 5695.692, events_when_stopped: [voc_tm_meetingadjourned_stopped]}
+  voc_tm_cartkiosk_cartkiosk1: {bus: voc, duration: 6236.077, events_when_stopped: [voc_tm_cartkiosk_cartkiosk1_stopped]}
+  voc_tm_cartkiosk_cartkiosk2: {bus: voc, duration: 4573.333, events_when_stopped: [voc_tm_cartkiosk_cartkiosk2_stopped]}
+  voc_tm_cartkiosk_hirsutehippy: {bus: voc, duration: 7200.068, events_when_stopped: [voc_tm_cartkiosk_hirsutehippy_stopped]}
+  voc_tm_cartkiosk_sexyornot: {bus: voc, duration: 4568.526, events_when_stopped: [voc_tm_cartkiosk_sexyornot_stopped]}
+  voc_tm_cartkiosk_sexysquash: {bus: voc, duration: 1588.438, events_when_stopped: [voc_tm_cartkiosk_sexysquash_stopped]}
+  voc_tm_cartkiosk_transcript: {bus: voc, duration: 3696.349, events_when_stopped: [voc_tm_cartkiosk_transcript_stopped]}
+  voc_tm_deer_bambies: {bus: voc, duration: 2608.938, events_when_stopped: [voc_tm_deer_bambies_stopped]}
+  voc_tm_deer_flying: {bus: voc, duration: 3487.982, events_when_stopped: [voc_tm_deer_flying_stopped]}
+  voc_tm_deer_leavethemalone: {bus: voc, duration: 1189.641, events_when_stopped: [voc_tm_deer_leavethemalone_stopped]}
+  voc_tm_deer_partialelimination: {bus: voc, duration: 2989.865, events_when_stopped: [voc_tm_deer_partialelimination_stopped]}
+  voc_tm_deer_population: {bus: voc, duration: 7097.234, events_when_stopped: [voc_tm_deer_population_stopped]}
+  voc_tm_deer_wolf: {bus: voc, duration: 5301.111, events_when_stopped: [voc_tm_deer_wolf_stopped]}
+  sfx_tm_gavel: {bus: sfx, duration: 391.791, events_when_stopped: [sfx_tm_gavel_stopped]}
+
+script:
+  title: Stars Hollow
+  initials: {text: high_score_initials, index: high_score_initials_index, letters: ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_}
+  hears:
+    - game_started
+    - game_ended
+    - tilt
+    - tilt_clear
+    - player_added
+    - play_bumper1_show
+    - play_bumper5_show
+    - play_top_sling_show
+    - play_spin1_show
+    - play_spin2_show
+    - play_jess_letter_show
+    - play_dean_letter_show
+    - play_scoop_eject_show
+    - start_button_available
+    - start_button_unavailable
+    - select_letter_button_available
+    - select_letter_button_unavailable
+    - dof_pulse_125
+    - dof_pulse_126
+    - dof_pulse_127
+    - dof_pulse_128
+    - dof_pulse_129
+  match_percentage: 15
+  posts:
+    - enable_free_play
+    - enable_credit_play
+  player_vars:
+    - score
+    - ball
+    - mode_display_score
+    - mode_display_timer
+  machine_vars:
+    - credits_string
+    - last_game_players
+    - high_score_player_num
+    - high_score_initials
+    - high_score_initials_index
+    - player1_score
+    - free_play
+    - credits_whole_num
+    - score_1_label=score1_label
+    - score_1_name=score1_name
+    - score_1_value=score1_value
+    - match_number
+    - captive_ball_captive
+    - player2_score
+    - player3_score
+    - player4_score
+    - score_2_label=score2_label
+    - score_2_name=score2_name
+    - score_2_value=score2_value
+    - score_3_label=score3_label
+    - score_3_name=score3_name
+    - score_3_value=score3_value
+    - score_4_label=score4_label
+    - score_4_name=score4_name
+    - score_4_value=score4_value
+    - score_5_label=score5_label
+    - score_5_name=score5_name
+    - score_5_value=score5_value
+  sets:
+    - game_modes_enabled
+    - balls_per_game
+  drain_claims: {start: clear_multiball_locks, count: num_balls_locked, done: all_balls_returned, reset: game_started}
+  ball_added: captive_ball_added
+  ball_removed: captive_ball_removed
+  balls_in_play: true
+  slide_modes: true
+  tilt_counts_play: true

@@ -15,8 +15,8 @@ CONFIG_SEARCH = [Path("scripts/src/psc/hardware.yaml"), Path("src/psc/hardware.y
 DEFAULT_PATHS = {
     "table": "../../../table",
     "shows": "shows",
-    "output": "../game/shows/psc_shows.vbs",
-    "script_src": "..",
+    "output": "../../../mpf/shows",
+    "backglass_output": "../game/psc_backglass.vbs",
 }
 
 
@@ -50,10 +50,10 @@ class Config:
     path: Path
     table_dir: Path
     shows_dir: Path
-    output_file: Path
-    script_src: Path | None
+    output_dir: Path
+    backglass_file: Path
     directb2s: Path | None
-    collection: str = "glf_lights"
+    collection: str = "RuleLights"
     anchors: dict[str, tuple[float, float]] = field(default_factory=dict)
     light_colors: dict[str, str] = field(default_factory=dict)
     groups: dict[str, Group] = field(default_factory=dict)
@@ -86,17 +86,17 @@ def load_config(path: Path) -> Config:
 
     paths = dict(DEFAULT_PATHS)
     paths_raw = expect_mapping(raw.get("paths"), f"{where}: paths")
-    check_keys(paths_raw, {"table", "shows", "output", "script_src", "collection"}, f"{where}: paths")
+    check_keys(paths_raw, {"table", "shows", "output", "backglass_output", "collection"}, f"{where}: paths")
     paths.update(paths_raw)
 
     cfg = Config(
         path=path,
         table_dir=(base / paths["table"]).resolve(),
         shows_dir=(base / paths["shows"]).resolve(),
-        output_file=(base / paths["output"]).resolve(),
-        script_src=(base / paths["script_src"]).resolve() if paths.get("script_src") else None,
+        output_dir=(base / paths["output"]).resolve(),
+        backglass_file=(base / paths["backglass_output"]).resolve(),
         directb2s=None,
-        collection=paths.get("collection", "glf_lights"),
+        collection=paths.get("collection", "RuleLights"),
     )
 
     for name, point in expect_mapping(raw.get("anchors"), f"{where}: anchors").items():

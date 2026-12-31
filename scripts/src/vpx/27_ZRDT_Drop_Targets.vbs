@@ -4,7 +4,7 @@
 '  ZDRT : Roth Drop Targets
 '******************************************************
 ' Documentation: https://mpcarr.github.io/vpx-glf/drop-target/
-' NOTE: Be sure to include all the drop target main hit walls in the "glf_droptargets" collection
+' NOTE: Be sure to include all the drop target main hit walls in the "droptargets" collection
 
 
 ' ROTH DROP TARGETS INITIALIZATION
@@ -60,7 +60,7 @@ Dim DT1, DT2, DT3, DT4, DT5, DT6, DT7, DT8
 '							rotx to bend the target back
 '							transz to move it up and down
 '							the pivot point should be in the center of the target on the x, y and at or below the playfield (0) on z
-'	switch:				The switch ID. NOTE: The associated GLF drop target "RothDTArrayIndex" config must use this same number. 
+'	switch:				The switch ID. NOTE: The associated the rules drop target "RothDTArrayIndex" config must use this same number. 
 '	animate:			Arrary slot for handling the animation instrucitons, set to 0
 '
 '	Values for annimate: 1 - bend target (hit to primary), 2 - drop target (hit to secondary), 3 - brick target (high velocity hit to secondary), -1 - raise target 
@@ -337,9 +337,9 @@ End Function
 
 Sub DTAction(switchid, dropped)
     If dropped = 1 Then
-        DispatchPinEvent DTArray(DTArrayID(switchid)).Primary.Name & "_active", Null
+        SwSet DTArray(DTArrayID(switchid)).Primary.Name, True
     Else
-        DispatchPinEvent DTArray(DTArrayID(switchid)).Primary.Name & "_inactive", Null
+        SwSet DTArray(DTArrayID(switchid)).Primary.Name, False
     End If
 End Sub
 

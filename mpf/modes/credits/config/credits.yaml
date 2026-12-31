@@ -1,0 +1,9 @@
+#config_version=6
+# Credits: MPF's credits mode. Prices are in config/config.yaml.
+
+mode:
+  start_events: reset_complete
+  game_mode: false
+  priority: 1000010
+  code: mpf.modes.credits.code.credits.Credits
+  stop_on_ball_end: false

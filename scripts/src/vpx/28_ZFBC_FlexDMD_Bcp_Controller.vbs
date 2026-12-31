@@ -1,24 +1,10 @@
 '*******************************************
-'  ZFBC: FlexDMD BCP Controller (local)
+'  ZFBC: FlexDMD player
 '*******************************************
 '
-' Lets the GLF slide player and widget player drive FlexDMD directly,
-' with no Godot Media Controller and no socket.
-'
-' HOW IT WORKS
-'
-' Every place GLF plays a slide or a widget has the same shape:
-'
-'     If useBcp = True Then
-'         bcpController.PlaySlide slide, mode, event, action, expire, priority, kwargs
-'     End If
-'
-' There is no second branch and no event fired for "a slide was played" -
-' if useBcp is False, or bcpController was never assigned, those calls do
-' nothing at all. But bcpController is only a variable holding an object,
-' and GLF never checks what class that object is. Give it an object with
-' the same method names and GLF cannot tell the difference. That is all
-' GlfFlexDmdBcpController below is.
+' Shows the rules' slides and widgets on FlexDMD. When a slide_player or
+' widget_player in mpf/ plays one, RulesMessage (game/rules.vbs) calls
+' PlaySlide or PlayWidget below, and ModeStop when a mode ends.
 '
 ' WHAT YOU EDIT
 '
@@ -37,22 +23,12 @@
 '
 '     src/game/dmd/display_scenes.vbs
 '
-' The name is then immediately usable from mode config:
+' The name is then usable in a mode's file in mpf/:
 '
-'     With .SlidePlayer()
-'         With .EventName("mode_base_started")
-'             .Slide = "score"
-'         End With
-'     End With
-'
-'     With .WidgetPlayer()
-'         With .EventName("ball_save_new_ball_saving_ball")
-'             .Widget = "ball_save"
-'             .Expire = 2
-'         End With
-'     End With
-'
-' ...and from a show step (.Slides("jackpot") / .Widgets("ball_save")).
+'     slide_player:
+'       mode_base_started: {score: {action: play}}
+'     widget_player:
+'       ball_save_new_ball_saving_ball: {ball_save: {expire: 2s}}
 '
 ' What lives down at the bottom of THIS file is the machinery behind
 ' those two Create calls: the entry class, the two registries, and the
@@ -77,9 +53,8 @@
 '
 ' THE STACK
 '
-' The light stack and the segment display stack live inside GLF, so their
-' priority layering is automatic. Nothing equivalent exists for slides -
-' on a real setup that stacking is Godot's job. This file implements it:
+' MPF leaves the stacking of slides to its media controller. This file
+' implements it here:
 ' every played slide and widget is kept in one priority-ordered stack
 ' (ties broken by most recent), and each render works out what the DMD
 ' should look like from the whole stack rather than from one entry.
@@ -174,24 +149,6 @@
 ' its own .TransitionOut comes first. An entry's own setting always
 ' beats the table default.
 '
-' THE COST OF useBcp = True
-'
-' Attaching a controller flips useBcp on, and that flag gates more than
-' slides. GLF will also push every dispatched event, player add, ball
-' start/end and variable change at bcpController.Send, and poll
-' GetMessages every 300ms. Those are wire-protocol messages with nowhere
-' to go here, so the controller drops them - but GLF still builds the
-' strings, which is a small per-event cost you would also be paying with
-' a real Godot controller attached.
-'
-' REVERTING TO REAL BCP
-'
-' Turn the "Glf Backbox Control Protocol" table option On. FlexBcp_Attach
-' below stands down whenever that option is set, GLF connects to Godot
-' the normal way, and every slide, widget and show entry keeps working
-' unmodified - the only thing that changed is what sits behind
-' bcpController.
-
 
 ' DMDTimer's interval, in ms - Expire is given in seconds, DMDBigText
 ' counts DMD frames. Keep in sync with the DMDTimer object in the table.
@@ -205,13 +162,10 @@ Const FlexDmdDefaultWidgetExpire = 1.3
 ' the only value that makes an unqualified text slide visible.
 Const FlexDmdTextBackdrop = "score"
 
-' Our controller instance, when one is attached. Null otherwise.
-' bcpController points at the same object; this second reference is what
-' the delay callback below uses, so it never has to care what GLF has
-' since done with bcpController.
-Dim glfFlexBcp : glfFlexBcp = Null
+' The one player, once FlexDmd_Attach has made it. Null before.
+Dim DmdPlayer : DmdPlayer = Null
 
-' The two registries, name -> GlfDmdEntry, filled by CreateFlexDmdDisplay
+' The two registries, name -> DmdEntry, filled by CreateFlexDmdDisplay
 ' in src/game/dmd/display_config.vbs. Kept apart so a slide and a widget
 ' may share a name, and so an unmapped name says which of the two it was
 ' looking for.
@@ -222,7 +176,7 @@ Dim FlexDmdWidgets : Set FlexDmdWidgets = CreateObject("Scripting.Dictionary")
 ' every layer attaches to, and the first Ticker DMDTimer_Timer runs.
 Dim FlexDmdCurrent : Set FlexDmdCurrent = Nothing
 
-' The layers attached to it, entry.Key -> GlfDmdEntry, in attach order -
+' The layers attached to it, entry.Key -> DmdEntry, in attach order -
 ' which is back-to-front, because a FlexDMD Group draws its actors in the
 ' order they were added.
 Dim FlexDmdLayers : Set FlexDmdLayers = CreateObject("Scripting.Dictionary")
@@ -232,78 +186,34 @@ Dim FlexDmdLayers : Set FlexDmdLayers = CreateObject("Scripting.Dictionary")
 '  Wiring
 '*******************************************
 
-' Attach the local controller. Idempotent - safe to call as often as you
-' like, which matters because Glf_Options tears bcpController down on
-' every option event.
-'
-' Called from Table1_Init (after Flex_Init, so the scenes exist) and from
-' Table1_OptionEvent (after Glf_Options, to put it back).
-Sub FlexBcp_Attach()
-    If UseFlexDMD = 0 Then Exit Sub
-
-    ' The real Godot controller wins if the table option asks for it.
-    ' Same Option() call Glf_Options makes, so this only reads the value.
-    If Table1.Option("Glf Backbox Control Protocol", 0, 1, 1, 0, 0, Array("Off", "On")) = 1 Then
-        Exit Sub
-    End If
-
-    If IsObject(bcpController) Then
-        ' Identity comparison rather than TypeName - see the note on
-        ' FlexDmd_Kwarg below. TypeName() segfaults VPX's macOS VBScript
-        ' engine, so this file never calls it.
-        Dim isOurs : isOurs = False
-        If IsObject(glfFlexBcp) Then
-            If bcpController Is glfFlexBcp Then isOurs = True
-        End If
-
-        If Not isOurs Then
-            ' Somebody else's controller - leave it alone.
-            Exit Sub
-        End If
-        If bcpController.Connected Then
-            ' Already ours and live. Nothing to do but make sure GLF is
-            ' still routing to it.
-            useBcp = True
-            Exit Sub
-        End If
-        ' Ours, but Disconnect has been through it - replace it below.
-    End If
-
-    Set glfFlexBcp = (new GlfFlexDmdBcpController)()
-    Set bcpController = glfFlexBcp
-    useBcp = True
+' Make the player, once. Called from Table1_Init (after Flex_Init, so the
+' scenes exist) and from Table1_OptionEvent.
+Sub FlexDmd_Attach()
+    If UseFlexDMD = 0 Or IsObject(DmdPlayer) Then Exit Sub
+    Set DmdPlayer = (new FlexDmdPlayer)()
 End Sub
 
 
-' Fired by SetDelay when a stack item's Expire elapses. args is the stack
+' Fired by RulesLater when a stack item's Expire elapses. args is the stack
 ' key, which is also the delay's name - see FlexBcp_StackKey.
-Sub Glf_FlexDmdSlideExpired(args)
-    If IsObject(glfFlexBcp) Then
-        glfFlexBcp.RemoveStackItem args
+Function DmdSlideExpired(args)
+    If IsObject(DmdPlayer) Then
+        DmdPlayer.RemoveStackItem args
     End If
-End Sub
+    DmdSlideExpired = Null
+End Function
 
 
 '*******************************************
-'  The controller
+'  The player
 '*******************************************
-' Implements every method GLF calls on bcpController. PlaySlide,
-' PlayWidget, ModeStart, ModeStop, ModeList, SendPlayerVariable,
-' SendMachineVariable, Send, GetMessages, Reset and Disconnect all have
-' live call sites in GLF once useBcp is True - Send and GetMessages
-' especially, which Glf_BcpSendEvent and Glf_BcpUpdate reach for on
-' ordinary events, nowhere near a slide. RemoveSlide, PlaySound,
-' StopSound and SlidesClear have none today; they are here so a later GLF
-' version that starts calling them finds something to call.
+Class FlexDmdPlayer
 
-Class GlfFlexDmdBcpController
-
-    Private m_stack      ' stack key -> GlfFlexDmdStackItem
+    Private m_stack      ' stack key -> DmdStackItem
     Private m_current    ' name of the scene on the DMD ("" = none)
     Private m_drawn      ' stack key whose .Text/.Callback was last drawn
     Private m_drawnText  ' True while m_drawn's DMDBigText may still be up
     Private m_seq        ' monotonic counter, breaks priority ties
-    Private m_connected
 
     Public default Function Init()
         Set m_stack = CreateObject("Scripting.Dictionary")
@@ -311,22 +221,16 @@ Class GlfFlexDmdBcpController
         m_drawn = ""
         m_drawnText = False
         m_seq = 0
-        m_connected = True
         Set Init = Me
     End Function
 
     ' The scene currently on the DMD, or "" - handy from the debugger.
     Public Property Get CurrentSlide() : CurrentSlide = m_current : End Property
 
-    ' False once Disconnect has run. FlexBcp_Attach uses this to tell a
-    ' live controller from a spent one.
-    Public Property Get Connected() : Connected = m_connected : End Property
-
 
     '--- Slides --------------------------------------------------------
 
     Public Sub PlaySlide(slide, context, calling_context, action, expire, priority, kwargs)
-        If m_connected = False Then Exit Sub
         If FlexBcp_Str(slide) = "" Then Exit Sub
 
         If LCase(FlexBcp_Str(action)) = "remove" Then
@@ -348,7 +252,6 @@ Class GlfFlexDmdBcpController
     ' the new values up on the next frame. A slide that is not on the
     ' stack is left off it; updating is not playing.
     Public Sub UpdateSlide(slide, kwargs)
-        If m_connected = False Then Exit Sub
         Dim key : key = FlexBcp_StackKey(slide, False)
         If Not m_stack.Exists(key) Then Exit Sub
         Dim item : Set item = m_stack(key)
@@ -357,30 +260,24 @@ Class GlfFlexDmdBcpController
     End Sub
 
     Public Sub RemoveSlide(slide)
-        If m_connected = False Then Exit Sub
         RemoveStackItem FlexBcp_StackKey(slide, False)
     End Sub
 
     ' Drop one item by stack key. This is what the expiry delay calls,
     ' and it is the single way anything leaves the stack.
     Public Sub RemoveStackItem(key)
-        If m_connected = False Then Exit Sub
         If m_stack.Exists(key) Then
             Log "Remove " & key
             Dim entry : Set entry = ItemEntry(m_stack(key))
             m_stack.Remove key
-            RemoveDelay key
+            RulesCancel key
             SyncKwargs entry
         End If
         Render ""
     End Sub
 
-    ' Drop everything a given mode played - slides and widgets both. GLF
-    ' has no internal caller for this, but ModeStop below does exactly
-    ' what the real BCP controller does and calls it, so a mode's display
-    ' cleans itself up.
+    ' Drop everything a given mode played - slides and widgets both.
     Public Sub SlidesClear(context)
-        If m_connected = False Then Exit Sub
 
         If m_stack.Count = 0 Then Exit Sub
 
@@ -403,7 +300,7 @@ Class GlfFlexDmdBcpController
             Log "SlidesClear " & ctx & " -> removing " & doomed(i)
             Set entry = ItemEntry(m_stack(doomed(i)))
             m_stack.Remove doomed(i)
-            RemoveDelay doomed(i)
+            RulesCancel doomed(i)
             SyncKwargs entry
         Next
         Render ""
@@ -416,7 +313,6 @@ Class GlfFlexDmdBcpController
     ' way to be removed early - its .Expire, or its mode stopping.
 
     Public Sub PlayWidget(widget, context, calling_context, priority, expire)
-        If m_connected = False Then Exit Sub
         If FlexBcp_Str(widget) = "" Then Exit Sub
 
         Dim secs : secs = FlexBcp_Num(expire)
@@ -428,70 +324,8 @@ Class GlfFlexDmdBcpController
 
     '--- Modes ---------------------------------------------------------
 
-    Public Sub ModeStart(name, priority)
-    End Sub
-
     Public Sub ModeStop(name)
         SlidesClear name
-    End Sub
-
-    Public Sub ModeList()
-    End Sub
-
-
-    '--- Sound ---------------------------------------------------------
-    ' GLF's own SoundPlayer handles audio locally and never routes it
-    ' through bcpController, so there is nothing to do here.
-
-    Public Sub PlaySound(sound, context, calling_context, priority)
-    End Sub
-
-    Public Sub StopSound(sound)
-    End Sub
-
-
-    '--- Raw BCP surface -----------------------------------------------
-    ' Once useBcp is True, GLF pushes every dispatched event, player add,
-    ' ball start/end and variable change at these. They are wire-protocol
-    ' messages for a process that does not exist here, so they are dropped
-    ' - but they must exist, or those paths error out.
-
-    ' Deliberately not logged: this one is hit on every dispatched event,
-    ' and building the log string would cost more than the drop.
-    Public Sub Send(commandMessage)
-    End Sub
-
-    ' Glf_BcpUpdate polls this every 300ms and returns early on Empty.
-    Public Function GetMessages()
-        GetMessages = Empty
-    End Function
-
-    Public Sub Reset()
-    End Sub
-
-    Public Sub SendPlayerVariable(name, value, prevValue)
-    End Sub
-
-    Public Sub SendMachineVariable(name, value, prevValue)
-    End Sub
-
-    Public Sub Disconnect()
-        If m_connected Then
-            Log "Disconnect"
-            m_connected = False
-            useBcp = False
-            Dim key, entry
-            For Each key In m_stack.Keys()
-                Set entry = ItemEntry(m_stack(key))
-                If Not entry Is Nothing Then entry.SetKwargs Null
-            Next
-            m_stack.RemoveAll
-            m_current = ""
-            ClearStaleText ""
-            m_drawn = ""
-            DmdTx_Finish()
-            FlexDmd_ClearLayers()
-        End If
     End Sub
 
 
@@ -508,7 +342,7 @@ Class GlfFlexDmdBcpController
         If m_stack.Exists(key) Then
             Set item = m_stack(key)
         Else
-            Set item = (new GlfFlexDmdStackItem)(name, isWidget)
+            Set item = (new DmdStackItem)(name, isWidget)
             m_stack.Add key, item
         End If
 
@@ -536,9 +370,9 @@ Class GlfFlexDmdBcpController
 
         ' The stack key doubles as the delay name, so replaying an entry
         ' restarts its expiry rather than stacking a second one.
-        RemoveDelay key
+        RulesCancel key
         If expire > 0 Then
-            SetDelay key, "Glf_FlexDmdSlideExpired", key, expire * 1000
+            RulesLater key, "DmdSlideExpired", key, expire * 1000
         End If
 
         ' Pass the key as the forced one, so replaying what is already
@@ -748,7 +582,7 @@ Class GlfFlexDmdBcpController
     End Sub
 
     ' kwargs is an object or Null, so it cannot be a property - see
-    ' GlfFlexDmdStackItem.SetKwargs.
+    ' DmdStackItem.SetKwargs.
     Private Function ItemKwargs(item)
         If item.HasKwargs Then
             Set ItemKwargs = item.Kwargs()
@@ -806,21 +640,21 @@ Class GlfFlexDmdBcpController
     End Function
 
     Private Sub Log(message)
-        Glf_WriteDebugLog "flexdmd_bcp", message
+        RulesDebug "flexdmd", message
     End Sub
 
 End Class
 
 
 ' One entry on the stack - which entry was played, by whom, how loudly
-' and when. What it DRAWS is the GlfDmdEntry this names; this class is
+' and when. What it DRAWS is the DmdEntry this names; this class is
 ' only the playing of it.
-Class GlfFlexDmdStackItem
+Class DmdStackItem
 
     Private m_name, m_isWidget
     Private m_priority, m_context, m_seq, m_expire, m_kwargs
 
-    ' The name as GLF played it - which may be an alias.
+    ' The name as the rules played it - which may be an alias.
     Public Property Get Name() : Name = m_name : End Property
 
     ' Which registry it was played out of.
@@ -884,7 +718,7 @@ End Class
 ' ShowScene / AddActor / DMDBigText.
 
 ' One slide or one widget.
-Class GlfDmdEntry
+Class DmdEntry
 
     Public Gif           ' animated file in the FlexDMD project folder
     Public Image         ' still image, same
@@ -929,7 +763,7 @@ Class GlfDmdEntry
     Public Function TransitionOutIfSet() : Set TransitionOutIfSet = m_transitionOut : End Function
 
     ' The name as written in config - used for logs and for naming the
-    ' FlexDMD actors of an auto-built scene. Read-only, the way every GLF
+    ' FlexDMD actors of an auto-built scene. Read-only, the way every the rules
     ' class exposes its own name.
     Private m_name
     Public Property Get Name() : Name = m_name : End Property
@@ -1070,7 +904,7 @@ Function CreateDmdWidget(name)
 End Function
 
 Function FlexDmd_Register(registry, name, isWidget)
-    Dim entry : Set entry = (new GlfDmdEntry)(name, isWidget)
+    Dim entry : Set entry = (new DmdEntry)(name, isWidget)
     Dim key : key = LCase(name)
     If registry.Exists(key) Then registry.Remove key
     registry.Add key, entry
@@ -1193,7 +1027,7 @@ Sub FlexDmd_ShowSlide(slide, kwargs)
 
     Dim entry : Set entry = FlexDmd_Lookup(FlexDmdSlides, slide)
     If entry Is Nothing Then
-        Glf_WriteDebugLog "flexdmd_bcp", "No FlexDMD scene mapped for slide '" & slide & "'"
+        RulesDebug "flexdmd", "No FlexDMD scene mapped for slide '" & slide & "'"
         Exit Sub
     End If
 
@@ -1214,7 +1048,7 @@ Sub FlexDmd_ShowWidget(widget, expireSeconds, kwargs)
 
     Dim entry : Set entry = FlexDmd_Lookup(FlexDmdWidgets, widget)
     If entry Is Nothing Then
-        Glf_WriteDebugLog "flexdmd_bcp", "No FlexDMD overlay mapped for widget '" & widget & "'"
+        RulesDebug "flexdmd", "No FlexDMD overlay mapped for widget '" & widget & "'"
         Exit Sub
     End If
 
@@ -1413,7 +1247,7 @@ Sub FlexDmd_SetLayers(wanted, last)
     FlexDMD.UnlockRenderThread
 
     ' Logged outside the lock - the render thread is waiting on it.
-    Glf_WriteDebugLog "flexdmd_bcp", "Layers on " & FlexDmdCurrent.Name & ":" & note
+    RulesDebug "flexdmd", "Layers on " & FlexDmdCurrent.Name & ":" & note
 End Sub
 
 
@@ -1503,12 +1337,12 @@ End Function
 
 
 ' Replace every (name) in a config string with the matching kwarg off the
-' event that played it, the way GLF shows resolve (lights) and (color).
+' event that played it, the way MPF shows resolve (lights) and (color).
 ' A token with nothing behind it - a missing kwarg, or no kwargs at all -
 ' resolves to an empty string, so a text entry that is nothing but one
 ' token draws nothing rather than drawing a placeholder.
 '
-' A token can carry a format after a colon, the way GLF text does it:
+' A token can carry a format after a colon, the way the rules text does it:
 ' (points:,) draws 500000 as 500,000. Only "," is understood, and a
 ' value that is not a number is left as it is.
 '
@@ -1565,8 +1399,7 @@ End Function
 ' It is a real crash in the engine, not something this table did wrong,
 ' and it does not reproduce on Windows' vbscript.dll.
 '
-' IsObject plus On Error is the safe equivalent. Everything GLF puts in
-' kwargs comes from GlfKwargs(), which is always a Scripting.Dictionary,
+' IsObject plus On Error is the safe equivalent. RulesMessage always makes a Scripting.Dictionary,
 ' so the only job left is to survive a caller passing something else.
 Function FlexDmd_Kwarg(kwargs, key, fallback)
     FlexDmd_Kwarg = fallback
@@ -1600,7 +1433,7 @@ Function FlexBcp_Str(value)
 End Function
 
 ' The slide player passes the mode name unprefixed already; a show step
-' can pass it with the "mode_" still on. Normalise, the way the real BCP
+' can pass it with the "mode_" still on. Normalise, the way a media
 ' controller does, so ModeStop's clear matches what PlaySlide stored.
 Function FlexBcp_StripMode(value)
     FlexBcp_StripMode = Replace(FlexBcp_Str(value), "mode_", "")
@@ -1609,9 +1442,9 @@ End Function
 ' The stack key for a name, which is also the name of that item's expiry
 ' delay and the key a layer is tracked under. Prefixed by registry, so a
 ' slide and a widget of the same name are two different things, and
-' namespaced so it cannot collide with another GLF delay.
+' namespaced so it cannot collide with another the rules delay.
 '
-' GlfDmdEntry.Key is this same string for an entry already looked up.
+' DmdEntry.Key is this same string for an entry already looked up.
 Function FlexBcp_StackKey(name, isWidget)
     If isWidget Then
         FlexBcp_StackKey = "flexdmd_w_" & LCase(FlexBcp_Str(name))

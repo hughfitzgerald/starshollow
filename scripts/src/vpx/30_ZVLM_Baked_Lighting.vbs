@@ -10,12 +10,11 @@
 '   mode 1: lightmap colour = light colour (light baked white, "RGB Led")
 '   mode 1 < m <= 2: as 1, moved (m - 1) of the way toward white at the same brightness
 '     (flashers: coloured dome over a white bulb throws less saturated light)
-' GLF drives lights by COLOUR (State is pinned on), and VLM's native LMAP
+' The rules drive lights by COLOUR (State is pinned on), and VLM's native LMAP
 ' binding only follows intensity/state, so dimming and colour changes need this.
 Dim VLM_Sync : VLM_Sync = Array()
 Dim VLM_LastColor()
 Dim VLM_Ready : VLM_Ready = False
-Dim VLM_GlfReleased : VLM_GlfReleased = False
 
 ' Movables: vlm.vbs has one VLM_Mv_<part> sub per baked moving part, called from the VPX
 ' object's _Animate event (gates, spinners, rollovers, bumper rings, diverters), plus
@@ -46,29 +45,6 @@ Sub VLM_Add(lgt, lightmaps, mode)
 	VLM_Sync(UBound(VLM_Sync)) = Array(lgt, lightmaps, mode)
 End Sub
 
-' GLF also colours lightmaps itself: Glf_RegisterLights lists every primitive with "_<light>_" in its name,
-' VLM's included, and Glf_SetLight writes the light's raw colour to them on every call. When a show or mode
-' ends and the light goes back to the colour it already had, that replaced the corrected colour (modes 0 and
-' 1 < m <= 2) and VLM_Update, which only acts on a change, left it wrong. So take VLM's lightmaps, and only
-' those, out of GLF's lists, once GLF has filled them.
-Sub VLM_ReleaseFromGlf()
-	Dim i, e, x, own, keep
-	If glf_lightMaps.Count = 0 Then Exit Sub
-	For i = 0 To UBound(VLM_Sync)
-		e = VLM_Sync(i)
-		If glf_lightMaps.Exists(e(0).Name) Then
-			Set own = CreateObject("Scripting.Dictionary")
-			For Each x In e(1) : own(LCase(x.Name)) = True : Next
-			Set keep = CreateObject("Scripting.Dictionary")
-			For Each x In glf_lightMaps(e(0).Name)
-				If Not own.Exists(LCase(x.Name)) Then keep.Add keep.Count, x
-			Next
-			glf_lightMaps(e(0).Name) = keep.Items()
-		End If
-		VLM_LastColor(i) = -1	' write the corrected colour again
-	Next
-	VLM_GlfReleased = True
-End Sub
 
 Sub VLM_Update()
 	Dim i, e, c, k, m, r, g, b, x
@@ -79,7 +55,6 @@ Sub VLM_Update()
 		For i = 0 To UBound(VLM_Sync) : VLM_LastColor(i) = -1 : Next
 		VLM_Ready = True
 	End If
-	If Not VLM_GlfReleased Then VLM_ReleaseFromGlf
 	For i = 0 To UBound(VLM_Sync)
 		e = VLM_Sync(i)
 		c = CLng(e(0).Color)

@@ -9,7 +9,7 @@ Missing from the list, or listed wrongly? Please open an issue.
 | What | License |
 | --- | --- |
 | Stephen's own scripts and tools (`scripts/`, except what's listed below) | [MIT](LICENSE) |
-| GLF | MIT, see [its README](https://github.com/mpcarr/vpx-glf#license) |
+| GLF, MPF | MIT, see [GLF's README](https://github.com/mpcarr/vpx-glf#license) and [MPF's license](https://github.com/missionpinball/mpf/blob/dev/LICENSE.md) |
 | Scripts from the [VPW Example Table](https://github.com/VPin-Workshop/vpw-example-table) | MIT, © 2026 VPin Workshop and contributors |
 | Sounds, images, models and table parts from the [VPW Example Table](https://github.com/VPin-Workshop/vpw-example-table) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), credit VPin Workshop and the authors below. Adapted for this table |
 | Third-party 3D models and textures | As listed below |
@@ -23,7 +23,8 @@ Missing from the list, or listed wrongly? Please open an issue.
 
 | Work | Authors |
 | --- | --- |
-| [GLF, the VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf) (`scripts/src/glf/glf.vbs`, built from [a fork](https://github.com/hughfitzgerald/vpx-glf)) | mpcarr (flux) and contributors, MIT |
+| [GLF, the VPX Game Logic Framework](https://github.com/mpcarr/vpx-glf), which the rules were first written in | mpcarr (flux) and contributors, MIT |
+| [Mission Pinball Framework](https://github.com/missionpinball/mpf), whose config format and behaviour the rules use | The MPF team, MIT |
 | [vpx-example-glf](https://github.com/mpcarr/vpx-example-glf), which this project started from | mpcarr (flux), MIT |
 | [Dark Chaos](https://github.com/apophis79/darkchaos), examples adapted here | apophis and the Dark Chaos team |
 | [VPW Example Table](https://github.com/VPin-Workshop/vpw-example-table) script, the base of `scripts/src/vpx/` | VPin Workshop |

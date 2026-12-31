@@ -1,8 +1,7 @@
-import re
 
 import pytest
 
-from conftest import write_config, write_show
+from conftest import read_show, write_config, write_show
 from psc.errors import PscError
 from psc.groups import light_universe, resolve_groups
 from psc.hwmap import build_map
@@ -140,11 +139,7 @@ layers:
     from psc.compiler import compile_all
     compiled = {c.name: c for c in compile_all(cfg)[0]}
     assert compiled["medley"].length == 2 * 200 + 100
-    events, t = [], None
-    for line in compiled["medley"].vbs.splitlines():
-        if "t=" in line:
-            t = int(round(float(line.split("t=")[1].rstrip("s")) * 1000))
-        events += [(t, s) for s in re.findall(r'"([^"]+)"', line) if "|" in s]
+    events = _events(compiled["medley"].text)
     assert [e for e in events if e[1].startswith("l1|")] == [
         (0, "l1|100|ff0000"), (100, "l1|100|stop"), (200, "l1|100|ff0000"), (300, "l1|100|stop"),
         (400, "l1|100|ff0000"), (450, "l1|100|stop")]       # blink twice, then wipe's first light
@@ -163,13 +158,8 @@ def test_show_layer_errors(env):
         compile_all(cfg)
 
 
-def _events(vbs):
-    events, t = [], None
-    for line in vbs.splitlines():
-        if "t=" in line:
-            t = int(round(float(line.split("t=")[1].rstrip("s")) * 1000))
-        events += [(t, s) for s in re.findall(r'"([^"]+)"', line) if "|" in s]
-    return events
+def _events(text):
+    return [(step["t"], light) for step in read_show(text) for light in step["lights"]]
 
 
 def test_included_show_plays_like_itself(env):
@@ -182,7 +172,7 @@ layers:
 """)
     write_show(project, "wrapper", "layers:\n  - { pattern: show, show: sweeps }\n")
     compiled = {c.name: c for c in compile_all(cfg)[0]}
-    assert _events(compiled["wrapper"].vbs) == _events(compiled["sweeps"].vbs)
+    assert _events(compiled["wrapper"].text) == _events(compiled["sweeps"].text)
     assert compiled["wrapper"].length == compiled["sweeps"].length
 
 
@@ -203,7 +193,7 @@ layers:
 """)
     compiled = {c.name: c for c in compile_all(cfg)[0]}
     # the baseline is gone once its show ends, so the pop plays as it does alone
-    assert _events(compiled["seq"].vbs) == [
+    assert _events(compiled["seq"].text) == [
         (0, "l1|40|ff0000"), (200, "l1|100|ff0000"), (300, "l1|100|000000|100")]  # show ends at 400
     # layered over a baseline on purpose, the tail settles onto the baseline
-    assert _events(compiled["over"].vbs) == [(0, "l1|100|ff0000"), (100, "l1|40|ff0000|100")]
+    assert _events(compiled["over"].text) == [(0, "l1|100|ff0000"), (100, "l1|40|ff0000|100")]

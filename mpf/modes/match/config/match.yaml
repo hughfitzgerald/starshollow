@@ -1,0 +1,29 @@
+#config_version=6
+# Match: MPF's match mode, with the table's slides.
+
+mode:
+  start_events: game_ending{machine.game_abandoned == 0}
+  game_mode: false
+  priority: 1000
+  use_wait_queue: true
+
+mode_settings:
+  non_match_number_step: 10
+
+event_player:
+  timer_match_complete: play_match_knocker
+
+timers:
+  match:
+    start_value: 0
+    end_value: 2
+    direction: up
+    control_events:
+      - {event: match_has_match, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+slide_player:
+  match_no_match: {match: {action: play}}
+  match_has_match: {match: {action: play}}

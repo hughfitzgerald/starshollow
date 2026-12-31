@@ -28,4 +28,3 @@ Sub GITimer_Timer()
 	Me.enabled = False
 	ToggleGI 1
 End Sub
-

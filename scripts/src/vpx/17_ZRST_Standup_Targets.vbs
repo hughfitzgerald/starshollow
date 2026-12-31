@@ -165,8 +165,8 @@ Function STAnimate(primary, prim, switch,  animate)
 	End If
 End Function
 
-' THIS is what turns a physical target hit into a GLF event. Without it
-' nothing downstream ever fires - GLF does NOT dispatch these itself when
+' THIS is what turns a physical target hit into a switch the rules see. Without it
+' nothing downstream ever fires - the rules do NOT dispatch these itself when
 ' UseRothStanduptarget is True; the Roth animation code owns the timing,
 ' so the dispatch has to happen from inside it.
 '
@@ -174,9 +174,9 @@ End Function
 ' "s_ST11_active" / "s_ST11_inactive" etc. - matching the base mode.
 Sub STAction(switchid, hit)
 	If hit = 1 Then
-		DispatchPinEvent STArray(STArrayID(switchid)).Primary.Name & "_active", Null
+		SwSet STArray(STArrayID(switchid)).Primary.Name, True
 	Else
-		DispatchPinEvent STArray(STArrayID(switchid)).Primary.Name & "_inactive", Null
+		SwSet STArray(STArrayID(switchid)).Primary.Name, False
 	End If
 End Sub
 

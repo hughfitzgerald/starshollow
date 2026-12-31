@@ -1,0 +1,159 @@
+#config_version=6
+# The initials screen: letters, flippers and its slides. MPF's high_scores mode decides who gets it.
+
+mode:
+  start_events: game_end_pause_done{machine.game_modes_enabled == 1}, test_high_score
+  stop_events: high_score_complete, mode_high_scores_stopped, game_ended
+  priority: 120
+  game_mode: false
+  stop_on_ball_end: false
+
+event_player:
+  s_right_magna_key_active{machine.hs_input_ready == 1}: text_inputted
+  s_plunger_key_active{machine.hs_input_ready == 1}: text_inputted
+  s_lockbar_key_active{machine.hs_input_ready == 1}: text_inputted
+  s_start_active{machine.hs_input_ready == 1}: text_inputted
+  text_inputted.1{machine.high_score_initials_chars == 3}:
+    text_input_high_score_complete: {text: {value: machine.high_score_initials, type: str}}
+  timer_high_score_timeout_complete:
+    text_input_high_score_complete: {text: {value: machine.high_score_initials, type: str}}
+  text_input_high_score_complete: select_letter_button_unavailable
+  high_score_award_display: stop_magictodo, restart_magictodo, play_truman
+  high_score_enter_initials{machine.high_score_music_started == 0}: high_score_music_start
+  high_score_enter_initials: select_letter_button_available
+
+show_player:
+  high_score_music_start:
+    rainbow: {key: key_hs_show, show_tokens: {lights: GI}}
+
+timers:
+  hs_cooldown:
+    start_value: 0
+    end_value: 1
+    direction: up
+    control_events:
+      - {event: 'text_inputted{machine.high_score_initials_chars < 3}', action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 200ms
+  high_score_timeout:
+    start_value: 45
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: high_score_enter_initials, action: restart}
+      - {event: text_input_high_score_complete.1, action: stop}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  high_score_award_timeout:
+    start_value: 5
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: high_score_award_display.1, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mode_high_score_entry_started:
+    last_score: {action: set_machine, int: 'players[0].score'}
+    high_score_music_started: {action: set_machine, int: '0'}
+  high_score_music_start:
+    high_score_music_started: {action: set_machine, int: '1'}
+  s_left_flipper_active.2{machine.hs_input_ready == 1}:
+    high_score_initials_index: {action: add_machine, int: '-1'}
+  s_right_flipper_active.2{machine.hs_input_ready == 1}:
+    high_score_initials_index: {action: add_machine, int: '1'}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 0}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "A")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 1}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "B")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 2}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "C")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 3}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "D")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 4}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "E")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 5}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "F")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 6}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "G")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 7}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "H")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 8}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "I")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 9}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "J")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 10}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "K")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 11}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "L")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 12}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "M")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 13}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "N")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 14}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "O")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 15}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "P")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 16}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "Q")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 17}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "R")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 18}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "S")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 19}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "T")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 20}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "U")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 21}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "V")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 22}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "W")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 23}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "X")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 24}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "Y")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 25}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "Z")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 26}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "0")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 27}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "1")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 28}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "2")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 29}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "3")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 30}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "4")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 31}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "5")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 32}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "6")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 33}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "7")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 34}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "8")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 35}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "9")}
+  text_inputted.3{(((machine.high_score_initials_index % 37) + 37) % 37) == 36}:
+    high_score_initials: {action: set_machine, string: (machine.high_score_initials & "_")}
+  high_score_enter_initials:
+    high_score_initials: {action: set_machine, string: ("")}
+    high_score_initials_chars: {action: set_machine, int: '0'}
+    high_score_initials_index: {action: set_machine, int: '0'}
+    high_score_player_num: {action: set_machine, int: player_num}
+    hs_input_ready: {action: set_machine, int: '1'}
+  text_inputted.2:
+    high_score_initials_chars: {action: add_machine, int: '1'}
+    hs_input_ready: {action: set_machine, int: '0'}
+  timer_hs_cooldown_complete:
+    hs_input_ready: {action: set_machine, int: '1'}
+
+sound_player:
+  high_score_music_start: {mus_magictodo3: {key: key_mus_magictodo3}}
+  stop_magictodo: {mus_magictodo3: {key: key_mus_magictodo3, action: stop}}
+  restart_magictodo: {mus_magictodo3: {key: key_mus_magictodo3_again}}
+  play_truman: {voc_truman: {key: key_voc_truman}}

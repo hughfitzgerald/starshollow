@@ -47,7 +47,7 @@ def natural_key(name: str):
 
 
 def light_universe(cfg: Config, table: Table) -> list[str]:
-    """Every light PSC manages: the GLF light collection plus backglass proxies."""
+    """Every light PSC manages: the collection of the rules' lights plus backglass proxies."""
     items = table.collection_items(cfg.collection)
     if items is None:
         raise PscError(f"collection {cfg.collection!r} not found in {table.collections_dir}")
@@ -117,7 +117,7 @@ def resolve_groups(cfg: Config, table: Table, universe: list[str]) -> dict[str, 
             out = []
             for item in items:
                 if item.lower() not in by_lower:
-                    raise PscError(f"{where}: {item!r} from collection {coll} is not a GLF light")
+                    raise PscError(f"{where}: {item!r} from collection {coll} is not a light of the rules")
                 out.append(by_lower[item.lower()])
             return out
         if member.startswith("@area:"):

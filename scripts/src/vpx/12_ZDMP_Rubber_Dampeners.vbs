@@ -208,6 +208,3 @@ End Sub
 Sub TargetBounce_Hit(idx)
 	TargetBouncer ActiveBall, 1
 End Sub
-
-
-

@@ -1,0 +1,41 @@
+#config_version=6
+# High scores: MPF's high_score mode. Who gets in, the awards and the default table.
+
+mode:
+  start_events: game_ending{machine.game_abandoned == 0}
+  stop_events: high_score_complete
+  game_mode: false
+  priority: 1500
+  use_wait_queue: true
+  code: mpf.modes.high_score.code.high_score.HighScore
+
+event_player:
+  s_left_flipper_active:
+    text_input: {action: left}
+  s_right_flipper_active:
+    text_input: {action: right}
+  s_start_active:
+    text_input: {action: select}
+
+high_score:
+  _overwrite: true
+  categories:
+    score:
+      - GRAND CHAMPION
+      - HIGH SCORE 1
+      - HIGH SCORE 2
+      - HIGH SCORE 3
+      - HIGH SCORE 4
+  defaults:
+    score:
+      - LOR: 5000000
+      - ROR: 2000000
+      - LUK: 1000000
+      - SOO: 500000
+      - KIR: 250000
+  enter_initials_timeout: 46s
+  award_slide_display_time: 6000ms
+
+slide_player:
+  high_score_enter_initials: {high_score: {action: play}}
+  high_score_award_display: {high_score_award: {action: play}}

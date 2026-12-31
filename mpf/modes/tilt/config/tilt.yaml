@@ -1,0 +1,10 @@
+#config_version=6
+# Tilt: MPF's tilt mode. The script reports nudges that were too hard as s_tilt_warning.
+
+mode:
+  priority: 10000
+
+tilt:
+  warnings_to_tilt: 3
+  multiple_hit_window: 3s
+  settle_time: 5s

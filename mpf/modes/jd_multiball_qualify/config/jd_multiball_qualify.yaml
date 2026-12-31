@@ -1,0 +1,54 @@
+#config_version=6
+# Jess/Dean multiball: lighting the lock and locking balls.
+
+mode:
+  start_events: mode_skillshots_stopped{machine.game_modes_enabled == 1}, mode_jd_multiball_stopped, mode_ll_multiball_stopped, mode_dance_marathon_stopped, mode_town_meeting_stopped, mode_dinner_stopped, mode_fd_punch_stopped, mode_kims_antiques_stopped, mode_lbtb_stopped
+  stop_events: mode_base_stopping, mode_jd_multiball_started, mode_ll_multiball_started, mode_dance_marathon_started, mode_town_meeting_started, mode_dinner_started, mode_fd_punch_started, mode_kims_antiques_started, mode_lbtb_started
+  priority: 200
+
+event_player:
+  mode_jd_multiball_qualify_started{current_player.is_lock_qualified == 0}: lock_unlit
+  mode_jd_multiball_qualify_started{current_player.is_lock_qualified == 1}: lock_lit
+  lock_qualified: lock_lit
+  start_jd_multiball: lock_unqualified, close_ramp_diverter
+  lock_unqualified: lock_unlit
+  mode_jd_multiball_qualify_stopping: lock_unlit, close_ramp_diverter
+  lock_lit: open_ramp_diverter
+  lock_unlit: close_ramp_diverter
+  s_lock3_trigger_active{current_player.multiball_lock_locked_balls == 2}: start_jd_multiball
+  multiball_lock_multiball_lock_locked_ball: score_250000
+  multiball_lock_multiball_lock_locked_ball{total_balls_locked == 1}: ball_1_locked, jd_ball_locked
+  multiball_lock_multiball_lock_locked_ball{total_balls_locked == 2}: ball_2_locked, jd_ball_locked
+
+multiball_locks:
+  multiball_lock:
+    balls_to_lock: 2
+    lock_devices: lock1, lock2
+    balls_to_replace: 2
+    enable_events: lock_lit
+    disable_events: lock_unlit, clear_multiball_locks
+    reset_count_for_current_player_events: start_jd_multiball
+    locked_ball_counting_strategy: virtual_only
+
+random_event_player:
+  jd_ball_locked:
+    events:
+      ball_locked_callout1: 1
+      ball_locked_callout2: 1
+      ball_locked_callout3: 1
+
+shots:
+  ramp_lock_light:
+    profile: lock
+    restart_events: lock_unlit
+    control_events:
+      - {events: lock_lit, state: 1}
+
+sound_player:
+  ball_locked_callout1: {voc_jess_notgonnafightyadean: {key: key_voc_jess_notgonnafightyadean}}
+  ball_locked_callout2: {voc_dean_imnotfightingyou: {key: key_voc_dean_imnotfightingyou}}
+  ball_locked_callout3: {voc_lane_jessanddean: {key: key_voc_lane_jessanddean}}
+
+widget_player:
+  ball_1_locked: {ball_1_locked: {expire: 1.3s}}
+  ball_2_locked: {ball_2_locked: {expire: 1.3s}}

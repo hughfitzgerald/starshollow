@@ -1,0 +1,24 @@
+#config_version=6
+# Town Meeting: the deer callouts.
+
+mode:
+  start_events: town_meeting_deer_start
+  stop_events: tm_shots_off, mode_town_meeting_stopping
+  priority: 900
+
+random_event_player:
+  tm_shot_hit:
+    events:
+      tm_deer_voc_1: 1
+      tm_deer_voc_2: 1
+      tm_deer_voc_3: 1
+      tm_deer_voc_4: 1
+      tm_deer_voc_5: 1
+
+sound_player:
+  mode_town_meeting_deer_started: {voc_tm_deer_population: {key: key_voc_tm_deer_population, priority: 90}}
+  tm_deer_voc_1: {voc_tm_deer_bambies: {key: key_voc_tm_deer_bambies}}
+  tm_deer_voc_2: {voc_tm_deer_flying: {key: key_voc_tm_deer_flying}}
+  tm_deer_voc_3: {voc_tm_deer_leavethemalone: {key: key_voc_tm_deer_leavethemalone}}
+  tm_deer_voc_4: {voc_tm_deer_partialelimination: {key: key_voc_tm_deer_partialelimination}}
+  tm_deer_voc_5: {voc_tm_deer_wolf: {key: key_voc_tm_deer_wolf}}

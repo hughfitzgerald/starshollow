@@ -1,0 +1,17 @@
+#show_version=6
+- duration: 1s
+  lights:
+    (lights):
+      color: (color)%100
+      fade: (fade)
+    (lights2):
+      color: (color)%100
+      fade: (fade)
+- duration: 1s
+  lights:
+    (lights):
+      color: 000000%100
+      fade: (fade)
+    (lights2):
+      color: 000000%100
+      fade: (fade)

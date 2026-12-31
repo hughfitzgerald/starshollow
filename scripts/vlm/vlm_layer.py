@@ -27,7 +27,7 @@ GROUPS = ("VLM_Visuals", "VLM_Lightmaps")
 LFS_POINTER = b"version https://git-lfs"
 
 # Fields that don't change what is baked: a change to one needs no new bake. Anything else does.
-# color, intensity: light colours come from GLF; the bake's energies are mostly in spec.yaml.
+# color, intensity: light colours come from the rules; the bake's energies are mostly in spec.yaml.
 NOT_BAKED = {
     "collidable", "elasticity", "elasticity_falloff", "friction", "scatter", "threshold", "hitEvent", "hit_event",
     "overwrite_physics", "override_physics", "physics_material", "collision_reduction_factor", "toy", "force", "mass",

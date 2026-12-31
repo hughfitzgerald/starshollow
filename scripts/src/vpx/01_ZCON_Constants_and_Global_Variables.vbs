@@ -3,17 +3,17 @@
 '  ZCON: Constants and Global Variables
 '*******************************************
 ' Deleted vs. the original: PlayerScore(), CurrentPlayer, BIP, BIPL,
-' BonusX(), FlexScenes(), and the vpwQueueManager instance. GLF owns
+' BonusX(), FlexScenes(), and the vpwQueueManager instance. The rules own
 ' player state and sequencing now. `Set queue = New vpwQueueManager` ran
 ' at top level and was a guaranteed load-time crash once ZQUE was removed.
 
-' --- GLF required globals ---
+' --- globals the rules' wiring needs ---
 Const cGameName = "starshollow"
 Const BallSize  = 50                'Ball diameter in VPX units; must be 50
 Const BallMass  = 1                 'Ball mass must be 1
 Const tnob      = 5                 'Total playable balls (must equal swTrough count)
 
-Dim gBOT                            'GLF fills this (5 trough balls); Table1_Init appends LoganBall. Use instead of GetBalls
+Dim gBOT                            'RulesInit fills this (5 trough balls); Table1_Init appends LoganBall. Use instead of GetBalls
 Dim tablewidth  : tablewidth  = Table1.width
 Dim tableheight : tableheight = Table1.height
 Dim GrabMag

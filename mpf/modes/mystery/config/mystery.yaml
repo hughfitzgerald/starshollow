@@ -1,0 +1,126 @@
+#config_version=6
+# Mystery award at the scoop.
+
+mode:
+  start_events: mode_base_started{machine.game_modes_enabled == 1}
+  stop_events: mode_base_stopping, mode_wizard_started
+  priority: 1200
+
+event_player:
+  mode_mystery_started: light_inlanes
+  qualify_multiplier_group_on_complete: light_inlanes
+  balldevice_scoop_ball_entered{mode.skillshots.active==False}: check_mystery, unlight_scoop_minigame
+  check_mystery{current_player.shot_mystery_ready==0 and mode.jd_multiball.active==False and machine.llmb_running==0}: check_minigame
+  check_mystery{current_player.shot_mystery_ready==1 and (mode.ll_multiball.active==False or current_player.shot_win_logan_light!=1) and (mode.jd_multiball.active==False or current_player.jdmb_intro==0)}: select_random_mystery
+  select_random_mystery: mystery_callout
+  timer_mystery_show_tick{device.timers.mystery_show.ticks == 1}: award_mystery
+  timer_mystery_show_complete: restart_qualify_mystery, remove_mystery_show
+  restart_qualify_mystery{mode.jd_multiball.active==False and machine.llmb_running==0}: check_minigame
+  restart_qualify_mystery{(mode.jd_multiball.active==True and current_player.jdmb_intro==0) or machine.llmb_running==1}: release_scoop_hold
+  inlane_1_lit_hit: mystery_is_ready
+  inlane_2_lit_hit: mystery_is_ready
+  timer_mystery_delay_complete{current_player.mystery_award == 0}: eb_now_lit
+  timer_mystery_delay_complete{current_player.mystery_award == 1}: queue_add_a_ball
+  timer_mystery_delay_complete{current_player.mystery_award == 2}: score_2500000
+  timer_mystery_delay_complete{current_player.mystery_award == 3}: qualify_multiplier_group_on_complete
+  timer_mystery_delay_complete{current_player.mystery_award == 4}: start_jd_multiball
+  timer_mystery_delay_complete{current_player.mystery_award == 5}: score_250000
+  timer_mystery_delay_complete{current_player.mystery_award == 6}: advance_logan
+  timer_mystery_delay_complete{current_player.mystery_award == 7}: score_1000000
+
+random_event_player:
+  select_random_mystery:
+    events:
+      mystery_eb{current_player.shot_eb_ready < 1}: 10
+      mystery_ab{mode.jd_multiball.active==False and machine.llmb_running==0}: 6
+      mystery_bs: 1
+      mystery_ib{current_player.bonus_x < 8}: 10
+      mystery_jd{mode.jd_multiball.active==False and machine.llmb_running==0 and mode.dance_marathon.active==False and mode.town_meeting.active==False and mode.dinner.active==False and mode.kims_antiques.active==False and mode.lbtb.active==False and mode.fd_punch.active==False}: 1
+      mystery_ss: 10
+      mystery_al{current_player.shot_logan_qualify <= 1 and mode.ll_multiball_qualify.active==True}: 10
+      mystery_ms: 5
+    force_all: false
+  mystery_callout:
+    events:
+      mystery_callout_1: 1
+      mystery_callout_2: 1
+
+shots:
+  mystery_ready:
+    profile: qualified_shot
+    restart_events: select_random_mystery
+    show_tokens: {lights: l58, color: b4ff00}
+    control_events:
+      - {events: mystery_is_ready, state: 1}
+  inlane_1:
+    switch: s_LeftInlane
+    profile: inlane
+    restart_events: mystery_is_ready
+    show_tokens: {lights: l63}
+    control_events:
+      - {events: light_inlanes, state: 1}
+  inlane_2:
+    switch: s_RightInlane
+    profile: inlane
+    restart_events: mystery_is_ready
+    show_tokens: {lights: l64}
+    control_events:
+      - {events: light_inlanes, state: 1}
+
+show_player:
+  select_random_mystery:
+    psc_mystery: {key: key_select_random_mystery}
+  remove_mystery_show:
+    psc_mystery: {action: stop, key: key_select_random_mystery}
+
+timers:
+  mystery_show:
+    start_value: 6
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: select_random_mystery, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  mystery_delay:
+    start_value: 4
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: select_random_mystery, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+
+variable_player:
+  mystery_eb:
+    mystery_award: {action: set, int: '0'}
+  mystery_ab:
+    mystery_award: {action: set, int: '1'}
+  mystery_bs:
+    mystery_award: {action: set, int: '2'}
+  mystery_ib:
+    mystery_award: {action: set, int: '3'}
+  mystery_jd:
+    mystery_award: {action: set, int: '4'}
+  mystery_ss:
+    mystery_award: {action: set, int: '5'}
+  mystery_al:
+    mystery_award: {action: set, int: '6'}
+  mystery_ms:
+    mystery_award: {action: set, int: '7'}
+
+sound_player:
+  mystery_callout_1: {voc_mystery: {key: key_mystery_callout_1}}
+  mystery_callout_2: {voc_lorelai_womanofmystery: {key: key_mystery_callout_2}}
+
+slide_player:
+  mystery_eb: {mystery_eb: {expire: 6s, priority: 1200}}
+  mystery_ab: {mystery_ab: {expire: 6s, priority: 1200}}
+  mystery_bs: {mystery_bs: {expire: 6s, priority: 1200}}
+  mystery_ib: {mystery_ib: {expire: 6s, priority: 1200}}
+  mystery_jd: {mystery_jd: {expire: 6s, priority: 1200}}
+  mystery_ss: {mystery_ss: {expire: 6s, priority: 1200}}
+  mystery_al: {mystery_al: {expire: 6s, priority: 1200}}
+  mystery_ms: {mystery_ms: {expire: 6s, priority: 1200}}

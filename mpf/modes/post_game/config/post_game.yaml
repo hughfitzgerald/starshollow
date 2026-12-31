@@ -1,0 +1,29 @@
+#config_version=6
+# Game over screen.
+
+mode:
+  start_events: game_ended, test_post_game
+  stop_events: stop_post_game_mode, ball_started
+  priority: 105
+
+event_player:
+  mode_post_game_started: play_mus_sad
+  mus_sad_stopped: stop_post_game_mode
+  timer_post_game_complete: stop_post_game_mode
+  stop_post_game_mode: stop_mus_sad
+
+timers:
+  post_game:
+    start_value: 0
+    end_value: 10
+    direction: up
+    restart_on_complete: false
+    start_running: true
+    tick_interval: 1000ms
+
+sound_player:
+  mode_post_game_started: {mus_sad: {key: key_mus_sad}}
+  mode_post_game_stopped: {mus_sad: {key: key_mus_sad, action: stop}}
+
+slide_player:
+  mode_post_game_started: {game_over: {action: play}}

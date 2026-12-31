@@ -1,0 +1,157 @@
+#config_version=6
+# The states a shot goes through, and the show for each.
+
+shot_profiles:
+  default:
+    advance_on_hit: true
+    states:
+      - {name: on, show: flash, loops: -1, speed: 1, sync_ms: 0}
+      - {name: off, show: off, loops: -1, speed: 1, sync_ms: 0}
+  flash_color:
+    advance_on_hit: true
+    states:
+      - {name: off, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: on, show: flash_color, loops: -1, speed: 1, sync_ms: 0}
+  off_on_color:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: on, show: led_color, loops: -1, speed: 1, sync_ms: 0}
+  flicker_on:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: on, show: flicker_color_on, loops: -1, speed: 4, sync_ms: 0}
+  flicker_on_flicker_off:
+    advance_on_hit: true
+    states:
+      - {name: lit, show: flicker_color_on, loops: -1, speed: 3, sync_ms: 0}
+      - {name: unlit, show: flicker_color_off, loops: -1, speed: 3, sync_ms: 0}
+  shoot_again:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0, show_tokens: {lights: l1}}
+      - {name: flashing, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {lights: l1, fade: '250'}, priority: 5000}
+      - {name: hurry, show: flash_color, loops: -1, speed: 7, sync_ms: 0, show_tokens: {lights: l1}, priority: 5000}
+  qualified_shot:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: ready, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {fade: '250'}}
+  mode_shot_flash:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: ready, show: flash_color_with_fade, loops: -1, speed: 5, sync_ms: 0, show_tokens: {fade: '20'}}
+  jd_target_jess:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: on_color, loops: -1, speed: 1, sync_ms: 0, show_tokens: {color: ff0000}}
+  jd_target_dean:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: on_color, loops: -1, speed: 1, sync_ms: 0, show_tokens: {color: 00ff00}}
+  lock:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0, show_tokens: {lights: l54}}
+      - {name: ready, show: flash_color_with_fade, loops: -1, speed: 5, sync_ms: 0, show_tokens: {fade: '40', color: 38ff06, lights: l54}}
+  qualify_multiplier:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: on, show: flicker_color_on, loops: -1, speed: 4, sync_ms: 0, show_tokens: {color: a020f0}, priority: 100}
+  logan_ball:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: hit1, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {fade: '250'}}
+      - {name: hit2, show: flash_color_with_fade, loops: -1, speed: 7, sync_ms: 0, show_tokens: {fade: '71'}}
+      - {name: hit3, show: flicker_color_on, loops: -1, speed: 1, sync_ms: 0}
+  character_reward:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: sookie, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {color: 49c1c4, fade: '250'}}
+      - {name: kirk, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {color: bae046, fade: '250'}}
+      - {name: lane, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {color: f502da, fade: '250'}}
+      - {name: paris, show: flash_color_with_fade, loops: -1, speed: 2, sync_ms: 1000, show_tokens: {color: d40231, fade: '250'}}
+  ss_ready:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0, priority: 1}
+      - {name: ready, show: flash_color_with_fade, loops: -1, speed: 10, sync_ms: 200, show_tokens: {fade: '20', color: fc7703}, priority: 1000}
+  minigame:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: fade_color_on_off_on_x4, loops: -1, speed: 4, sync_ms: 0, show_tokens: {color: ff6a1a}}
+      - {name: active, show: flicker_color_on, loops: -1, speed: 1, sync_ms: 0, show_tokens: {color: a020f0}}
+      - {name: complete, show: flicker_color_on, loops: -1, speed: 4, sync_ms: 0, show_tokens: {color: ff6a1a}}
+  eb_ready:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0, show_tokens: {lights: l56}}
+      - {name: ready, show: led_color, loops: -1, speed: 10, sync_ms: 0, show_tokens: {lights: l56, color: 1a8cff}}
+  eb_shoot_again:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0, show_tokens: {lights: l1}}
+      - {name: lit, show: led_color, loops: -1, speed: 1, sync_ms: 0, show_tokens: {lights: l1, color: 1a8cff}, priority: 1000}
+  ramp_profile:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0, show_tokens: {lights: l55}}
+      - {name: lit, show: flash_color, loops: -1, speed: 15, sync_ms: 0, show_tokens: {lights: l55, color: ff0040}, priority: 1000}
+  dm_profile:
+    advance_on_hit: false
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: flash_color, loops: -1, speed: 15, sync_ms: 0, show_tokens: {color: ffc000}, priority: 1000}
+      - {name: jackpot, show: flash_color, loops: -1, speed: 15, sync_ms: 0, show_tokens: {color: ff0040}, priority: 1000}
+  tm_profile:
+    advance_on_hit: false
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: flash_color, loops: -1, speed: 15, sync_ms: 0, show_tokens: {color: ffc000}, priority: 1000}
+  kims_jackpot:
+    advance_on_hit: false
+    states:
+      - {name: unlit, show: dean_sign_off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: dean_sign_chase, loops: -1, speed: 1, sync_ms: 0}
+  kims_antiques:
+    advance_on_hit: false
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: warning, show: flash_color_with_fade, loops: -1, speed: 8, sync_ms: 0, show_tokens: {fade: '12', color: ff0000}, priority: 3}
+      - {name: miss_kim, show: on_color, loops: -1, speed: 10, sync_ms: 0, show_tokens: {color: ff0000}, priority: 3}
+  llmb:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: flash_color_with_fade, loops: -1, speed: 7, sync_ms: 0, show_tokens: {fade: '71'}}
+  jd_sign_light:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: flash, show: flash_color_with_fade, loops: -1, speed: 5, sync_ms: 0, show_tokens: {fade: '100'}}
+      - {name: lit, show: flicker_color_on, loops: -1, speed: 4, sync_ms: 0}
+  jd_ramp:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: hit1, show: flash_color_with_fade, loops: -1, speed: 5, sync_ms: 0, show_tokens: {fade: '100'}}
+      - {name: hit2, show: flash_color_with_fade, loops: -1, speed: 10, sync_ms: 0, show_tokens: {fade: '50'}}
+      - {name: hit3, show: flash_color_with_fade, loops: -1, speed: 20, sync_ms: 0, show_tokens: {fade: '25'}}
+  star_lights:
+    advance_on_hit: true
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: on, show: flicker_color_on, loops: -1, speed: 4, sync_ms: 0, show_tokens: {color: dde6ff}, priority: 100}
+  inlane:
+    advance_on_hit: false
+    states:
+      - {name: unlit, show: off, loops: -1, speed: 1, sync_ms: 0}
+      - {name: lit, show: flicker_color_on, loops: -1, speed: 4, sync_ms: 0, show_tokens: {color: b4ff00}}

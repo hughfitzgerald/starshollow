@@ -101,49 +101,35 @@ End Sub
 ' 	End If
 ' End Sub
 '
-' --- Insert primitives under GLF ------------------------------------
-' These were intensity-driven:
-'     p11.BlendDisableLighting = 200 * (l11.GetInPlayIntensity / l11.Intensity)
-' That does not work under GLF. Glf_RegisterLights sets light.State = 1 on
-' every glf_lights member permanently and modulates COLOR only
-' (Glf_SetLight writes light.Color and nothing else). So GetInPlayIntensity
-' is pinned at full and every insert primitive renders fully lit forever.
-'
-' GlfInsertGlow reads the light's colour instead, so the primitive tracks
-' what GLF is actually doing. Black (000000, GLF's "off") -> 0.
-' The per-light lNN_animate subs are GONE on purpose. VPX raises _Animate
-' when a light's STATE changes or it fades. GLF never changes state - it
-' pins State = 1 and writes Color - so those subs were effectively never
-' called and each insert primitive kept whatever BlendDisableLighting it
-' had at design time. That is the "always lit" symptom.
-'
-' Driving them from FrameTimer instead makes the update unconditional and
-' independent of VPX's light events.
-Dim GlfInsertLights, GlfInsertPrims
-GlfInsertLights = Array(l9, l8, l1, l12, l11, l13, l14, l15, l16, l17, l18, l52, l51, l53, l54, l55, l56, l21, l24, l23, l27, l28, l22, l25, l26, l31, l34, l32, l33, l7, l57, l58, l59, l60, l61, l62, l63, l64, l65, l66, l67, l68, l69, l70, l71, l72, JessLight1, JessLight2, JessLight3, JessLight4, DeanLight1, DeanLight2, DeanLight3, DeanLight4)
-GlfInsertPrims  = Array(p9, p8, p1, p12, p11, p13, p14, p15, p16, p17, p18, p52, p51, p53, p54, p55, p56, p21, p24, p23, p27, p28, p22, p25, p26, p31, p34, p32, p33, p7, p57, p58, p59, p60, p61, p62, p63, p64, p65, p66, p67, p68, p69, p70, p71, p72, JessBulb1Lit, JessBulb2Lit, JessBulb3Lit, JessBulb4Lit, DeanBulb1Lit, DeanBulb2Lit, DeanBulb3Lit, DeanBulb4Lit)
+' --- Insert primitives ----------------------------------------------------
+' The rules drive a light by its COLOUR; its State stays 1 (see ShowLight in game/rules.vbs). So
+' GetInPlayIntensity says nothing here, and _Animate is not raised. InsertGlow reads the light's
+' colour instead, every frame from FrameTimer: black (000000) is off, and gives 0.
+Dim InsertLights, InsertPrims
+InsertLights = Array(l9, l8, l1, l12, l11, l13, l14, l15, l16, l17, l18, l52, l51, l53, l54, l55, l56, l21, l24, l23, l27, l28, l22, l25, l26, l31, l34, l32, l33, l7, l57, l58, l59, l60, l61, l62, l63, l64, l65, l66, l67, l68, l69, l70, l71, l72, JessLight1, JessLight2, JessLight3, JessLight4, DeanLight1, DeanLight2, DeanLight3, DeanLight4)
+InsertPrims  = Array(p9, p8, p1, p12, p11, p13, p14, p15, p16, p17, p18, p52, p51, p53, p54, p55, p56, p21, p24, p23, p27, p28, p22, p25, p26, p31, p34, p32, p33, p7, p57, p58, p59, p60, p61, p62, p63, p64, p65, p66, p67, p68, p69, p70, p71, p72, JessBulb1Lit, JessBulb2Lit, JessBulb3Lit, JessBulb4Lit, DeanBulb1Lit, DeanBulb2Lit, DeanBulb3Lit, DeanBulb4Lit)
 
-Sub UpdateGlfInserts()
+Sub UpdateInserts()
     Dim i, g
-    For i = 0 To UBound(GlfInsertLights)
-        g = GlfInsertGlow(GlfInsertLights(i))
-        GlfInsertPrims(i).BlendDisableLighting = g
+    For i = 0 To UBound(InsertLights)
+        g = InsertGlow(InsertLights(i))
+        InsertPrims(i).BlendDisableLighting = g
 
-        ' Also drive the light's own State. Glf_RegisterLights pins
-        ' State = 1 forever and only writes Color, so an insert that is
+        ' Also drive the light's own State. RulesInit sets State = 1 and
+        ' then only Color changes, so an insert that is
         ' rendered by the LIGHT (bulb mesh / halo) rather than by its
         ' primitive stays visible even at colour 000000. Killing State
         ' when the colour is fully black makes both styles go dark.
         ' Any non-black colour restores State = 1 so fades still show.
         If g = 0 Then
-            If GlfInsertLights(i).State <> 0 Then GlfInsertLights(i).State = 0
+            If InsertLights(i).State <> 0 Then InsertLights(i).State = 0
         Else
-            If GlfInsertLights(i).State <> 1 Then GlfInsertLights(i).State = 1
+            If InsertLights(i).State <> 1 Then InsertLights(i).State = 1
         End If
     Next
 End Sub
 
-Function GlfInsertGlow(lgt)
+Function InsertGlow(lgt)
     Dim c : c = CLng(lgt.Color)
     ' VPX colours are BGR-packed longs; take the brightest channel.
     Dim r, g, b
@@ -153,32 +139,32 @@ Function GlfInsertGlow(lgt)
     Dim m : m = r
     If g > m Then m = g
     If b > m Then m = b
-    GlfInsertGlow = 200 * (m / 255)
+    InsertGlow = 200 * (m / 255)
 End Function
 
 ' --- Jess / Dean sign bulbs ---------------------------------------
 ' Each sign bulb is a dark sleeve primitive (JessBulbN / DeanBulbN) plus an
 ' additive overlay (JessBulbNLit / DeanBulbNLit). The overlay's colour is
-' set from the GLF light colour every frame, scaled by GlfBulbGain, so it
-' follows GLF brightness and fades instead of snapping to full.
-' GLF "off" (000000) gives colour 0, and VPX skips drawing an additive
+' set from the light's colour every frame, scaled by SignBulbGain, so it
+' follows the light's brightness and fades instead of snapping to full.
+' "Off" (000000) gives colour 0, and VPX skips drawing an additive
 ' primitive with colour 0.
-Const GlfBulbGain = 0.7
-Dim GlfBulbLights, GlfBulbPrims, GlfBulbLast(7)   ' last colour written (primitive .Color cannot be read from VBScript)
-GlfBulbLights = Array(JessLight1, JessLight2, JessLight3, JessLight4, DeanLight1, DeanLight2, DeanLight3, DeanLight4)
-GlfBulbPrims  = Array(JessBulb1Lit, JessBulb2Lit, JessBulb3Lit, JessBulb4Lit, DeanBulb1Lit, DeanBulb2Lit, DeanBulb3Lit, DeanBulb4Lit)
+Const SignBulbGain = 0.7
+Dim SignBulbLights, SignBulbPrims, SignBulbLast(7)   ' last colour written (primitive .Color cannot be read from VBScript)
+SignBulbLights = Array(JessLight1, JessLight2, JessLight3, JessLight4, DeanLight1, DeanLight2, DeanLight3, DeanLight4)
+SignBulbPrims  = Array(JessBulb1Lit, JessBulb2Lit, JessBulb3Lit, JessBulb4Lit, DeanBulb1Lit, DeanBulb2Lit, DeanBulb3Lit, DeanBulb4Lit)
 
-Sub UpdateGlfBulbs()
+Sub UpdateSignBulbs()
     Dim i, c, r, g, b
-    For i = 0 To UBound(GlfBulbLights)
-        c = CLng(GlfBulbLights(i).Color)
+    For i = 0 To UBound(SignBulbLights)
+        c = CLng(SignBulbLights(i).Color)
         r = c And 255
         g = (c \ 256) And 255
         b = (c \ 65536) And 255
-        c = RGB(Int(r * GlfBulbGain), Int(g * GlfBulbGain), Int(b * GlfBulbGain))
-        If IsEmpty(GlfBulbLast(i)) Or GlfBulbLast(i) <> c Then
-            GlfBulbPrims(i).Color = c
-            GlfBulbLast(i) = c
+        c = RGB(Int(r * SignBulbGain), Int(g * SignBulbGain), Int(b * SignBulbGain))
+        If IsEmpty(SignBulbLast(i)) Or SignBulbLast(i) <> c Then
+            SignBulbPrims(i).Color = c
+            SignBulbLast(i) = c
         End If
     Next
 End Sub
@@ -186,4 +172,3 @@ End Sub
 
 ' ' 
 ' 
-

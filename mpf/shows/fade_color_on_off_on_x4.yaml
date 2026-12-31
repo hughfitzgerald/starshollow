@@ -1,0 +1,10 @@
+#show_version=6
+- duration: 0.02s
+  lights:
+    (lights): (color)%100
+- duration: 0.5s
+  lights:
+    (lights): 000000%100-f200
+- duration: 0.5s
+  lights:
+    (lights): (color)%100-f200

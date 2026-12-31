@@ -3,7 +3,7 @@
 // game is called, and how a pack becomes a .vpz.
 //
 // The pack folder is always table/. The game's own name (gamename.txt) only
-// names what ships and what VPX/GLF/DOF store under it (cGameName).
+// names what ships and what VPX/DOF store under it (cGameName).
 //
 //   node project.js zip-pack <pack folder> <out.vpz>
 //   node project.js build-id [commit]     e.g. 1207-6fb83284, as in the build names
@@ -18,6 +18,9 @@ const PACK = 'table';
 const packDir = path.join(projectRoot, PACK);
 const game = fs.readFileSync(path.join(projectRoot, 'gamename.txt'), 'utf8').split(/\r?\n/)[0].trim();
 const backglass = path.join(projectRoot, 'b2s', 'Projects', 'Stars Hollow Showdown', `${game}.directb2s`);
+
+// The compiled rules, which the LibMPF plugin looks for in libmpf/ next to the table
+const rules = path.join(projectRoot, 'libmpf', `${game}.mpfr`);
 
 function die(msg) {
     console.error(`error: ${msg}`);
@@ -69,13 +72,6 @@ function copyPack(src, dest) {
     });
 }
 
-// Stamp the build id into the score log (see _score_log.vbs), so a log says which build wrote it
-function stampBuild(script, build) {
-    const line = /^Const ScoreLog_Build = "local"(\r?)$/m;
-    if (!line.test(script)) die('Could not find the ScoreLog_Build line to stamp in script.vbs');
-    return script.replace(line, `Const ScoreLog_Build = "${build}"$1`);
-}
-
 // A .vpz is the pack's files zipped, with manifest.json at the top level
 function zipPack(pack, out) {
     if (!fs.existsSync(path.join(pack, 'manifest.json'))) die(`no pack at ${pack} (manifest.json missing)`);
@@ -89,7 +85,7 @@ function zipPack(pack, out) {
     }
 }
 
-// Zip a local build: <name>.vpz, the backglass, the ini (if any) and the DMD art
+// Zip a local build: <name>.vpz, the rules, the backglass, the ini and the DMD art
 function packageBuild({ pack, name, iniText, stageDir }) {
     const releaseDir = path.join(stageDir, 'release');
     fs.mkdirSync(releaseDir, { recursive: true });
@@ -98,6 +94,8 @@ function packageBuild({ pack, name, iniText, stageDir }) {
     fs.copyFileSync(backglass, path.join(releaseDir, `${name}.directb2s`));
     if (iniText) fs.writeFileSync(path.join(releaseDir, `${name}.ini`), iniText);
     fs.cpSync(path.join(projectRoot, 'StarsHollowDMD'), path.join(releaseDir, 'StarsHollowDMD'), { recursive: true });
+    fs.mkdirSync(path.join(releaseDir, 'libmpf'));
+    fs.copyFileSync(rules, path.join(releaseDir, 'libmpf', path.basename(rules)));
     for (const f of ['CREDITS.md', 'LICENSE']) fs.copyFileSync(path.join(projectRoot, f), path.join(releaseDir, f));
 
     const zipPath = path.join(projectRoot, 'build', `${name}.zip`);
@@ -105,7 +103,7 @@ function packageBuild({ pack, name, iniText, stageDir }) {
     return zipPath;
 }
 
-module.exports = { projectRoot, PACK, packDir, game, backglass, die, run, gitBuildId, stampBuild, copyPack, zipFolder, zipPack, packageBuild };
+module.exports = { projectRoot, PACK, packDir, game, backglass, rules, die, run, gitBuildId, copyPack, zipFolder, zipPack, packageBuild };
 
 if (require.main === module) {
     const [cmd, pack, out] = process.argv.slice(2);

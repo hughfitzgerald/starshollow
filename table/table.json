@@ -656,7 +656,7 @@
     "ScoopWall",
     "Wall009",
     "Wall010",
-    "Glf_GameTimer",
+    "RulesTimer",
     "s_Lock1",
     "s_Lock2",
     "SubwayFloor",
@@ -1086,10 +1086,7 @@
     "DynamicSources",
     "AllInsertLights",
     "AllLamps",
-    "glf_switches",
-    "glf_slingshots",
-    "glf_lights",
-    "glf_spinners"
+    "RuleLights"
   ],
   "custom_tags": {}
 }

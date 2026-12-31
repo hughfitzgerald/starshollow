@@ -1,0 +1,162 @@
+#config_version=6
+# Chooses which minigame is lit, and starts it at the scoop. In the plunger lane the flippers change it.
+
+mode:
+  start_events: mode_base_started{machine.game_modes_enabled == 1}
+  stop_events: mode_base_stopping, mode_wizard_started
+  priority: 500
+
+combo_switches:
+  intro_skip:
+    switches_1: s_left_flipper
+    switches_2: s_right_flipper
+    events_when_both:
+      - skip_minigame_intro
+
+event_player:
+  logan_qualify_complete: clear_selected_minigame
+  bonus_start: clear_selected_minigame
+  mode_minigame_started: select_minigame
+  select_minigame: clear_selected_minigame, check_choose_new_minigame
+  check_choose_new_minigame{mode.bonus.active == False and current_player.shot_logan_light == 0 and mode.jd_multiball.active == False}: choose_new_minigame, light_scoop_minigame
+  check_minigame{current_player.shot_logan_light == 1 and mode.jd_multiball.active == False}: start_ll_multiball
+  check_minigame{current_player.shot_dance_marathon_minigame != 1 and current_player.shot_town_meeting_minigame != 1 and current_player.shot_dinner_minigame != 1 and current_player.shot_kims_antiques_minigame != 1 and current_player.shot_lbtb_minigame != 1 and current_player.shot_fd_punch_minigame != 1 and current_player.shot_logan_light != 1}: release_scoop_hold
+  timer_minigame_select_delay_complete: select_minigame
+  mode_ll_multiball_stopped: minigame_select_delay
+  mode_jd_multiball_started: clear_selected_minigame, unlight_scoop_minigame
+  mode_jd_multiball_stopped: minigame_select_delay
+  check_minigame{current_player.shot_dance_marathon_minigame == 1 and current_player.shot_logan_light == 0 and machine.llmb_running == 0 and mode.jd_multiball.active == False}: start_dance_marathon, stop_rampshot
+  mode_dance_marathon_stopped: minigame_select_delay, start_rampshot
+  clear_selected_minigame{current_player.shot_dance_marathon_minigame == 1}: dance_marathon_minigame_unlit
+  check_minigame{current_player.shot_dance_marathon_minigame != 1 and current_player.shot_town_meeting_minigame == 1 and current_player.shot_logan_light == 0 and machine.llmb_running == 0 and mode.jd_multiball.active == False}: start_town_meeting, stop_rampshot
+  mode_town_meeting_stopped: minigame_select_delay, start_rampshot
+  clear_selected_minigame{current_player.shot_town_meeting_minigame == 1}: town_meeting_minigame_unlit
+  check_minigame{current_player.shot_dance_marathon_minigame != 1 and current_player.shot_town_meeting_minigame != 1 and current_player.shot_dinner_minigame == 1 and current_player.shot_logan_light == 0 and machine.llmb_running == 0 and mode.jd_multiball.active == False}: start_dinner, stop_rampshot
+  mode_dinner_stopped: minigame_select_delay, start_rampshot
+  clear_selected_minigame{current_player.shot_dinner_minigame == 1}: dinner_minigame_unlit
+  check_minigame{current_player.shot_dance_marathon_minigame != 1 and current_player.shot_town_meeting_minigame != 1 and current_player.shot_dinner_minigame != 1 and current_player.shot_kims_antiques_minigame == 1 and current_player.shot_logan_light == 0 and machine.llmb_running == 0 and mode.jd_multiball.active == False}: start_kims_antiques, stop_rampshot
+  mode_kims_antiques_stopped: minigame_select_delay, start_rampshot
+  clear_selected_minigame{current_player.shot_kims_antiques_minigame == 1}: kims_antiques_minigame_unlit
+  check_minigame{current_player.shot_dance_marathon_minigame != 1 and current_player.shot_town_meeting_minigame != 1 and current_player.shot_dinner_minigame != 1 and current_player.shot_kims_antiques_minigame != 1 and current_player.shot_lbtb_minigame == 1 and current_player.shot_logan_light == 0 and machine.llmb_running == 0 and mode.jd_multiball.active == False}: start_lbtb, stop_rampshot
+  mode_lbtb_stopped: minigame_select_delay, start_rampshot
+  clear_selected_minigame{current_player.shot_lbtb_minigame == 1}: lbtb_minigame_unlit
+  check_minigame{current_player.shot_dance_marathon_minigame != 1 and current_player.shot_town_meeting_minigame != 1 and current_player.shot_dinner_minigame != 1 and current_player.shot_kims_antiques_minigame != 1 and current_player.shot_lbtb_minigame != 1 and current_player.shot_fd_punch_minigame == 1 and current_player.shot_logan_light == 0 and machine.llmb_running == 0 and mode.jd_multiball.active == False}: start_fd_punch, stop_rampshot
+  mode_fd_punch_stopped: minigame_select_delay, start_rampshot
+  clear_selected_minigame{current_player.shot_fd_punch_minigame == 1}: fd_punch_minigame_unlit
+  flipper_select_minigame{machine.minigame_just_chosen == 0 and (current_player.shot_dance_marathon_minigame == 1 or current_player.shot_town_meeting_minigame == 1 or current_player.shot_dinner_minigame == 1 or current_player.shot_fd_punch_minigame == 1 or current_player.shot_kims_antiques_minigame == 1 or current_player.shot_lbtb_minigame == 1)}: select_minigame, minigame_chosen
+
+random_event_player:
+  choose_new_minigame:
+    events:
+      dance_marathon_minigame_lit{current_player.shot_dance_marathon_minigame == 0}: 1
+      town_meeting_minigame_lit{current_player.shot_town_meeting_minigame == 0}: 1
+      dinner_minigame_lit{current_player.shot_dinner_minigame == 0}: 1
+      kims_antiques_minigame_lit{current_player.shot_kims_antiques_minigame == 0}: 1
+      lbtb_minigame_lit{current_player.shot_lbtb_minigame == 0}: 1
+      fd_punch_minigame_lit{current_player.shot_fd_punch_minigame == 0}: 1
+
+shots:
+  dance_marathon_minigame:
+    profile: minigame
+    show_tokens: {lights: l24}
+    control_events:
+      - {events: dance_marathon_minigame_unlit, state: 0}
+      - {events: dance_marathon_minigame_lit, state: 1}
+      - {events: start_dance_marathon, state: 2}
+      - {events: mode_dance_marathon_stopping, state: 3}
+  town_meeting_minigame:
+    profile: minigame
+    show_tokens: {lights: l25}
+    control_events:
+      - {events: town_meeting_minigame_unlit, state: 0}
+      - {events: town_meeting_minigame_lit, state: 1}
+      - {events: start_town_meeting, state: 2}
+      - {events: mode_town_meeting_stopping, state: 3}
+  dinner_minigame:
+    profile: minigame
+    show_tokens: {lights: l26}
+    control_events:
+      - {events: dinner_minigame_unlit, state: 0}
+      - {events: dinner_minigame_lit, state: 1}
+      - {events: start_dinner, state: 2}
+      - {events: mode_dinner_stopping, state: 3}
+  kims_antiques_minigame:
+    profile: minigame
+    show_tokens: {lights: l21}
+    control_events:
+      - {events: kims_antiques_minigame_unlit, state: 0}
+      - {events: kims_antiques_minigame_lit, state: 1}
+      - {events: start_kims_antiques, state: 2}
+      - {events: mode_kims_antiques_stopping, state: 3}
+  lbtb_minigame:
+    profile: minigame
+    show_tokens: {lights: l28}
+    control_events:
+      - {events: lbtb_minigame_unlit, state: 0}
+      - {events: lbtb_minigame_lit, state: 1}
+      - {events: start_lbtb, state: 2}
+      - {events: mode_lbtb_stopping, state: 3}
+  fd_punch_minigame:
+    profile: minigame
+    show_tokens: {lights: l27}
+    control_events:
+      - {events: fd_punch_minigame_unlit, state: 0}
+      - {events: fd_punch_minigame_lit, state: 1}
+      - {events: start_fd_punch, state: 2}
+      - {events: mode_fd_punch_stopping, state: 3}
+  jdmb_minigame:
+    profile: minigame
+    show_tokens: {lights: l23}
+    control_events:
+      - {events: mode_jd_multiball_started, state: 2}
+      - {events: mode_jd_multiball_stopped, state: 3}
+  llmb_minigame:
+    profile: minigame
+    show_tokens: {lights: l22}
+    control_events:
+      - {events: 'mode_base_stopping{current_player.shot_llmb_minigame == 1}, ball_ending{current_player.shot_llmb_minigame == 1}', state: 0}
+      - {events: logan_qualify_complete, state: 1}
+      - {events: start_ll_multiball, state: 2}
+      - {events: mode_ll_multiball_stopping, state: 3}
+
+show_player:
+  light_scoop_minigame:
+    flash_color_with_fade:
+      key: key_scoop_minigame
+      speed: 2
+      show_tokens:
+        lights: l59
+        color: a020f0
+        fade: '250'
+      sync_ms: 1000
+  unlight_scoop_minigame:
+    off: {key: key_scoop_minigame, show_tokens: {lights: l59}}
+
+timers:
+  minigame_select_delay:
+    start_value: 2
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: minigame_select_delay, action: start}
+      - {event: timer_minigame_select_delay_complete, action: reset}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  minigame_again:
+    start_value: 0
+    end_value: 1
+    direction: up
+    tick_interval: 250ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: minigame_chosen, action: restart}
+
+variable_player:
+  minigame_chosen:
+    minigame_just_chosen: {action: set_machine, int: 1}
+  timer_minigame_again_complete:
+    minigame_just_chosen: {action: set_machine, int: 0}
+  mode_minigame_started:
+    minigame_just_chosen: {action: set_machine, int: 0}

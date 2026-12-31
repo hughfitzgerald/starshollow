@@ -1,0 +1,524 @@
+#config_version=6
+# Basement: runs all the time, in and out of a game. Everything about balls and moving parts that is not a score:
+#   the relay for flippers, slings and bumpers (c_game_on), diverters and gates, drop targets, the locks, and the captive ball
+#   (how it is captured from the scoop or the drain, set free, and brought home). Coils named here are done by RulesCoil in
+#   scripts/src/game/rules.vbs. `mpf/README.md` tells how the captive ball works.
+
+mode:
+  start_events: reset_complete
+  priority: 100
+  game_mode: false
+  stop_on_ball_end: false
+
+# MPF would let go of every hold as a ball ends, and then not end the ball until those balls drain. The captive ball goes
+# home instead, so the game would wait forever: hence `reset_events` here. mode_base_stopping (ll_multiball_qualify) sends it home.
+ball_holds:
+  scoop_hold:
+    reset_events: machine_reset_phase_3
+    enable_events: enable_scoop_hold
+    disable_events: disable_scoop_hold
+    hold_devices: scoop
+    balls_to_hold: 1
+    release_all_events: tilt, scoop_eject_show_complete, scoop_safety_release, scoop_release
+  captive_ramp_kicker_hold:
+    reset_events: machine_reset_phase_3
+    enable_events: enable_captive_ramp_kicker_hold
+    disable_events: disable_captive_ramp_kicker_hold
+    hold_devices: captive_ramp_kicker
+    balls_to_hold: 1
+    release_all_events: tilt, release_captive_ramp_kicker_hold, captive_ramp_release
+  captive_upper_hold:
+    reset_events: machine_reset_phase_3
+    hold_devices: captive_ramp_upper_kicker
+    balls_to_hold: 1
+    enable_events: mode_basement_started
+    release_all_events: captive_upper_go
+
+event_player:
+  mode_basement_started: close_ramp_diverter, backglass_on, dt2_enable_keepup, bells_down, check_start_button, enable_scoop_hold
+  mode_basement_stopped: backglass_off
+  backglass_on: backglass_logo_on
+  backglass_off: backglass_logo_off
+  tilt: kill_flippers, backglass_off
+  credits_added: check_start_button
+  enabling_free_play: check_start_button
+  enabling_credit_play: check_start_button
+  player_added: check_start_button
+  game_started: check_start_button
+  ball_started: check_start_button
+  game_ended: check_start_button
+  check_start_button{(machine.credits_whole_num >= 1 or machine.free_play == 1) and (game.num_players == 0 or (game.num_players < game.max_players and current_player.ball == 1))}: start_button_available
+  check_start_button{(machine.credits_whole_num < 1 and machine.free_play == 0) or (game.num_players > 0 and (game.num_players >= game.max_players or current_player.ball > 1))}: start_button_unavailable
+  balldevice_lock1_ball_entered: ball_locked
+  balldevice_lock2_ball_entered: ball_locked
+  balldevice_lock1_ball_exiting: ball_unlocked
+  balldevice_lock2_ball_exiting: ball_unlocked
+  bonus_start: clear_multiball_locks
+  ball_ending{game.tilted == True}: clear_multiball_locks
+  timer_clear_multiball_locks_complete: multiball_locks_cleared
+  return_captive_from_drain: disable_captive_ramp_kicker_hold
+  logan_ball_captured: capture_captive_ball, disable_captive_ramp_kicker_hold
+  s_captive_ball_active{machine.captive_ball_captive == 0}: captive_ball_is_home
+  captive_ball_is_home: disable_captive_ramp_upper_kicker, captive_return_bounce
+  s_captive_ball_active{machine.captive_returning == 1}: captive_return_bounce
+  s_CaptiveRampKicker_active{machine.captive_returning == 1}: captive_return_away
+  s_CaptiveRampUpperKicker_active{machine.captive_returning == 1}: captive_return_away
+  captive_return_resume: captive_return_away
+  timer_captive_return_settle_complete: captive_return_done
+  timer_captive_return_failsafe_complete: captive_return_done
+  captive_return_done: disable_captive_ramp_upper_kicker, dt2_enable_keepup
+  mode_jd_multiball_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  mode_dance_marathon_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  mode_town_meeting_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  mode_dinner_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  mode_fd_punch_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  mode_kims_antiques_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  mode_lbtb_started{current_player.shot_logan_qualify == 2}: dt2_reset
+  ball_drain{machine.captive_ball_captive == 0 and current_player.llmb_shoot_again_active == 0}: return_captive_from_drain
+  balldevice_scoop_ball_entered{mode.base.active == False}: scoop_safety_release
+  high_score_award_display{award == "GRAND CHAMPION" and machine.free_play == 0}: second_knock|400ms
+  player_replay_awarded{value == 1}: replay_awarded
+  clear_multiball_locks: locks_clear_now
+  balldevice_lock1_ball_entered{machine.lock_clear_pending == 1}: lock_clear_retry
+  balldevice_lock1_ball_eject_failed{machine.lock_clear_pending == 1}: lock_clear_retry
+  balldevice_lock2_ball_entered{machine.lock_clear_pending == 1}: lock_clear_retry
+  balldevice_lock2_ball_eject_failed{machine.lock_clear_pending == 1}: lock_clear_retry
+  all_balls_returned{machine.llmb_captive_freed == 1}: llmb_ready|50ms
+  free_captive_ball{machine.llmb_balls_returned == 1}: llmb_ready|50ms
+  capture_captive_ball{device.ball_devices.scoop.balls > 0 and (machine.captive_ball_captive == 1 or machine.captive_drain_return_pending == 1)}: scoop_release
+  capture_captive_ball{device.ball_devices.scoop.balls > 0 and machine.captive_ball_captive == 0 and machine.captive_drain_return_pending == 0 and machine.captive_capture_pending == 0}: captive_capture_starts
+  captive_capture_starts: captive_ball_removed, scoop_release
+  capture_captive_ball{device.ball_devices.scoop.balls > 0 and machine.captive_ball_captive == 0 and machine.captive_drain_return_pending == 0 and machine.captive_capture_pending == 1 and (machine.captive_capture_on_ramp == 1 or machine.captive_kick_recent == 1)}: captive_other_ball
+  capture_captive_ball{device.ball_devices.scoop.balls > 0 and machine.captive_ball_captive == 0 and machine.captive_drain_return_pending == 0 and machine.captive_capture_pending == 1 and not (machine.captive_capture_on_ramp == 1 or machine.captive_kick_recent == 1)}: scoop_release
+  captive_other_ball: scoop_release
+  s_VUK1_inactive{machine.scoop_kick_to_play == 0 and machine.captive_capture_pending == 1}: captive_kicked_up
+  free_captive_ball{device.ball_devices.captive_ramp_kicker.balls > 0}: captive_free_starts
+  captive_free_starts: captive_ball_added, captive_ramp_release
+  balldevice_captive_ramp_kicker_ball_eject_failed{machine.captive_free_pending == 1 and machine.captive_free_tries < 3}: captive_free_again
+  balldevice_captive_ramp_kicker_ball_eject_failed{machine.captive_free_pending == 1 and machine.captive_free_tries >= 3}: captive_free_gives_up
+  captive_free_again: captive_ramp_release
+  captive_free_gives_up: captive_ball_removed, captive_ramp_release
+  ball_hold_captive_upper_hold_held_ball{device.switches.s_DT2.state == 1}: captive_upper_go
+  ball_hold_captive_upper_hold_held_ball{device.switches.s_DT2.state == 0}: captive_upper_waits
+  captive_upper_waits: captive_return_resume
+  s_DT2_active{machine.captive_upper_waiting == 1}: captive_upper_go
+  timer_captive_upper_complete: captive_upper_go
+  return_captive_from_drain{game.balls_in_play == 1 and device.switches.s_drain_company.state == 0}: drain_to_captivity
+  timer_captive_recovery_tick{machine.captive_ball_captive == 0 and device.switches.s_drain.state == 1 and device.switches.s_trough1.state == 1 and device.switches.s_trough2.state == 1 and device.switches.s_trough3.state == 1 and device.switches.s_trough4.state == 1 and device.switches.s_trough5.state == 1}: drain_to_captivity
+  match_shown: match_seen|4s
+  next_ball_pause: next_ball_go|1s
+  abandon_hold{machine.start_pressed_in_game == 1}: clear_multiball_locks, scoop_release, captive_ramp_release, abandon_game
+
+queue_relay_player:
+  ball_starting{machine.captive_returning == 1 or machine.captive_ball_captive == 0}:
+    post: waiting_for_captive_return
+    wait_for: captive_return_done
+  ball_starting{machine.ball_pause == 1}:
+    post: next_ball_pause
+    wait_for: next_ball_go
+  match_no_match:
+    post: match_shown
+    wait_for: match_seen
+  match_has_match:
+    post: match_shown
+    wait_for: match_seen
+
+show_player:
+  tilt:
+    flicker_color_off:
+      key: key_tilted_gi
+      priority: 10000
+      loops: 0
+      speed: 3
+      show_tokens:
+        lights: GI
+        color: ffdca3
+  ball_started:
+    flicker_color_off:
+      action: stop
+      key: key_tilted_gi
+      priority: 10000
+      loops: 0
+      speed: 3
+      show_tokens:
+        lights: GI
+        color: ffdca3
+  backglass_logo_on:
+    backglass_logo_on_show: {key: key_backglass_logo_on_show, priority: 1000, loops: 0}
+  backglass_logo_off:
+    backglass_logo_off_show: {key: key_backglass_logo_off_show, priority: 1000, loops: 0}
+  backglass_flash1:
+    backglass_flash1_show: {key: key_backglass_flash1_show, priority: 1000, loops: 0}
+  backglass_flash2:
+    backglass_flash2_show: {key: key_backglass_flash2_show, priority: 1000, loops: 0}
+  backglass_flash3:
+    backglass_flash3_show: {key: key_backglass_flash3_show, priority: 1000, loops: 0}
+  backglass_flash4:
+    backglass_flash4_show: {key: key_backglass_flash4_show, priority: 1000, loops: 0}
+
+timers:
+  captive_return_settle:
+    start_value: 3
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: captive_return_bounce, action: restart}
+      - {event: captive_return_away, action: stop}
+      - {event: captive_return_done, action: stop}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 500ms
+  captive_return_failsafe:
+    start_value: 12
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: waiting_for_captive_return, action: restart}
+      - {event: captive_return_done, action: stop}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  clear_multiball_locks:
+    start_value: 1
+    end_value: 0
+    direction: down
+    control_events:
+      - {event: clear_multiball_locks, action: restart}
+    restart_on_complete: false
+    start_running: false
+    tick_interval: 1000ms
+  lock_clear:
+    start_value: 0
+    end_value: 1
+    direction: up
+    tick_interval: 8000ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: clear_multiball_locks, action: restart}
+      - {event: all_balls_returned, action: stop}
+      - {event: game_started, action: stop}
+  lock_clear_retry:
+    start_value: 0
+    end_value: 1
+    direction: up
+    tick_interval: 2000ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: lock_clear_retry, action: restart}
+  captive_kick:
+    start_value: 0
+    end_value: 1
+    direction: up
+    tick_interval: 500ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: captive_kicked_up, action: restart}
+  captive_upper:
+    start_value: 0
+    end_value: 1
+    direction: up
+    tick_interval: 1000ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: captive_upper_waits, action: restart}
+      - {event: captive_upper_go, action: stop}
+  drain_gate:
+    start_value: 0
+    end_value: 1
+    direction: up
+    tick_interval: 2000ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: drain_to_captivity, action: restart}
+      - {event: s_DrainSubwayKicker_active, action: stop}
+  captive_recovery:
+    start_value: 0
+    direction: up
+    tick_interval: 300ms
+    start_running: false
+    restart_on_complete: false
+    control_events:
+      - {event: 'ball_ended{machine.captive_ball_captive == 0}', action: restart}
+      - {event: 'tilt_clear{machine.captive_ball_captive == 0}', action: restart}
+      - {event: 'game_ended{machine.captive_ball_captive == 0}', action: restart}
+      - {event: ball_started, action: stop}
+      - {event: captive_ball_is_home, action: stop}
+
+variable_player:
+  free_captive_ball:
+    captive_ball_captive: {action: set_machine, int: '0'}
+  release_captive_ramp_kicker_hold:
+    captive_returning: {action: set_machine, int: '1'}
+  captive_return_resume:
+    captive_returning: {action: set_machine, int: '1'}
+  captive_return_done:
+    captive_returning: {action: set_machine, int: '0'}
+  captive_ball_is_home:
+    captive_ball_captive: {action: set_machine, int: '1'}
+    captive_capture_pending: {action: set_machine, int: '0'}
+    captive_drain_return_pending: {action: set_machine, int: '0'}
+    captive_returning: {action: set_machine, int: '1'}
+  s_Trigger1_active:
+    plunger_has_ball: {action: set_machine, int: '1'}
+  s_Trigger1_inactive:
+    plunger_has_ball: {action: set_machine, int: '0'}
+  ball_locked:
+    num_balls_locked: {action: add_machine, int: '1'}
+  ball_unlocked:
+    num_balls_locked: {action: add_machine, int: '-1'}
+  lock_lit:
+    lock_off_pending: {action: set_machine, int: 0}
+  lock_unlit:
+    lock_off_pending: {action: set_machine, int: 1}
+  clear_multiball_locks:
+    lock_clear_pending: {action: set_machine, int: 1}
+  all_balls_returned:
+    lock_clear_pending: {action: set_machine, int: 0}
+  timer_lock_clear_complete:
+    lock_clear_pending: {action: set_machine, int: 0}
+  game_started:
+    lock_clear_pending: {action: set_machine, int: 0}
+    captive_free_pending: {action: set_machine, int: 0}
+    captive_capture_pending: {action: set_machine, int: 0}
+    captive_drain_return_pending: {action: set_machine, int: 0}
+    captive_capture_on_ramp: {action: set_machine, int: 0}
+    scoop_kick_to_play: {action: set_machine, int: 0}
+    llmb_running: {action: set_machine, int: 0}
+    num_balls_locked: {action: set_machine, int: device.ball_devices.lock1.balls + device.ball_devices.lock2.balls}
+    game_abandoned: {action: set_machine, int: 0}
+  mode_ll_multiball_started:
+    llmb_running: {action: set_machine, int: 1}
+    llmb_balls_returned: {action: set_machine, int: 0}
+    llmb_captive_freed: {action: set_machine, int: 0}
+  mode_ll_multiball_stopped:
+    llmb_running: {action: set_machine, int: 0}
+  all_balls_returned{machine.llmb_captive_freed == 0}:
+    llmb_balls_returned: {action: set_machine, int: 1}
+  free_captive_ball{machine.llmb_balls_returned == 0}:
+    llmb_captive_freed: {action: set_machine, int: 1}
+  all_balls_returned{machine.llmb_captive_freed == 1}:
+    llmb_balls_returned: {action: set_machine, int: 0}
+    llmb_captive_freed: {action: set_machine, int: 0}
+  free_captive_ball{machine.llmb_balls_returned == 1}:
+    llmb_balls_returned: {action: set_machine, int: 0}
+    llmb_captive_freed: {action: set_machine, int: 0}
+  captive_capture_starts:
+    captive_capture_pending: {action: set_machine, int: 1}
+    captive_capture_on_ramp: {action: set_machine, int: 0}
+  captive_other_ball:
+    scoop_kick_to_play: {action: set_machine, int: 1}
+  s_VUK1_inactive{machine.scoop_kick_to_play == 1}:
+    scoop_kick_to_play: {action: set_machine, int: 0}
+  s_VUK1_inactive{machine.scoop_kick_to_play == 0 and machine.captive_capture_pending == 1}:
+    captive_kick_recent: {action: set_machine, int: 1}
+  timer_captive_kick_complete:
+    captive_kick_recent: {action: set_machine, int: 0}
+  s_CaptiveRampKicker_active{machine.captive_capture_pending == 1}:
+    captive_capture_on_ramp: {action: set_machine, int: 1}
+  captive_free_starts:
+    captive_free_pending: {action: set_machine, int: 1}
+    captive_free_tries: {action: set_machine, int: 1}
+  balldevice_captive_ramp_kicker_ball_eject_success{machine.captive_free_pending == 1}:
+    captive_free_pending: {action: set_machine, int: 0}
+  captive_free_again:
+    captive_free_tries: {action: add_machine, int: 1}
+  captive_free_gives_up:
+    captive_free_pending: {action: set_machine, int: 0}
+  captive_upper_waits:
+    captive_upper_waiting: {action: set_machine, int: 1}
+  captive_upper_go:
+    captive_upper_waiting: {action: set_machine, int: 0}
+  drain_to_captivity:
+    captive_drain_return_pending: {action: set_machine, int: 1}
+  player_added:
+    last_game_players: {action: set_machine, int: num}
+  ball_ended:
+    ball_pause: {action: set_machine, int: 1}
+  game_ended:
+    ball_pause: {action: set_machine, int: 0}
+  ball_started:
+    ball_pause: {action: set_machine, int: 0}
+  abandon_hold{machine.start_pressed_in_game == 1}:
+    game_abandoned: {action: set_machine, int: 1}
+  s_start_inactive:
+    start_pressed_in_game: {action: set_machine, int: 0}
+
+coil_player:
+  ball_started:
+    c_game_on: {action: enable}
+  kill_flippers:
+    c_game_on: {action: disable}
+  ball_will_end:
+    c_game_on: {action: disable}
+  service_mode_entered:
+    c_game_on: {action: disable}
+  open_ramp_diverter:
+    c_ramp_diverter: {action: enable}
+  close_ramp_diverter:
+    c_ramp_diverter: {action: disable}
+  open_captive_diverter:
+    c_captive_diverter: {action: enable}
+  close_captive_diverter:
+    c_captive_diverter: {action: disable}
+  open_left_orbit_diverter:
+    c_left_orbit_diverter: {action: enable}
+  close_left_orbit_diverter:
+    c_left_orbit_diverter: {action: disable}
+  open_right_orbit_diverter:
+    c_right_orbit_diverter: {action: enable}
+  close_right_orbit_diverter:
+    c_right_orbit_diverter: {action: disable}
+  open_skillshot_diverter:
+    c_skillshot_diverter: {action: enable}
+  close_skillshot_diverter:
+    c_skillshot_diverter: {action: disable}
+  open_orbit_gate:
+    c_orbit_gate: {action: enable}
+  close_orbit_gate:
+    c_orbit_gate: {action: disable}
+  open_orbit_gate2:
+    c_orbit_gate2: {action: enable}
+  close_orbit_gate2:
+    c_orbit_gate2: {action: disable}
+  dt1_knockdown{device.switches.s_DT1.state == 0}:
+    c_dt1_down: {action: pulse}
+  dt2_knockdown{device.switches.s_DT2.state == 0}:
+    c_dt2_down: {action: pulse}
+  ball_started{device.switches.s_DT1.state == 1}:
+    c_dt1_up: {action: pulse}
+  mode_basement_started{device.switches.s_DT1.state == 1}:
+    c_dt1_up: {action: pulse}
+  ball_started{device.switches.s_DT2.state == 1}:
+    c_dt2_up: {action: pulse}
+  dt2_reset{device.switches.s_DT2.state == 1}:
+    c_dt2_up: {action: pulse}
+  mode_basement_started:
+    c_dt2_keep_up: {action: enable}
+  dt2_enable_keepup:
+    c_dt2_keep_up: {action: enable}
+  bells_down{device.switches.s_DT3.state == 0}:
+    c_dt3_down: {action: pulse}
+  drop3_reset{device.switches.s_DT3.state == 1}:
+    c_dt3_up: {action: pulse}
+  bells_down{device.switches.s_DT4.state == 0}:
+    c_dt4_down: {action: pulse}
+  drop4_reset{device.switches.s_DT4.state == 1}:
+    c_dt4_up: {action: pulse}
+  bells_down{device.switches.s_DT5.state == 0}:
+    c_dt5_down: {action: pulse}
+  drop5_reset{device.switches.s_DT5.state == 1}:
+    c_dt5_up: {action: pulse}
+  bells_down{device.switches.s_DT6.state == 0}:
+    c_dt6_down: {action: pulse}
+  drop6_reset{device.switches.s_DT6.state == 1}:
+    c_dt6_up: {action: pulse}
+  bells_down{device.switches.s_DT7.state == 0}:
+    c_dt7_down: {action: pulse}
+  drop7_reset{device.switches.s_DT7.state == 1}:
+    c_dt7_up: {action: pulse}
+  bells_down{device.switches.s_DT8.state == 0}:
+    c_dt8_down: {action: pulse}
+  drop8_reset{device.switches.s_DT8.state == 1}:
+    c_dt8_up: {action: pulse}
+  s_lockbar_key_active{device.switches.s_Trigger1.state == 1}:
+    c_balldevice_plunger_eject: {action: pulse}
+  replay_awarded:
+    c_knocker: {action: pulse}
+  play_match_knocker:
+    c_knocker: {action: pulse}
+  high_score_award_display{machine.free_play == 0}:
+    c_knocker: {action: pulse}
+  second_knock:
+    c_knocker: {action: pulse}
+  player_fd_punch_left_redirect{value == 1 and mode.fd_punch.active}:
+    c_drop_kicker_left: {action: enable}
+  mode_fd_punch_started{current_player.fd_punch_left_redirect == 1}:
+    c_drop_kicker_left: {action: enable}
+  player_fd_punch_left_redirect{value != 1}:
+    c_drop_kicker_left: {action: disable}
+  mode_fd_punch_stopping:
+    c_drop_kicker_left: {action: disable}
+  lock_lit:
+    c_lock1_on: {action: enable}
+    c_lock2_on: {action: disable}
+  balldevice_lock1_ball_entered{machine.lock_off_pending == 0}:
+    c_lock1_on: {action: enable}
+    c_lock2_on: {action: enable}
+  balldevice_lock2_ball_entered{machine.lock_off_pending == 0}:
+    c_lock1_on: {action: enable}
+    c_lock2_on: {action: enable}
+  lock_unlit{device.switches.s_Lock1.state == 0}:
+    c_lock1_on: {action: disable}
+  s_Lock1_inactive{machine.lock_off_pending == 1}:
+    c_lock1_on: {action: disable}
+  lock_unlit{device.switches.s_Lock2.state == 0}:
+    c_lock2_on: {action: disable}
+  s_Lock2_inactive{machine.lock_off_pending == 1}:
+    c_lock2_on: {action: disable}
+  clear_multiball_locks:
+    c_locks_to_subway: {action: enable}
+    c_subway_diverter: {action: enable}
+  all_balls_returned:
+    c_locks_to_subway: {action: disable}
+  timer_lock_clear_complete:
+    c_locks_to_subway: {action: disable}
+  game_started:
+    c_locks_to_subway: {action: disable}
+    c_scoop_up: {action: disable}
+    c_ramp_kicker_out: {action: disable}
+  balldevice_lock1_ball_entered{machine.lock_clear_pending == 1}:
+    c_subway_diverter: {action: enable}
+  balldevice_lock1_ball_eject_failed{machine.lock_clear_pending == 1}:
+    c_subway_diverter: {action: enable}
+  balldevice_lock2_ball_entered{machine.lock_clear_pending == 1}:
+    c_subway_diverter: {action: enable}
+  balldevice_lock2_ball_eject_failed{machine.lock_clear_pending == 1}:
+    c_subway_diverter: {action: enable}
+  multiball_locks_cleared:
+    c_subway_diverter: {action: disable}
+  timer_lock_clear_retry_complete:
+    c_subway_diverter: {action: disable}
+  captive_capture_starts:
+    c_scoop_up: {action: enable}
+  captive_other_ball:
+    c_scoop_up: {action: disable}
+  s_VUK1_inactive{machine.scoop_kick_to_play == 1 and machine.captive_capture_pending == 1}:
+    c_scoop_up: {action: enable}
+  captive_ball_is_home:
+    c_scoop_up: {action: disable}
+  captive_free_starts:
+    c_ramp_kicker_out: {action: enable}
+  balldevice_captive_ramp_kicker_ball_eject_success{machine.captive_free_pending == 1}:
+    c_ramp_kicker_out: {action: disable}
+  captive_free_gives_up:
+    c_ramp_kicker_out: {action: disable}
+  balldevice_captive_ramp_kicker_ejecting_ball{machine.captive_free_pending == 0}:
+    c_captive_upper_on: {action: enable}
+  s_DrainSubwayKicker_active:
+    c_captive_upper_on: {action: enable}
+    c_drain_subway_gate: {action: disable}
+  disable_captive_ramp_upper_kicker:
+    c_captive_upper_on: {action: disable}
+  captive_upper_waits:
+    c_dt2_keep_up: {action: disable}
+    c_dt2_down: {action: pulse}
+  drain_to_captivity:
+    c_drain_subway_gate: {action: enable}
+    c_drain_to_subway: {action: pulse}
+  timer_drain_gate_complete:
+    c_drain_subway_gate: {action: disable}
+  abandon_hold{machine.start_pressed_in_game == 1}:
+    c_game_on: {action: disable}
+
+sound_player:
+  player_added{num > 1}: {sfx_dinerdoor: {key: key_sfx_player_added}}
+
+widget_player:
+  player_added{num == 2}: {player_2_added: {expire: 1.5s}}
+  player_added{num == 3}: {player_3_added: {expire: 1.5s}}
+  player_added{num == 4}: {player_4_added: {expire: 1.5s}}

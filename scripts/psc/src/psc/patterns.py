@@ -17,7 +17,7 @@ from .values import quantize
 @dataclass(frozen=True)
 class Value:
     brightness: float  # 0-100
-    color: str         # 6 hex digits, or a GLF token like (color)
+    color: str         # 6 hex digits, or a MPF show token like (color)
 
 
 @dataclass(frozen=True)

@@ -18,6 +18,8 @@ Dim VolumeDial         ' Overall mechanical sound volume, 0 to 1
 Dim BallRollVolume     ' Ball rolling volume, 0 to 1
 Dim RampRollVolume     ' Ramp rolling volume, 0 to 1
 Dim StagedFlippers     ' 0 = Disabled, 1 = Enabled
+Dim GameModesEnabled   ' 0 = Disabled, 1 = Enabled. RulesOptions hands it to the rules
+GameModesEnabled = 1
 
 ' Called when options are tweaked by the player. 
 ' - 0: game has started, good time to load options and adjust accordingly
@@ -57,7 +59,7 @@ Sub Table1_OptionEvent(ByVal eventId)
 
     ' Staged Flippers
     StagedFlippers = Table1.Option("Staged Flippers", 0, 1, 1, 0, 0, Array("Disabled", "Enabled"))
-	glf_machine_vars("game_modes_enabled").Value = Table1.Option("Game Modes Enabled", 0, 1, 1, 1, 0, Array("Disabled", "Enabled"))
+	GameModesEnabled = Table1.Option("Game Modes Enabled", 0, 1, 1, 1, 0, Array("Disabled", "Enabled"))
 
 	' Side rails. Hide them on a real cabinet, which has physical rails.
 	' PinCab_Rails is a plain primitive (not in the VLM bake), so this is all it takes.
@@ -67,26 +69,14 @@ Sub Table1_OptionEvent(ByVal eventId)
 	' straight cut, for players who find the motion distracting. See ZDTX.
 	DmdTx_Enabled = (Table1.Option("DMD Transitions", 0, 1, 1, 1, 0, Array("Off", "On")) = 1)
 
-	' Score log: every award, bonus line and mystery pick to its own file in
-	' score_logs\, for balancing. Off in releases; every other build turns it
-	' on in its ini (table-options.js). See _score_log.vbs.
-	ScoreLog_SetEnabled (Table1.Option("Score Log", 0, 1, 1, 0, 0, Array("Off", "On")) = 1)
 
 
-	' GLF's own options: Debug Log, Debug Log Level, Backbox Control
-	' Protocol, Virtual Segment DMD, production mode. You will use the
-	' first two constantly.
-	Glf_Options(eventId)
-
-	' Glf_Options tears bcpController down every time it runs, so the
-	' local FlexDMD controller has to be put back afterwards. No-op when
-	' the BCP option is On - then GLF connects to Godot instead. See ZFBC.
-	FlexBcp_Attach()
+	' The options that belong to the rules: balls per game, tilt, free play
+	RulesOptions
+	FlexDmd_Attach()
 
 	' Rebuild the VR room when options change
 	InitVR()
 
 	If eventId = 3 And dspTriggered Then dspTriggered = False : DisableStaticPreRendering = False : End If
 End Sub
-
-

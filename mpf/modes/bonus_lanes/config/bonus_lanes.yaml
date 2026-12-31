@@ -1,0 +1,98 @@
+#config_version=6
+# Bonus lanes: the three top lanes. Completing them raises the bonus multiplier; the flippers rotate them.
+
+mode:
+  start_events: mode_base_started
+  stop_events: mode_base_stopping
+  priority: 210
+
+event_player:
+  s_sw7_active{current_player.shot_bonus_lane_7 == 0}: bonus_lane_sfx
+  s_sw7_active{current_player.shot_bonus_lane_7 == 1}: bonus_lane_already_lit_sfx
+  s_sw8_active{current_player.shot_bonus_lane_8 == 0}: bonus_lane_sfx
+  s_sw8_active{current_player.shot_bonus_lane_8 == 1}: bonus_lane_already_lit_sfx
+  s_sw9_active{current_player.shot_bonus_lane_9 == 0}: bonus_lane_sfx
+  s_sw9_active{current_player.shot_bonus_lane_9 == 1}: bonus_lane_already_lit_sfx
+
+shot_groups:
+  qualify_multiplier_group:
+    shots: bonus_lane_7,bonus_lane_8,bonus_lane_9
+    restart_events: qualify_multiplier_group_on_complete
+    rotate_left_events: s_right_flipper_active
+    rotate_right_events: s_left_flipper_active
+
+shots:
+  bonus_lane_7:
+    switch: s_sw7
+    profile: qualify_multiplier
+    show_tokens: {lights: l7}
+  bonus_lane_8:
+    switch: s_sw8
+    profile: qualify_multiplier
+    show_tokens: {lights: l8}
+  bonus_lane_9:
+    switch: s_sw9
+    profile: qualify_multiplier
+    show_tokens: {lights: l9}
+  2x:
+    profile: qualify_multiplier
+    show_tokens: {lights: l31}
+    control_events:
+      - {events: 2x_qualified, state: 1}
+  3x:
+    profile: qualify_multiplier
+    show_tokens: {lights: l32}
+    control_events:
+      - {events: 3x_qualified, state: 1}
+  4x:
+    profile: qualify_multiplier
+    show_tokens: {lights: l33}
+    control_events:
+      - {events: 4x_qualified, state: 1}
+  5x:
+    profile: qualify_multiplier
+    show_tokens: {lights: l34}
+    control_events:
+      - {events: 5x_qualified, state: 1}
+
+state_machines:
+  bonus_multiplier_states:
+    starting_state: 1x
+    persist_state: true
+    states:
+      1x:
+        label: 1x
+      2x:
+        label: 2x
+      3x:
+        label: 3x
+      4x:
+        label: 4x
+      5x:
+        label: 5x
+    transitions:
+      - source: 1x
+        target: 2x
+        events:
+          - qualify_multiplier_group_on_complete
+        events_when_transitioning: 2x_qualified
+      - source: 2x
+        target: 3x
+        events:
+          - qualify_multiplier_group_on_complete
+        events_when_transitioning: 3x_qualified
+      - source: 3x
+        target: 4x
+        events:
+          - qualify_multiplier_group_on_complete
+        events_when_transitioning: 4x_qualified
+      - source: 4x
+        target: 5x
+        events:
+          - qualify_multiplier_group_on_complete
+        events_when_transitioning: bonus_multiplier_maxed, 5x_qualified
+
+sound_player:
+  bonus_lane_sfx: {sfx_bonuslane: {key: key_sfx_bonuslane}}
+  qualify_multiplier_group_on_complete: {sfx_bonuslanecomplete: {key: key_sfx_bonuslanecomplete}}
+  bonus_lane_already_lit_sfx: {sfx_lowdouble: {key: key_sfx_lowdouble}}

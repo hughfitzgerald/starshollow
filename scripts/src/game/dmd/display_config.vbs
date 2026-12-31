@@ -3,22 +3,12 @@
 '*******************************************
 '
 ' Everything the DMD can show, in one place. The name you give an entry
-' here is the name you use from mode config:
+' here is the name you use in a mode's file in mpf/:
 '
-'     With .SlidePlayer()
-'         With .EventName("mode_base_started")
-'             .Slide = "score"
-'         End With
-'     End With
-'
-'     With .WidgetPlayer()
-'         With .EventName("ball_save_new_ball_saving_ball")
-'             .Widget = "ball_save"
-'             .Expire = 2
-'         End With
-'     End With
-'
-' ...and from a show step (.Slides("jackpot") / .Widgets("ball_save")).
+'     slide_player:
+'       mode_base_started: {score: {action: play}}
+'     widget_player:
+'       ball_save_new_ball_saving_ball: {ball_save: {expire: 2s}}
 '
 ' SLIDE vs WIDGET is about how a mode reaches the entry, not about what
 ' gets drawn:
@@ -71,7 +61,7 @@
 '       With CreateDmdWidget("ball_save") : .Text = "BALL SAVED" : End With
 '
 '   Text can pull live values out of the event that played it, using the
-'   same (token) syntax GLF shows use for (lights) and (color). A token
+'   same (token) syntax MPF's shows use for (lights) and (color). A token
 '   with nothing behind it resolves to an empty string:
 '       .Text = "(ticks_remaining) SEC"
 '
