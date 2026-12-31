@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { projectRoot, packDir, game, die, run, gitBuildId, copyPack, packageBuild } = require('./project');
+const { projectRoot, packDir, game, die, run, gitBuildId, stampBuild, copyPack, packageBuild } = require('./project');
 const { buildIni } = require('./table-options');
 
 const stageDir = path.join(projectRoot, 'build', 'dev');
@@ -17,15 +17,10 @@ function main() {
 
     // Concat the dev-mode script into table/script.vbs (no cached functions, glf_production_mode stays False)
     run('npx', ['grunt', 'concat:vpx', 'linemap:vpx'], { cwd: __dirname });
-    let script = fs.readFileSync(path.join(packDir, 'script.vbs'), 'utf8');
-
-    // Stamp the build id into the score log (see _score_log.vbs), so a log says which build wrote it
-    const buildStamp = /^Const ScoreLog_Build = "local"\r?$/m;
-    if (!buildStamp.test(script)) die('Could not find the ScoreLog_Build line to stamp in script.vbs');
-    script = script.replace(buildStamp, `Const ScoreLog_Build = "${build}"`);
+    const script = stampBuild(fs.readFileSync(path.join(packDir, 'script.vbs'), 'utf8'), build);
 
     // Release overrides (release_ini_overrides.txt) plus glf debug logging at Debug
-    // level and the score log, which only dev builds turn on. See table-options.js.
+    // level and the score log, which only dev and VLM builds turn on. See table-options.js.
     const ini = buildIni({ extra: { 'Glf Debug Log': 1, 'Glf Debug Log Level': 1, 'Score Log': 1 } });
     if (ini.errors.length) die(ini.errors.join('\nerror: '));
 
