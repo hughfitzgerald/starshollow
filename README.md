@@ -29,9 +29,9 @@ Built by Stephen Jones (aka [hughfitzgerald/bass2496](mailto:immobilesteelrims@g
 
 Playing or editing the table needs VPX 10.9.
 
-**Builds.** `npm run build-dev` and `npm run build-vlm` make a zip in `build/` with the table as a `.vpz`, which is the pack folder zipped. `build-dev` is the plain table, `build-vlm` the one with baked lighting. CI does the same as `build-dev` on every push to `main` and every pull request, after checking the pack (`npm run validate-pack`).
+**Builds.** `npm run build-dev` and `npm run build-vlm` make a zip in `build/` with the table as a `.vpz`, which is the pack folder zipped. `build-dev` is the plain table, `build-vlm` the one with baked lighting. CI builds the table with baked lighting too, on every push to `main` and every pull request, after checking the pack (`npm run validate-pack`).
 
-CI builds run GLF in production mode, which needs an up-to-date `cached-functions.vbs`. Playing the table with `npm run play` rewrites it, so commit it whenever it changes. CI fails if conditions are missing from it.
+CI builds that aren't releases turn on GLF's debug log and the score log, like the local builds. All CI builds, releases included, run GLF in production mode, which needs an up-to-date `cached-functions.vbs`. Playing the table with `npm run play` rewrites it, so commit it whenever it changes. CI fails if conditions are missing from it.
 
 Builds are named by commit count and commit: `starshollow-dev-…`, `starshollow-vlm-…` and `starshollow-ci-1207-6fb83284`. Releases are named by their tag.
 

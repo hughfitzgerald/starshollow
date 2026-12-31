@@ -14,7 +14,8 @@
 // Usage:
 //   node table-options.js --check               scan and validate only
 //   node table-options.js --out <file.ini>      also write the release ini (only if there are overrides)
-// From build-dev.js: require('./table-options').buildIni({ extra: {...} })
+//   node table-options.js --logging --out ...   with LOGGING on: CI builds that aren't releases
+// From build-dev.js and build-vlm.js: require('./table-options').buildIni({ extra: LOGGING })
 
 const fs = require('fs');
 const path = require('path');
@@ -22,6 +23,9 @@ const path = require('path');
 const projectRoot = path.join(__dirname, '..');
 const srcRoot = path.join(__dirname, 'src');
 const overridesFile = path.join(projectRoot, 'release_ini_overrides.txt');
+
+// Turned on in every build except a release: glf's debug log at Debug level, and the score log
+const LOGGING = { 'Glf Debug Log': 1, 'Glf Debug Log Level': 1, 'Score Log': 1 };
 
 // VPX stores an option under its display name with every character other than
 // a letter, digit or underscore replaced by '_':
@@ -162,17 +166,17 @@ function buildIni({ extra = {} } = {}) {
     return { text, errors, options };
 }
 
-module.exports = { vpxKey, scanOptions, readOverrides, buildIni };
+module.exports = { LOGGING, vpxKey, scanOptions, readOverrides, buildIni };
 
 if (require.main === module) {
     const outIdx = process.argv.indexOf('--out');
     const out = outIdx > 0 ? process.argv[outIdx + 1] : null;
-    const { text, errors, options } = buildIni();
+    const { text, errors, options } = buildIni({ extra: process.argv.includes('--logging') ? LOGGING : {} });
     if (errors.length) {
         for (const e of errors) console.error(`error: ${e}`);
         process.exit(1);
     }
-    console.log(`${options.size} table options found, ${text ? 'overrides present' : 'no overrides'}`);
+    console.log(`${options.size} table options found, ${text ? 'ini values present' : 'no overrides'}`);
     if (out) {
         if (text) {
             fs.writeFileSync(out, text);

@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
 const { projectRoot, game, die, run, gitBuildId, stampBuild, copyPack, packageBuild } = require('./project');
-const { buildIni } = require('./table-options');
+const { LOGGING, buildIni } = require('./table-options');
 
 const stageDir = path.join(projectRoot, 'build', 'vlm-release');
 
@@ -19,7 +19,7 @@ function main() {
 
     const build = `vlm-${gitBuildId()}`;
     const name = `${game}-${build}`;
-    const ini = buildIni({ extra: { 'Glf Debug Log': 1, 'Glf Debug Log Level': 1, 'Score Log': 1 } });
+    const ini = buildIni({ extra: LOGGING });
     if (ini.errors.length) die(ini.errors.join('\nerror: '));
 
     // Stage a copy of the assembled pack with the script in LF, like the repo (even when built on Windows)

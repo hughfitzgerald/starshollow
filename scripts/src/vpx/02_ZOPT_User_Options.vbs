@@ -68,8 +68,8 @@ Sub Table1_OptionEvent(ByVal eventId)
 	DmdTx_Enabled = (Table1.Option("DMD Transitions", 0, 1, 1, 1, 0, Array("Off", "On")) = 1)
 
 	' Score log: every award, bonus line and mystery pick to its own file in
-	' score_logs\, for balancing. Off for players; dev and VLM builds turn it
-	' on in their ini (build-dev.js, build-vlm.js). See _score_log.vbs.
+	' score_logs\, for balancing. Off in releases; every other build turns it
+	' on in its ini (table-options.js). See _score_log.vbs.
 	ScoreLog_SetEnabled (Table1.Option("Score Log", 0, 1, 1, 0, 0, Array("Off", "On")) = 1)
 
 
