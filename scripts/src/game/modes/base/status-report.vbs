@@ -5,7 +5,7 @@ Sub CreateStatusReportMode()
 
         With .EventPlayer()
             .Add "status_report_bonus_status_highlighted", Array("show_bonus_status_slide:{bonus_multiplier:current_player.bonus_x,bonus_total:" & EobBonusExpr() & "}")
-            .Add "status_report_captive_ball_shots_highlighted", Array("show_captive_ball_shots_slide:{shots_remaining:2}")
+            .Add "status_report_captive_ball_shots_highlighted", Array("show_captive_ball_shots_slide:{shots_remaining:3 - current_player.shot_logan_qualify}")
             .Add "status_report_sookie_status_highlighted", Array("show_sookie_status_slide:{level:current_player.sookie_level,to_advance:" & sookie.Count & " - device.counters.sookie_hit_events.value}")
             .Add "status_report_kirk_status_highlighted", Array("show_kirk_status_slide:{level:current_player.kirk_level,to_advance:" & kirk.Count & " - device.counters.kirk_hit_events.value}")
             .Add "status_report_lane_status_highlighted", Array("show_lane_status_slide:{level:current_player.lane_level,to_advance:" & lane.Count & " - device.counters.lane_hit_events.value}")

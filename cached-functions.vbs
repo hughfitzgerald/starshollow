@@ -2583,39 +2583,47 @@ End Function
 Function Glf_502(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "text", "LOCK-AWAY LOGAN"
-	kwargs.Add "instructions", "HIT BUMPERS TO BASH LOGAN"
+	kwargs.Add "bonus_multiplier", GetPlayerState("bonus_x")
+	kwargs.Add "bonus_total", GetPlayerState("bonus_x") * 1000 * GetPlayerState("total_switches_hit") + 2000 * GetPlayerState("bumper_count") + 5000 * GetPlayerState("diner_count") + 7500 * GetPlayerState("grandparents_count") + 1000 * GetPlayerState("spinner_count") + GetPlayerState("bonus_x") * 1000 * GetPlayerState("bonus_held_total") + 1 * GetPlayerState("mode_dance_marathon_score") + 1 * GetPlayerState("mode_town_meeting_score") + 1 * GetPlayerState("mode_lbtb_score") + 1 * GetPlayerState("mode_kims_antiques_score") + 1 * GetPlayerState("mode_dinner_score") + 1 * GetPlayerState("mode_fd_punch_score")
 	Set Glf_502 = kwargs
 	If Err Then Glf_502 = Null
 End Function
 Function Glf_503(args)
 	On Error Resume Next
-	    Glf_503 = GetPlayerState("kirk_super_bumpers") = 0
-	If Err Then Glf_503 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "shots_remaining", 3 - GetPlayerState("shot_logan_qualify")
+	Set Glf_503 = kwargs
+	If Err Then Glf_503 = Null
 End Function
 Function Glf_504(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "level", GetPlayerState("sookie_level")
+	kwargs.Add "to_advance", 50 - glf_counters("sookie_hit_events").GetValue("value")
 	Set Glf_504 = kwargs
 	If Err Then Glf_504 = Null
 End Function
 Function Glf_505(args)
 	On Error Resume Next
-	    Glf_505 = GetPlayerState("kirk_super_bumpers") = 1
-	If Err Then Glf_505 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "level", GetPlayerState("kirk_level")
+	kwargs.Add "to_advance", 10 - glf_counters("kirk_hit_events").GetValue("value")
+	Set Glf_505 = kwargs
+	If Err Then Glf_505 = Null
 End Function
 Function Glf_506(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "level", GetPlayerState("lane_level")
+	kwargs.Add "to_advance", 10 - glf_counters("lane_hit_events").GetValue("value")
 	Set Glf_506 = kwargs
 	If Err Then Glf_506 = Null
 End Function
 Function Glf_507(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "level", GetPlayerState("paris_level")
+	kwargs.Add "to_advance", 5 - glf_counters("paris_hit_events").GetValue("value")
 	Set Glf_507 = kwargs
 	If Err Then Glf_507 = Null
 End Function
@@ -2623,136 +2631,133 @@ Function Glf_508(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
 	kwargs.Add "text", "LOCK-AWAY LOGAN"
-	kwargs.Add "instructions", "LOCK-AWAY LOGAN IN THE SCOOP"
+	kwargs.Add "instructions", "HIT BUMPERS TO BASH LOGAN"
 	Set Glf_508 = kwargs
 	If Err Then Glf_508 = Null
 End Function
 Function Glf_509(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_509 = kwargs
-	If Err Then Glf_509 = Null
+	    Glf_509 = GetPlayerState("kirk_super_bumpers") = 0
+	If Err Then Glf_509 = False
 End Function
 Function Glf_510(args)
 	On Error Resume Next
-	    Glf_510 = GetPlayerState("shot_win_logan_light")=0
-	If Err Then Glf_510 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_510 = kwargs
+	If Err Then Glf_510 = Null
 End Function
 Function Glf_511(args)
 	On Error Resume Next
-	    Glf_511 = GetPlayerState("shot_win_logan_light")=0
+	    Glf_511 = GetPlayerState("kirk_super_bumpers") = 1
 	If Err Then Glf_511 = False
 End Function
 Function Glf_512(args)
 	On Error Resume Next
-	    Glf_512 = GetPlayerState("shot_win_logan_light")=0
-	If Err Then Glf_512 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_512 = kwargs
+	If Err Then Glf_512 = Null
 End Function
 Function Glf_513(args)
 	On Error Resume Next
-	    Glf_513 = GetPlayerState("shot_win_logan_light")=0 and GetPlayerState("shot_mystery_ready")<>1
-	If Err Then Glf_513 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_513 = kwargs
+	If Err Then Glf_513 = Null
 End Function
 Function Glf_514(args)
 	On Error Resume Next
-	    Glf_514 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_ball_captive").GetValue()=0 and glf_machine_vars("captive_capture_pending").GetValue()=0 and glf_machine_vars("captive_drain_return_pending").GetValue()=0
-	If Err Then Glf_514 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "text", "LOCK-AWAY LOGAN"
+	kwargs.Add "instructions", "LOCK-AWAY LOGAN IN THE SCOOP"
+	Set Glf_514 = kwargs
+	If Err Then Glf_514 = Null
 End Function
 Function Glf_515(args)
 	On Error Resume Next
-	    Glf_515 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_ball_captive").GetValue()=0 and glf_machine_vars("captive_drain_return_pending").GetValue()=1 and GetPlayerState("shot_mystery_ready")<>1
-	If Err Then Glf_515 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_515 = kwargs
+	If Err Then Glf_515 = Null
 End Function
 Function Glf_516(args)
 	On Error Resume Next
-	    Glf_516 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_ball_captive").GetValue()=1 and GetPlayerState("shot_mystery_ready")<>1
+	    Glf_516 = GetPlayerState("shot_win_logan_light")=0
 	If Err Then Glf_516 = False
 End Function
 Function Glf_517(args)
 	On Error Resume Next
-	    Glf_517 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_capture_pending").GetValue()=1
+	    Glf_517 = GetPlayerState("shot_win_logan_light")=0
 	If Err Then Glf_517 = False
 End Function
 Function Glf_518(args)
-	Glf_518 = 25
+	On Error Resume Next
+	    Glf_518 = GetPlayerState("shot_win_logan_light")=0
+	If Err Then Glf_518 = False
 End Function
 Function Glf_519(args)
 	On Error Resume Next
-	    Glf_519 = GetPlayerState("llmb_won") = 0
+	    Glf_519 = GetPlayerState("shot_win_logan_light")=0 and GetPlayerState("shot_mystery_ready")<>1
 	If Err Then Glf_519 = False
 End Function
 Function Glf_520(args)
 	On Error Resume Next
-	    Glf_520 = GetPlayerState("llmb_won") = 1
+	    Glf_520 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_ball_captive").GetValue()=0 and glf_machine_vars("captive_capture_pending").GetValue()=0 and glf_machine_vars("captive_drain_return_pending").GetValue()=0
 	If Err Then Glf_520 = False
 End Function
 Function Glf_521(args)
-	Glf_521 = GetPlayerState("mode_llmb_score")
+	On Error Resume Next
+	    Glf_521 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_ball_captive").GetValue()=0 and glf_machine_vars("captive_drain_return_pending").GetValue()=1 and GetPlayerState("shot_mystery_ready")<>1
+	If Err Then Glf_521 = False
 End Function
 Function Glf_522(args)
-	Glf_522 = 7500000
+	On Error Resume Next
+	    Glf_522 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_ball_captive").GetValue()=1 and GetPlayerState("shot_mystery_ready")<>1
+	If Err Then Glf_522 = False
 End Function
 Function Glf_523(args)
-	Glf_523 = 50000
+	On Error Resume Next
+	    Glf_523 = GetPlayerState("shot_win_logan_light")=1 and glf_machine_vars("captive_capture_pending").GetValue()=1
+	If Err Then Glf_523 = False
 End Function
 Function Glf_524(args)
-	Glf_524 = 150000
+	Glf_524 = 25
 End Function
 Function Glf_525(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "text", "JESS VS. DEAN" & Chr(58) & " TO THE DEATH"
-	kwargs.Add "instructions", "SHOOT RAMPS TO SCORE"
-	Set Glf_525 = kwargs
-	If Err Then Glf_525 = Null
+	    Glf_525 = GetPlayerState("llmb_won") = 0
+	If Err Then Glf_525 = False
 End Function
 Function Glf_526(args)
 	On Error Resume Next
-	    Glf_526 = GetPlayerState("jdmb_intro")=1
+	    Glf_526 = GetPlayerState("llmb_won") = 1
 	If Err Then Glf_526 = False
 End Function
 Function Glf_527(args)
-	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_527 = kwargs
-	If Err Then Glf_527 = Null
+	Glf_527 = GetPlayerState("mode_llmb_score")
 End Function
 Function Glf_528(args)
-	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 1
-	Set Glf_528 = kwargs
-	If Err Then Glf_528 = Null
+	Glf_528 = 7500000
 End Function
 Function Glf_529(args)
-	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_529 = kwargs
-	If Err Then Glf_529 = Null
+	Glf_529 = 50000
 End Function
 Function Glf_530(args)
-	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 1
-	Set Glf_530 = kwargs
-	If Err Then Glf_530 = Null
+	Glf_530 = 150000
 End Function
 Function Glf_531(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "text", "JESS VS. DEAN" & Chr(58) & " TO THE DEATH"
+	kwargs.Add "instructions", "SHOOT RAMPS TO SCORE"
 	Set Glf_531 = kwargs
 	If Err Then Glf_531 = Null
 End Function
 Function Glf_532(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 2
-	Set Glf_532 = kwargs
-	If Err Then Glf_532 = Null
+	    Glf_532 = GetPlayerState("jdmb_intro")=1
+	If Err Then Glf_532 = False
 End Function
 Function Glf_533(args)
 	On Error Resume Next
@@ -2764,7 +2769,7 @@ End Function
 Function Glf_534(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 2
+	kwargs.Add "light", 1
 	Set Glf_534 = kwargs
 	If Err Then Glf_534 = Null
 End Function
@@ -2778,7 +2783,7 @@ End Function
 Function Glf_536(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 3
+	kwargs.Add "light", 1
 	Set Glf_536 = kwargs
 	If Err Then Glf_536 = Null
 End Function
@@ -2792,7 +2797,7 @@ End Function
 Function Glf_538(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 3
+	kwargs.Add "light", 2
 	Set Glf_538 = kwargs
 	If Err Then Glf_538 = Null
 End Function
@@ -2806,21 +2811,21 @@ End Function
 Function Glf_540(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "light", 2
 	Set Glf_540 = kwargs
 	If Err Then Glf_540 = Null
 End Function
 Function Glf_541(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 4
+	kwargs.Add "src", glf_lastPinEvent
 	Set Glf_541 = kwargs
 	If Err Then Glf_541 = Null
 End Function
 Function Glf_542(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "light", 3
 	Set Glf_542 = kwargs
 	If Err Then Glf_542 = Null
 End Function
@@ -2834,156 +2839,157 @@ End Function
 Function Glf_544(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "light", 4
+	kwargs.Add "light", 3
 	Set Glf_544 = kwargs
 	If Err Then Glf_544 = Null
 End Function
 Function Glf_545(args)
 	On Error Resume Next
-	    Glf_545 = GetPlayerState("jdmb_intro")=1
-	If Err Then Glf_545 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_545 = kwargs
+	If Err Then Glf_545 = Null
 End Function
 Function Glf_546(args)
 	On Error Resume Next
-	    Glf_546 = GetPlayerState("shot_mystery_ready")<>1 and GetPlayerState("jdmb_intro")=0
-	If Err Then Glf_546 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_546 = kwargs
+	If Err Then Glf_546 = Null
 End Function
 Function Glf_547(args)
 	On Error Resume Next
-	    Glf_547 = GetPlayerState("jd_winner") = 1
-	If Err Then Glf_547 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "light", 4
+	Set Glf_547 = kwargs
+	If Err Then Glf_547 = Null
 End Function
 Function Glf_548(args)
 	On Error Resume Next
-	    Glf_548 = GetPlayerState("jd_winner") = 2
-	If Err Then Glf_548 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_548 = kwargs
+	If Err Then Glf_548 = Null
 End Function
 Function Glf_549(args)
 	On Error Resume Next
-	    Glf_549 = GetPlayerState("jd_winner") = 0
-	If Err Then Glf_549 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_549 = kwargs
+	If Err Then Glf_549 = Null
 End Function
 Function Glf_550(args)
-	Glf_550 = GetPlayerState("mode_jdmb_score")
+	On Error Resume Next
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "light", 4
+	Set Glf_550 = kwargs
+	If Err Then Glf_550 = Null
 End Function
 Function Glf_551(args)
-	Glf_551 = 4000000
+	On Error Resume Next
+	    Glf_551 = GetPlayerState("jdmb_intro")=1
+	If Err Then Glf_551 = False
 End Function
 Function Glf_552(args)
 	On Error Resume Next
-	    Glf_552 = glf_dispatch_current_kwargs("light") = 0
+	    Glf_552 = GetPlayerState("shot_mystery_ready")<>1 and GetPlayerState("jdmb_intro")=0
 	If Err Then Glf_552 = False
 End Function
 Function Glf_553(args)
 	On Error Resume Next
-	    Glf_553 = glf_dispatch_current_kwargs("light") = 1
+	    Glf_553 = GetPlayerState("jd_winner") = 1
 	If Err Then Glf_553 = False
 End Function
 Function Glf_554(args)
 	On Error Resume Next
-	    Glf_554 = glf_dispatch_current_kwargs("light") = 2
+	    Glf_554 = GetPlayerState("jd_winner") = 2
 	If Err Then Glf_554 = False
 End Function
 Function Glf_555(args)
 	On Error Resume Next
-	    Glf_555 = glf_dispatch_current_kwargs("light") = 3
+	    Glf_555 = GetPlayerState("jd_winner") = 0
 	If Err Then Glf_555 = False
 End Function
 Function Glf_556(args)
-	On Error Resume Next
-	    Glf_556 = glf_dispatch_current_kwargs("light") = 4
-	If Err Then Glf_556 = False
+	Glf_556 = GetPlayerState("mode_jdmb_score")
 End Function
 Function Glf_557(args)
-	On Error Resume Next
-	    Glf_557 = glf_dispatch_current_kwargs("light") = 0
-	If Err Then Glf_557 = False
+	Glf_557 = 4000000
 End Function
 Function Glf_558(args)
 	On Error Resume Next
-	    Glf_558 = glf_dispatch_current_kwargs("light") = 1
+	    Glf_558 = glf_dispatch_current_kwargs("light") = 0
 	If Err Then Glf_558 = False
 End Function
 Function Glf_559(args)
 	On Error Resume Next
-	    Glf_559 = glf_dispatch_current_kwargs("light") = 2
+	    Glf_559 = glf_dispatch_current_kwargs("light") = 1
 	If Err Then Glf_559 = False
 End Function
 Function Glf_560(args)
 	On Error Resume Next
-	    Glf_560 = glf_dispatch_current_kwargs("light") = 3
+	    Glf_560 = glf_dispatch_current_kwargs("light") = 2
 	If Err Then Glf_560 = False
 End Function
 Function Glf_561(args)
 	On Error Resume Next
-	    Glf_561 = glf_dispatch_current_kwargs("light") = 4
+	    Glf_561 = glf_dispatch_current_kwargs("light") = 3
 	If Err Then Glf_561 = False
 End Function
 Function Glf_562(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "points", 500000
-	Set Glf_562 = kwargs
-	If Err Then Glf_562 = Null
+	    Glf_562 = glf_dispatch_current_kwargs("light") = 4
+	If Err Then Glf_562 = False
 End Function
 Function Glf_563(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_563 = kwargs
-	If Err Then Glf_563 = Null
+	    Glf_563 = glf_dispatch_current_kwargs("light") = 0
+	If Err Then Glf_563 = False
 End Function
 Function Glf_564(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_564 = kwargs
-	If Err Then Glf_564 = Null
+	    Glf_564 = glf_dispatch_current_kwargs("light") = 1
+	If Err Then Glf_564 = False
 End Function
 Function Glf_565(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_565 = kwargs
-	If Err Then Glf_565 = Null
+	    Glf_565 = glf_dispatch_current_kwargs("light") = 2
+	If Err Then Glf_565 = False
 End Function
 Function Glf_566(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_566 = kwargs
-	If Err Then Glf_566 = Null
+	    Glf_566 = glf_dispatch_current_kwargs("light") = 3
+	If Err Then Glf_566 = False
 End Function
 Function Glf_567(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_567 = kwargs
-	If Err Then Glf_567 = Null
+	    Glf_567 = glf_dispatch_current_kwargs("light") = 4
+	If Err Then Glf_567 = False
 End Function
 Function Glf_568(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
+	kwargs.Add "points", 500000
 	Set Glf_568 = kwargs
 	If Err Then Glf_568 = Null
 End Function
 Function Glf_569(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "points", 500000 + glf_timers("hurryup").GetValue("ticks") * 7500
+	kwargs.Add "src", glf_lastPinEvent
 	Set Glf_569 = kwargs
 	If Err Then Glf_569 = Null
 End Function
 Function Glf_570(args)
 	On Error Resume Next
-	    Glf_570 = glf_timers("hurryup").GetValue("ticks") <> 0
-	If Err Then Glf_570 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_570 = kwargs
+	If Err Then Glf_570 = Null
 End Function
 Function Glf_571(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "points", 500000 + glf_timers("hurryup").GetValue("ticks") * 7500
 	kwargs.Add "src", glf_lastPinEvent
 	Set Glf_571 = kwargs
 	If Err Then Glf_571 = Null
@@ -2991,281 +2997,322 @@ End Function
 Function Glf_572(args)
 	On Error Resume Next
 		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "points", 500000 + glf_timers("hurryup").GetValue("ticks") * 7500
+	kwargs.Add "src", glf_lastPinEvent
 	Set Glf_572 = kwargs
 	If Err Then Glf_572 = Null
 End Function
 Function Glf_573(args)
 	On Error Resume Next
-	    Glf_573 = glf_modes("skillshots").GetValue("active")=False
-	If Err Then Glf_573 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_573 = kwargs
+	If Err Then Glf_573 = Null
 End Function
 Function Glf_574(args)
 	On Error Resume Next
-	    Glf_574 = GetPlayerState("shot_mystery_ready")=0 and glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0
-	If Err Then Glf_574 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_574 = kwargs
+	If Err Then Glf_574 = Null
 End Function
 Function Glf_575(args)
 	On Error Resume Next
-	    Glf_575 = GetPlayerState("shot_mystery_ready")=1 and (glf_modes("ll_multiball").GetValue("active")=False or GetPlayerState("shot_win_logan_light")<>1) and (glf_modes("jd_multiball").GetValue("active")=False or GetPlayerState("jdmb_intro")=0)
-	If Err Then Glf_575 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "points", 500000 + glf_timers("hurryup").GetValue("ticks") * 7500
+	Set Glf_575 = kwargs
+	If Err Then Glf_575 = Null
 End Function
 Function Glf_576(args)
 	On Error Resume Next
-	    Glf_576 = devices.timers.mystery_show.ticks = 1
+	    Glf_576 = glf_timers("hurryup").GetValue("ticks") <> 0
 	If Err Then Glf_576 = False
 End Function
 Function Glf_577(args)
 	On Error Resume Next
-	    Glf_577 = glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0
-	If Err Then Glf_577 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "points", 500000 + glf_timers("hurryup").GetValue("ticks") * 7500
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_577 = kwargs
+	If Err Then Glf_577 = Null
 End Function
 Function Glf_578(args)
 	On Error Resume Next
-	    Glf_578 = (glf_modes("jd_multiball").GetValue("active")=True and GetPlayerState("jdmb_intro")=0) or glf_machine_vars("llmb_running").GetValue()=1
-	If Err Then Glf_578 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "points", 500000 + glf_timers("hurryup").GetValue("ticks") * 7500
+	Set Glf_578 = kwargs
+	If Err Then Glf_578 = Null
 End Function
 Function Glf_579(args)
 	On Error Resume Next
-	    Glf_579 = GetPlayerState("mystery_award") = 0
+	    Glf_579 = glf_modes("skillshots").GetValue("active")=False
 	If Err Then Glf_579 = False
 End Function
 Function Glf_580(args)
 	On Error Resume Next
-	    Glf_580 = GetPlayerState("mystery_award") = 1
+	    Glf_580 = GetPlayerState("shot_mystery_ready")=0 and glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0
 	If Err Then Glf_580 = False
 End Function
 Function Glf_581(args)
 	On Error Resume Next
-	    Glf_581 = GetPlayerState("mystery_award") = 2
+	    Glf_581 = GetPlayerState("shot_mystery_ready")=1 and (glf_modes("ll_multiball").GetValue("active")=False or GetPlayerState("shot_win_logan_light")<>1) and (glf_modes("jd_multiball").GetValue("active")=False or GetPlayerState("jdmb_intro")=0)
 	If Err Then Glf_581 = False
 End Function
 Function Glf_582(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_582 = kwargs
-	If Err Then Glf_582 = Null
+	    Glf_582 = devices.timers.mystery_show.ticks = 1
+	If Err Then Glf_582 = False
 End Function
 Function Glf_583(args)
 	On Error Resume Next
-	    Glf_583 = GetPlayerState("mystery_award") = 3
+	    Glf_583 = glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0
 	If Err Then Glf_583 = False
 End Function
 Function Glf_584(args)
 	On Error Resume Next
-	    Glf_584 = GetPlayerState("mystery_award") = 4
+	    Glf_584 = (glf_modes("jd_multiball").GetValue("active")=True and GetPlayerState("jdmb_intro")=0) or glf_machine_vars("llmb_running").GetValue()=1
 	If Err Then Glf_584 = False
 End Function
 Function Glf_585(args)
 	On Error Resume Next
-	    Glf_585 = GetPlayerState("mystery_award") = 5
+	    Glf_585 = GetPlayerState("mystery_award") = 0
 	If Err Then Glf_585 = False
 End Function
 Function Glf_586(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_586 = kwargs
-	If Err Then Glf_586 = Null
+	    Glf_586 = GetPlayerState("mystery_award") = 1
+	If Err Then Glf_586 = False
 End Function
 Function Glf_587(args)
 	On Error Resume Next
-	    Glf_587 = GetPlayerState("mystery_award") = 6
+	    Glf_587 = GetPlayerState("mystery_award") = 2
 	If Err Then Glf_587 = False
 End Function
 Function Glf_588(args)
 	On Error Resume Next
-	    Glf_588 = GetPlayerState("mystery_award") = 7
-	If Err Then Glf_588 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_588 = kwargs
+	If Err Then Glf_588 = Null
 End Function
 Function Glf_589(args)
 	On Error Resume Next
-		Dim kwargs : Set kwargs = GlfKwargs()
-	kwargs.Add "src", glf_lastPinEvent
-	Set Glf_589 = kwargs
-	If Err Then Glf_589 = Null
+	    Glf_589 = GetPlayerState("mystery_award") = 3
+	If Err Then Glf_589 = False
 End Function
 Function Glf_590(args)
 	On Error Resume Next
-	    Glf_590 = GetPlayerState("shot_eb_ready") < 1
+	    Glf_590 = GetPlayerState("mystery_award") = 4
 	If Err Then Glf_590 = False
 End Function
 Function Glf_591(args)
 	On Error Resume Next
-	    Glf_591 = glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0
+	    Glf_591 = GetPlayerState("mystery_award") = 5
 	If Err Then Glf_591 = False
 End Function
 Function Glf_592(args)
 	On Error Resume Next
-	    Glf_592 = GetPlayerState("bonus_x") < 8
-	If Err Then Glf_592 = False
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_592 = kwargs
+	If Err Then Glf_592 = Null
 End Function
 Function Glf_593(args)
 	On Error Resume Next
-	    Glf_593 = glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0 and glf_modes("dance_marathon").GetValue("active")=False and glf_modes("town_meeting").GetValue("active")=False and glf_modes("dinner").GetValue("active")=False and glf_modes("kims_antiques").GetValue("active")=False and glf_modes("lbtb").GetValue("active")=False and glf_modes("fd_punch").GetValue("active")=False
+	    Glf_593 = GetPlayerState("mystery_award") = 6
 	If Err Then Glf_593 = False
 End Function
 Function Glf_594(args)
 	On Error Resume Next
-	    Glf_594 = GetPlayerState("shot_logan_qualify") <= 1 and glf_modes("ll_multiball_qualify").GetValue("active")=True
+	    Glf_594 = GetPlayerState("mystery_award") = 7
 	If Err Then Glf_594 = False
 End Function
 Function Glf_595(args)
-	Glf_595 = 1010 * GetPlayerState("scoring_multiplier")
+	On Error Resume Next
+		Dim kwargs : Set kwargs = GlfKwargs()
+	kwargs.Add "src", glf_lastPinEvent
+	Set Glf_595 = kwargs
+	If Err Then Glf_595 = Null
 End Function
 Function Glf_596(args)
-	Glf_596 = 1010
+	On Error Resume Next
+	    Glf_596 = GetPlayerState("shot_eb_ready") < 1
+	If Err Then Glf_596 = False
 End Function
 Function Glf_597(args)
-	Glf_597 = 2510 * GetPlayerState("scoring_multiplier")
+	On Error Resume Next
+	    Glf_597 = glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0
+	If Err Then Glf_597 = False
 End Function
 Function Glf_598(args)
-	Glf_598 = 2510
+	On Error Resume Next
+	    Glf_598 = GetPlayerState("bonus_x") < 8
+	If Err Then Glf_598 = False
 End Function
 Function Glf_599(args)
-	Glf_599 = 5010 * GetPlayerState("scoring_multiplier")
+	On Error Resume Next
+	    Glf_599 = glf_modes("jd_multiball").GetValue("active")=False and glf_machine_vars("llmb_running").GetValue()=0 and glf_modes("dance_marathon").GetValue("active")=False and glf_modes("town_meeting").GetValue("active")=False and glf_modes("dinner").GetValue("active")=False and glf_modes("kims_antiques").GetValue("active")=False and glf_modes("lbtb").GetValue("active")=False and glf_modes("fd_punch").GetValue("active")=False
+	If Err Then Glf_599 = False
 End Function
 Function Glf_600(args)
-	Glf_600 = 5010
+	On Error Resume Next
+	    Glf_600 = GetPlayerState("shot_logan_qualify") <= 1 and glf_modes("ll_multiball_qualify").GetValue("active")=True
+	If Err Then Glf_600 = False
 End Function
 Function Glf_601(args)
-	Glf_601 = 1510 * GetPlayerState("scoring_multiplier")
+	Glf_601 = 1010 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_602(args)
-	Glf_602 = 1510
+	Glf_602 = 1010
 End Function
 Function Glf_603(args)
-	Glf_603 = 15010 * GetPlayerState("scoring_multiplier")
+	Glf_603 = 2510 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_604(args)
-	Glf_604 = 15010
+	Glf_604 = 2510
 End Function
 Function Glf_605(args)
-	Glf_605 = 25000 * GetPlayerState("scoring_multiplier")
+	Glf_605 = 5010 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_606(args)
-	Glf_606 = 25000
+	Glf_606 = 5010
 End Function
 Function Glf_607(args)
-	Glf_607 = 12500 * GetPlayerState("scoring_multiplier")
+	Glf_607 = 1510 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_608(args)
-	Glf_608 = 12500
+	Glf_608 = 1510
 End Function
 Function Glf_609(args)
-	Glf_609 = 20000 * GetPlayerState("scoring_multiplier")
+	Glf_609 = 15010 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_610(args)
-	Glf_610 = 10010 * GetPlayerState("scoring_multiplier")
+	Glf_610 = 15010
 End Function
 Function Glf_611(args)
-	Glf_611 = 10010
+	Glf_611 = 25000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_612(args)
-	Glf_612 = 50000 * GetPlayerState("scoring_multiplier")
+	Glf_612 = 25000
 End Function
 Function Glf_613(args)
-	Glf_613 = 150000 * GetPlayerState("scoring_multiplier")
+	Glf_613 = 12500 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_614(args)
-	Glf_614 = 100000 * GetPlayerState("scoring_multiplier")
+	Glf_614 = 12500
 End Function
 Function Glf_615(args)
-	Glf_615 = 250000 * GetPlayerState("scoring_multiplier")
+	Glf_615 = 20000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_616(args)
-	Glf_616 = 200000 * GetPlayerState("scoring_multiplier")
+	Glf_616 = 10010 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_617(args)
-	Glf_617 = 200000
+	Glf_617 = 10010
 End Function
 Function Glf_618(args)
-	Glf_618 = 750000 * GetPlayerState("scoring_multiplier")
+	Glf_618 = 50000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_619(args)
-	Glf_619 = 400000 * GetPlayerState("scoring_multiplier")
+	Glf_619 = 150000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_620(args)
-	Glf_620 = 400000
+	Glf_620 = 100000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_621(args)
-	Glf_621 = 1000000 * GetPlayerState("scoring_multiplier")
+	Glf_621 = 250000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_622(args)
-	Glf_622 = 2500000 * GetPlayerState("scoring_multiplier")
+	Glf_622 = 200000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_623(args)
-	Glf_623 = 2500000
+	Glf_623 = 200000
 End Function
 Function Glf_624(args)
-	Glf_624 = 500000 * GetPlayerState("scoring_multiplier")
+	Glf_624 = 750000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_625(args)
-	Glf_625 = 2000000 * GetPlayerState("scoring_multiplier")
+	Glf_625 = 400000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_626(args)
-	Glf_626 = 2000000
+	Glf_626 = 400000
 End Function
 Function Glf_627(args)
-	Glf_627 = 1500000 * GetPlayerState("scoring_multiplier")
+	Glf_627 = 1000000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_628(args)
-	Glf_628 = 1250000 * GetPlayerState("scoring_multiplier")
+	Glf_628 = 2500000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_629(args)
-	Glf_629 = 4000000 * GetPlayerState("scoring_multiplier")
+	Glf_629 = 2500000
 End Function
 Function Glf_630(args)
-	Glf_630 = 7500000 * GetPlayerState("scoring_multiplier")
+	Glf_630 = 500000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_631(args)
-	Glf_631 = 5000000 * GetPlayerState("scoring_multiplier")
+	Glf_631 = 2000000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_632(args)
-	Glf_632 = 5000000
+	Glf_632 = 2000000
 End Function
 Function Glf_633(args)
-	Glf_633 = 100000000 * GetPlayerState("scoring_multiplier")
+	Glf_633 = 1500000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_634(args)
-	Glf_634 = 100000000
+	Glf_634 = 1250000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_635(args)
-	Glf_635 = 1000 * GetPlayerState("scoring_multiplier")
+	Glf_635 = 4000000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_636(args)
-	Glf_636 = 2000 * GetPlayerState("scoring_multiplier")
+	Glf_636 = 7500000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_637(args)
-	Glf_637 = 5000 * GetPlayerState("scoring_multiplier")
+	Glf_637 = 5000000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_638(args)
-	Glf_638 = 7500 * GetPlayerState("scoring_multiplier")
+	Glf_638 = 5000000
 End Function
 Function Glf_639(args)
-	Glf_639 = 15000000 * GetPlayerState("scoring_multiplier")
+	Glf_639 = 100000000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_640(args)
-	Glf_640 = 15000000
+	Glf_640 = 100000000
 End Function
 Function Glf_641(args)
-	Glf_641 = glf_dispatch_current_kwargs("points") * GetPlayerState("scoring_multiplier")
+	Glf_641 = 1000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_642(args)
-	Glf_642 = glf_dispatch_current_kwargs("points")
+	Glf_642 = 2000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_643(args)
-	Glf_643 = 8
+	Glf_643 = 5000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_644(args)
-	Glf_644 = 250
+	Glf_644 = 7500 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_645(args)
-	Glf_645 = 1500
+	Glf_645 = 15000000 * GetPlayerState("scoring_multiplier")
 End Function
 Function Glf_646(args)
-	Glf_646 = 500
+	Glf_646 = 15000000
+End Function
+Function Glf_647(args)
+	Glf_647 = glf_dispatch_current_kwargs("points") * GetPlayerState("scoring_multiplier")
+End Function
+Function Glf_648(args)
+	Glf_648 = glf_dispatch_current_kwargs("points")
+End Function
+Function Glf_649(args)
+	Glf_649 = 8
+End Function
+Function Glf_650(args)
+	Glf_650 = 250
+End Function
+Function Glf_651(args)
+	Glf_651 = 1500
+End Function
+Function Glf_652(args)
+	Glf_652 = 500
 End Function
 Dim glf_gi006_lmarr : glf_gi006_lmarr = Array(lm_gi006_plastics)
 glf_lightMaps.Add "gi006", glf_gi006_lmarr
@@ -3941,132 +3988,138 @@ glf_funcRefMap.Add "drop6_reset{device.drop_targets.drop6.state == 1}", "Glf_498
 glf_funcRefMap.Add "drop7_reset{device.drop_targets.drop7.state == 1}", "Glf_499"
 glf_funcRefMap.Add "drop8_reset{device.drop_targets.drop8.state == 1}", "Glf_500"
 glf_funcRefMap.Add "{current_player.mode_lbtb_score}", "Glf_501"
-glf_funcRefMap.Add "play_llmb_mode_slide:{text:""LOCK-AWAY LOGAN"",instructions:""HIT BUMPERS TO BASH LOGAN""}", "Glf_502"
-glf_funcRefMap.Add "logan_bumper_hit{current_player.kirk_super_bumpers == 0}", "Glf_503"
-glf_funcRefMap.Add "logan_bumper_hit{current_player.kirk_super_bumpers == 1}", "Glf_505"
-glf_funcRefMap.Add "score_150000_flat:{src:glf_lastPinEvent}", "Glf_506"
-glf_funcRefMap.Add "score_7500000_flat:{src:glf_lastPinEvent}", "Glf_507"
-glf_funcRefMap.Add "play_llmb_mode_slide:{text:""LOCK-AWAY LOGAN"",instructions:""LOCK-AWAY LOGAN IN THE SCOOP""}", "Glf_508"
-glf_funcRefMap.Add "auto_fire_coil_bumper1_activate{current_player.shot_win_logan_light==0}", "Glf_510"
-glf_funcRefMap.Add "auto_fire_coil_bumper5_activate{current_player.shot_win_logan_light==0}", "Glf_511"
-glf_funcRefMap.Add "auto_fire_coil_top_sling_activate{current_player.shot_win_logan_light==0}", "Glf_512"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==0 and current_player.shot_mystery_ready!=1}", "Glf_513"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_capture_pending==0 and machine.captive_drain_return_pending==0}", "Glf_514"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_drain_return_pending==1 and current_player.shot_mystery_ready!=1}", "Glf_515"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==1 and current_player.shot_mystery_ready!=1}", "Glf_516"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_capture_pending==1}", "Glf_517"
-glf_funcRefMap.Add "25", "Glf_518"
-glf_funcRefMap.Add "ll_multiball_end_callout{current_player.llmb_won == 0}", "Glf_519"
-glf_funcRefMap.Add "ll_multiball_end_callout{current_player.llmb_won == 1}", "Glf_520"
-glf_funcRefMap.Add "{current_player.mode_llmb_score}", "Glf_521"
-glf_funcRefMap.Add "7500000", "Glf_522"
-glf_funcRefMap.Add "50000", "Glf_523"
-glf_funcRefMap.Add "150000", "Glf_524"
-glf_funcRefMap.Add "play_jdmb_mode_slide:{text:""JESS VS. DEAN"" & Chr(58) & "" TO THE DEATH"",instructions:""SHOOT RAMPS TO SCORE""}", "Glf_525"
-glf_funcRefMap.Add "voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1}", "Glf_526"
-glf_funcRefMap.Add "score_1250000_flat:{src:glf_lastPinEvent}", "Glf_527"
-glf_funcRefMap.Add "jess_lit:{light:1}", "Glf_528"
-glf_funcRefMap.Add "dean_lit:{light:1}", "Glf_530"
-glf_funcRefMap.Add "score_4000000_flat:{src:glf_lastPinEvent}", "Glf_531"
-glf_funcRefMap.Add "jess_lit:{light:2}", "Glf_532"
-glf_funcRefMap.Add "dean_lit:{light:2}", "Glf_534"
-glf_funcRefMap.Add "jess_lit:{light:3}", "Glf_536"
-glf_funcRefMap.Add "dean_lit:{light:3}", "Glf_538"
-glf_funcRefMap.Add "jess_lit:{light:4}", "Glf_541"
-glf_funcRefMap.Add "dean_lit:{light:4}", "Glf_544"
-glf_funcRefMap.Add "timer_jd_multiball_intro_timeout_complete{current_player.jdmb_intro==1}", "Glf_545"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1 and current_player.jdmb_intro==0}", "Glf_546"
-glf_funcRefMap.Add "jd_multiball_end_callout{current_player.jd_winner == 1}", "Glf_547"
-glf_funcRefMap.Add "jd_multiball_end_callout{current_player.jd_winner == 2}", "Glf_548"
-glf_funcRefMap.Add "jd_multiball_end_callout{current_player.jd_winner == 0}", "Glf_549"
-glf_funcRefMap.Add "{current_player.mode_jdmb_score}", "Glf_550"
-glf_funcRefMap.Add "4000000", "Glf_551"
-glf_funcRefMap.Add "jess_lit{kwargs.light == 0}", "Glf_552"
-glf_funcRefMap.Add "jess_lit{kwargs.light == 1}", "Glf_553"
-glf_funcRefMap.Add "jess_lit{kwargs.light == 2}", "Glf_554"
-glf_funcRefMap.Add "jess_lit{kwargs.light == 3}", "Glf_555"
-glf_funcRefMap.Add "jess_lit{kwargs.light == 4}", "Glf_556"
-glf_funcRefMap.Add "dean_lit{kwargs.light == 0}", "Glf_557"
-glf_funcRefMap.Add "dean_lit{kwargs.light == 1}", "Glf_558"
-glf_funcRefMap.Add "dean_lit{kwargs.light == 2}", "Glf_559"
-glf_funcRefMap.Add "dean_lit{kwargs.light == 3}", "Glf_560"
-glf_funcRefMap.Add "dean_lit{kwargs.light == 4}", "Glf_561"
-glf_funcRefMap.Add "play_hurryup_slide:{points:500000}", "Glf_562"
-glf_funcRefMap.Add "hurryup_value_updated:{points:500000 + device.timers.hurryup.ticks * 7500}", "Glf_569"
-glf_funcRefMap.Add "s_DropTargetKicker_active{device.timers.hurryup.ticks != 0}", "Glf_570"
-glf_funcRefMap.Add "score_dynamic_flat:{points:500000 + device.timers.hurryup.ticks * 7500,src:glf_lastPinEvent}", "Glf_571"
-glf_funcRefMap.Add "hurryup_achieved:{points:500000 + device.timers.hurryup.ticks * 7500}", "Glf_572"
-glf_funcRefMap.Add "balldevice_scoop_ball_entered{modes.skillshots.active==False}", "Glf_573"
-glf_funcRefMap.Add "check_mystery{current_player.shot_mystery_ready==0 and modes.jd_multiball.active==False and machine.llmb_running==0}", "Glf_574"
-glf_funcRefMap.Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1) and (modes.jd_multiball.active==False or current_player.jdmb_intro==0)}", "Glf_575"
-glf_funcRefMap.Add "timer_mystery_show_tick{devices.timers.mystery_show.ticks == 1}", "Glf_576"
-glf_funcRefMap.Add "restart_qualify_mystery{modes.jd_multiball.active==False and machine.llmb_running==0}", "Glf_577"
-glf_funcRefMap.Add "restart_qualify_mystery{(modes.jd_multiball.active==True and current_player.jdmb_intro==0) or machine.llmb_running==1}", "Glf_578"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 0}", "Glf_579"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 1}", "Glf_580"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 2}", "Glf_581"
-glf_funcRefMap.Add "score_2500000:{src:glf_lastPinEvent}", "Glf_582"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 3}", "Glf_583"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 4}", "Glf_584"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 5}", "Glf_585"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 6}", "Glf_587"
-glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 7}", "Glf_588"
-glf_funcRefMap.Add "score_1000000:{src:glf_lastPinEvent}", "Glf_589"
-glf_funcRefMap.Add "mystery_eb{current_player.shot_eb_ready < 1}", "Glf_590"
-glf_funcRefMap.Add "mystery_ab{modes.jd_multiball.active==False and machine.llmb_running==0}", "Glf_591"
-glf_funcRefMap.Add "mystery_ib{current_player.bonus_x < 8}", "Glf_592"
-glf_funcRefMap.Add "mystery_jd{modes.jd_multiball.active==False and machine.llmb_running==0 and modes.dance_marathon.active==False and modes.town_meeting.active==False and modes.dinner.active==False and modes.kims_antiques.active==False and modes.lbtb.active==False and modes.fd_punch.active==False}", "Glf_593"
-glf_funcRefMap.Add "mystery_al{current_player.shot_logan_qualify <= 1 and modes.ll_multiball_qualify.active==True}", "Glf_594"
-glf_funcRefMap.Add "1010 * current_player.scoring_multiplier", "Glf_595"
-glf_funcRefMap.Add "1010", "Glf_596"
-glf_funcRefMap.Add "2510 * current_player.scoring_multiplier", "Glf_597"
-glf_funcRefMap.Add "2510", "Glf_598"
-glf_funcRefMap.Add "5010 * current_player.scoring_multiplier", "Glf_599"
-glf_funcRefMap.Add "5010", "Glf_600"
-glf_funcRefMap.Add "1510 * current_player.scoring_multiplier", "Glf_601"
-glf_funcRefMap.Add "1510", "Glf_602"
-glf_funcRefMap.Add "15010 * current_player.scoring_multiplier", "Glf_603"
-glf_funcRefMap.Add "15010", "Glf_604"
-glf_funcRefMap.Add "25000 * current_player.scoring_multiplier", "Glf_605"
-glf_funcRefMap.Add "25000", "Glf_606"
-glf_funcRefMap.Add "12500 * current_player.scoring_multiplier", "Glf_607"
-glf_funcRefMap.Add "12500", "Glf_608"
-glf_funcRefMap.Add "20000 * current_player.scoring_multiplier", "Glf_609"
-glf_funcRefMap.Add "10010 * current_player.scoring_multiplier", "Glf_610"
-glf_funcRefMap.Add "10010", "Glf_611"
-glf_funcRefMap.Add "50000 * current_player.scoring_multiplier", "Glf_612"
-glf_funcRefMap.Add "150000 * current_player.scoring_multiplier", "Glf_613"
-glf_funcRefMap.Add "100000 * current_player.scoring_multiplier", "Glf_614"
-glf_funcRefMap.Add "250000 * current_player.scoring_multiplier", "Glf_615"
-glf_funcRefMap.Add "200000 * current_player.scoring_multiplier", "Glf_616"
-glf_funcRefMap.Add "200000", "Glf_617"
-glf_funcRefMap.Add "750000 * current_player.scoring_multiplier", "Glf_618"
-glf_funcRefMap.Add "400000 * current_player.scoring_multiplier", "Glf_619"
-glf_funcRefMap.Add "400000", "Glf_620"
-glf_funcRefMap.Add "1000000 * current_player.scoring_multiplier", "Glf_621"
-glf_funcRefMap.Add "2500000 * current_player.scoring_multiplier", "Glf_622"
-glf_funcRefMap.Add "2500000", "Glf_623"
-glf_funcRefMap.Add "500000 * current_player.scoring_multiplier", "Glf_624"
-glf_funcRefMap.Add "2000000 * current_player.scoring_multiplier", "Glf_625"
-glf_funcRefMap.Add "2000000", "Glf_626"
-glf_funcRefMap.Add "1500000 * current_player.scoring_multiplier", "Glf_627"
-glf_funcRefMap.Add "1250000 * current_player.scoring_multiplier", "Glf_628"
-glf_funcRefMap.Add "4000000 * current_player.scoring_multiplier", "Glf_629"
-glf_funcRefMap.Add "7500000 * current_player.scoring_multiplier", "Glf_630"
-glf_funcRefMap.Add "5000000 * current_player.scoring_multiplier", "Glf_631"
-glf_funcRefMap.Add "5000000", "Glf_632"
-glf_funcRefMap.Add "100000000 * current_player.scoring_multiplier", "Glf_633"
-glf_funcRefMap.Add "100000000", "Glf_634"
-glf_funcRefMap.Add "1000 * current_player.scoring_multiplier", "Glf_635"
-glf_funcRefMap.Add "2000 * current_player.scoring_multiplier", "Glf_636"
-glf_funcRefMap.Add "5000 * current_player.scoring_multiplier", "Glf_637"
-glf_funcRefMap.Add "7500 * current_player.scoring_multiplier", "Glf_638"
-glf_funcRefMap.Add "15000000 * current_player.scoring_multiplier", "Glf_639"
-glf_funcRefMap.Add "15000000", "Glf_640"
-glf_funcRefMap.Add "kwargs.points * current_player.scoring_multiplier", "Glf_641"
-glf_funcRefMap.Add "kwargs.points", "Glf_642"
-glf_funcRefMap.Add "8", "Glf_643"
-glf_funcRefMap.Add "250", "Glf_644"
-glf_funcRefMap.Add "1500", "Glf_645"
-glf_funcRefMap.Add "500", "Glf_646"
+glf_funcRefMap.Add "show_bonus_status_slide:{bonus_multiplier:current_player.bonus_x,bonus_total:current_player.bonus_x * 1000 * current_player.total_switches_hit + 2000 * current_player.bumper_count + 5000 * current_player.diner_count + 7500 * current_player.grandparents_count + 1000 * current_player.spinner_count + current_player.bonus_x * 1000 * current_player.bonus_held_total + 1 * current_player.mode_dance_marathon_score + 1 * current_player.mode_town_meeting_score + 1 * current_player.mode_lbtb_score + 1 * current_player.mode_kims_antiques_score + 1 * current_player.mode_dinner_score + 1 * current_player.mode_fd_punch_score}", "Glf_502"
+glf_funcRefMap.Add "show_captive_ball_shots_slide:{shots_remaining:3 - current_player.shot_logan_qualify}", "Glf_503"
+glf_funcRefMap.Add "show_sookie_status_slide:{level:current_player.sookie_level,to_advance:50 - device.counters.sookie_hit_events.value}", "Glf_504"
+glf_funcRefMap.Add "show_kirk_status_slide:{level:current_player.kirk_level,to_advance:10 - device.counters.kirk_hit_events.value}", "Glf_505"
+glf_funcRefMap.Add "show_lane_status_slide:{level:current_player.lane_level,to_advance:10 - device.counters.lane_hit_events.value}", "Glf_506"
+glf_funcRefMap.Add "show_paris_status_slide:{level:current_player.paris_level,to_advance:5 - device.counters.paris_hit_events.value}", "Glf_507"
+glf_funcRefMap.Add "play_llmb_mode_slide:{text:""LOCK-AWAY LOGAN"",instructions:""HIT BUMPERS TO BASH LOGAN""}", "Glf_508"
+glf_funcRefMap.Add "logan_bumper_hit{current_player.kirk_super_bumpers == 0}", "Glf_509"
+glf_funcRefMap.Add "logan_bumper_hit{current_player.kirk_super_bumpers == 1}", "Glf_511"
+glf_funcRefMap.Add "score_150000_flat:{src:glf_lastPinEvent}", "Glf_512"
+glf_funcRefMap.Add "score_7500000_flat:{src:glf_lastPinEvent}", "Glf_513"
+glf_funcRefMap.Add "play_llmb_mode_slide:{text:""LOCK-AWAY LOGAN"",instructions:""LOCK-AWAY LOGAN IN THE SCOOP""}", "Glf_514"
+glf_funcRefMap.Add "auto_fire_coil_bumper1_activate{current_player.shot_win_logan_light==0}", "Glf_516"
+glf_funcRefMap.Add "auto_fire_coil_bumper5_activate{current_player.shot_win_logan_light==0}", "Glf_517"
+glf_funcRefMap.Add "auto_fire_coil_top_sling_activate{current_player.shot_win_logan_light==0}", "Glf_518"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==0 and current_player.shot_mystery_ready!=1}", "Glf_519"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_capture_pending==0 and machine.captive_drain_return_pending==0}", "Glf_520"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==0 and machine.captive_drain_return_pending==1 and current_player.shot_mystery_ready!=1}", "Glf_521"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_ball_captive==1 and current_player.shot_mystery_ready!=1}", "Glf_522"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_win_logan_light==1 and machine.captive_capture_pending==1}", "Glf_523"
+glf_funcRefMap.Add "25", "Glf_524"
+glf_funcRefMap.Add "ll_multiball_end_callout{current_player.llmb_won == 0}", "Glf_525"
+glf_funcRefMap.Add "ll_multiball_end_callout{current_player.llmb_won == 1}", "Glf_526"
+glf_funcRefMap.Add "{current_player.mode_llmb_score}", "Glf_527"
+glf_funcRefMap.Add "7500000", "Glf_528"
+glf_funcRefMap.Add "50000", "Glf_529"
+glf_funcRefMap.Add "150000", "Glf_530"
+glf_funcRefMap.Add "play_jdmb_mode_slide:{text:""JESS VS. DEAN"" & Chr(58) & "" TO THE DEATH"",instructions:""SHOOT RAMPS TO SCORE""}", "Glf_531"
+glf_funcRefMap.Add "voc_rory_deanmeetjess_stopped{current_player.jdmb_intro==1}", "Glf_532"
+glf_funcRefMap.Add "score_1250000_flat:{src:glf_lastPinEvent}", "Glf_533"
+glf_funcRefMap.Add "jess_lit:{light:1}", "Glf_534"
+glf_funcRefMap.Add "dean_lit:{light:1}", "Glf_536"
+glf_funcRefMap.Add "score_4000000_flat:{src:glf_lastPinEvent}", "Glf_537"
+glf_funcRefMap.Add "jess_lit:{light:2}", "Glf_538"
+glf_funcRefMap.Add "dean_lit:{light:2}", "Glf_540"
+glf_funcRefMap.Add "jess_lit:{light:3}", "Glf_542"
+glf_funcRefMap.Add "dean_lit:{light:3}", "Glf_544"
+glf_funcRefMap.Add "jess_lit:{light:4}", "Glf_547"
+glf_funcRefMap.Add "dean_lit:{light:4}", "Glf_550"
+glf_funcRefMap.Add "timer_jd_multiball_intro_timeout_complete{current_player.jdmb_intro==1}", "Glf_551"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{current_player.shot_mystery_ready!=1 and current_player.jdmb_intro==0}", "Glf_552"
+glf_funcRefMap.Add "jd_multiball_end_callout{current_player.jd_winner == 1}", "Glf_553"
+glf_funcRefMap.Add "jd_multiball_end_callout{current_player.jd_winner == 2}", "Glf_554"
+glf_funcRefMap.Add "jd_multiball_end_callout{current_player.jd_winner == 0}", "Glf_555"
+glf_funcRefMap.Add "{current_player.mode_jdmb_score}", "Glf_556"
+glf_funcRefMap.Add "4000000", "Glf_557"
+glf_funcRefMap.Add "jess_lit{kwargs.light == 0}", "Glf_558"
+glf_funcRefMap.Add "jess_lit{kwargs.light == 1}", "Glf_559"
+glf_funcRefMap.Add "jess_lit{kwargs.light == 2}", "Glf_560"
+glf_funcRefMap.Add "jess_lit{kwargs.light == 3}", "Glf_561"
+glf_funcRefMap.Add "jess_lit{kwargs.light == 4}", "Glf_562"
+glf_funcRefMap.Add "dean_lit{kwargs.light == 0}", "Glf_563"
+glf_funcRefMap.Add "dean_lit{kwargs.light == 1}", "Glf_564"
+glf_funcRefMap.Add "dean_lit{kwargs.light == 2}", "Glf_565"
+glf_funcRefMap.Add "dean_lit{kwargs.light == 3}", "Glf_566"
+glf_funcRefMap.Add "dean_lit{kwargs.light == 4}", "Glf_567"
+glf_funcRefMap.Add "play_hurryup_slide:{points:500000}", "Glf_568"
+glf_funcRefMap.Add "hurryup_value_updated:{points:500000 + device.timers.hurryup.ticks * 7500}", "Glf_575"
+glf_funcRefMap.Add "s_DropTargetKicker_active{device.timers.hurryup.ticks != 0}", "Glf_576"
+glf_funcRefMap.Add "score_dynamic_flat:{points:500000 + device.timers.hurryup.ticks * 7500,src:glf_lastPinEvent}", "Glf_577"
+glf_funcRefMap.Add "hurryup_achieved:{points:500000 + device.timers.hurryup.ticks * 7500}", "Glf_578"
+glf_funcRefMap.Add "balldevice_scoop_ball_entered{modes.skillshots.active==False}", "Glf_579"
+glf_funcRefMap.Add "check_mystery{current_player.shot_mystery_ready==0 and modes.jd_multiball.active==False and machine.llmb_running==0}", "Glf_580"
+glf_funcRefMap.Add "check_mystery{current_player.shot_mystery_ready==1 and (modes.ll_multiball.active==False or current_player.shot_win_logan_light!=1) and (modes.jd_multiball.active==False or current_player.jdmb_intro==0)}", "Glf_581"
+glf_funcRefMap.Add "timer_mystery_show_tick{devices.timers.mystery_show.ticks == 1}", "Glf_582"
+glf_funcRefMap.Add "restart_qualify_mystery{modes.jd_multiball.active==False and machine.llmb_running==0}", "Glf_583"
+glf_funcRefMap.Add "restart_qualify_mystery{(modes.jd_multiball.active==True and current_player.jdmb_intro==0) or machine.llmb_running==1}", "Glf_584"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 0}", "Glf_585"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 1}", "Glf_586"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 2}", "Glf_587"
+glf_funcRefMap.Add "score_2500000:{src:glf_lastPinEvent}", "Glf_588"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 3}", "Glf_589"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 4}", "Glf_590"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 5}", "Glf_591"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 6}", "Glf_593"
+glf_funcRefMap.Add "timer_mystery_delay_complete{current_player.mystery_award == 7}", "Glf_594"
+glf_funcRefMap.Add "score_1000000:{src:glf_lastPinEvent}", "Glf_595"
+glf_funcRefMap.Add "mystery_eb{current_player.shot_eb_ready < 1}", "Glf_596"
+glf_funcRefMap.Add "mystery_ab{modes.jd_multiball.active==False and machine.llmb_running==0}", "Glf_597"
+glf_funcRefMap.Add "mystery_ib{current_player.bonus_x < 8}", "Glf_598"
+glf_funcRefMap.Add "mystery_jd{modes.jd_multiball.active==False and machine.llmb_running==0 and modes.dance_marathon.active==False and modes.town_meeting.active==False and modes.dinner.active==False and modes.kims_antiques.active==False and modes.lbtb.active==False and modes.fd_punch.active==False}", "Glf_599"
+glf_funcRefMap.Add "mystery_al{current_player.shot_logan_qualify <= 1 and modes.ll_multiball_qualify.active==True}", "Glf_600"
+glf_funcRefMap.Add "1010 * current_player.scoring_multiplier", "Glf_601"
+glf_funcRefMap.Add "1010", "Glf_602"
+glf_funcRefMap.Add "2510 * current_player.scoring_multiplier", "Glf_603"
+glf_funcRefMap.Add "2510", "Glf_604"
+glf_funcRefMap.Add "5010 * current_player.scoring_multiplier", "Glf_605"
+glf_funcRefMap.Add "5010", "Glf_606"
+glf_funcRefMap.Add "1510 * current_player.scoring_multiplier", "Glf_607"
+glf_funcRefMap.Add "1510", "Glf_608"
+glf_funcRefMap.Add "15010 * current_player.scoring_multiplier", "Glf_609"
+glf_funcRefMap.Add "15010", "Glf_610"
+glf_funcRefMap.Add "25000 * current_player.scoring_multiplier", "Glf_611"
+glf_funcRefMap.Add "25000", "Glf_612"
+glf_funcRefMap.Add "12500 * current_player.scoring_multiplier", "Glf_613"
+glf_funcRefMap.Add "12500", "Glf_614"
+glf_funcRefMap.Add "20000 * current_player.scoring_multiplier", "Glf_615"
+glf_funcRefMap.Add "10010 * current_player.scoring_multiplier", "Glf_616"
+glf_funcRefMap.Add "10010", "Glf_617"
+glf_funcRefMap.Add "50000 * current_player.scoring_multiplier", "Glf_618"
+glf_funcRefMap.Add "150000 * current_player.scoring_multiplier", "Glf_619"
+glf_funcRefMap.Add "100000 * current_player.scoring_multiplier", "Glf_620"
+glf_funcRefMap.Add "250000 * current_player.scoring_multiplier", "Glf_621"
+glf_funcRefMap.Add "200000 * current_player.scoring_multiplier", "Glf_622"
+glf_funcRefMap.Add "200000", "Glf_623"
+glf_funcRefMap.Add "750000 * current_player.scoring_multiplier", "Glf_624"
+glf_funcRefMap.Add "400000 * current_player.scoring_multiplier", "Glf_625"
+glf_funcRefMap.Add "400000", "Glf_626"
+glf_funcRefMap.Add "1000000 * current_player.scoring_multiplier", "Glf_627"
+glf_funcRefMap.Add "2500000 * current_player.scoring_multiplier", "Glf_628"
+glf_funcRefMap.Add "2500000", "Glf_629"
+glf_funcRefMap.Add "500000 * current_player.scoring_multiplier", "Glf_630"
+glf_funcRefMap.Add "2000000 * current_player.scoring_multiplier", "Glf_631"
+glf_funcRefMap.Add "2000000", "Glf_632"
+glf_funcRefMap.Add "1500000 * current_player.scoring_multiplier", "Glf_633"
+glf_funcRefMap.Add "1250000 * current_player.scoring_multiplier", "Glf_634"
+glf_funcRefMap.Add "4000000 * current_player.scoring_multiplier", "Glf_635"
+glf_funcRefMap.Add "7500000 * current_player.scoring_multiplier", "Glf_636"
+glf_funcRefMap.Add "5000000 * current_player.scoring_multiplier", "Glf_637"
+glf_funcRefMap.Add "5000000", "Glf_638"
+glf_funcRefMap.Add "100000000 * current_player.scoring_multiplier", "Glf_639"
+glf_funcRefMap.Add "100000000", "Glf_640"
+glf_funcRefMap.Add "1000 * current_player.scoring_multiplier", "Glf_641"
+glf_funcRefMap.Add "2000 * current_player.scoring_multiplier", "Glf_642"
+glf_funcRefMap.Add "5000 * current_player.scoring_multiplier", "Glf_643"
+glf_funcRefMap.Add "7500 * current_player.scoring_multiplier", "Glf_644"
+glf_funcRefMap.Add "15000000 * current_player.scoring_multiplier", "Glf_645"
+glf_funcRefMap.Add "15000000", "Glf_646"
+glf_funcRefMap.Add "kwargs.points * current_player.scoring_multiplier", "Glf_647"
+glf_funcRefMap.Add "kwargs.points", "Glf_648"
+glf_funcRefMap.Add "8", "Glf_649"
+glf_funcRefMap.Add "250", "Glf_650"
+glf_funcRefMap.Add "1500", "Glf_651"
+glf_funcRefMap.Add "500", "Glf_652"
 
