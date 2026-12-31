@@ -1144,6 +1144,54 @@ Sub DmdTick_SookieStatus(entry)
     end if
 End Sub
 
+Sub DmdBuild_KirkStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_KirkStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "KIRK COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "KIRK LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " BUMPERS ADVANCE"
+    end if
+End Sub
+
+Sub DmdBuild_LaneStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_LaneStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "LANE COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "LANE LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " SLINGS ADVANCE"
+    end if
+End Sub
+
+Sub DmdBuild_ParisStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_ParisStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "PARIS COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "PARIS LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " RAMPS ADVANCE"
+    end if
+End Sub
+
 ' shoot scoop / to start modes
 ' loop right ramp 4x / lites extra ball
 ' lit return lanes / lite mystery

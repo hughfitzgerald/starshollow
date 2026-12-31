@@ -6,10 +6,13 @@ Sub CreateStatusReportMode()
         With .EventPlayer()
             .Add "status_report_bonus_status_highlighted", Array("show_bonus_status_slide:{bonus_multiplier:current_player.bonus_x,bonus_total:" & EobBonusExpr() & "}")
             .Add "status_report_sookie_status_highlighted", Array("show_sookie_status_slide:{level:current_player.sookie_level,to_advance:" & sookie.Count & " - device.counters.sookie_hit_events.value}")
+            .Add "status_report_kirk_status_highlighted", Array("show_kirk_status_slide:{level:current_player.kirk_level,to_advance:" & kirk.Count & " - device.counters.kirk_hit_events.value}")
+            .Add "status_report_lane_status_highlighted", Array("show_lane_status_slide:{level:current_player.lane_level,to_advance:" & lane.Count & " - device.counters.lane_hit_events.value}")
+            .Add "status_report_paris_status_highlighted", Array("show_paris_status_slide:{level:current_player.paris_level,to_advance:" & paris.Count & " - device.counters.paris_hit_events.value}")
         End With
 
         With .Carousel()
-            .SelectableItems = Array("status_report", "replay", "jd_super_jackpot", "jd_complete", "logan_totally_bashed", "bonus_status", "shoot_scoop", "loop_right_ramp", "lit_return_lanes", "complete_star_targets", "sookie_status")
+            .SelectableItems = Array("status_report", "replay", "jd_super_jackpot", "jd_complete", "logan_totally_bashed", "bonus_status", "shoot_scoop", "loop_right_ramp", "lit_return_lanes", "complete_star_targets", "sookie_status", "kirk_status", "lane_status", "paris_status")
             .NextItemEvents = Array("timer_status_report_complete")
         End With
 
@@ -63,6 +66,18 @@ Sub CreateStatusReportMode()
             End With
             With .EventName("show_sookie_status_slide")
                 .Slide = "sookie_status"
+                .Action = "play"
+            End With
+            With .EventName("show_kirk_status_slide")
+                .Slide = "kirk_status"
+                .Action = "play"
+            End With
+            With .EventName("show_lane_status_slide")
+                .Slide = "lane_status"
+                .Action = "play"
+            End With
+            With .EventName("show_paris_status_slide")
+                .Slide = "paris_status"
                 .Action = "play"
             End With
         End With

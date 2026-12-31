@@ -342,6 +342,21 @@ Sub CreateFlexDmdDisplay()
         .Ticker        = "DmdTick_SookieStatus"
     End With
 
+    With CreateDmdSlide("kirk_status")
+        .Builder       = "DmdBuild_KirkStatus"
+        .Ticker        = "DmdTick_KirkStatus"
+    End With
+
+    With CreateDmdSlide("lane_status")
+        .Builder       = "DmdBuild_LaneStatus"
+        .Ticker        = "DmdTick_LaneStatus"
+    End With
+
+    With CreateDmdSlide("paris_status")
+        .Builder       = "DmdBuild_ParisStatus"
+        .Ticker        = "DmdTick_ParisStatus"
+    End With
+
     ' A LAYER over the mode panel: two portraits that slide in from the
     ' edges and sit on top of it, rather than replacing it. Played and
     ' removed like any other slide - .Action = "remove", an .Expire, or
