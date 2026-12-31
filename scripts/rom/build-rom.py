@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the table's script without GLF, for the ROM: build-rom.py <folder with map.json> <mpfrom folder> [output script]
-For the baked table: build-rom.py <...> <...> <output script> --pack <its pack folder> --linemap <vlm-script.vbs.linemap.json>
+The baked (VLM) layer needs nothing of its own here: package.py --vlm puts it on top, with table-vlm/vlm.vbs after this script.
 The parts that change in the pack folder itself (GLF's timer and collections) go to the folder named by --overlay.
 
 Kept from the table: everything in src/vpx but the kickers' decisions, and the display. Left out: glf.vbs, _configuration.vbs, all
@@ -11,32 +11,20 @@ args = sys.argv[1:]
 def option(name):
     if name not in args: return None
     i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
-pack = option("--pack") or next(p for p in (f"{repo}/table", f"{repo}/starshollow") if os.path.exists(p)); linemap = option("--linemap"); overlay = option("--overlay")
+pack = f"{repo}/table"; overlay = option("--overlay")
 rom, mpfrom = args[:2]; out = args[2] if len(args) > 2 else f"{pack}/script.vbs"
 sys.path.insert(0, f"{mpfrom}/tools")
 from scripttables import script_tables
 m = json.load(open(f"{rom}/map.json")); read = lambda p: open(p, encoding="utf-8-sig", newline="").read().replace("\r\n", "\n").replace("\r", "\n")
 q = lambda s: '"' + str(s).replace('"', '""') + '"'
 
-# ---- the table's files, or the finished script of the baked table, cut into the same files, with VLM's own code after them
-files = {}
-if linemap:
-    lines = read(f"{pack}/script.vbs").split("\n"); ranges = []
-    for x in json.load(open(linemap))["files"]:
-        n = x["file"]; own = n.startswith("scripts/src/"); n = n[len("scripts/src/"):] if own else n if n.endswith("vlm_runtime.vbs") or (ranges and ranges[-1][0].endswith("vlm_runtime.vbs")) else None   # None: a patched line
-        if n and (not ranges or ranges[-1][0] != n) and not (not own and ranges and ranges[-1][0].endswith("vlm_runtime.vbs")): ranges.append([n, x["start"]])
-    for (n, start), nxt in zip(ranges, ranges[1:] + [[None, len(lines) + 1]]): files[n] = "\n".join(lines[start - 1:nxt[1] - 1])
-    tail = files.pop(ranges[-1][0]); assert "Sub VLM_Update" in tail, "the line map does not fit this script"
-else:
-    for p in glob.glob(f"{src}/**/*.vbs", recursive=True): files[os.path.relpath(p, src)] = read(p)
-    tail = ""
+files = {os.path.relpath(p, src): read(p) for p in glob.glob(f"{src}/**/*.vbs", recursive=True)}
 KICKERS, CONFIG = next(n for n in files if n.endswith("14_ZKIC_Kickers.vbs")), "game/_configuration.vbs"
 parts = [[n, files[n]] for n in ["vpx/_main.vbs", *sorted(n for n in files if n.startswith("vpx/") and n not in ("vpx/_main.vbs", KICKERS))]]
 for p in ("psc_backglass_mirror", "dmd/display_config", "dmd/display_scenes"): parts.append([f"game/{p}.vbs", files[f"game/{p}.vbs"]])
 psc = files["game/shows/psc_shows.vbs"]; parts.append(["the backglass bulbs", re.search(r"^Function PscBackglassBulbs\b.*?^End Function$", psc, re.M | re.S)[0]])
 awards = re.findall(r'^\s*NewMysteryAward\("([^"]*)", "([^"]*)"', files["game/_scores.vbs"], re.M); assert awards
 parts.append(["what the mystery awards are called", "Class MysteryAward\n\tPublic Short, Text\nEnd Class\nFunction NewMysteryAward(short, text)\n\tSet NewMysteryAward = New MysteryAward : NewMysteryAward.Short = short : NewMysteryAward.Text = text\nEnd Function\nDim mysteryAwards : mysteryAwards = Array(" + ", ".join(f'NewMysteryAward("{a}", "{b}")' for a, b in awards) + ")"])
-if tail: parts.append(["vlm", tail])
 def routine(text, name): return re.search(rf"^(?:Sub|Function) {name}\b.*?^End (?:Sub|Function)$", text, re.M | re.S)[0]
 parts.append(["from the kickers", routine(files[KICKERS], "KickBall") + "\n\n" + routine(files[KICKERS], "DrainHasCompany") + "\n\nDim PlungerHasBall : PlungerHasBall = False"])
 
@@ -69,7 +57,8 @@ for old, new in (("GlfFlexDmdBcpController", "FlexDmdPlayer"), ("GlfFlexDmdStack
 swap("*", r"\bglf_machine_vars\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)\.GetValue\(\)", r"RomVar(\1)")
 swap("*", r"\bGetPlayerStateForPlayer\(x - 1, ", "RomPlayerVar(x, "); swap("*", r"\bGetPlayerState\(", "RomPlayerVar(RomPlayer, ")
 swap("*", r"\bglf_playerState\.Count\b", "RomPlayers"); swap("*", r"\bGetglf_currentPlayerNumber\(\) = x - 1\b", "RomPlayer = x")
-if tail: swap("vlm", r"^(?:'[^\n]*\n)*Sub VLM_ReleaseFromGlf\(\).*?^End Sub\n", "", 1, re.M | re.S); swap("vlm", r"^[^\n]*VLM_GlfReleased[^\n]*\n", "", 2)
+V = "30_ZVLM_Baked_Lighting.vbs"
+swap(V, r"^(?:'[^\n]*\n)*Sub VLM_ReleaseFromGlf\(\).*?^End Sub\n", "", 1, re.M | re.S); swap(V, r"^[^\n]*VLM_GlfReleased[^\n]*\n", "", 2)
 def note(t):                                             # the comments tell of GLF; most of it is true of the ROM now
     def fix(x): return re.sub(r"\bglf_(\w+)", r"\1", re.sub(r"\bGLF's\b", "the ROM's", re.sub(r"\bGLF\b", "the ROM", x)))
     return "\n".join((lambda c: l if c is None else l[:c] + fix(l[c:]))(comment_at(l)) for l in t.split("\n"))
@@ -96,10 +85,10 @@ End Sub
 assert m["link"]["packed"]
 part = lambda n: json.load(open(f"{pack}/parts/{n}.json")); has = lambda n: os.path.exists(f"{pack}/parts/{n}.json"); lights = [n for n in m["lights"] if has(n)]; missing = [n for n in m["lights"] if not has(n)]
 tables = script_tables(m, lights).replace("Const cGameName =", "Const cRomName =")
-baked = set(re.findall(r"\bLM_\w+", tail)); maps = {}    # VLM_Update colours the baked lightmaps itself. The others are primitives and flashers with the light's name between underscores
+maps = {}                                                # primitives and flashers with the light's name between underscores. The baked ones are not in table/, and VLM_Update colours them
 for p in sorted(glob.glob(f"{pack}/parts/*.json")):
     n = os.path.basename(p)[:-5]
-    if "_" in n and n not in baked and json.load(open(p))["$type"] in ("primitive", "flasher"):
+    if "_" in n and json.load(open(p))["$type"] in ("primitive", "flasher"):
         for l in lights:
             if f"_{l.lower()}_" in f"_{n.lower()}_": maps.setdefault(l, []).append(n)
 seconds = lambda s: (lambda x: x and (float(x[1]) / 1000 if x[2] == "ms" else float(x[1])))(re.fullmatch(r"([\d.]+)(ms|s|)", str(s))) or 0
@@ -107,8 +96,10 @@ volume = {b: float(v) for b, v in re.findall(r'CreateGlfSoundBus\("(\w+)"\).*?\.
 for i, x in enumerate(m["messages"]):
     if x["kind"] == "SOUND_PLAY": extra.append(f"\tMsgVolume({i}) = {float(x['volume']) if x.get('volume') else volume[x['bus']]}")
     if x["kind"] in ("SLIDE", "WIDGET"): extra.append(f"\tMsgAction({i}) = {q(x['action'])} : MsgExpire({i}) = {seconds(x['expire']):g} : MsgPriority({i}) = {x['priority']} : MsgMode({i}) = {q({'high_score_entry': 'high_score'}.get(x['mode'], x['mode']))}")
-score = re.search(r"^Function ScoreX\(multiplier\)\n\s*Dim points : points = Round\(BaseScore \* multiplier\)", files["game/_scores.vbs"], re.M) and int(re.search(r"^Const BaseScore = (\d+)", files["game/_scores.vbs"], re.M)[1]) * float(re.search(r"\bReplayScore\s*= ScoreX\(([\d.]+)\)", files["game/_scores.vbs"])[1])
-tables += "\n" + "\n".join([f"Dim LightMaps({len(lights)}), RomCoilName(255)", f"Const varGameModes = {m['machine_vars']['game_modes_enabled']}, varBallsPerGame = {m['machine_vars']['balls_per_game']}, evFreePlay = {m['events']['enable_free_play']}, evCreditPlay = {m['events']['enable_credit_play']}", f"Const ReplayScore = {score:.0f}",
+scoring = files["game/_scores.vbs"]; assert re.search(r"^Function ScoreX\(multiplier\)\n\s*Dim points : points = Round\(BaseScore \* multiplier\)", scoring, re.M)
+shown = "\n".join(t for _, t in parts); base = int(re.search(r"^Const BaseScore = (\d+)", scoring, re.M)[1])
+scores = {n: round(base * float(x)) for n, x in re.findall(r"^\s*(?:Dim \w+\s*: )?(\w+)\s*= ScoreX\(([\d.]+)\)", scoring, re.M) if re.search(rf"\b{n}\b", shown)}     # the scores that slides name
+tables += "\n" + "\n".join([f"Dim LightMaps({len(lights)}), RomCoilName(255)", f"Const varGameModes = {m['machine_vars']['game_modes_enabled']}, varBallsPerGame = {m['machine_vars']['balls_per_game']}, evFreePlay = {m['events']['enable_free_play']}, evCreditPlay = {m['events']['enable_credit_play']}", "Const " + ", ".join(f"{n} = {x}" for n, x in scores.items()),
     "Sub RomTables()", "\tTablesInit", *(f"\tKeyName({i}) = {q(k)}" for i, k in enumerate(m["keys"][:256])), *(f"\tLightMaps({lights.index(l)}) = Array({', '.join(v)})" for l, v in maps.items()), *extra, *(f"\tRomCoilName({v}) = {q(n)}" for n, v in m["coils"].items()), "End Sub"])
 
 # ---- cabinet effects: what the modes' DOF players do, from the ROM's events or, for a ball on a switch, at once
@@ -169,7 +160,7 @@ left = [f"{i + 1}: {l.strip()}" for i, l in enumerate(text.split("\n")) if re.se
 if left: sys.exit("GLF is still there:\n" + "\n".join(left[:60]))
 twice = [n for n in (y.lower() for y in re.findall(r"^(?:Sub|Function) (\w+)", bare(text), re.M | re.I))]; twice = {n for n in twice if twice.count(n) > 1}
 if twice: sys.exit(f"defined twice: {twice}")
-open(out, "w", newline="\r\n").write(text.replace("' @CREDIT@", CREDIT))
+open(out, "w", newline="\n").write(text.replace("' @CREDIT@", CREDIT))
 if overlay:                                              # GLF's timer gets the ROM's name; its four collections go
     os.makedirs(f"{overlay}/parts", exist_ok=True); t = read(f"{pack}/table.json"); d = json.loads(t)
     t = t.replace('"Glf_GameTimer"', '"RomTimer"'); t = re.sub(r',\n\s*"glf_\w+"', "", t); assert "glf" not in t.lower(), "GLF in table.json"; json.loads(t)
