@@ -1,7 +1,7 @@
 # art/
 
 Inkscape sources for the table's printed art, and the scripts that turn them
-into the images in `starshollow/images/`.
+into the images in `table/images/`.
 
 ```
 svg/                  Inkscape documents (plain text, no embedded bitmaps)

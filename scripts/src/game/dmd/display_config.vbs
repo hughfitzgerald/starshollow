@@ -84,6 +84,9 @@
 '   .Gif        animated file in StarsHollowDMD/; the scene is built for you
 '   .Image      still image, same - or, alongside .Text, a picture drawn
 '               at the left with the text fitted into the space beside it
+'   .ImageText  short caption (about 8 characters), centered on a black
+'               strip over the bottom of the .Image; needs .Image and
+'               .Text. Takes (name) tokens too
 '   .Text       literal text, with (name) tokens from the event's kwargs;
 '               (name:,) adds thousands commas to a number
 '   .Builder    Sub name, builds the scene once at Flex_Init
@@ -267,26 +270,120 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdSlide("replay_attract")
         .Builder       = "DmdBuild_Replay"
         .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
     End With
 
     With CreateDmdSlide("grand_champion")
         .Builder       = "DmdBuild_GrandChampion"
         .Ticker        = "DmdTick_GrandChampion"
+        .Transition    = "wipe"
     End With
 
     With CreateDmdSlide("high_scores_1")
         .Builder       = "DmdBuild_HighScores1"
         .Ticker        = "DmdTick_HighScores1"
+        .Transition    = "wipe"
     End With
 
     With CreateDmdSlide("high_scores_2")
         .Builder       = "DmdBuild_HighScores2"
         .Ticker        = "DmdTick_HighScores2"
+        .Transition    = "wipe"
     End With
 
     With CreateDmdSlide("match")
         .Builder       = "DmdBuild_Match"
         .Ticker        = "DmdTick_Match"
+    End With
+
+    With CreateDmdSlide("status_report")
+        .Builder       = "DmdBuild_StatusReport"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("jess_dean_super_jackpot")
+        .Builder       = "DmdBuild_JessDeanSuperJackpot"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("jess_dean_complete")
+        .Builder       = "DmdBuild_JessDeanComplete"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("logan_totally_bashed")
+        .Builder       = "DmdBuild_LoganTotallyBashed"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("bonus_status")
+        .Builder       = "DmdBuild_BonusStatus"
+        .Ticker        = "DmdTick_BonusStatus"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("shoot_scoop")
+        .Builder       = "DmdBuild_ShootScoop"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("loop_right_ramp")
+        .Builder       = "DmdBuild_LoopRightRamp"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("lit_return_lanes")
+        .Builder       = "DmdBuild_LitReturnLanes"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("complete_star_targets")
+        .Builder       = "DmdBuild_CompleteStarTargets"
+        .Ticker        = "DmdTick_Static"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("captive_ball_shots")
+        .Builder       = "DmdBuild_CaptiveBallShots"
+        .Ticker        = "DmdTick_CaptiveBallShots"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("sookie_status")
+        .Builder       = "DmdBuild_SookieStatus"
+        .Ticker        = "DmdTick_SookieStatus"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("kirk_status")
+        .Builder       = "DmdBuild_KirkStatus"
+        .Ticker        = "DmdTick_KirkStatus"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("lane_status")
+        .Builder       = "DmdBuild_LaneStatus"
+        .Ticker        = "DmdTick_LaneStatus"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("paris_status")
+        .Builder       = "DmdBuild_ParisStatus"
+        .Ticker        = "DmdTick_ParisStatus"
+        .Transition    = "wipe"
+    End With
+
+    With CreateDmdSlide("status_credits_ball")
+        .Builder       = "DmdBuild_StatusCreditsBall"
+        .Ticker        = "DmdTick_StatusCreditsBall"
+        .Transition    = "wipe"
     End With
 
     ' A LAYER over the mode panel: two portraits that slide in from the
@@ -328,6 +425,34 @@ Sub CreateFlexDmdDisplay()
 
     With CreateDmdSlide("skillshot")
         .Text = "SKILLSHOT! (points:,)"
+    End With
+
+    With CreateDmdSlide("secret_skillshot_babette")
+        .Text = "SECRET SKILLSHOT"
+        .Image = "babette.png"
+        .ImageText = "BABETTE"
+        .Hold = 3
+    End With
+
+    With CreateDmdSlide("secret_skillshot_tom")
+        .Text = "SECRET SKILLSHOT"
+        .Image = "tom.png"
+        .ImageText = "TOM"
+        .Hold = 3
+    End With
+
+    With CreateDmdSlide("welcome_to_gilmore_mansion")
+        .Text = "WELCOME TO GILMORE MANSION"
+        .Image = "mansion.png"
+        .Hold = 2
+        .Effect = "solid"
+    End With
+
+    With CreateDmdSlide("welcome_to_lukes")
+        .Text = "WELCOME TO LUKES DINER"
+        .Image = "coffee.png"
+        .Hold = 2
+        .Effect = "solid"
     End With
 
     With CreateDmdSlide("hurryup_achieved")
@@ -382,7 +507,6 @@ Sub CreateFlexDmdDisplay()
     With CreateDmdWidget("launch")               : .Text = "LAUNCH"                  : End With
     With CreateDmdWidget("ball_1_locked")        : .Text = "BALL 1 LOCKED"           : End With
     With CreateDmdWidget("ball_2_locked")        : .Text = "BALL 2 LOCKED"           : End With
-    ' With CreateDmdWidget("skillshot")            : .Text = "SKILLSHOT HIT"           : End With
     With CreateDmdWidget("extra_ball_lit")       : .Text = "EXTRA BALL LIT"          : End With
     With CreateDmdWidget("extra_ball")           : .Text = "EXTRA BALL"              : End With
     With CreateDmdWidget("replay")               : .Text = "REPLAY"                  : End With

@@ -85,8 +85,8 @@ Sub FlInitBumper(nr, col)
 	FlBumperColor(nr) = col
 	Set FlBumperTop(nr) = Eval("bumpertop" & nr)
 	FlBumperTop(nr).material = "bumpertopmat" & nr
-	Set FlBumperSmallLight(nr) = Eval("bumpersmalllight" & nr)
-	Set Flbumperbiglight(nr) = Eval("bumperbiglight" & nr)
+	Set FlBumperSmallLight(nr) = Eval("bsl" & nr)
+	Set Flbumperbiglight(nr) = Eval("bbl" & nr)
 	Set FlBumperDisk(nr) = Eval("bumperdisk" & nr)
 	Set FlBumperBase(nr) = Eval("bumperbase" & nr)
 	Set FlBumperBulb(nr) = Eval("bumperbulb" & nr)

@@ -13,7 +13,7 @@ Sub RightSlingshotAction(args)
 	Dim enabled : enabled = args(0)
 	If enabled Then
 		If Not IsNull(args(1)) Then RS.VelocityCorrect(args(1))
-		RSling1.Visible = 1
+		VLM_SetVisible RSling1, 1
 		Sling1.TransY = -20   'Sling Metal Bracket
 		RStep = 0
 		s_RightSlingshot.TimerEnabled = 1
@@ -29,11 +29,11 @@ Sub RightSlingshotEnabled(args)  : End Sub
 Sub s_RightSlingshot_Timer
 	Select Case RStep
 		Case 3
-			RSLing1.Visible = 0
-			RSLing2.Visible = 1
+			VLM_SetVisible RSLing1, 0
+			VLM_SetVisible RSLing2, 1
 			Sling1.TransY = -10
 		Case 4
-			RSLing2.Visible = 0
+			VLM_SetVisible RSLing2, 0
 			Sling1.TransY = 0
 			s_RightSlingshot.TimerEnabled = 0
 	End Select
@@ -44,7 +44,7 @@ Sub LeftSlingshotAction(args)
 	Dim enabled : enabled = args(0)
 	If enabled Then
 		If Not IsNull(args(1)) Then LS.VelocityCorrect(args(1))
-		LSling1.Visible = 1
+		VLM_SetVisible LSling1, 1
 		Sling2.TransY = -20   'Sling Metal Bracket
 		LStep = 0
 		s_LeftSlingshot.TimerEnabled = 1
@@ -60,11 +60,11 @@ Sub LeftSlingshotEnabled(args)  : End Sub
 Sub s_LeftSlingshot_Timer
 	Select Case LStep
 		Case 3
-			LSLing1.Visible = 0
-			LSLing2.Visible = 1
+			VLM_SetVisible LSLing1, 0
+			VLM_SetVisible LSLing2, 1
 			Sling2.TransY = -10
 		Case 4
-			LSLing2.Visible = 0
+			VLM_SetVisible LSLing2, 0
 			Sling2.TransY = 0
 			s_LeftSlingshot.TimerEnabled = 0
 	End Select
@@ -75,7 +75,7 @@ Sub TopSlingshotAction(args)
 	Dim enabled : enabled = args(0)
 	If enabled Then
 		If Not IsNull(args(1)) Then TS.VelocityCorrect(args(1))
-		TSling1.Visible = 1
+		VLM_SetVisible TSling1, 1
 		Sling3.TransY = -20   'Sling Metal Bracket
 		TStep = 0
 		s_TopSlingshot.TimerEnabled = 1
@@ -91,11 +91,11 @@ Sub TopSlingshotEnabled(args)  : End Sub
 Sub s_TopSlingshot_Timer
 	Select Case TStep
 		Case 3
-			TSling1.Visible = 0
-			TSling2.Visible = 1
+			VLM_SetVisible TSling1, 0
+			VLM_SetVisible TSling2, 1
 			Sling3.TransY = -10
 		Case 4
-			TSling2.Visible = 0
+			VLM_SetVisible TSling2, 0
 			Sling3.TransY = 0
 			s_TopSlingshot.TimerEnabled = 0
 	End Select

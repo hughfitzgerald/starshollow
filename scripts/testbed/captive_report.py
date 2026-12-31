@@ -158,7 +158,7 @@ def subway_samples(run, traj):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
-    ap.add_argument("--pack", default=str(ROOT / (ROOT / "gamename.txt").read_text().split()[0]))
+    ap.add_argument("--pack", default=str(ROOT / "table"))
     a = ap.parse_args()
     res = Path(a.results)
     runs = read_tsv(res / "results.tsv")

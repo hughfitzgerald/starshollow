@@ -3,6 +3,7 @@
 '******************************************************
 
 Sub LeftFlipper_Animate
+	If Not VLM_On_LeftFlipper Is Nothing Then Call VLM_On_LeftFlipper()
 	dim a: a = LeftFlipper.CurrentAngle
 	FlipperLSh.RotZ = a
 	LFLogo.RotZ = a
@@ -12,6 +13,7 @@ Sub LeftFlipper_Animate
 End Sub
 
 Sub RightFlipper_Animate
+	If Not VLM_On_RightFlipper Is Nothing Then Call VLM_On_RightFlipper()
 	dim a: a = RightFlipper.CurrentAngle
 	FlipperRSh.RotZ = a
 	RFlogo.RotZ = a

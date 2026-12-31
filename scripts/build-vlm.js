@@ -1,109 +1,36 @@
 // build-vlm.js
-// Like build-dev.js, but packages the VLM-baked table (build/vlm/out/<pack>, made by
-// `npm run vlm-finish`) instead of the source pack. Glf stays in dev mode, the table
-// unlocked, debug logging on. The source pack and build/vlm/out are not modified.
-// Output: build/<game>-vlm-<count>-<sha>.zip
-//
-// vlm-finish always runs first. It rebuilds the baked pack's script from the current
-// game script (scripts/src, concatenated as build-dev does), so script changes need no
-// new bake, and converts VLM's export ("<vpx_name> - VLM.vpx") again only when that
-// or the spec is newer than the baked pack.
+// Like build-dev.js, but packages the VLM table: table/ with the baked layer (table-vlm/)
+// on top, assembled by vlm/vlm_assemble.py from the current table and game script. Needs no
+// bake files or VPinball. Glf stays in dev mode; debug logging and the score log are on.
+// Output: build/<game>-vlm-<count>-<sha>.zip, with the table as a .vpz
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const yaml = require('js-yaml');
+const { projectRoot, game, die, run, gitBuildId, stampBuild, copyPack, packageBuild } = require('./project');
+const { LOGGING, buildIni } = require('./table-options');
 
-const projectRoot = path.join(__dirname, '..');
-const buildRoot = path.join(projectRoot, 'build');
-const stageDir = path.join(buildRoot, 'vlm-release');
-const { VPINBALL } = require('./vpinball');
-const { buildIni } = require('./table-options');
-
-function run(cmd, args, options = {}) {
-    const result = spawnSync(cmd, args, {
-        stdio: 'inherit',
-        shell: process.platform === 'win32',
-        ...options,
-    });
-    if (result.error || result.status !== 0) {
-        console.error(`Failed: ${cmd} ${args.join(' ')}${result.error ? ` (${result.error.message})` : ''}`);
-        process.exit(1);
-    }
-}
-
-// <commit count, zero-padded so filenames sort in order>-<short sha>[-dirty]
-function gitBuildId() {
-    const git = (...args) => spawnSync('git', args, { cwd: projectRoot, encoding: 'utf8' });
-    const sha = git('rev-parse', '--short', 'HEAD');
-    const count = git('rev-list', '--count', 'HEAD');
-    if (sha.status !== 0 || count.status !== 0) return 'local';
-    const dirty = git('status', '--porcelain').stdout.trim();
-    return `${count.stdout.trim().padStart(4, '0')}-${sha.stdout.trim()}${dirty ? '-dirty' : ''}`;
-}
+const stageDir = path.join(projectRoot, 'build', 'vlm-release');
 
 function main() {
-    const game = fs.readFileSync(path.join(projectRoot, 'gamename.txt'), 'utf8').split(/\r?\n/)[0].trim();
     const spec = yaml.load(fs.readFileSync(path.join(__dirname, 'vlm', 'spec.yaml'), 'utf8'));
-    const vlmBuild = path.join(projectRoot, spec.build_dir);
-    const baked = path.join(vlmBuild, 'out', spec.pack);
-    const vlmExport = path.join(vlmBuild, `${spec.vpx_name} - VLM.vpx`);
+    const assembled = path.join(projectRoot, spec.build_dir, 'out', spec.pack);
+    run('uv', ['run', 'vlm/vlm_assemble.py'], { cwd: __dirname });
 
-    // Make sure the baked pack is current, script included
-    if (!fs.existsSync(vlmExport)) {
-        console.error(`No VLM bake found (${path.relative(projectRoot, vlmExport)}): bake in Blender first.`);
-        process.exit(1);
-    }
-    run('uv', ['run', 'vlm/vlm_finish.py'], { cwd: __dirname });
+    const build = `vlm-${gitBuildId()}`;
+    const name = `${game}-${build}`;
+    const ini = buildIni({ extra: LOGGING });
+    if (ini.errors.length) die(ini.errors.join('\nerror: '));
 
-    const name = `${game}-vlm-${gitBuildId()}`;
-
-    // Stage a copy of the baked pack with the script in CRLF, as a Windows build would
+    // Stage a copy of the assembled pack with the script in LF, like the repo (even when built on Windows)
     fs.rmSync(stageDir, { recursive: true, force: true });
-    const stagedGame = path.join(stageDir, game);
-    fs.cpSync(baked, stagedGame, { recursive: true });
-    const scriptPath = path.join(stagedGame, 'script.vbs');
-    const script = fs.readFileSync(scriptPath, 'utf8');
-    fs.writeFileSync(scriptPath, script.replace(/\r?\n/g, '\r\n'));
+    const staged = path.join(stageDir, 'pack');
+    copyPack(assembled, staged);
+    const scriptPath = path.join(staged, 'script.vbs');
+    const script = stampBuild(fs.readFileSync(scriptPath, 'utf8'), build);
+    fs.writeFileSync(scriptPath, script.replace(/\r\n/g, '\n'));
 
-    // Convert the pack folder to a .vpx with the same VPinball build used for editing
-    const vpxOut = path.join(stageDir, `${game}.vpx`);
-    run(VPINBALL, ['-Convert', stagedGame, vpxOut]);
-    if (!fs.existsSync(vpxOut)) {
-        console.error(`Conversion produced no file at ${vpxOut}`);
-        process.exit(1);
-    }
-
-    // Package release files (same set as build-dev)
-    const releaseDir = path.join(stageDir, 'release');
-    fs.mkdirSync(releaseDir, { recursive: true });
-    fs.renameSync(vpxOut, path.join(releaseDir, `${name}.vpx`));
-
-    const b2s = path.join(projectRoot, 'b2s', 'Projects', 'Stars Hollow Showdown', `${game}.directb2s`);
-    if (!fs.existsSync(b2s)) {
-        console.error(`Backglass not found at ${b2s}`);
-        process.exit(1);
-    }
-    fs.copyFileSync(b2s, path.join(releaseDir, `${name}.directb2s`));
-
-    const ini = buildIni({ extra: { 'Glf Debug Log': 1, 'Glf Debug Log Level': 1 } });
-    if (ini.errors.length) {
-        for (const e of ini.errors) console.error(`error: ${e}`);
-        process.exit(1);
-    }
-    if (ini.text) fs.writeFileSync(path.join(releaseDir, `${name}.ini`), ini.text);
-
-    fs.cpSync(path.join(projectRoot, 'StarsHollowDMD'), path.join(releaseDir, 'StarsHollowDMD'), { recursive: true });
-
-    // Zip it
-    const zipPath = path.join(buildRoot, `${name}.zip`);
-    fs.rmSync(zipPath, { force: true });
-    if (process.platform === 'win32') {
-        run('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${releaseDir}\\*' -DestinationPath '${zipPath}'`]);
-    } else {
-        run('zip', ['-rq', zipPath, '.'], { cwd: releaseDir });
-    }
-
+    const zipPath = packageBuild({ pack: staged, name, iniText: ini.text, stageDir });
     fs.rmSync(stageDir, { recursive: true, force: true });
     console.log(`\nVLM build ready: ${path.relative(projectRoot, zipPath)}`);
 }

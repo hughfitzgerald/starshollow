@@ -1,0 +1,2 @@
+# VPX build the table pack was last saved with. Written by scripts/vpx-version.js.
+v10.9.0 Beta (Rev. 7533, commit eaea2bc25)

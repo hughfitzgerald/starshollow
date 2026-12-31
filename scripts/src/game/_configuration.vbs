@@ -33,7 +33,7 @@ Function JessStandupColor : JessStandupColor = PscColor("l11") : End Function  '
 Function DeanStandupColor : DeanStandupColor = PscColor("l15") : End Function  ' Dean standups l15..l18
 Function BonusLaneColor   : BonusLaneColor = PscColor("l7") : End Function     ' bonus lanes l7..l9
 Function ModeLitColor     : ModeLitColor = PscColor("l7") : End Function  ' scoop when it's lit for a mode
-Function SkillshotColor   : SkillshotColor = PscColor("SkillshotLight") : End Function
+Function SkillshotColor   : SkillshotColor = PscColor("SSLight") : End Function
 Function ShootAgainColor  : ShootAgainColor = PscColor("l1") : End Function
 Function ExtraBallColor   : ExtraBallColor = PscColor("l56") : End Function
 Function LoganColor       : LoganColor = PscColor("l57") : End Function       ' l57, l72
@@ -311,6 +311,12 @@ Sub ConfigureGlfDevices()
     Glf_SetInitialPlayerVar "replay_awarded", 0       ' set once this player has earned the replay this game
     Glf_SetInitialPlayerVar "scoring_multiplier", 1
 
+    ' Character levels (characters.vbs): how many of the character's lights are lit, 0-3
+    Glf_SetInitialPlayerVar "sookie_level", 0
+    Glf_SetInitialPlayerVar "kirk_level", 0
+    Glf_SetInitialPlayerVar "lane_level", 0
+    Glf_SetInitialPlayerVar "paris_level", 0
+
     ' Character rewards (characters.vbs): <name>_reward_ready is 1 from completing a
     ' character until its reward is collected at Luke's. Kept for the game.
     Glf_SetInitialPlayerVar "sookie_reward_ready", 0
@@ -394,6 +400,8 @@ Sub ConfigureGlfDevices()
 
     CreateTownMeetingDeerMode()    ' priority 900
     CreateTownMeetingCartKioskMode()    ' priority 905
+
+    CreateStatusReportMode()    ' priority 999
 
     CreateMatchMode()          ' priority 1000 (GLF's built-in match mode)
     CreateGameEndPauseMode()   ' priority 1600 (holds game_ending before high scores and match)
@@ -875,6 +883,7 @@ Sub CreateSounds()
     AddCallout     "voc_poodles2",  1.459448
     AddCallout     "voc_poodles3",  1.409625
     AddCallout     "voc_mystery", 2.633333
+    AddCallout     "voc_lorelai_womanofmystery", 2.270063
     AddCallout     "voc_coffeecoffeecoffee", 0.782224
     AddCallout     "voc_truman", 1.908391
     AddCallout     "voc_stars", 0.860068
@@ -882,6 +891,7 @@ Sub CreateSounds()
     AddCallout     "voc_wereclosed", 0.83424
 
     AddCallout     "voc_babette_meteorologists", 4.941938
+    AddCallout     "voc_tom_suitguy", 6.467625
     AddCallout     "voc_rory_lukeanotherround", 3.015188
 
     AddCallout     "voc_mansion_richardtheyrehere", 1.217667

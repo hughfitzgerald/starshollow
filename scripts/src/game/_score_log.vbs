@@ -6,7 +6,7 @@
 ' (glf_logs\), and independent of its level.
 '
 ' Turned on and off with the "Score Log" table option (02_ZOPT). It is off by
-' default; dev builds (npm run build-dev) ship an ini that turns it on.
+' default; every build that isn't a release ships an ini that turns it on.
 '
 ' File: score_logs\<cGameName>_<yyyy-mm-dd_hh_mm_ss>_scores.tsv, one per
 ' session (VPX run), next to glf_logs\. Lines are buffered and written at the
@@ -53,7 +53,7 @@ Dim ScoreLog_Players : ScoreLog_Players = 0
 
 Const ScoreLog_Folder = "score_logs"
 ' Stamped by the builds: dev-<commit count>-<sha>[-dirty] by build-dev.js (as in
-' the zip's name), <run number>-<sha> by CI. "local" when played from the source.
+' the zip's name), ci-<commit count>-<sha> or <tag>-<count>-<sha> by CI. "local" when played from the source.
 ' Keep this line exactly as it is: both builds find and replace it whole.
 Const ScoreLog_Build = "local"
 Dim ScoreLog_Header : ScoreLog_Header = Join(Array("build", "time", "game", "player", "ball", "kind", "source", "detail", "base", "mult", "points", "score"), vbTab)

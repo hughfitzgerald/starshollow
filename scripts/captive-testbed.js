@@ -4,7 +4,7 @@
 //
 //   npm run captive-testbed                       all scenarios in testbed/captive-scenarios.json
 //   npm run captive-testbed -- --only subway_real --repeat 50
-//   npm run captive-testbed -- --vlm              the baked VLM pack (build/vlm/out/<game>) instead
+//   npm run captive-testbed -- --vlm              the VLM table (build/vlm/out/table, from npm run vlm-assemble) instead
 //   npm run captive-testbed -- --dry-run          stage the pack and stop (no VPinball)
 //   npm run captive-testbed -- --only 'scoop2*' --revert e87e4227   the same runs without that commit
 //
@@ -15,7 +15,7 @@
 //   --repeat N           override every scenario's repeat count
 //   --pack <dir>         play this pack folder, with its own script.vbs (default: the source
 //                        pack with a freshly concatenated dev script)
-//   --vlm                same as --pack build/vlm/out/<game>
+//   --vlm                same as --pack build/vlm/out/table
 //   --out <dir>          output folder (default build/captive-testbed/<timestamp>)
 //   --timeout <min>      give up after this many minutes (default: worked out from the scenarios)
 //   --no-timer           don't add the CTB_Timer part (the test bed then ticks once per frame)
@@ -36,8 +36,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { VPINBALL } = require('./vpinball');
 
-const projectRoot = path.join(__dirname, '..');
-const game = fs.readFileSync(path.join(projectRoot, 'gamename.txt'), 'utf8').split(/\r?\n/)[0].trim();
+const { projectRoot, PACK, packDir, game } = require('./project');
 
 function parseArgs(argv) {
     const a = { scenarios: path.join(__dirname, 'testbed', 'captive-scenarios.json'), timer: true, xray: true };
@@ -52,7 +51,7 @@ function parseArgs(argv) {
             case '--only': a.only = next().split(',').map(s => s.trim()).filter(Boolean); break;
             case '--repeat': a.repeat = parseInt(next(), 10); break;
             case '--pack': a.pack = path.resolve(next()); break;
-            case '--vlm': a.pack = path.join(projectRoot, 'build', 'vlm', 'out', game); a.vlm = true; break;
+            case '--vlm': a.pack = path.join(projectRoot, 'build', 'vlm', 'out', PACK); a.vlm = true; break;
             case '--out': a.out = path.resolve(next()); break;
             case '--timeout': a.timeoutMin = parseFloat(next()); break;
             case '--no-timer': a.timer = false; break;
@@ -219,7 +218,7 @@ function stagePack(srcPack, stagedPack, script, timer) {
 // Same list as the VLM finish step (spec.yaml finish.companion_files), plus VPX's per-table
 // user folder (table options). Folders are linked, files copied so VPX can't change the originals.
 function stageCompanions(srcPack, stagedPack) {
-    let names = ['StarsHollowDMD', `${game}.directb2s`, `${game}.ini`];
+    let names = ['StarsHollowDMD', `${PACK}.directb2s`, `${PACK}.ini`];
     try {
         const yaml = require('js-yaml');
         const spec = yaml.load(fs.readFileSync(path.join(__dirname, 'vlm', 'spec.yaml'), 'utf8'));
@@ -385,7 +384,7 @@ function main() {
         s.timeout_ms = s.timeout_ms ?? 15000;
     }
 
-    const srcPack = a.pack || path.join(projectRoot, game);
+    const srcPack = a.pack || packDir;
     if (!fs.existsSync(path.join(srcPack, 'table.json'))) die(`no pack at ${srcPack} (table.json missing)`);
     const out = a.out || path.join(projectRoot, 'build', 'captive-testbed', stamp());
     fs.mkdirSync(out, { recursive: true });
@@ -414,7 +413,7 @@ function main() {
     const testbed = fs.readFileSync(path.join(__dirname, 'testbed', 'captive_testbed.vbs'), 'utf8');
     const config = configVbs({ outDir: out, settings: cfg.settings, scenarios, kickers: kickerNames(srcPack), buildLabel });
     const full = script.replace(/\s*$/, '') + '\n\n' + testbed + '\n' + config;
-    const stagedPack = path.join(out, 'pack', game);
+    const stagedPack = path.join(out, 'pack', PACK);
     stagePack(srcPack, stagedPack, full.replace(/\r?\n/g, eol), a.timer);
     console.log(`Next to the pack: ${stageCompanions(srcPack, stagedPack).join(', ')}`);
     if (a.xray) console.log(applyXray(stagedPack));

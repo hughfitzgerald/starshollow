@@ -1,0 +1,92 @@
+{
+  "$type": "flasher",
+  "timer_enabled": false,
+  "timer_interval": 100,
+  "ui_locked": false,
+  "ui_visible": true,
+  "legacy_layer": 11,
+  "named_layer": "VR",
+  "part_group": "VR",
+  "dragpoints": [
+    {
+      "center": {
+        "x": -136.35121154785156,
+        "y": -302.9837341308594
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": false,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": -136.35121154785156,
+        "y": 382.5806579589844
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": false,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 1082.429931640625,
+        "y": 382.5806579589844
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": false,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    },
+    {
+      "center": {
+        "x": 1082.429931640625,
+        "y": -302.9837341308594
+      },
+      "ui_locked": false,
+      "ui_visible": true,
+      "position_z": 0.0,
+      "smooth": false,
+      "slingshot": false,
+      "auto_texture": true,
+      "texture_coordinate": 0.0
+    }
+  ],
+  "add_blend": 0,
+  "alignment": 1,
+  "desktop_backdrop": false,
+  "color": 3328050,
+  "ui_show_texture": false,
+  "alpha": 100,
+  "height": 1104.302001953125,
+  "filter_amount": 100,
+  "filter_type": 2,
+  "depth_bias": 0.0,
+  "rotation_x": -86.48688507080078,
+  "rotation_y": 0.0,
+  "rotation_z": 0.0,
+  "visible": true,
+  "glass_ambient": 0,
+  "glass_pad_bottom": 0.0,
+  "glass_pad_left": 0.0,
+  "glass_roughness": 0.0,
+  "glass_pad_right": 0.0,
+  "glass_pad_top": 0.0,
+  "image_b": "",
+  "image": "",
+  "image_src_link": "",
+  "lightmap": "",
+  "modulate_vs_add": 0.8999999761581421,
+  "render_mode": 4,
+  "render_style": 1,
+  "state_src_link": ""
+}

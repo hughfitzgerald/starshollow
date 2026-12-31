@@ -23,12 +23,12 @@ module.exports = function (grunt) {
     concat: {
       vpx: {
         src: [...vpxSrc, '!cached-functions.vbs'],
-        dest: '../starshollow/script.vbs', // untracked; vpinball plays/edits the pack folder directly
+        dest: '../table/script.vbs', // untracked; vpinball plays/edits the pack folder directly
       },
       prod: {
         src: [...vpxSrc, '../cached-functions.vbs'],
         // dest: 'dest/vpx/tablescript.vbs',
-        dest: '../starshollow.vbs',
+        dest: 'dest/script.prod.vbs', // CI finishes it and writes it to table/script.vbs
       },
     },
     watch: {

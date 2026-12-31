@@ -540,13 +540,13 @@ Sub DmdTick_Bonus(entry)
     Set scene = entry.Scene()
     Set text = scene.GetLabel("bonus_text")
     text.Text = FlexDmd_Kwarg(entry.Kwargs(), "text", "")
-    text.SetBounds 0, 1, 128, 8
+    text.SetBounds 0, 2, 128, 8
     text.Alignment = FlexDMD_Align_Center
     Set score = scene.GetLabel("bonus_score")
     scoreValue = FlexDmd_Kwarg(entry.Kwargs(), "score", "")
     If IsNumeric(scoreValue) Then scoreValue = FormatNumber(scoreValue, 0)
     score.Text = scoreValue
-    score.SetBounds 0, 12, 128, 16
+    score.SetBounds 0, 13, 128, 16
     score.Alignment = FlexDMD_Align_Center
 End Sub
 
@@ -579,7 +579,7 @@ Sub DmdTick_Mode(entry)
     Set scene = entry.Scene()
     Set text = scene.GetLabel("mode_text")
     text.Text = FlexDmd_Kwarg(entry.Kwargs(), "text", "")
-    text.SetBounds 0, 1, 128, 8
+    text.SetBounds 0, 2, 128, 8
     text.Alignment = FlexDMD_Align_Center
 
     Set score = scene.GetLabel("mode_score")
@@ -589,7 +589,7 @@ Sub DmdTick_Mode(entry)
 
     Set instructions = scene.GetLabel("mode_instructions")
     instructions.Text = FlexDmd_Kwarg(entry.Kwargs(), "instructions", "")
-    instructions.SetBounds 0, 24, 128, 8
+    instructions.SetBounds 0, 25, 128, 8
     instructions.Alignment = FlexDMD_Align_Center
 
     Set timer = scene.GetLabel("mode_timer")
@@ -663,7 +663,7 @@ Sub DmdTick_GameOver(entry)
 
     Set scene = entry.Scene()
     Set label = scene.GetLabel("go_title")
-    label.SetBounds 0, 1, 128, 8
+    label.SetBounds 0, 2, 128, 8
     label.Alignment = FlexDMD_Align_Center
 
     numPlayers = glf_machine_vars("last_game_players").GetValue()
@@ -674,7 +674,7 @@ Sub DmdTick_GameOver(entry)
     Else
         label.Text = ""
     End If
-    label.SetBounds 0, 9, 128, 14
+    label.SetBounds 0, 10, 128, 14
     label.Alignment = FlexDMD_Align_Center
 
     For i = 1 To 4
@@ -685,7 +685,7 @@ Sub DmdTick_GameOver(entry)
         Else
             label.Text = ""
         End If
-        label.SetBounds ((i - 1) Mod 2) * 64, 12 + ((i - 1) \ 2) * 10, 64, 8
+        label.SetBounds ((i - 1) Mod 2) * 64, 13 + ((i - 1) \ 2) * 10, 64, 8
         label.Alignment = FlexDMD_Align_Center
     Next
 End Sub
@@ -1062,4 +1062,156 @@ Sub DmdTick_Match(entry)
         .Text = Right("0" & glf_machine_vars("match_number").GetValue(), 2)
         .SetAlignedPosition 64, 16, FlexDMD_Align_Center
     End With
+End Sub
+
+Sub DmdBuild_StatusReport(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "Stars Hollow Showdown", smallFont, "STATUS REPORT", largeFont, border
+End Sub
+
+Sub DmdBuild_JessDeanSuperJackpot(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "JESS/DEAN MB S. JACKPOT", smallFont, FormatNumber(JDSuperJackpotScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_JessDeanComplete(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "JESS/DEAN MB COMPLETE", smallFont, FormatNumber(JDWinScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_LoganTotallyBashed(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LOGAN TOTALLY BASHED", smallFont, FormatNumber(LoganTotallyBashedScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_LoganLockedAway(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LOGAN LOCKED AWAY", smallFont, FormatNumber(LoganLockedAwayScore, 0), largeFont, border
+End Sub
+
+Sub DmdBuild_BonusStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "BONUS STATUS", smallFont, "", largeFont, border
+End Sub
+
+Sub DmdTick_BonusStatus(entry)
+    DmdTick_TwoLine entry, FlexDmd_Kwarg(entry.Kwargs(), "bonus_multiplier", 0) & "x BONUS", FormatNumber(FlexDmd_Kwarg(entry.Kwargs(), "bonus_total", 0), 0)
+End Sub
+
+Sub DmdBuild_ShootScoop(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "SHOOT SCOOP", mediumFont, "TO START MODES", mediumFont, border
+End Sub
+
+Sub DmdBuild_LoopRightRamp(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LOOP RIGHT RAMP 4X", mediumFont, "LITES EXTRA BALL", mediumFont, border
+End Sub
+
+Sub DmdBuild_LitReturnLanes(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "LIT RETURN LANES", mediumFont, "LITE MYSTERY", mediumFont, border
+End Sub
+
+Sub DmdBuild_CompleteStarTargets(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "COMPLETE STAR TARGETS", mediumFont, "FOR HURRY-UP", mediumFont, border
+End Sub
+
+Sub DmdBuild_CaptiveBallShots(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_CaptiveBallShots(entry)
+    Dim shots_remaining
+    shots_remaining = FlexDmd_Kwarg(entry.Kwargs(), "shots_remaining", 0)
+    DmdTick_TwoLine entry, shots_remaining & " MORE LOGAN HITS", "TO LITE MULTIBALL"
+End Sub
+
+Sub DmdBuild_SookieStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_SookieStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "SOOKIE COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "SOOKIE LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " SPINNERS ADVANCE"
+    end if
+End Sub
+
+Sub DmdBuild_KirkStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_KirkStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "KIRK COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "KIRK LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " BUMPERS ADVANCE"
+    end if
+End Sub
+
+Sub DmdBuild_LaneStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_LaneStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "LANE COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "LANE LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " SLINGS ADVANCE"
+    end if
+End Sub
+
+Sub DmdBuild_ParisStatus(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_ParisStatus(entry)
+    Dim level
+    level = FlexDmd_Kwarg(entry.Kwargs(), "level", 0)
+    if level = 3 then
+        DmdTick_TwoLine entry, "PARIS COMPLETE", ""
+    else
+        DmdTick_TwoLine entry, "PARIS LEVEL " & FlexDmd_Kwarg(entry.Kwargs(), "level", 0), FlexDmd_Kwarg(entry.Kwargs(), "to_advance", 0) & " RAMPS ADVANCE"
+    end if
+End Sub
+
+Sub DmdBuild_StatusCreditsBall(entry)
+    Dim border
+    border = True
+    DmdBuild_TwoLine entry, "", mediumFont, "", mediumFont, border
+End Sub
+
+Sub DmdTick_StatusCreditsBall(entry)
+    Dim credits
+    credits = FlexDmd_Kwarg(entry.Kwargs(), "credits", 0)
+    DmdTick_TwoLine entry, "BALL " & GetPlayerState("ball"), glf_machine_vars("credits_string").GetValue()
 End Sub

@@ -1,25 +1,51 @@
 # VLM pipeline
 
-This folder builds a VLM-baked version of the table without touching `starshollow/`. Every decision lives in [`spec.yaml`](spec.yaml). Everything generated goes to `build/vlm/`, which git ignores.
+The table is kept once, in `table/`. The VLM bake (baked lighting) adds a layer on top of it, `table-vlm/`, which is committed too:
 
 ```
-starshollow/ ──1 derive──► build/vlm/src/starshollow ──► starshollow_vlm.vpx
-                                                             │ 2 prep (in Blender)
-                                                             ▼
-                              build/vlm/starshollow_vlm.blend ──3 Batch All (you)──► "starshollow_vlm - VLM.vpx"
-                                                                                         │ 4 finish
-                                                                                         ▼
-                                                                       build/vlm/out/starshollow  (playable)
+table/        the table: edit this (npm run edit). Playable as it is: npm run play, npm run build-dev
+table-vlm/    what the bake adds: baked meshes, lightmaps, a few materials, and
+                overrides.json   fields changed on the table's own parts (mostly visible: false)
+                vlm.vbs          appended to the game script: VLM's arrays, light sync, moving parts
+      │
+      └─ vlm_assemble.py puts it on top of table/ ──► build/vlm/out/table (generated, not committed)
+                                                      npm run vlm-play, npm run build-vlm
+```
+
+**Changes to the table or the script need no bake.** Every `vlm-play` and `build-vlm` assembles again from the current `table/` and `scripts/src`: physics, new parts, sounds, the VR cabinet and script changes are in both versions. Only what the bake draws needs a new bake. Assembling lists the baked parts that changed since (`WARNING: changed since the bake`) and those that were deleted. It doesn't notice changes of a light's colour or intensity, or in `spec.yaml`.
+
+`npm run vlm-edit` opens the generated copy: useful to look at, but changes saved there are lost.
+
+`table-vlm/`'s meshes and lightmaps are in **Git LFS**. Install it once per computer (`git lfs install`), then `git lfs pull` if the files are missing. The non-VLM table doesn't need it.
+
+## Baking
+
+Every decision lives in [`spec.yaml`](spec.yaml). Working files go to `build/vlm/`, which git ignores.
+
+```
+table/ ──1 derive──► build/vlm/src/table
+                           │ 2 prep (in Blender)
+                           ▼
+            build/vlm/starshollow_vlm.blend ──3 Batch All (you)──► "build/vlm/table - VLM"
+                                                                          │ 4 finish
+                                                                          ▼
+                                                                    table-vlm/  (commit it)
 ```
 
 | Step | Run | Checkpoint |
 |---|---|---|
-| 1. derive | `npm run vlm-derive` (from `scripts/`) | Read `build/vlm/derive-report.md`. Problems make the step exit with status 2. |
+| 1. derive | `npm run vlm-derive` (from `scripts/`) | Read `build/vlm/derive-report.md`. |
 | 2. prep | In Blender (or via the Blender MCP): `import runpy; runpy.run_path("<repo>/scripts/vlm/vlm_blender_prep.py", init_globals={"RESOLVED": "<repo>/build/vlm/resolved.json"})` | Read `build/vlm/blender-report.md` and look at `build/vlm/preview.png` (all lights on). |
 | 3. bake | Open `build/vlm/starshollow_vlm.blend` and click VLM → **Batch All** | Inspect the result with *Load Renders*. |
-| 4. finish | `npm run vlm-finish` (or `npm run vlm-play` to launch it) | Read `build/vlm/finish-report.md`, then play-test. |
+| 4. finish | `npm run vlm-finish`, then `npm run vlm-play` | Read `build/vlm/finish-report.md`, play-test, commit `table-vlm/`. |
 
-**Script-only changes.** A change to the game script (`scripts/src`) needs no new derive or bake: `npm run vlm-play`, `npm run vlm-finish` and `npm run build-vlm` all rebuild the baked pack's script from the current game script. Finish runs `grunt concat:vpx` (as `build-dev` does; `--no-concat` uses `starshollow/script.vbs` as it is), applies `script_patches` and `vlm_runtime.vbs` as derive does, then adds the arrays from VLM's export and its own code. It converts VLM's export again only when the export, `spec.yaml`, `resolved.json` or `vlm_finish.py` is newer than `build/vlm/out/starshollow/table.json`; otherwise it rewrites only `script.vbs` (`--full` forces the conversion). A new `script_patches` entry that no longer matches the script stops the step, as it does in derive. A script change that adds, removes or renames a table object still needs the full run, because the bake only knows the objects it had.
+Everything stays a table pack, with no `.vpx` files or VPX conversions: it needs the perf-prs VLM build, which reads and writes packs.
+
+**Finish settings only** (the `finish` section of `spec.yaml`: reflections, clear ramp brightness, tone mapper...): change them and run step 4 again, no bake. It uses the last derive and export in `build/vlm/`, so don't run derive again unless you go on to prep and export: finish stops if the two don't match.
+
+**Script hooks.** The game script has what the layer needs, in `scripts/src/vpx/30_ZVLM_Baked_Lighting.vbs`; without the layer it does nothing. Two rules when changing the script, which finish checks: show and hide a part that has a baked version with `VLM_SetVisible part, 1` instead of `part.Visible = 1`, and if a baked moving part's object has an `_Animate` sub in the script, call its hook there (see `LeftFlipper_Animate`).
+
+**Names.** VPX limits part names to 31 characters, and a baked part is named `LM_<collection>_<light>_<bake>`. VLM shortens longer ones by itself (`LM_FL_SomeVeryLongLightN_a1b2`), so lights can have any name VPX accepts.
 
 **Re-running.** Every step can be run again. After you change the table, run 1 → 2 → 3 → 4 again. Step 2 runs VLM *Update* against the same `.blend`, and only rebuilds what it owns:
 - light collections;
@@ -35,13 +61,10 @@ Hand edits to anything else in the `.blend` survive.
 **What each step changes.**
 
 - **derive**, in the copy only:
-  - bumper lights and `SkillshotLight` (→ `SSLight`) renamed (31-character limit);
   - lights on a wall or plastic (`surface_lights_to_halo`: the backwall bulbs, `SSLight`) get the surface's height folded into their halo, so VLM imports them at their real height;
   - insert lights set to halo 5 (they import as a point light above the insert, not through VLM's insert path);
   - `p<n>` / `p<n>off` and `PlayfieldInsertOutline` hidden;
   - the outline overlay flattened into `playfield.webp`;
-  - script patched: bumper `Eval`s, `SetRoomBrightness` enabled, `VLM_Update` added to `FrameTimer`;
-  - `vlm_runtime.vbs` appended.
 - **prep:**
   - lights sorted into `GI` / `L` / `FL` (Split);
   - excluded lights, flasher-made lights and VR/cabinet/shadow/debug parts moved to Hidden;
@@ -51,7 +74,7 @@ Hand edits to anything else in the `.blend` survive.
     - plastics: the earlier `.blend`'s *Plastic - Print* (decal) material and modifiers; the top is put at the VPX plastic height (`align_top`), and VLM's own bevel modifier is turned off (it broke the extrude and the print);
     - steel for untextured / `metal3` metal parts (`allow_images` keeps parts with real art, like the apron and plunger cover);
     - library *Rubber - White / Black*, the scoop's *drop hole 4*, clear Ramp001, and Ramp009 + the ombra diverter pieces in opaque glossy plastic tinted pink (`color`);
-    - the clear ramp (Ramp001, see VLM-PREP-GUIDE §4.9): its own non-opaque `ClearRamp` collection (`bake_collections`: refraction probe, depth bias −500); a layer separator as its bake mask (`layer_separator`); rounded edges (`modifiers`: Weld, Bevel, smooth shading); edge glass on the edges (`edge_glass`) and a light haze on the flat areas (`haze`), blended 25/75 with the pinball-preservation-toolkit's glass + lit body (`lit_glass`, 26 Dec 2026). `see_through` (the first try, a Transparent BSDF mix) is off;
+    - the clear ramp (Ramp001, see VLM-PREP-GUIDE §4.9): its own non-opaque `ClearRamp` collection (`bake_collections`: refraction probe, depth bias −500); a layer separator as its bake mask (`layer_separator`); rounded edges (`modifiers`: Weld, Bevel, smooth shading); edge glass on the edges (`edge_glass`) and a light haze on the flat areas (`haze`). `see_through` (the first try, a Transparent BSDF mix) is off;
     - a material rule remembers each object's original VPX material names, so it still matches after a run has replaced them;
   - **wire ramps** (`wire_ramps`): curves smoothed (VPX smooth flags -> auto/vector handles, resolution 24, points closer than 3 mm dropped) and given the library *Wire Ramps* geometry nodes (5/32" chrome); single-wire loops (Ramp006/010) are set to the height of the wires they continue;
   - **ramp starts** (`ramp_starts`): library *Ramp Start - 1* at the bottom of Ramp001/Ramp009, on top of the ramp lip, clear of the inserts in front; the VPX ramp helpers are hidden;
@@ -70,25 +93,27 @@ Hand edits to anything else in the `.blend` survive.
   - a light-stopping well (indirect only) around each library insert, down past its AREA light: without it the under-playfield light came out of the scoop and kicker holes;
   - insert top POINT lights not visible to transmission rays: through the clear ramp the 51 mm light sphere showed as a bright disk;
   - **material tweaks** (`material_tweaks`): Principled inputs set on library materials by name; the target and drop-target plastics are made opaque (Transmission 0.6 -> 0), as VPW tables do (Spider-Man: opaque printed plastic). Glass-like, a GI bulb 15 mm behind a standup showed through it as a blown-out pink-white face;
-  - **clear ramp as VPW bakes it** (Spider-Man, 15 Dec 2026): `Ramp001` is a UV bake (`unwrapped_bake`, `collection: keep` so it stays in `ClearRamp` (the `Ramp` collection before 20 Dec 2026), no cuts) and its layer separator is a holdout for transmission rays only (`layer_separator.holdout: transmission`): in a UV bake the ray leaving the glass is a transmission ray, so what the glass would show behind it is not baked in. Until 26 Dec 2026 finish drew `BM_ClearRamp` additively (`add_blend`, no refraction probe); now, with `lit_glass`, it is alpha-blended with the *Ramp Refraction* probe through the *VLM.ClearRamp* material (`finish.materials`, its opacity = how solid the ramp is; tune with `vlm-finish`, no new bake). Test renders: `build/vlm/debug/`. Unwrapped parts keep their own material unless it reads the default UVs;
+  - **clear ramp as VPW bakes it** (Spider-Man, 15 Dec 2026): `Ramp001` is a UV bake (`unwrapped_bake`, `collection: keep` so it stays in `ClearRamp` (the `Ramp` collection before 20 Dec 2026), no cuts) and its layer separator is a holdout for transmission rays only (`layer_separator.holdout: transmission`): in a UV bake the ray leaving the glass is a transmission ray, so what the glass would show behind it is baked black (a bake's alpha is only the surface's own), and finish draws `BM_ClearRamp` additively (`add_blend`), so black adds nothing and the edges and glints read; no refraction probe. It has its own VPX material, *VLM.ClearRamp* (`finish.materials`): its `brightness` makes the ramp's room-lit outline brighter or dimmer with `vlm-finish` alone. Test renders: `build/vlm/debug/`. Unwrapped parts keep their own material unless it reads the default UVs;
   - **ramp shells** (`ramp_shells`, 15 Dec 2026, after VPW's Spider-Man ramps): the plastic ramps Ramp001 (clear) and Ramp009 (pink) rebuilt as vacuum-formed plastic, the VPW way (a modelled ramp for the visuals, the VPX ramp kept for collision). The shell is swept along the VPX ramp's rows, so the inside (the ball path) is unchanged, with 2 mm walls and floor outward, rounded floor corners (6 / 4 mm, inside the channel, clear of the ball), a 5 mm out-turned flange on each wall top and closed ends. Where the added plastic would hit a neighbour (posts, guides, plastics, gate brackets, diverters, the mug) it gives way there, easing back along the ramp: a flange hit takes that flange off, a wall or floor hit thins that wall / floor down to 0.5 mm. The VPX ramps' visible walls are tall enough (Ramp001 62 VPU, Ramp009 70 VPU, raised 16 Dec 2026, with the ramp gates, the Jess / Dean signs and their bulbs) for the flange to run the whole length; with `full_flange` the report warns if any flange still gives way, and it lists each gate bracket's gap above the shell. A part that reaches into the channel (the lane plastics Wall009 / Wall010 through the walls, the left spinner's axle ends) is cropped 0.3 mm short of the ramp instead, and the buildings Gilmore Mansion and Luke's Diner always are (the Gazebo was moved clear of the ramp on the table instead) (`clip`): Boolean modifier `VLM.ClipRamp.<ramp>` against `VLM.RampCutter.<ramp>` (the ramp's outline with the channel filled, in `VLM Setup`), moved above any `NoExp` modifier: VLM's Meshes step stops applying modifiers at the first one named `NoExp` (the plastics' decal and bevel), so a crop after it was rendered but left out of the exported mesh. Diverter blades, gate wires and gate brackets are never cropped (`no_crop`). On the inside of a tight bend (Ramp001 before the wire ramp) the flange's outer edge would fold over itself; it is untangled and rounded instead. Runs late in prep (after the library parts, assemblies and movables it must clear exist), rebuilt every run from the VPX rows kept on the object, then the clear ramp's layer separator and unwrap are redone. Both ramps get a 0.6 mm angle bevel and face-area weighted normals (`modifiers`), as Spider-Man's parts. The report lists what each ramp gave way to. Test renders: `build/vlm/scratch/ramp_shell/`;
   - **unwrapped bakes** (`unwrapped_bake`, VLM's *Unwrapped Bake*: Cycles bakes into a `UVMap` unwrap instead of a camera render): the spinner flaps (so their back gets real texture), the 14 standup and 8 drop targets, the signs, the scoop, the flat rails FR.OrbitWall (Wall007 and Wall37 merged on 16 Dec 2026) and FR.Wall012 (the orbit's lower leg). Whatever the materials read from `UVMap` (VPX art, library UVs like the drop-target bullseye or the rail's brushed direction) moves to `ArtUV` first, with `- art` material copies that read it. `size: auto` picks a square texture with the camera's texel density at the part's place (`unwrapped_density` scales it); a part whose unwrap fills under 30% (a long bent guide) is cut every 40 mm first (`cut_mm`). The sizes are in the report;
   - world (HDRI desaturated toward its luminance, `world.hdri_saturation`), render settings (16 transparent bounces), camera fit, and VLM export mode `hide`;
   - GI baked **white** (`gi.white_bake`, VLM *RGB Led*) and coloured in VPX from GLF's colour; bake energy ÷ the luminance of the play colour (`gi.play_color_const`, read from `scripts/src` by derive) so GI is as bright as tuned. Look-dev previews it in that colour;
+  - VPX's normals put back on imported primitives, which VLM's importer drops (faceted shading otherwise);
+  - per-light exceptions: `gi.energy_mult`, `gi.radius_by_light`, and `insert.lightmap_gain` (brightens single inserts past Cycles' clamp; needs the add-on's `vlm_lightmap_gain`). `gi.boxed_in` reports how blocked each GI bulb is;
   - the playfield's darkest colour lifted to #111111 (`playfield.black_floor_srgb`): pure black bounces no light;
   - the speed options of the **perf-prs VLM build** (`blender.vlm_options`, scene properties) and an area of influence on each insert's AREA disk (`insert.under_aoi_radius_in`, 12 in), with AOI off for the GI and FL lights (`aoi_off`: VLM underestimates their reach, and a cropped batch left a line across the playfield). The report warns if the installed add-on lacks any of them. See VLM-PREP-GUIDE §2.5;
   - on the **first import only**: PF render height 4096 at 10% render ratio, texture size 8192, 512 render and viewport samples (`initial_settings` in the spec). Raise Render Ratio to 100% in the `.blend` for the final bake; later runs leave it alone;
   - `VPX.Import.Hidden` hidden in the viewport;
   - the file-preview thumbnail turned off for the session: on macOS/Metal the EEVEE camera thumbnail hung VLM's mid-batch save.
 - **finish:**
-  - the script rebuilt from the current game script (see *Script-only changes* above), with VLM's arrays;
+  - what VLM's export changed (parts hidden, bakes added) and derive's own changes written as the layer;
   - baked lights, the `LM_gi*_plastics` and `LM_Light0*_backwall` hand lightmaps and every VPX visual replaced by a library part set to `visible: false` (`hide_after_bake_parts`); collision is unchanged;
   - field overrides (`part_overrides_after_bake`, and `part_overrides_regex_after_bake` by regex): `show_bracket: false` on gates whose bracket is now baked; the *Playfield Reflections* probe on `BM_Playfield` (it was on the hidden `playfield_mesh`, so the baked table had no playfield reflections); reflections on for the baked flipper bats;
   - every `LM_` part checked for a `lightmap` binding;
   - **pink ramp as a UV bake** (20 Dec 2026): `Ramp009` is in its own `PinkRamp` collection (`bake_collections.PinkRamp: {like: Parts}`, opaque and static like Parts) and an `unwrapped_bake` with `collection: keep`, so it bakes as `BM_PinkRamp`. In the Parts camera bake VLM dropped the shell faces turned away from the cabinet camera, so its walls were see-through from one side off that view. `bake_collection_renames` renames a collection kept in the `.blend` (`Ramp` -> `ClearRamp`, so the clear ramp is `BM_ClearRamp`);
   - render probes added to the pack (`render_probes`): *Ramp Refraction*, set on `BM_ClearRamp` with its depth bias (`part_overrides_regex_after_bake`);
   - one `VLM_Add` line written per light, so its lightmaps follow GLF's colour changes. GLF drives lights by colour, and VLM's native binding only follows intensity;
-  - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (appended to the existing `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.
+  - movables code: a `VLM_Mv_*` sub per moving part, called from the VPX object's `_Animate` event (through the `VLM_On_…` hooks in the game script's `LeftFlipper_Animate` / `RightFlipper_Animate`), a per-frame `VLM_MvPollSub` that copies `TransY` from the hidden target and sling-arm primitives, and every `RSling1.Visible = …` (etc.) rewritten as `VLM_SetVis BP_MV_RubR1, …`. The stretched rubbers start hidden.
 
 **Diverters:** `LeftOrbitDiverter`, `RightOrbitDiverter`, `SkillshotDiverter`, `RampDiverter` and `RampDiverter2` are VPX flippers, which VLM doesn't import, so there is no mesh to copy. Prep builds each as a movable `blade` (`MV.Div*`) from the flipper's own pivot, length, height and surface, with the flipper's VPX material: the orbit and skillshot ones become steel like the metal wall guides, the ramp ones pink like the ramp. Finish drives them like the flipper bats (`RotZ = CurrentAngle` from `<diverter>_Animate`) and hides the VPX flippers (collision unchanged). The two orbit blades are not *Hide from others*: they bake a shadow in their closed position (the rest pose), which stays put while they are open. **Not yet baked or play-tested.**
 
@@ -113,13 +138,13 @@ The playfield holes in `scripts/art/svg/playfield.svg` are sized to the library 
 `cut_glb_box.py` cuts a box out of a pack `.glb` (triangles inside dropped, crossing ones clipped; existing vertices keep their bytes, new ones are appended). Reports only unless given `--write`. Used on 3 Dec 2026 to open Luke's Diner's ground floor along the ball's path from the kicker to the left orbit: the storefront under the *Williams Hardware* sign (between Wall025's tip and Wall022), then the south and west walls. Run in this order on the original mesh:
 
 ```
-uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \
+uv run scripts/vlm/cut_glb_box.py table/meshes/LukesDiner.glb \
     --normal 0.69 -0.73 --u -50.6 -2.3 --d 243 256 --z -1e9 26.2 --write
 # then the south and west ground-floor walls the ball passes (between Wall022 and Wall025; the
 # south-west corner post goes too, it stood in the exit to the left orbit):
-uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \
+uv run scripts/vlm/cut_glb_box.py table/meshes/LukesDiner.glb \
     --normal 0 -1 --u 72 136.5 --d 214.5 221 --z -1e9 26.2 --write
-uv run scripts/vlm/cut_glb_box.py starshollow/meshes/LukesDiner.glb \
+uv run scripts/vlm/cut_glb_box.py table/meshes/LukesDiner.glb \
     --normal -1 0 --u 212.5 226 --d -77.5 -72 --z -1e9 26.2 --write
 ```
 

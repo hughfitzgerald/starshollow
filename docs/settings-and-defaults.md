@@ -44,11 +44,12 @@ two different ways.
 
 ### What ships in the ini
 
-- **Release (CI):** `release_ini_overrides.txt` entries only. If there are
+- **Release (CI, version tag):** `release_ini_overrides.txt` entries only. If there are
   none (the normal case), no ini ships and every option uses its script
   default.
-- **Dev (`npm run build-dev`):** the same, plus `Glf Debug Log = 1`,
-  `Glf Debug Log Level = 1` and `Score Log = 1` (set in `build-dev.js`). The
+- **Every other build (`npm run build-dev`, `npm run build-vlm`, untagged CI):** the same,
+  plus `Glf Debug Log = 1`, `Glf Debug Log Level = 1` and `Score Log = 1` (`LOGGING` in
+  `scripts/table-options.js`). The
   score log writes every award, bonus line and mystery pick to
   `score_logs\<game>_<date>_scores.tsv`, separate from GLF's `glf_logs\`; see
   `scripts/src/game/_score_log.vbs` for the columns.
@@ -84,7 +85,7 @@ upstream `glf.vbs` anyway).
 ### VPX table-level settings
 
 Difficulty, exposure, tone mapper and similar are stored in the table itself
-(`starshollow/table.json`, set in the VPX editor). Your local `starshollow.ini`
+(`table/table.json`, set in the VPX editor). Your local `table.ini`
 may have a `[TableOverride]` section that replaces them for you only, so what
 you play locally can differ from what players get.
 
@@ -96,7 +97,7 @@ npm run reset-local-state -- --dry-run   # show what would be removed
 npm run reset-local-state
 ```
 
-This removes `[TableOption]` and `[TableOverride]` from `starshollow.ini` (it
+This removes `[TableOption]` and `[TableOverride]` from `table.ini` (it
 keeps window placement and plugin settings) and `[HighScores]`/`[MachineVars]`
 from `starshollow_glf.ini`. It also deletes any `*_glf.ini` left over from an old
 game name. Changed files are backed up to `.bak` first.

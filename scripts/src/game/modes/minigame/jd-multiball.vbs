@@ -406,7 +406,7 @@ Sub CreateJDMultiballMode()
                 .Action = "play"
                 .Priority = 1000
             End With
-            With .EventName("mode_jd_multiball_ending")
+            With .EventName("mode_jd_multiball_stopping")
                 .Slide  = "mode"
                 .Action = "remove"
             End With

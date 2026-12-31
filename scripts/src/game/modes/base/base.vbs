@@ -40,6 +40,8 @@ Sub CreateBaseMode()
             .Add "mode_base_started", Array("new_ball_started", "base_music_start", "backglass_on", "open_orbit_gate2", "close_orbit_gate")
             .Add "mode_base_stopping", Array("base_music_stop", "backglass_off")
 
+            .Add "new_ball_started{current_player.ball == 3}", Array("replay_slide")
+
             .Add "s_RightOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
             .Add "s_LeftOutlane_active", Array("outlane_drain", "total_switches_hit_increment", ScoreEvent(OutlaneScore, WithMultiplier))
 
@@ -66,8 +68,8 @@ Sub CreateBaseMode()
             .Add "drop_target_drop1_down{modes.fd_punch.active==False}", Array(ScoreEvent(DinerDropTargetScore, WithMultiplier))
 
             'Kickers
-            .Add "s_DropTargetKicker_active", Array("check_start_wizard", "diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier))
-            .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier), "jackpot_sweep")
+            .Add "s_DropTargetKicker_active", Array("check_start_wizard", "diner_callout", "diner_count_increment", "total_switches_hit_increment", ScoreEvent(DinerKickerScore, WithMultiplier), "welcome_to_lukes")
+            .Add "s_HiddenUpperRightKicker_active", Array("grandparents_callout", "grandparents_count_increment", "total_switches_hit_increment", ScoreEvent(GrandparentsScore, WithMultiplier), "jackpot_sweep", "welcome_to_gilmore_mansion")
 
             'Bumpers
             .Add "s_Bumper1_active", Array("bumper_score", "play_bumper1_show", "bumper_count_increment", "total_switches_hit_increment", "backglass_flash1", "any_bumper_hit")
@@ -412,6 +414,12 @@ Sub CreateBaseMode()
                 .ForceAll = True
                 .ForceDifferent = True
             End With
+            With .EventName("secret_skillshot_callout")
+                .Add "secret_skillshot_callout_1", 1
+                .Add "secret_skillshot_callout_2", 1
+                .ForceAll = True
+                .ForceDifferent = True
+            End With
         End With
 
         With .SoundPlayer()
@@ -636,11 +644,21 @@ Sub CreateBaseMode()
                 .Key = "key_voc_yousavedme"
                 .Sound = "voc_yousavedme"
             End With
-            With .EventName("ss_achieved")
+            With .EventName("skillshot_callout")
                 .Key = "key_voc_pureskill"
                 .Sound = "voc_pureskill"
                 .Action = "play"
                 .Priority = 5
+            End With
+            With .EventName("secret_skillshot_callout_1")
+                .Key = "key_secret_skillshot_callout_1"
+                .Sound = "voc_babette_meteorologists"
+                .Priority = 6
+            End With
+            With .EventName("secret_skillshot_callout_2")
+                .Key = "key_secret_skillshot_callout_2"
+                .Sound = "voc_tom_suitguy"
+                .Priority = 6
             End With
             With .EventName("stars_callout")
                 .Key = "key_voc_stars"
@@ -905,13 +923,37 @@ Sub CreateBaseMode()
                 .Slide  = "score"
                 .Action = "play"
             End With
-            With .EventName("ss_achieved")
+            With .EventName("replay_slide")
+                .Slide = "replay_attract"
+                .Action = "play"
+                .Expire = 2
+            End With
+            With .EventName("skillshot_callout")
                 ' .Widget = "skillshot"
                 .Slide = "skillshot"
                 .Action = "play"
                 ' Lift it above the character slides (characters mode, 230) (B22)
-                .Priority = 200
+                .Priority = 201
                 ' .Expire = 1.3
+            End With
+            With .EventName("secret_skillshot_callout_1")
+                .Slide = "secret_skillshot_babette"
+                .Action = "play"
+                .Priority = 201
+            End With
+            With .EventName("secret_skillshot_callout_2")
+                .Slide = "secret_skillshot_tom"
+                .Action = "play"
+                .Priority = 201
+            End With
+            With .EventName("welcome_to_gilmore_mansion")
+                .Slide = "welcome_to_gilmore_mansion"
+                .Action = "play"
+                .Priority = 200
+            End With
+            With .EventName("welcome_to_lukes")
+                .Slide = "welcome_to_lukes"
+                .Action = "play"
             End With
         End With
 
@@ -951,6 +993,7 @@ Sub CreateBaseMode()
             .AutoLaunch   = True
             .EnableEvents = Array("new_ball_active")
             .TimerStartEvents = Array("balldevice_plunger_ball_eject_success")
+            .EarlyBallSaveEvents = Array("outlane_drain")
         End With
 
         'Shot created for the ball save light. 
@@ -1020,6 +1063,13 @@ Sub CreateBaseMode()
             .Switches         = Array("s_start")
             .Time             = 2000
             .EventsWhenActive = Array("glf_game_cancel")
+        End With
+
+        With .TimedSwitches("status_report")
+            .Switches         = Array("s_left_flipper", "s_right_flipper")
+            .Time             = 2000
+            .EventsWhenActive = Array("start_status_report")
+            .EventsWhenReleased = Array("stop_status_report")
         End With
 
     End With

@@ -17,7 +17,7 @@ Resize the insert holes in scripts/art/svg/playfield.svg to standard library ins
     uv run scripts/vlm/resize_insert_holes.py --write    # edits scripts/art/svg/playfield.svg in place (git tracked)
 
 For every insert in spec.yaml `insert_holes.groups`:
-  - measure its current hole from starshollow/images/playfield.webp (alpha), same
+  - measure its current hole from table/images/playfield.webp (alpha), same
     tracing as vlm_derive.py: centre, orientation, long/short size;
   - find the SVG elements that belong to it with Inkscape's --query-all bounding
     boxes: the hole shape (masks layer), the outline art (targets layer) and the

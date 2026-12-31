@@ -9,7 +9,7 @@ How to prepare a Visual Pinball X table for baking with **VPX Light Mapper (VLM)
 
 > **Source versions checked for this guide (30 Nov 2026)**
 > - `vbousquet/vpx_lightmapper` @ `7c3ca5e` (17 Oct 2026). Add-on version **3.0.21**. Its `bl_info` says it supports Blender **4.5–5.2**. **Blender 5.3 is not declared**, so treat 5.3 as untested (§9).
-> - **Installed on Stephen's Mac since 1 Dec 2026: the `perf-prs` build**, `~/code/vpx_lightmapper` branch `perf-prs` (symlinked into Blender's add-ons): `7c3ca5e` plus the open PRs #55 (reach skip), #54 (joined unwrapped bakes + bake crop), #45 (per-light AOI radius), #44 (AREA-light AOI) and #46 (influence first). #46 conflicts with #54 and was ported by hand onto #54's bake loop; it is the one piece nobody upstream has run. Every option is a scene or light custom property, set by prep (§2.5).
+> - **Installed on Stephen's Mac since 1 Dec 2026: the `perf-prs` build**, `~/code/vpx_lightmapper` branch `perf-prs` (symlinked into Blender's add-ons): `7c3ca5e` plus the open PRs #55 (reach skip), #54 (joined unwrapped bakes + bake crop), #45 (per-light AOI radius), #44 (AREA-light AOI) and #46 (influence first). #46 conflicts with #54 and was ported by hand onto #54's bake loop; it is the one piece nobody upstream has run. It also carries our own patches (listed in `VLM_UPSTREAM_ISSUES.md`) and, since `8595bab` (30 Dec 2026), `vlm_cut_threshold` and `vlm_lightmap_gain`. Every option is a scene or light custom property, set by prep (§2.5).
 > - `vpinball/vpinball` @ `1a2196c` (30 Nov 2026): `docs/VPZ File Format.md`, `src/utils/JSONSerializer.cpp`, `src/core/AppCommands.cpp`, `src/parts/primitive.cpp`, `src/renderer/Texture.cpp`.
 > - `hughfitzgerald/starshollow` @ `5d3190b` (30 Nov 2026).
 > - Beat the Clock: `beattheclock_100.blend`, inspected live in Blender 5.3.0.
@@ -36,7 +36,7 @@ How to prepare a Visual Pinball X table for baking with **VPX Light Mapper (VLM)
 
 ```
 pack folder (git)                                  Blender (.blend, persistent)
-  starshollow/  ──(1) VPinballX -Convert──►  table_src.vpx ──(2) VLM Import / Update──► scene
+  table/  ──(1) VPinballX -Convert──►  table_src.vpx ──(2) VLM Import / Update──► scene
        ▲                                                                                  │
        │                                                                (3) prep in Blender
        │                                                                (4) Batch: Groups→Render→Meshes→Nestmaps→Export
@@ -57,26 +57,28 @@ pack folder (git)                                  Blender (.blend, persistent)
 
 ## 1A. Derived build (source pack never edited)
 
-The source pack is the table you keep editing. Each VLM round builds a throwaway copy, applies the prep to it, bakes it, and produces a **separate** baked pack. Nothing goes back into the source. One spec file holds every prep decision, so a re-run needs no new choices.
+The source pack is the table you keep editing. Each VLM round builds a throwaway copy, applies the prep to it, bakes it, and produces a **separate** baked pack. Nothing goes back into the source. Since 28 Dec 2026 what the bake adds is kept as a layer (`table-vlm/`) that is put on top of the table when playing or building, instead of as a second full pack: see [README.md](README.md). One spec file holds every prep decision, so a re-run needs no new choices.
 
 ```
-<pack>/ ──derive──► build/vlm/src/<pack> ──► <name>.vpx ──Blender prep (rerunnable)──► <name>.blend
-                                                                          │ Batch All (manual)
-                                                                          ▼
-                                  build/vlm/out/<pack> ◄──finish── "<name> - VLM.vpx"
+<pack>/ ──derive──► build/vlm/src/<pack> ──Blender prep (rerunnable)──► <name>.blend
+                                                                  │ Batch All (manual)
+                                                                  ▼
+       <pack>-vlm/ (the layer, committed) ◄──finish── "build/vlm/<pack> - VLM"
+             │ assemble (on top of <pack>/)
+             ▼
+       build/vlm/out/<pack>
 ```
 
 | Step | Who | Checkpoint |
 |---|---|---|
-| **derive**: copy the pack; apply renames, light overrides, hidden parts, the image composite and script text patches; trace the insert outlines; write `resolved.json` and a report; `-Convert` | script (Python via `uv`) | the report: classification per light, lightmap name lengths, additive flashers |
+| **derive**: copy the pack; apply light overrides, hidden parts and the image composite; trace the insert outlines; write `resolved.json` and a report | script (Python via `uv`) | the report: classification per light, lightmap name lengths, additive flashers |
 | **prep**: Import or Update; cleanup; sort lights; build the inserts; playfield, world, camera; preview render | script run inside Blender (MCP or Text Editor) | the report plus `preview.png` |
 | **bake**: *Batch All* | you, in the Blender window | the bake itself |
-| **finish**: `-Convert` the VLM output into a new pack; hide the baked lights; check lightmap bindings; bind lightmaps to colour | script | the report, then play-test |
+| **finish**: write what the VLM output adds and changes as the layer; hide the baked lights; check lightmap bindings; bind lightmaps to colour | script | the report, then play-test |
 
 **Design rules the build depends on** (all **[pipeline]**):
 
 - **The derive step must fail loudly.**
-  - Every script patch states how many times its anchor must match.
   - Every light needs a role.
   - Overrides must name fields that exist.
   - If the source changes, the build stops instead of producing a quietly wrong table.
@@ -87,8 +89,8 @@ The source pack is the table you keep editing. Each VLM round builds a throwaway
 - **Script-driven Blender can't use anything that needs a 3D viewport.** VLM's playfield translucency map calls `render_mask()`, which looks for a `VIEW_3D` area. With the paired method it isn't needed: set *Translucency Map* off. The *Batch* steps may need the viewport too; bakes stay manual.
 - **VLM sends its log through Python logging on stdout.** An import prints megabytes of `… unread octets` lines. When you drive Blender over MCP, don't return stdout; read the step's report file.
 - **Calling VLM's operators from a script:** `bpy.ops.vlm.new_from_vpx_operator("EXEC_DEFAULT", filepath=…)` (the `.blend` must already be saved), `bpy.ops.vlm.update_operator("EXEC_DEFAULT")` (uses `vlmSettings.table_file`), `bpy.ops.vlm.fitcamera(inclination=15)`.
-- **A derived or baked pack in another folder loses whatever the table loads relative to its own location.** Stars Hollow's FlexDMD uses `ProjectFolder = "./StarsHollowDMD/"`, resolved from the pack's parent folder. Without that folder, `FlexDMD.NewImage` returns Nothing and the script stops with "Object required" (first seen at `DmdBuild_Title1`). The derive and finish steps copy `finish.companion_files` (DMD folder, `.directb2s`, `.ini`) next to the pack.
-- **`Me` is a reserved word in VBScript**, in any case, so `Dim … me …` is a compile error. The first version of the room-brightness code used `me` for GetMaterial's *isMetal* argument and broke the baked table. The guide and runtime now use `mt`. The finish step re-applies `vlm_runtime.vbs` to the baked script on every run, so a runtime fix doesn't need a new bake.
+- **A derived or baked pack in another folder loses whatever the table loads relative to its own location.** Stars Hollow's FlexDMD uses `ProjectFolder = "./StarsHollowDMD/"`, resolved from the pack's parent folder. Without that folder, `FlexDMD.NewImage` returns Nothing and the script stops with "Object required" (first seen at `DmdBuild_Title1`). The derive and assemble steps copy `finish.companion_files` (DMD folder, `.directb2s`, `.ini`) next to the pack.
+- **`Me` is a reserved word in VBScript**, in any case, so `Dim … me …` is a compile error. The first version of the room-brightness code used `me` for GetMaterial's *isMetal* argument and broke the baked table. The guide and runtime now use `mt`. The runtime is part of the game script (`30_ZVLM_Baked_Lighting.vbs`), so a fix doesn't need a new bake.
 - **A VBScript statement allows at most 24 `_` line continuations.** Generated code that could be long (e.g. one entry per light) must be written as separate statements (`VLM_Add …` lines), not one `Array( _ … )`.
 
 ---
@@ -169,6 +171,7 @@ Consequences:
   | `vlm_crop_bake` | #54 | on | on | Crops unwrapped lightmap bakes to the faces the scenario's lights reach. |
   | `vlm_influence_first` | #46 | off | on | One proxy render per batch decides which (unwrapped part, insert scenario) bakes would be black; those are skipped and write no file. Decisions are cached in `Influence First.json` in the Renders folder. |
   | `vlm_area_aoi` | #44 | off | **off** | Automatic AOI for every AREA light. It would size the 0.0785 W disks at ~35 in, most of the table; `vlm_aoi_radius_in` is used instead. |
+  | `vlm_cut_threshold` | ours | 0.1 | **0.02** | Longest edge, as a fraction of the render height, before the Meshes step cuts it. Unlit lightmap faces are dropped a whole triangle at a time, so shorter edges leave less unlit area to draw. On the same renders, lightmap area in playfields / triangles: 0.1 → 24.2 / 1.56M, 0.05 → 17.9 / 1.58M, 0.02 → 13.7 / 1.70M (VPW's tables: 28–35). The 30 Dec bake came to 13.0 / 1.61M. Reuses the renders; Meshes, Nestmaps and Export run again. |
 
   Prep checks which of these the installed add-on actually has and writes a WARNING to `blender-report.md` for any missing one. A skipped (part, scenario) pair produces no `LM_` part; finish only writes `VLM_Add` for `BL_` arrays that exist, so that is safe. **[pipeline]**
 - The cache lives in `<blend> - Bakes/`. The **Clear Entire Batch** button (VLM panel) now wipes Groups, Renders, Meshes, Nestmaps, Export and the checkpoint state in one go. **Reset Batch State** clears checkpoints but keeps cached files.
@@ -312,7 +315,7 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 | `Bumpers` | `bumperbiglight1/5`, `bumpersmalllight1/5` | bulb, halo 46/56, intensity 10/50 | bulb ✓ | **Rename** (A.2 names): `bumpersmalllight1` + `_s_Bumper1_Ring` is too long. Suggested: `bbl1/5`, `bsl1/5`. Update `scripts/src/vpx/23_ZFLB_Flupper_Bumpers.vbs` lines 88–89 (`Eval("bumpersmalllight" & nr)`, `Eval("bumperbiglight" & nr)`). Colours change in script → RGB (§5.5, §E.4). |
 | `GI_Layer` backwall | `Light001`–`Light012` | bulb, halo 0, surface `WallLightSurfaceHigh` (130 VPU) / `Low` (109 VPU), coloured, fader 2 | bulb → POINT **at the playfield** (surface ignored) | ~~Leave live and exclude from the bake (first pass).~~ **Baked since 3 Dec 2026** (§4.7, *Coloured bulbs and the backwall*): derive folds the surface into the halo (`surface_lights_to_halo`), the hand lightmaps `LM_Light001_backwall`…`012` are hidden after the bake. |
 | Sign lights | `DeanLight1`–`4`, `JessLight1`–`4` | bulb, halo 8, surface `DeanSign` / `JessSign` (115 VPU) | bulb → POINT at 8 VPU (wrong Z) | Exclude (first pass). Their lit overlays `DeanBulbNLit` / `JessBulbNLit` are script-driven (`GlfBulbPrims`). |
-| `SkillshotLight` | 1 | bulb, halo 28, surface `Wall010` (58 VPU), visible false | bulb → POINT at 28 VPU (wrong Z) | **Baked since 3 Dec 2026**, renamed `SSLight` (`LM_FL_SkillshotLight_MV_RoROrbHi` was 32 chars), Z from the surface fold: 46.4 mm, on the Wall027 plastic. |
+| `SSLight` | 1 | bulb, halo 28, surface `Wall010` (58 VPU), visible false | bulb → POINT at 28 VPU (wrong Z) | **Baked since 3 Dec 2026**, renamed `SSLight` (`LM_FL_SSLight_MV_RoROrbHi` was 32 chars), Z from the surface fold: 46.4 mm, on the Wall027 plastic. |
 
 **Additive flashers** that will create Blender lights (delete those lights after import, §5.3):
 - `f_FL1_`–`f_FL5_` (duplicates of `FL1`–`FL5`)
@@ -337,13 +340,8 @@ For every flasher with `add_blend: 1`, decide whether it represents a real lamp 
 **Other exclusions:** `BallShadow0`–`4`, `FlipperLSh`, `FlipperRSh`, `PFShadowsGION`, `bumpershadow1/5`, `PinCab_*`, `VR_*`, `DMD*`, `InstructionCard`, `debug_*`, `debugKickAim`.
 
 **Script.**
-- `script.vbs` in the pack is **untracked** and **generated** by `scripts/Gruntfile.js` (`concat:vpx` → `../starshollow/script.vbs`) from `scripts/src/vpx/**`, `src/game/**` and `src/glf/**`.
-- `SetRoomBrightness LightLevel` is already stubbed (commented out) in `02_ZOPT_User_Options.vbs` L57, and `LightLevel = NightDay/100` is computed on L56.
-- **[pipeline]** No source-script changes. The derive step patches the *copy*:
-  - the bumper `Eval`s (renames);
-  - uncomments `SetRoomBrightness`;
-  - adds `VLM_Update` to `FrameTimer_Timer` (`03_ZTIM_Timers.vbs`);
-  - appends `scripts/vlm/vlm_runtime.vbs` (room brightness that captures base colours lazily, plus the colour sync of §E.4).
+- `script.vbs` in the pack is **untracked** and **generated** by `scripts/Gruntfile.js` (`concat:vpx` → `../table/script.vbs`) from `scripts/src/vpx/**`, `src/game/**` and `src/glf/**`.
+- **[pipeline]** What the bake needs is in the game script, and does nothing without the baked layer: `30_ZVLM_Baked_Lighting.vbs` (room brightness that captures base colours lazily, plus the colour sync of §E.4), the `SetRoomBrightness LightLevel` call in `02_ZOPT_User_Options.vbs`, `VLM_Update` in `FrameTimer_Timer` (`03_ZTIM_Timers.vbs`), and the hooks of §4.8.
 - **[pipeline]** The `p<n>` insert primitives stay in `GlfInsertPrims` (07_ZANI L122). That array is **index-paired** with `GlfInsertLights`, so removing entries would misalign the two. Updating hidden primitives does no harm.
 
 ---
@@ -408,6 +406,8 @@ Both lights are **parented to the insert body**, both have **`vpx_object = "lNN"
 Recommendation: turn Mesh **and** Transform import **off on both** lights (§2.4). Beat the Clock leaves them on for the POINT, which only works as long as nobody runs Update with that light classified a different way.
 
 The AREA light under the clear plastic produces the lit body of the insert. The coloured POINT on top adds the glow spilling onto the playfield and ball. Both bake into one lightmap per VPX light.
+
+**Making one insert brighter. [pipeline]** Raising its energy hardly works: Cycles' indirect clamp (10) already caps what is seen through the plastic (l7: 3× the energy gave 1.16× the brightness; unclamped it would be 3×). `insert.lightmap_gain` (`{'^l[7-9]$': 2.0}`) sets `vlm_lightmap_gain` on both of the insert's lights, and the add-on multiplies their lightmaps when it copies the renders to the nestmaps. No re-render: Meshes, Nestmaps and Export are enough.
 
 **Render cost:** every insert scenario renders full frame, because AREA lights have no AOI (§2.5). Beat the Clock accepted this at render height 4096 with 72 inserts.
 
@@ -590,7 +590,7 @@ Every moving part is listed in the spec (`blender.movables.parts`), because VLM'
 
 Why the copies: VLM's own primitive objects carry a mesh flip in their rotation (e.g. Euler (0, 180°, θ) or (180°, 0, θ)), which the exporter writes as `RotX`/`RotY` = 180. With that, `RotZ = CurrentAngle` turns the wrong way (`LFLogo` would need `RotZ = 62 − angle`). Using the gate's *ObjRotZ* for the yaw matters too: a primitive applies `RotZ` before `RotX`, the gate applies its swing before its yaw.
 
-**Script hooks (`vlm_finish.py`).** Flippers, gates, spinners, triggers and bumpers raise `<name>_Animate` while they move, even when invisible. The finish step writes `VLM_Mv_<part>` subs and either appends a call to an existing `_Animate` sub (`Sub LeftFlipper_Animate : VLM_Mv_MV_LFlip`) or writes a new one. Primitives the script moves itself (Roth's `DoSTAnim`, the sling timers) are polled from `VLM_Update` in `FrameTimer`, which runs after `DoSTAnim`.
+**Script hooks (`vlm_finish.py`).** Flippers, gates, spinners, triggers and bumpers raise `<name>_Animate` while they move, even when invisible. The finish step writes `VLM_Mv_<part>` subs and writes the `_Animate` sub that calls it, or sets the `VLM_On_<name>` hook which the game script's own `_Animate` calls (flippers). Primitives the script moves itself (Roth's `DoSTAnim`, the sling timers) are polled from `VLM_Update` in `FrameTimer`, which runs after `DoSTAnim`.
 
 **Hide from others** is on for flippers, gate wires, spinner plates and the stretched rubbers: their rest-pose shadows would otherwise be baked into the static parts.
 
@@ -620,9 +620,10 @@ Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev
 
 **Make the edges catch light (after the Gnarlybot ramps).** A clear ramp reads by its edges. The base bake only sees the room, and Stars Hollow's room is dim (0.3 diffuse, desaturated): a plain clear ramp bakes as a dark grey film that disappears wherever no lightmap reaches.
 - `modifiers`: Weld (0.05 mm; VPX ramps have loose vertices), consistent normals, Bevel limited to 30° edges (1.5 mm, 3 segments), smooth shading. Without rounded edges the edge material has nothing to catch.
-- `edge_glass`: a bevel-normal edge mask (`VLM Clean Edges`) picks the edges; they get Glass + white Diffuse + 12% mirror Glossy, and the flat areas keep `Plastic - Clear` (speckles 0.3, scratch 0.1). Gnarlybot's values were radius 8 mm and 4% diffuse; 1.5 mm and 20% since 26 Dec 2026, as one half of `lit_glass`.
-- `lit_glass` (26 Dec 2026, from `dcbenji/pinball-preservation-toolkit`, `clear-ramp-look.md`): glass mixed with a lit body (half Diffuse, half Translucent; 7% on flats, 20% on edges), blended with the material above. `blend` 0 is all toolkit, 1 is all `edge_glass`; 0.25 was picked from renders. The separator doesn't hold the body out, so the bake has a real partial alpha and `BM_ClearRamp` is drawn alpha-blended with VPX's refraction (`finish.materials` *VLM.ClearRamp* = how solid, `refraction_thickness` = how far the view behind shifts; both change with `vlm-finish` alone). It replaced the additive ramp of 15 Dec. The finish settings and the bake go together: finishing a bake from before `lit_glass` needs the old override (in the spec's comment).
-- The bevels only reach an unwrapped bake with the add-on fix in `VLM_UPSTREAM_ISSUES.md` #20.
+- `edge_glass`: a bevel-normal edge mask (`VLM Clean Edges`, radius 8 mm) picks the edges; they get Glass + 4% white Diffuse + 12% mirror Glossy, and the flat areas keep `Plastic - Clear` (speckles 0.3, scratch 0.1). Gnarlybot's values.
+- The bevels only reach an unwrapped bake with the add-on fix in `VLM_UPSTREAM_ISSUES.md` #20 (26 Dec 2026).
+- **Brighter or dimmer without a bake:** `finish.materials` *VLM.ClearRamp* `brightness` (0 to 2) scales the room-lit part of the ramp; run `vlm-finish`.
+- **Tried and dropped (26 Dec 2026, commit `727c5514`):** the pinball-preservation-toolkit's glass + lit body, alpha-blended at 25% opacity with VPX's refraction. In game the outline vanished, the ramp read as a dull film, and the refraction broke up the playfield text and the wire ramps behind it. Test renders had flattered it: judge ramp looks in VPX.
 - `haze`: 6% (75% Translucent, 25% Diffuse) on the flat areas gives the body some presence. Plain diffuse haze read as a smoky, darker sheet with the GI on; translucent haze glows from the GI below but stays dark where only the room lights it. 15% haze alone (no edge work) was still invisible between lightmaps.
 - Not yet needed, if the ramp still reads too dark: a larger white-diffuse share on the edges (30% made the whole outline read under room light alone, at opacity 0.27 instead of 0.15). Avoid emission for this: VLM renders every lighting scenario with it, so it would add up in every lightmap.
 - Refraction tint and `global_emission_scale` changed little; the probe changed little either way.
@@ -650,6 +651,8 @@ Worked out on `Ramp001` over 14 Dec 2026 (look-dev renders in `build/vlm/lookdev
    - hide `VPX.Import.Hidden` in the viewport (eye icon).
 
    The pipeline applies these on the first import only (`initial_settings` in the spec).
+
+**Normals. [pipeline]** On Blender 4.1+ the importer drops VPX's normals, so every imported primitive bakes faceted (`VLM_UPSTREAM_ISSUES.md` #21). Prep's `restore_primitive_normals()` puts them back from the pack's meshes after every Update, matched by position and nearest face normal so hard edges stay hard. `check_primitive_normals()` reports any that a later step lost. `Scoop` is always listed as skipped: its mesh comes from the parts library.
 
 ### 5.2 Organise collections
 
@@ -683,7 +686,9 @@ For any **bulb** light with a `surface` that you do bake:
 
 **GI**
 - Energy from import = 0.1349 × intensity W. Beat the Clock uses 0.2 W.
-- **[pipeline]** `gi.energy_mult` scales single GI lights (regex on the name). Stars Hollow's sling and inlane GI (gi015–gi022) is at 0.45×: next to the bright pink art it made flat, saturated pools. GI radius 11 mm: at 5.4 mm the posts threw hard, spiky shadows across the lower playfield.
+- **[pipeline]** `gi.energy_mult` scales single GI lights (regex on the name). Stars Hollow's sling and inlane GI (gi015–gi022) is at 0.45×: next to the bright pink art it made flat, saturated pools. GI radius 11 mm: at 5.4 mm the posts threw hard, spiky shadows across the lower playfield. The bonus lane guides' GI (gi006–gi009) is at 0.3× so the lit bonus inserts stand out (30 Dec 2026).
+- **[pipeline] A GI light's sphere can show as a white disc.** The 22 mm sphere is hidden from the camera, but not from glossy or transmission rays, so it showed through the clear ramp and mirrored in the playfield at gi058. Adding a bulb mesh doesn't cover it, and hiding it from transmission leaves the reflection. `gi.radius_by_light` makes single lights bulb-sized (gi058: 4.5 mm), which reads as a lit bulb. The lane guides show the same discs and were left alone.
+- **[pipeline] Boxed-in bulbs.** `gi.boxed_in` reports the share of each GI light's rays blocked within 16 mm (`blender-report.md`) and warns from 60%. It never moves a light. It found the right sling rubber running through gi015 (83%); the light moved in the pack to (686, 1537), now 21%, like its left twin gi022. gi011 (60%) sits inside the Mansion on purpose.
 - Add a Blackbody node (2700 K) for colour, with base colour white. **Or bake GI white and colour it in VPX** (Stars Hollow since 2 Dec 2026, below).
 - **[pipeline] White-baked GI.** `gi.white_bake` gives each GI light a plain white emission and *RGB Led*; finish binds it with VLM_Sync mode 1, so the lightmaps take GLF's GI colour and GI colour can change without a re-bake. **VPX multiplies a lightmap by its `Color` bytes / 255 as linear values, with no sRGB decode** **[code: `utils/color.h` `convertColor`, `primitive.cpp` ~L1021]**. So a colour byte string means something cooler than its sRGB reading: GLF's `GIColor2700k` = `ffa957` (the sRGB of 2700 K) tints like a **~4000 K** light. Cycles' Blackbody output has luminance 1 (measured); normalised to max channel 1 it gives the VPX bytes for a temperature: 2700 K `ff6a19`, 3000 K `ff7a27`, 3200 K `ff8331`, 3500 K `ff9242`, 4000 K `ffa760`. Prep divides the bake energy by the luminance of the play colour read the VPX way (`gi.play_color_const`, resolved from `scripts/src` by derive; `ffa957`: ×1.406), so in play the GI is as bright as `energy_w` of luminance-1 light, the brightness Combo C was tuned at. Look-dev shows white GI in the play colour (`gi_color` / `gi_kelvin` preview other play colours at the same luminance). This also applies to unbaked VPX lights: `ffa957` on a VPX light is ~4000 K there too.
 - Real bulbs: append `Bulb.R555` from `pinball-parts-main/Bulbs/Bulbs.blend` (real scale ≈10×10×23 mm) and place linked duplicates at each GI light in `Parts`. Origin and rotation alignment are **unverified**; check one first.
@@ -719,7 +724,7 @@ For any **bulb** light with a `surface` that you do bake:
 2. Set the `Playfield` bake collection to **non-opaque**.
 3. Duplicate the playfield as `Playfield.Mask`, 0.1 mm below it, with a camera-only holdout material. Put it in an excluded collection and set it as the playfield's **Bake Mask**.
 4. Add an **Indirect only** light-stopper box under the playfield.
-5. Render: Film Transparent + Transparent Glass, roughness threshold 1.0, transparent bounces 16 (VPW: 16–32; 8 vs 32 made no difference on Stars Hollow, 16 is headroom).
+5. Render: Film Transparent + Transparent Glass, roughness threshold 1.0, transparent bounces 16 (VPW: 16–32; 8 vs 32 made no difference on Stars Hollow, 16 is headroom; 16 vs 32 checked again on 30 Dec 2026 with the 2 mm ramp shells: no visible difference).
 6. **No pure black in the playfield art [pipeline].** Black bounces no light, and VLM prunes lightmaps whose influence is under its threshold. `playfield.black_floor_srgb: 17` (#111111, the VPW minimum) lifts the material's base colour with a Lighten mix.
 
 ### 5.8 Materials
@@ -772,6 +777,8 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
 - **Variant knobs** (temporary; everything is restored after the render): `world_diffuse`, `world_strength`, `gi_mult`, `gi_mult_re` (`{regex: x}`), `gi_kelvin`, `insert_mult`, `flasher_mult`, `plastic_translucency`.
 - **Output:** `build/vlm/lookdev/<tag>/<scene>.png`. 128 spp at 2000 px tall, denoised: 15–21 s per scene, ~90 s per set. 32 spp draft: ~5 s.
 - Nothing in the scene or the bake setup changes, and it refuses to run while a render or bake is running.
+- **Comparing light levels without rendering:** each scenario has its own render, so add up the last bake's EXRs instead (world × room level + each light × its colour bytes / 255), per render group, then tone map. That shows what the bake shows, from the bake camera, which a look-dev render from another angle doesn't (inserts look different at a slant). Used for the bonus lanes on 30 Dec 2026; use the pack's `tonemapper` (AgX), not Reinhard as that round did.
+- **Own test scripts:** loop over `list(collection.all_objects)` when setting `hide_render`. Looping over `all_objects` directly skips most of the objects, so "off" lights stay on.
 - Once a variant wins, put its values into `spec.yaml`, run derive → prep, and clear renders as §A.3 says (a world change needs a full re-render).
 
 **2 Dec 2026 round** (top-down, GI + inserts): room fill was the only knob that fixed the dark upper playfield; raising GI or sling GI brightened only the lower half; 3500K vs 2700K was subtle; plastic translucency 0.6 barely showed from above. The pick ("Combo C"): `diffuse_strength` 0.30, GI 0.39 W at 3200K, slings 0.45×. The red/blue backboard flashers (`bbl`/`bsl`) still flood the top corners, and the slings may be slightly hot.
@@ -781,11 +788,11 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
 ### ▶ Stars Hollow — Phase B
 
 - **Light collections:**
-  - `GI`: `gi006`–`gi027`, `gi050`.
+  - `GI`: `gi006`–`gi027`, `gi050`, `gi053`–`gi058`.
   - `L`: the 46 insert lights.
   - `FL`: `FL1`–`FL5`, `bbl1/5`, `bsl1/5`.
 - **Delete these lights:** `f_FL1_`–`f_FL5_`, `bumperhighlight1/5`, `Flasherbloom4`, all 33 `LM_*` flasher lights, `bg_flash_*`, `bg_logo`.
-- **Hidden:** the parts listed in Phase A. (`Light001`–`012`, `SkillshotLight` and the sign lights were hidden in the first pass; all are baked in `FL` now.)
+- **Hidden:** the parts listed in Phase A. (`Light001`–`012`, `SSLight` and the sign lights were hidden in the first pass; all are baked in `FL` now.)
 - `bsl1/5` and `bbl1/5` → **RGB Led** on.
 - **Plastics:** keep the custom `Plastic - Print.001` (HASHED) material and the `Extrude Plastic` Geometry Nodes modifier. `Wall30` / `Wall31` look more translucent than `Wall009` / `Wall010`. They are ≈35% thicker (0.0046 vs 0.0034 m) and closer to a GI bulb. Unresolved (§9).
 - **Metal-like materials** to swap: `Metal`, `Metal0.2`, `Metal0.8`, `MetalShiny`, maybe `bumpermetal`. **Not** `Peg`, `Plastic Cobalt Blue`, `zCol_*`, `bumperscrew*`.
@@ -811,6 +818,8 @@ ns["register"]()   # Render Properties > VLM Look-Dev: full set / draft buttons 
    - Or use **Clear Entire Batch**.
 
 **Timing reference:** a 25% bake on an M3 Max took ~24–33 min, mostly render. Paired inserts render full frame (§2.5).
+
+**Full bake, 30 Dec 2026:** 6 h 44 min after *Clear Entire Batch* (render 6 h 26 min, meshes 5 min, nestmaps 10 min, export 1 min).
 
 **Where the time went (1 Dec 2026, stock 3.0.21).** Preview bake (87 scenarios, 730×1504): camera groups 3 min, unwrapped bakes ~11 min (4 parts × 87 scenarios, ~2.7 s fixed cost per bake call), meshes 2 min, nest 5 min. 100% bake (79 scenarios, 2 spinners unwrapped): render 2 h 28 min, of which ~60 min camera passes (30–60 s per pass of 11 scenarios) and **~80 min in five 15–17 min stalls** (one pass in group 2, the single `L-l9` render of group 9, SpinL `FL-bbl5` / `L-l24`, SpinR `FL-bbl5`). The same bakes took seconds at preview size, so the stalls are not render cost. Unexplained so far: check for macOS sleep / App Nap (`caffeinate -dims`), Metal kernel recompiles (Preferences → System → Cycles kernel optimization) and swap, and `sample Blender 10` during one.
 
@@ -862,7 +871,7 @@ Also set `visible: false` on (or delete) any hand lightmaps and flashers that th
 Baked parts ignore VPX's room light, so day/night has to modulate the bake materials. The routine below dims the bake materials' base colour (`VLM.Lightmap` is unused). Call `SaveMtlColors` from `Table1_Init`, **not at global scope**; `GetMaterial` fails there with E_FAIL.
 
 ```vbscript
-Dim RoomMtls: RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active")
+Dim RoomMtls: RoomMtls = Array("VLM.Bake.Solid", "VLM.Bake.Active")  ' plus any material finish.materials adds
 Dim RoomBase(1)
 
 Sub SaveMtlColors()
@@ -893,11 +902,13 @@ LMAP drives opacity from the light's **intensity/state** only.
 
 - **For RGB fixtures:** for lights recoloured by the script, set the **colour of their lightmap primitives** whenever the light's colour changes, e.g. `For Each x in BL_FL_bsl1: x.Color = c: Next`. The array name comes from the generated arrays. A primitive's `Color` tints it and is premultiplied for additive blending; a colour of 0 skips rendering **[code: `primitive.cpp` ~L954, L1051]**.
 - **GLF tables need this for every baked light, not just RGB fixtures.** GLF pins `State = 1` and drives lights by **writing `Color`** (black = off, darker = dimmer). Stars Hollow's `UpdateGlfInserts` (07_ZANI) also toggles `State` off at black, which gives on/off through LMAP, but dimming and colour changes would be lost. **[pipeline]**
-- **The fix in the pipeline:** `vlm_runtime.vbs` keeps a `VLM_Sync` list (`VLM_Add light, BL_<col>_<light>, mode`). `VLM_Update` runs from `FrameTimer` and, when a light's colour changes, sets every lightmap primitive's `Color`:
+- **The fix in the pipeline:** `30_ZVLM_Baked_Lighting.vbs` keeps a `VLM_Sync` list (`VLM_Add light, BL_<col>_<light>, mode`). `VLM_Update` runs from `FrameTimer` and, when a light's colour changes, sets every lightmap primitive's `Color`:
   - mode 0: grey level = the brightest channel, which keeps the baked colour;
   - mode 1: the light's colour, for lights baked white ("RGB Led").
 
-  `vlm_finish.py` writes the `VLM_Add` lines after VLM's arrays.
+  `vlm_finish.py` writes the `VLM_Add` lines after VLM's arrays, in the layer's `vlm.vbs`.
+
+  GLF colours lightmaps too: it lists every primitive with `_<light>_` in its name and writes the light's raw colour to them on each `Glf_SetLight`. When a show or mode ended on the colour a light already had, that replaced the corrected colour (mode 0, desaturated flashers) and `VLM_Update` saw no change. `VLM_ReleaseFromGlf` takes VLM's lightmaps out of GLF's lists on the first frame (27 Dec 2026).
 
   **Not yet tested in-game.**
 
@@ -924,13 +935,13 @@ With the derived build: change the source table, then run derive → prep → Ba
 
 `npm run vlm-finish` (from `scripts/`) does the following:
 
-1. Converts `build/vlm/starshollow_vlm - VLM.vpx` into a fresh folder, `build/vlm/out/starshollow/` (created empty first, as `-Convert` requires).
-2. Sets `visible: false` on every light with role gi / insert / fixture and on the 21 `LM_gi*_plastics`.
+1. Compares VLM's export (`build/vlm/table - VLM`) with the pack VLM imported (`build/vlm/src/table`): the baked parts, meshes, lightmaps and materials, and the parts it hid.
+2. Sets `visible: false` on every light with role gi / insert / fixture and on the `finish.hide_after_bake_parts`, and applies the rest of the spec's `finish` section.
 3. Warns about any `LM_` part without a `lightmap` binding.
-4. Appends one `VLM_Add` line per baked light.
-5. Writes the movables code (§4.8): `VLM_Mv_*` subs hooked to `_Animate` events, `VLM_MvPollSub` for `TransY`, `VLM_SetVis` for the sling rubbers; hides the stretched-rubber parts at rest.
+4. Writes `vlm.vbs`: VLM's arrays, one `VLM_Add` line per baked light, and the movables code (§4.8).
+5. Writes all of it to `table-vlm/`, which is committed (Git LFS).
 
-The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime code exist only in the baked pack. `npm run vlm-play` launches it. Keep `build/` out of git and copy the baked pack out when releasing.
+`table/` stays untouched. `npm run vlm-play` puts the layer on top of it in `build/vlm/out/table/` and launches it; `npm run build-vlm` packages it.
 
 ---
 
@@ -953,7 +964,6 @@ The source pack and `scripts/src` stay untouched. VLM's arrays and the runtime c
 | Clear ramp (§4.9) | Depth bias −500 verified in VPX (14 Dec 2026). Bake with rounded edges + edge glass + 6% haze: in play with the bias, check the dark stretches and the ball under the ramp. VLM's own transmission-ray `Layer Separator` not retested. |
 | Library two-material plastics (`Plastic with decal`) | Tested 14 Dec 2026: clear bodies and edges better, prints washed out. Warlok's decal settings (*Transmission Max* 1.0, *Transmission Gamma* 0, *Scatter Power* 1000) not yet tried. `plastic_glow` only finds `Plastic - Print` materials. |
 | AgX Punchy enum value | Read from a saved `table.json`. |
-| Pipeline finish step + `vlm_runtime.vbs` in game | Written, not yet run (no bake yet). |
 | VR (a later target) | Not yet addressed. VPW: flat toolkit inserts look flat in VR (cups/trays, or Space Station's two-layer insert with a non-opaque top in `layer0`); camera-baked (POV-dependent) glossy reflections and the clear ramp break off-axis; render-probe roughness must be 0; static rendering on semi-transparent parts makes lights swim; normal maps on additive parts break `UpdateMaterial`. |
 | Moving parts | Baked (§4.8). Script code written by the finish step; **not yet play-tested**. The plunger stays live; the diverters are baked blades (not yet baked). |
 | Custom plastics from the earlier Stars Hollow `.blend` | Not carried into the pipeline's `.blend` yet. |

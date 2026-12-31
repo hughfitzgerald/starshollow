@@ -134,7 +134,7 @@ def _create_proxy(cfg: Config, table: Table, template, bulb: Bulb, x: float, y: 
         if bulb.color:
             light["color"] = colorref(bulb.color)
         path = table.dir / "parts" / f"{bulb.name}.json"
-        path.write_text(dump_json(light), encoding="utf-8")
+        path.write_text(dump_json(light), encoding="utf-8", newline="\n")
 
         def add_part(data):
             if bulb.name not in data["parts"]:

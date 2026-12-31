@@ -1,128 +1,48 @@
-// renameAndReplace.js
+// rename-reset-project.js
+// Gives the game a new name: gamename.txt (names the builds), cGameName (high scores,
+// logs), the DOF config's rom name and the backglass file. The table pack folder is
+// always table/, so it isn't renamed.
+//
+// Usage: npm run rename-project -- <NewProjectName> [--git]
+//   --git   also throw away the Git history and start a new repository
 
-const fs = require('fs-extra');
+const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
+const { projectRoot, game: oldName, backglass, die, run } = require('./project');
 
-const projectRoot = path.join(__dirname, '..');
-const scriptSubDir = path.basename(__dirname);
+const args = process.argv.slice(2);
+const newName = args.find(a => !a.startsWith('--'));
+if (!newName) die('usage: npm run rename-project -- <NewProjectName> [--git]');
+if (!/^\w+$/.test(newName)) die('use only letters, digits and _ in the name');
 
-const FILES_TO_SEARCH = [
-    '**/*.json',
-    '**/*.vbs',
-];
+const oldPattern = oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const FILES_TO_IGNORE = [
-    'node_modules/**',
-    path.join(scriptSubDir, path.basename(__filename)),
-];
-
-async function main() {
-    const { replaceInFile } = await import('replace-in-file');
-
-    const args = process.argv.slice(2);
-    const newName = args[0];
-    const doGitReset = args.includes('--git');
-
-    if (!newName || newName.startsWith('--')) {
-        console.error(`Usage: node ${path.join(scriptSubDir, path.basename(__filename))} <NewProjectName> [--git]`);
-        process.exit(1);
-    }
-
-    let oldProjectName;
-    const gameNameFilePath = path.join(projectRoot, 'gamename.txt');
-
-    try {
-        const fileContent = await fs.readFile(gameNameFilePath, 'utf8');
-        oldProjectName = fileContent.trim();
-        if (!oldProjectName || oldProjectName.includes('\n')) {
-            console.error(`Error: "${gameNameFilePath}" must contain only the project name and nothing else.`);
-            process.exit(1);
-        }
-    } catch (error) {
-        console.error(`Error reading "${gameNameFilePath}":`, error.message);
-        process.exit(1);
-    }
-
-    console.log(`\nOld Name: "${oldProjectName}"`);
-    console.log(`New Name: "${newName}"`);
-    if (doGitReset) console.log(`Git reset: ENABLED`);
-
-    const oldFolderPath = path.join(projectRoot, oldProjectName);
-    const newFolderPath = path.join(projectRoot, newName);
-
-    try {
-        if (await fs.pathExists(oldFolderPath)) {
-            await fs.move(oldFolderPath, newFolderPath, { overwrite: true });
-            console.log(`Renamed folder to "${newFolderPath}".`);
-        } else {
-            console.warn(`Folder "${oldFolderPath}" not found. Skipping rename.`);
-        }
-
-        const escapedOldProjectName = oldProjectName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-        const replaceOptions = {
-            files: FILES_TO_SEARCH,
-            ignore: FILES_TO_IGNORE,
-            from: new RegExp(escapedOldProjectName, 'g'),
-            to: newName,
-            cwd: projectRoot,
-        };
-
-        const results = await replaceInFile(replaceOptions);
-        const changedFiles = results.filter(r => r.hasChanged).map(r => r.file);
-
-        if (changedFiles.length > 0) {
-            console.log(`Modified ${changedFiles.length} file(s):`);
-            changedFiles.forEach(file => console.log(`  - ${file}`));
-        } else {
-            console.log('No content changes found.');
-        }
-
-        await fs.writeFile(gameNameFilePath, newName);
-        console.log(`Updated "${gameNameFilePath}".`);
-
-        // --- Optional Git logic ---
-        if (doGitReset) {
-            const gitDirPath = path.join(projectRoot, '.git');
-            if (await fs.pathExists(gitDirPath)) {
-                console.log('\nRemoving existing Git repository...');
-                await fs.remove(gitDirPath);
-                console.log('.git directory deleted.');
-            }
-
-            console.log('Initializing new Git repository...');
-            await runCommand('git init', projectRoot);
-
-            console.log('Staging all files...');
-            await runCommand('git add .', projectRoot);
-
-            const commitMessage = `Initial commit for ${newName}`;
-            console.log(`Creating initial commit: "${commitMessage}"`);
-            await runCommand(`git commit -m "${commitMessage}"`, projectRoot);
-        }
-
-        console.log('\nProcess completed successfully!');
-
-    } catch (error) {
-        console.error('\nAn error occurred during the process:');
-        console.error(error);
-        process.exit(1);
-    }
+function edit(file, re, to) {
+    const text = fs.readFileSync(file, 'utf8');
+    const out = text.replace(re, to);
+    const rel = path.relative(projectRoot, file);
+    if (out === text) return console.warn(`warning: "${oldName}" not found in ${rel}`);
+    fs.writeFileSync(file, out);
+    console.log(`Updated ${rel}`);
 }
 
-function runCommand(command, cwd) {
-    return new Promise((resolve, reject) => {
-        exec(command, { cwd }, (error, stdout, stderr) => {
-            if (error) {
-                console.error(`Error running command: "${command}"`);
-                console.error(stderr);
-                return reject(error);
-            }
-            if (stdout.trim()) console.log(stdout.trim());
-            resolve();
-        });
-    });
+console.log(`${oldName} -> ${newName}`);
+edit(path.join(__dirname, 'src', 'vpx', '01_ZCON_Constants_and_Global_Variables.vbs'),
+    new RegExp(`^(Const cGameName = )"${oldPattern}"`, 'm'), `$1"${newName}"`);
+const dofDir = path.join(projectRoot, 'dof');
+for (const f of fs.readdirSync(dofDir).filter(n => n.endsWith('.json'))) {
+    edit(path.join(dofDir, f), new RegExp(`("rom":\\s*)"${oldPattern}"`), `$1"${newName}"`);
 }
+if (fs.existsSync(backglass)) {
+    fs.renameSync(backglass, path.join(path.dirname(backglass), `${newName}.directb2s`));
+    console.log(`Renamed the backglass to ${newName}.directb2s`);
+}
+fs.writeFileSync(path.join(projectRoot, 'gamename.txt'), newName);
+console.log('Updated gamename.txt');
 
-main();
+if (args.includes('--git')) {
+    fs.rmSync(path.join(projectRoot, '.git'), { recursive: true, force: true });
+    run('git', ['init'], { cwd: projectRoot });
+    run('git', ['add', '.'], { cwd: projectRoot });
+    run('git', ['commit', '-m', 'Initial'], { cwd: projectRoot });
+}

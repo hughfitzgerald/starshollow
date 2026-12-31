@@ -888,6 +888,7 @@ Class GlfDmdEntry
 
     Public Gif           ' animated file in the FlexDMD project folder
     Public Image         ' still image, same
+    Public ImageText     ' caption over the bottom of .Image, when .Text is set too
     Public Text          ' literal text, with (name) kwargs tokens
     Public Builder       ' Sub name: builds the scene once, at Flex_Init
     Public Ticker        ' Sub name: runs every frame while this is on screen,
@@ -987,6 +988,7 @@ Class GlfDmdEntry
         m_attachFrame = 0
         Gif = ""
         Image = ""
+        ImageText = ""
         Text = ""
         Builder = ""
         Ticker = ""
@@ -1234,7 +1236,7 @@ Sub FlexDmd_DrawEntry(entry, kwargs, holdSeconds)
 
     Dim message : message = FlexDmd_Interpolate(entry.Text, kwargs)
     If message <> "" Then
-        DMDBigText message, entry.Image, FlexDmd_Frames(holdSeconds), FlexDmd_EffectCode(entry.Effect)
+        DMDBigText message, entry.Image, FlexDmd_Interpolate(entry.ImageText, kwargs), FlexDmd_Frames(holdSeconds), FlexDmd_EffectCode(entry.Effect)
     End If
 End Sub
 

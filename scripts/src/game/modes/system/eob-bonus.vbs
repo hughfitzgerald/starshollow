@@ -69,6 +69,17 @@ Function EobBonusCountedLines()
     EobBonusCountedLines = lines
 End Function
 
+' GLF expression for what the bonus would pay if the ball ended now: score x count
+' for every counted line. Only builds text at config time; GLF/MPF evaluates it.
+Function EobBonusExpr()
+    Dim row, expr : expr = ""
+    For Each row In EobBonusCountedLines()
+        If expr <> "" Then expr = expr & " + "
+        expr = expr & row(2) & " * current_player." & row(1)
+    Next
+    EobBonusExpr = expr
+End Function
+
 Function EobBonusRecapLines()
     Dim lines(), x, n
     Dim modes : modes = EobBonusTimedModes()
