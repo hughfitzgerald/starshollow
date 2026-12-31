@@ -149,5 +149,3 @@ uv run scripts/vlm/cut_glb_box.py table/meshes/LukesDiner.glb \
 ```
 
 The box is in table millimetres (Blender axes): `--normal` is the storefront's outward direction, `u` runs along it (here between its two corner posts), `d` is the depth band of the storefront wall (the porch roof starts at 257), `z` below the frieze (26.2).
-
-The older one-off files in this folder (`vlm_prep.py`, `vlm_rig.py`, `vlm_vpx_prep.py`, `fix_gi_flasher_insert_properties.py`, `vlm-guide-v2.md`) aren't used by the pipeline.
