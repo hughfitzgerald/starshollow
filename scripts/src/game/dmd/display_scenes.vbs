@@ -1128,8 +1128,6 @@ Sub DmdBuild_CompleteStarTargets(entry)
     DmdBuild_TwoLine entry, "COMPLETE STAR TARGETS", mediumFont, "FOR HURRY-UP", mediumFont, border
 End Sub
 
-' N more captive ball shots / lite multiball
-
 Sub DmdBuild_CaptiveBallShots(entry)
     Dim border
     border = True
