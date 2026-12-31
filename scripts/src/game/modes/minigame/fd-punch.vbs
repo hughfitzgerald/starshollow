@@ -85,6 +85,7 @@ Sub CreateFdPunchMode()
                     .Add "fd_punch_jackpot_to_" & x, 1
                 Next
                 .ForceDifferent = True
+                .ForceAll = False
             End With
         End With
 
@@ -458,10 +459,14 @@ Sub CreateFdPunchMode()
             With .EventName("s_DropTargetKicker_active")
                 .Add "fd_punch_left_redirect", 1
                 .Add "fd_punch_no_left_redirect", 1
+                .ForceAll = False
+                .ForceDifferent = False
             End With
             With .EventName("s_HiddenUpperRightKicker_active")
                 .Add "fd_punch_right_redirect", 1
                 .Add "fd_punch_no_redirect", 1
+                .ForceAll = False
+                .ForceDifferent = False
             End With
             With .EventName("fd_punch_shot_hit")
                 .Add "fd_punch_voc_1", 1
