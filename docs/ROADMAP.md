@@ -11,7 +11,7 @@
 
 ## Inbox
 
-*(empty)*
+- status report sometimes doesn't end with end of ball, or game over, and one time it even lasted through attract... you should still be able to do it during mini games but shooting the scoop or locking a ball should probably end it
 
 ---
 
