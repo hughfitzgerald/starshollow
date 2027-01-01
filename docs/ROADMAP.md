@@ -74,6 +74,7 @@
 
 | ID | P | Bug | Status in code |
 |---|---|---|---|
+| B34 | **P1** | Shot the lit lock on the ball after Logan multiball; the ball never locked and no new ball came (Stephen's playtest log, Jan 1, 2027) | **Fixed, verify @ 2bf6d8be.** The captive diverter stayed open and blocked the subway from the skill shot hole to the locks: `ll_multiball` closed it on `captive_ball_is_home`, but the last two balls drained about 1 s apart, so the mode had stopped before the captive ball got home. Basement closes it now (`basement.vbs`). To check: end Logan MB with two quick drains, then shoot the lit lock (and a skill shot, same hole). |
 | B14 | **P1** | Ball reaches the scoop before skillshots ends without hitting the skillshot trigger: should end skillshots, then check mystery and minigame (Nov 27) | **Fixed, verify @ 1b31ff9.** New handler `balldevice_scoop_ball_entered{current_player.ss1_started == 0}` → `stop_skillshots`, `check_mystery`, `unlight_scoop_minigame` (`skillshots.vbs` line 37). Check that the ball's first minigame is still picked and that mystery or the mode starts normally off that scoop. |
 
 ### Closed
