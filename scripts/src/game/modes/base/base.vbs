@@ -199,9 +199,25 @@ Sub CreateBaseMode()
             .StartEvents = Array("add_a_ball")
             .BallCount = 1
             .BallCountType = "add"
-            .ShootAgain = 5000
+            .ShootAgain = 8000
             .HurryUp = 3000
             .GracePeriod = 2000
+        End With
+
+        With .Shots("add_a_ball_shoot_again")
+            .Profile = "shoot_again"
+            With .Tokens()
+                .Add "color", ShootAgainColor
+            End With
+            With .ControlEvents()
+                .Events = Array("multiball_add_a_ball_started")
+                .State = 1
+            End With
+            With .ControlEvents()
+                .Events = Array("multiball_add_a_ball_hurry_up")
+                .State = 2
+            End With
+            .RestartEvents = Array("multiball_add_a_ball_shoot_again_ended")
         End With
 
         '--- Player variables ----------------------------------------------
