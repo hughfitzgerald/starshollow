@@ -28,7 +28,6 @@ Sub CreateLLMultiballMode()
             .Add "logan_ball_captured", Array(ScoreEvent(LoganLockedAwayScore, NoMultiplier), "jackpot_sweep")
 
             
-            .Add "captive_ball_is_home", Array("close_captive_diverter")
             .Add "multiball_locks_cleared", Array("free_captive_ball")
             
 

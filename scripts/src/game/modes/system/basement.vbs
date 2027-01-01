@@ -63,7 +63,10 @@ Sub CreateBasementMode()
             ' arrival: s_captive_ball fires while the ball is still crossing dt2, and raising a
             ' drop target pops any ball over it (velz 20, ZRDT), which throws the captive ball
             ' over the lane's posts onto the playfield. (Captive test bed, home_escape.)
-            .Add "captive_ball_is_home", Array("disable_captive_ramp_upper_kicker", "captive_return_bounce")
+            ' The captive diverter is closed here, not in ll_multiball: when the last two balls
+            ' drain close together, that mode has stopped before the captive ball gets home. Left
+            ' open, the diverter blocks the subway from the skill shot hole to the locks.
+            .Add "captive_ball_is_home", Array("disable_captive_ramp_upper_kicker", "captive_return_bounce", "close_captive_diverter")
 
             ' The next ball waits (QueueRelayPlayer below) while the captive ball is on its
             ' way home or still bouncing once there. Two ways it can be on its way when a
