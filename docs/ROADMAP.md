@@ -12,6 +12,10 @@
 ## Inbox
 
 - status report sometimes doesn't end with end of ball, or game over, and one time it even lasted through attract... you should still be able to do it during mini games but shooting the scoop or locking a ball should probably end it
+- regarding I25, the short instant light show is done (jackpot sweep); we might want to pulse the GI light inside the mansion three times... I like the idea that it would just light up the chimney and/or the windows [see similar idea I had for Luke's diner for the GI to light up the windows, rather than the current glow in the roof]
+- let's add consideration of I29 to our todo list, level P2
+- I30 should be in P2
+- 
 
 ---
 
