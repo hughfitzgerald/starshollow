@@ -26,5 +26,12 @@ Sub CreateWizardMode()
             .TimerStartEvents = Array("mode_wizard_started")
             .OnlyLastBall = True
         End With
+
+        With .Multiballs("wizard_add")
+            .StartEvents = Array("mode_wizard_started")
+            .AddABallEvents = Array("s_HiddenUpperRightKicker_active")
+            .BallCount = 1
+            .BallCountType = "total"
+        End With
     End With
 End Sub
