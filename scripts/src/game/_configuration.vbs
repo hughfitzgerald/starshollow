@@ -652,11 +652,12 @@ Sub ConfigureGlfDevices()
 
     ' Magnet
     With CreateGlfMagnet("mag1")
-        .EnableEvents = Array("magnet_enable")
-        .DisableEvents = Array("magnet_disable", "ball_ended")
+        .EnableEvents = Array("enable_magnet")
+        .DisableEvents = Array("disable_magnet", "ball_ended")
         .GrabSwitch = "s_TriggerLF2"
-        .GrabTime = 2000
+        .GrabTime = 1500
         .ActionCallback = "GrabMagnetAction"
+        .ReleaseBallEvents = Array("s_left_flipper_active")
     End With
 
     ' --- Standup targets s_ST11..s_ST18 ---

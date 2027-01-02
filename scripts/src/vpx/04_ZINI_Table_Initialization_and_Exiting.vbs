@@ -25,9 +25,54 @@ Sub Table1_Init
 
     Set GrabMag = New cvpmMagnet
     With GrabMag
-        .InitMagnet GrabMagnet, 100
-        .GrabCenter = True
-		.strength = 15
+        .InitMagnet GrabMagnet, 14
+        ' .GrabCenter = False
+
+		' MAGNET TESTING: M1 and M4 are the best --- M4 is consistent but doesn't look as good as M1, which has a high fail rate
+		' Using M4 for testing until we can figure out how best to approach this.
+
+		' M0. This actually works
+		' .GrabCenter = False
+		' .Size = 225
+		' .Strength = 35
+		' .X = 136.9622344970703
+		' .Y = 1037.2049560546875
+
+		' M1. This is sort of perfect? But a little finnicky. 
+		' Use GrabCenter = True for testing and then come back to this for
+		' better aesthetics.
+        ' .GrabCenter = False
+		' .Size = 50
+		' .Strength = 60
+		' .X = 136.9622344970703
+		' .Y = 1037.2049560546875
+
+        ' M2. These are great settings when you drop the ball from just above the magnet
+		' The shot has a pretty high percentage of hitting the mansion
+		' But they don't work as well if it's a plunger auto-fire (maybe they're landing too low?)
+		' .GrabCenter = True
+		' .Size = 50
+		' .Strength = 60
+		' .X = 140
+		' .Y = 1035
+
+		' M3. if this is a good spot, draw a line along (144.17743, 1048.12720) through (111.05627, 944.28845)
+		' y = mx + b
+		' 1035 = 140m + b
+		' 1048.12720 = 144.17743m + b
+		' 140m - 1035 = 144.17743m - 1048.12720
+		' m = 13.12720/4.17743 = 3.14241053
+		' b = 1035 - 140*3.14241053
+		' b = 1035 - 439.9374742 = 595.0625258
+
+		' M4. Here's another try a bit higher along that line.
+		' WHOA! That's the most consistent yet!!
+		.GrabCenter = True
+		.Size = 50
+		.Strength = 60
+		.X = 130
+		.Y = 1003.5758946999999
+
         .CreateEvents "GrabMag"
     End With
 

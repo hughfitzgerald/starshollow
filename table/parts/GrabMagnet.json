@@ -1,8 +1,8 @@
 {
   "$type": "trigger",
   "center": {
-    "x": 136.9622344970703,
-    "y": 1037.2049560546875
+    "x": 130,
+    "y": 1003.5758946999999
   },
   "timer_enabled": false,
   "timer_interval": 100,
